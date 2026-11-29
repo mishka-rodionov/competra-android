@@ -11,4 +11,7 @@ sealed class WorkoutDetailAction : BaseAction {
 
     /** Открыть полноэкранный просмотр записанного трека. */
     data object ViewTrackClick : WorkoutDetailAction()
+
+    /** «Настроить зоны» — редактор профиля с ЧСС макс / покоя. */
+    data object ConfigureZonesClick : WorkoutDetailAction()
 }

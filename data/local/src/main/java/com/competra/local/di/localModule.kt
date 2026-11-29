@@ -18,6 +18,8 @@ import com.competra.local.repository.diary.WorkoutLocalRepositoryImpl
 import com.competra.local.repository.onboarding.OnboardingRepositoryImpl
 import com.competra.local.repository.push.PushPreferencesRepositoryImpl
 import com.competra.local.repository.user.UserRepositoryImpl
+import com.competra.domain.repository.sensors.PairedSensorRepository
+import com.competra.local.repository.sensors.PairedSensorRepositoryImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -32,4 +34,5 @@ val localModule = module {
     singleOf(::LiveTrackLocalRepositoryImpl) bind LiveTrackLocalRepository::class
     singleOf(::MyStartsRepositoryImpl) bind MyStartsRepository::class
     singleOf(::UnassignedChipReadRepositoryImpl) bind UnassignedChipReadRepository::class
+    singleOf(::PairedSensorRepositoryImpl) bind PairedSensorRepository::class
 }

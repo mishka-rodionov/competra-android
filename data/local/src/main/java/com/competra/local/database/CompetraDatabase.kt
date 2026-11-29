@@ -33,6 +33,8 @@ import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
 import com.competra.local.entities.user.UserEntity
+import com.competra.local.dao.sensors.PairedSensorDao
+import com.competra.local.entities.sensors.PairedSensorEntity
 
 // v42: переход идентичности соревнования на единый клиентский UUID
 // (competitions.id/competitionId: Long → String). Локальная схема пересоздаётся
@@ -49,7 +51,8 @@ import com.competra.local.entities.user.UserEntity
 // v53: координаты старта и финиша дистанции — темп на первом/последнем перегоне.
 // v59: сессия онлайн-трека создаётся телефоном (isRegistered, rejectMessage) + кэш my_starts.
 // v60: «Регистрация на финише» — флаг соревнования, isStatusManual/readAt результата, очередь unassigned_chip_reads.
-private const val DB_VERSION = 62
+// v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
+private const val DB_VERSION = 63
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -71,7 +74,8 @@ private const val DB_VERSION = 62
         LiveTrackSessionEntity::class,
         LiveTrackPointEntity::class,
         MyStartEntity::class,
-        UnassignedChipReadEntity::class
+        UnassignedChipReadEntity::class,
+        PairedSensorEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -93,4 +97,5 @@ abstract class CompetraDatabase : RoomDatabase() {
     abstract fun liveTrackDao(): LiveTrackDao
     abstract fun myStartDao(): MyStartDao
     abstract fun unassignedChipReadDao(): UnassignedChipReadDao
+    abstract fun pairedSensorDao(): PairedSensorDao
 }

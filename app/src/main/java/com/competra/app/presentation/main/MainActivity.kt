@@ -77,6 +77,8 @@ import com.competra.diary.navigation.diaryGraph
 import com.competra.events.navigation.eventsGraph
 import com.competra.onboarding.presentation.OnboardingScreen
 import com.competra.profile.navigation.profileNavigation
+import com.competra.profile.presentation.profile_editor.ProfileEditorScreen
+import androidx.navigation.compose.composable
 import com.competra.app.BottomNavItem
 import com.competra.app.service.CompetitionForegroundService
 import com.competra.app.service.WorkoutTrackingService
@@ -380,7 +382,11 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
                                 BottomNavItem.Profile -> profileNavigation()
                                 BottomNavItem.CompetitionList -> eventsGraph()
                                 BottomNavItem.CompetitionConstructor -> centerGraph(windowSizeClass, navController)
-                                BottomNavItem.Diary -> diaryGraph()
+                                BottomNavItem.Diary -> {
+                                    diaryGraph()
+                                    // «Настроить зоны» из разбора пульса тренировки — редактор профиля с ЧСС.
+                                    composable<ProfileNavigation.ProfileEditorRoute> { ProfileEditorScreen() }
+                                }
                                 BottomNavItem.Clubs -> {
                                     clubsGraph()
                                     ratingGraph()

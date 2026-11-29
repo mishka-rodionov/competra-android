@@ -19,6 +19,8 @@ import java.util.Date
  * @property email Адрес электронной почты пользователя.
  * @property qualification Список спортивных квалификаций пользователя.
  * @property avatarCropRect Область кропа аватара, выбранная пользователем (оригинал на сервере не изменяется).
+ * @property maxHeartRate ЧСС макс, уд/мин — для пульсовых зон; null — не задана (оценка по возрасту).
+ * @property restingHeartRate ЧСС покоя, уд/мин; null — зоны в процентах от ЧСС макс.
  */
 data class User(
     val id: String,
@@ -31,5 +33,7 @@ data class User(
     val phoneNumber: String?,
     val email: String,
     val qualification: List<Qualification>,
-    val avatarCropRect: CropRect? = null
+    val avatarCropRect: CropRect? = null,
+    val maxHeartRate: Int? = null,
+    val restingHeartRate: Int? = null
 )

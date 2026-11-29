@@ -7,6 +7,22 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 14: сервис тренировки работает с BLE-пульсометром (тип connectedDevice). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <!-- Пульсометр (BLE Heart Rate Service). Android 12+: поиск без геолокации и подключение. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="31" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Android 8–11: старые разрешения Bluetooth; поиск там требует геолокацию (уже запрашивается). -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
 
     <!-- Разрешения для отправки уведомлений (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -17,6 +33,10 @@
 
     <uses-feature
         android:name="android.hardware.nfc"
+        android:required="false" />
+    <!-- Пульсометр необязателен: приложение ставится и без BLE. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
     <application
@@ -61,7 +81,7 @@
 
         <service
             android:name=".service.WorkoutTrackingService"
-            android:foregroundServiceType="location"
+            android:foregroundServiceType="location|connectedDevice"
             android:exported="false" />
 
         <!-- Онлайн-трекинг бегуна на соревновании (GPS + отправка батчей на сервер трекинга). -->

@@ -389,6 +389,15 @@ sealed class AnalyticsEvent(
     /** Сохранены изменения в профиле. */
     data object ProfileEditSaved : AnalyticsEvent("profile_edit_saved")
 
+    /**
+     * В профиле сохранены ЧСС макс / покоя (изменилось хотя бы одно значение). Сами значения пульса
+     * не передаются — это данные о здоровье.
+     */
+    class ProfileHeartRateSaved(hasMaxHeartRate: Boolean, hasRestingHeartRate: Boolean) : AnalyticsEvent(
+        "profile_heart_rate_saved",
+        mapOf("has_max_heart_rate" to hasMaxHeartRate, "has_resting_heart_rate" to hasRestingHeartRate),
+    )
+
     enum class PushCategory { RESULTS_PUBLISHED, COMPETITION_START, DAY_BEFORE_REMINDER }
 
     /** Пользователь переключил тумблер категории push-уведомлений в профиле. */
@@ -437,23 +446,61 @@ sealed class AnalyticsEvent(
      * Сохранена тренировка (создание или редактирование, ручной ввод или планирование).
      *
      * @param isNew true — создание новой записи, false — редактирование существующей.
+     * @param hasHeartRate В тренировке есть пульс с пульсометра.
      */
     class DiaryWorkoutSaved(
         sportType: DiarySportType,
         status: DiaryWorkoutStatus,
         isNew: Boolean,
+        hasHeartRate: Boolean = false,
     ) : AnalyticsEvent(
         "diary_workout_saved",
         mapOf(
             "sport_type" to sportType.name.lowercase(),
             "status" to status.name.lowercase(),
             "is_new" to isNew,
+            "has_heart_rate" to hasHeartRate,
         ),
     )
 
     /** Тренировка удалена из дневника. */
     class DiaryWorkoutDeleted(sportType: DiarySportType) :
         AnalyticsEvent("diary_workout_deleted", mapOf("sport_type" to sportType.name.lowercase()))
+
+    enum class DiarySensorType { HEART_RATE }
+    enum class DiarySensorManufacturer { POLAR, GARMIN, WAHOO, COOSPO, MAGENE, OTHER }
+    enum class DiarySensorPairFailReason { BLUETOOTH_OFF, NO_PERMISSION, NOT_FOUND, CONNECTION_FAILED }
+
+    // Адрес, серийный номер датчика и значения пульса в параметры не передаются.
+
+    /** Нажато «Найти пульсометр» / «Заменить». */
+    data object DiarySensorSearchStarted : AnalyticsEvent("diary_sensor_search_started")
+
+    /** Датчик сохранён в «Мой пульсометр». */
+    class DiarySensorPaired(
+        sensorType: DiarySensorType,
+        manufacturer: DiarySensorManufacturer,
+        isReplacement: Boolean,
+    ) : AnalyticsEvent(
+        "diary_sensor_paired",
+        mapOf(
+            "sensor_type" to sensorType.name.lowercase(),
+            "manufacturer" to manufacturer.name.lowercase(),
+            "is_replacement" to isReplacement,
+        ),
+    )
+
+    /** Поиск или тестовое подключение не удались. */
+    class DiarySensorPairFailed(reason: DiarySensorPairFailReason) :
+        AnalyticsEvent("diary_sensor_pair_failed", mapOf("reason" to reason.name.lowercase()))
+
+    /** Датчик удалён. */
+    class DiarySensorRemoved(sensorType: DiarySensorType) :
+        AnalyticsEvent("diary_sensor_removed", mapOf("sensor_type" to sensorType.name.lowercase()))
+
+    /** Один раз в конце тренировки, если связь с датчиком рвалась. */
+    class DiarySensorDisconnected(disconnectsCount: Int) :
+        AnalyticsEvent("diary_sensor_disconnected", mapOf("disconnects_count" to disconnectsCount))
 
     // endregion
 

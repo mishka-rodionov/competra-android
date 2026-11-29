@@ -18,7 +18,9 @@ fun User.toEntity(): UserEntity {
         phoneNumber = phoneNumber,
         email = email,
         qualification = qualification,
-        avatarCropRect = avatarCropRect
+        avatarCropRect = avatarCropRect,
+        maxHeartRate = maxHeartRate,
+        restingHeartRate = restingHeartRate
     )
 }
 
@@ -37,6 +39,8 @@ fun UserEntity.toDomain(): User {
         phoneNumber = phoneNumber,
         email = email,
         qualification = qualification,
-        avatarCropRect = avatarCropRect
+        avatarCropRect = avatarCropRect,
+        maxHeartRate = maxHeartRate,
+        restingHeartRate = restingHeartRate
     )
 }

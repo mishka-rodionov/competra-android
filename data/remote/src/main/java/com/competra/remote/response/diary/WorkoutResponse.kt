@@ -23,6 +23,12 @@ data class WorkoutResponse(
     val notes: String?,
     @SerializedName("trackEncoded")
     val trackEncoded: String? = null,
+    @SerializedName("heartRateEncoded")
+    val heartRateEncoded: String? = null,
+    @SerializedName("avgHeartRate")
+    val avgHeartRate: Int? = null,
+    @SerializedName("maxHeartRate")
+    val maxHeartRate: Int? = null,
     @SerializedName("runDetails")
     val runDetails: RunDetailsResponse? = null,
     @SerializedName("bikeDetails")

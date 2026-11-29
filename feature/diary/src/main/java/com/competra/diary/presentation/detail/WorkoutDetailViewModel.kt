@@ -5,6 +5,11 @@ import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.DiaryNavigation
 import com.competra.data.navigation.Navigation
+import com.competra.data.navigation.ProfileNavigation
+import com.competra.diary.presentation.common.currentHeartRateZones
+import com.competra.domain.diary.HeartRateCodec
+import com.competra.domain.diary.timeInZonesSec
+import com.competra.domain.repository.user.UserRepository
 import com.competra.diary.data.detail.WorkoutDetailAction
 import com.competra.diary.data.detail.WorkoutDetailState
 import com.competra.diary.data.interactors.WorkoutInteractor
@@ -18,12 +23,24 @@ import kotlinx.coroutines.launch
 class WorkoutDetailViewModel(
     private val interactor: WorkoutInteractor,
     private val navigation: Navigation,
-    private val analytics: AnalyticsTracker
+    private val analytics: AnalyticsTracker,
+    private val userRepository: UserRepository
 ) : BaseViewModel<WorkoutDetailState>(WorkoutDetailState()) {
 
+    /** Загружает тренировку и считает разбор пульса по текущим зонам профиля. */
     fun load(workoutId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            interactor.getWorkoutById(workoutId).onSuccess { updateState { copy(workout = it) } }
+            val workout = interactor.getWorkoutById(workoutId).getOrNull()
+            val samples = workout?.workout?.let { HeartRateCodec.decode(it.startedAt ?: 0L, it.hrEncoded) }.orEmpty()
+            val zones = if (samples.isEmpty()) null else userRepository.currentHeartRateZones()
+            updateState {
+                copy(
+                    workout = workout,
+                    heartRateSamples = samples,
+                    heartRateZones = zones,
+                    timeInZonesSec = zones?.let { timeInZonesSec(samples, it) }.orEmpty()
+                )
+            }
         }
     }
 
@@ -46,6 +63,8 @@ class WorkoutDetailViewModel(
                 }
             }
             WorkoutDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
+            WorkoutDetailAction.ConfigureZonesClick ->
+                viewModelScope.launch { navigation.navigate(ProfileNavigation.ProfileEditorRoute) }
             WorkoutDetailAction.ViewTrackClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.WorkoutTrackRoute(workoutId)) }

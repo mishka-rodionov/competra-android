@@ -102,12 +102,26 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
             .fillMaxSize()
             .padding(horizontal = Dimens.SIZE_BASE.dp)
     ) {
-        Text(
-            text = "Тренировочный дневник",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = Dimens.SIZE_BASE.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Dimens.SIZE_BASE.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Тренировочный дневник",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = { onAction(DiaryListAction.OpenSensors) }) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
+                    contentDescription = "Мой пульсометр",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
 
         Row(
             modifier = Modifier

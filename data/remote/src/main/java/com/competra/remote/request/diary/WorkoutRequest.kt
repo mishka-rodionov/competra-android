@@ -29,6 +29,13 @@ data class WorkoutRequest(
     val notes: String?,
     @SerializedName("trackEncoded")
     val trackEncoded: String? = null,
+    /** Пульс тренировки ([com.competra.domain.diary.HeartRateCodec]). */
+    @SerializedName("heartRateEncoded")
+    val heartRateEncoded: String? = null,
+    @SerializedName("avgHeartRate")
+    val avgHeartRate: Int? = null,
+    @SerializedName("maxHeartRate")
+    val maxHeartRate: Int? = null,
     @SerializedName("runDetails")
     val runDetails: RunDetailsRequest? = null,
     @SerializedName("bikeDetails")

@@ -15,6 +15,10 @@ package com.competra.domain.models.diary
  * @property notes Произвольная заметка пользователя.
  * @property trackEncoded GPS-трек, закодированный [com.competra.domain.diary.TrackCodec] одной строкой.
  *   Общий для всех видов спорта (не в per-спорт Details). Null для тренировок без live-трекинга.
+ * @property hrEncoded Пульс тренировки, закодированный [com.competra.domain.diary.HeartRateCodec].
+ *   Null — тренировка без пульсометра.
+ * @property avgHeartRate Средний пульс, уд/мин.
+ * @property maxHeartRate Максимальный пульс, уд/мин.
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Флаг пометки на удаление (soft-delete).
@@ -33,6 +37,9 @@ data class Workout(
     val elevationGainMeters: Int? = null,
     val notes: String? = null,
     val trackEncoded: String? = null,
+    val hrEncoded: String? = null,
+    val avgHeartRate: Int? = null,
+    val maxHeartRate: Int? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,

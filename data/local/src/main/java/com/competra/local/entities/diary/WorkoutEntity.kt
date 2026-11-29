@@ -23,6 +23,9 @@ data class WorkoutEntity(
     val elevationGainMeters: Int? = null,
     val notes: String? = null,
     val trackEncoded: String? = null,
+    val hrEncoded: String? = null,
+    val avgHeartRate: Int? = null,
+    val maxHeartRate: Int? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

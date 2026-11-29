@@ -52,6 +52,11 @@ import com.competra.diary.data.tracking.LiveTrackingState
 import com.competra.domain.models.diary.SportType
 import com.competra.resources.R
 import com.competra.ui.WorkoutTrackingStatus
+import com.competra.diary.presentation.common.sensorStateText
+import com.competra.domain.models.sensors.SensorState
+import com.competra.ui.components.heartRateZoneColor
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
 import org.koin.androidx.compose.koinViewModel
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -145,6 +150,17 @@ private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackin
             }
         }
 
+        state.sensorState?.let { sensorState ->
+            HeartRatePlate(
+                state = state,
+                sensorState = sensorState,
+                onClick = { onAction(LiveTrackingAction.HeartRateClick) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 104.dp)
+            )
+        }
+
         FloatingActionButton(
             onClick = {
                 val target = state.points.lastOrNull()?.let { GeoPoint(it.lat, it.lon) }
@@ -219,6 +235,43 @@ private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackin
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             mapViewRef.value?.onDetach()
+        }
+    }
+}
+
+/**
+ * Плашка пульса: большое число в цвете зоны или состояние датчика («Подключение…», «Нет контакта —
+ * смочите электроды», «Нет связи, повтор через 10 с», «Bluetooth выключен»). Нажатие — «Мой пульсометр».
+ */
+@Composable
+private fun HeartRatePlate(state: LiveTrackingState, sensorState: SensorState, onClick: () -> Unit, modifier: Modifier) {
+    val bpm = state.heartRateBpm
+    val zone = bpm?.let { state.heartRateZones?.zoneOf(it) }
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = Dimens.SIZE_HALF.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
+                contentDescription = "Пульс",
+                tint = zone?.let { heartRateZoneColor(it) } ?: MaterialTheme.colorScheme.error
+            )
+            Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+            if (bpm != null && sensorState !is SensorState.NoContact) {
+                Text(
+                    text = "$bpm",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = zone?.let { heartRateZoneColor(it) } ?: MaterialTheme.colorScheme.onSurface
+                )
+                Text(text = zone?.let { " уд/мин • Z$it" } ?: " уд/мин", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text(text = sensorStateText(sensorState, bpm = null), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

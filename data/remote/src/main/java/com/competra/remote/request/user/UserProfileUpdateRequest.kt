@@ -14,5 +14,9 @@ data class UserProfileUpdateRequest(
     @SerializedName("avatar_crop_y") val avatarCropY: Double? = null,
     @SerializedName("avatar_crop_width") val avatarCropWidth: Double? = null,
     @SerializedName("avatar_crop_height") val avatarCropHeight: Double? = null,
-    @SerializedName("gender") val gender: Gender? = null
+    @SerializedName("gender") val gender: Gender? = null,
+    /** true — заменить ЧСС макс и покоя переданными значениями (null сбрасывает); иначе сервер их не трогает. */
+    @SerializedName("update_heart_rate") val updateHeartRate: Boolean? = null,
+    @SerializedName("max_heart_rate") val maxHeartRate: Int? = null,
+    @SerializedName("resting_heart_rate") val restingHeartRate: Int? = null
 )

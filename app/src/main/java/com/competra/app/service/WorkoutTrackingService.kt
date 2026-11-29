@@ -4,14 +4,28 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.location.Location
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.competra.analytics.AnalyticsEvent
+import com.competra.analytics.AnalyticsTracker
 import com.competra.app.R
+import com.competra.core.sensors.BluetoothPermissions
+import com.competra.core.sensors.SensorHub
 import com.competra.core.tracking.GpsLocationSource
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.presentation.editor.toAnalytics
+import com.competra.domain.diary.HeartRateCodec
+import com.competra.domain.diary.HeartRateSampler
 import com.competra.domain.diary.TrackCodec
 import com.competra.domain.diary.TrackPoint
+import com.competra.domain.models.sensors.PairedSensor
+import com.competra.domain.models.sensors.SensorState
+import com.competra.domain.models.sensors.SensorType
+import com.competra.domain.models.sensors.SensorUnavailableReason
+import com.competra.domain.repository.sensors.PairedSensorRepository
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
@@ -37,12 +51,20 @@ import org.koin.android.ext.android.inject
  *
  * Точки чек-пойнтятся в Room каждые [CHECKPOINT_INTERVAL_MS] — если сервис убьёт система
  * посреди тренировки, теряются только последние секунды, а не весь трек.
+ *
+ * Если сохранён пульсометр и есть разрешение Bluetooth, сервис подключается к нему через
+ * [SensorHub] (подключение не задерживает старт) и пишет пульс 1 раз в секунду тем же чек-пойнтом.
+ * На паузе связь держится и пульс виден, но в запись не попадает. Тип foreground-сервиса —
+ * `location`, с датчиком — `location|connectedDevice`.
  */
 class WorkoutTrackingService : Service() {
 
     private val workoutInteractor: WorkoutInteractor by inject()
     private val localRepository: WorkoutLocalRepository by inject()
     private val trackingRepository: WorkoutTrackingRepository by inject()
+    private val sensorHub: SensorHub by inject()
+    private val pairedSensorRepository: PairedSensorRepository by inject()
+    private val analytics: AnalyticsTracker by inject()
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -60,6 +82,15 @@ class WorkoutTrackingService : Service() {
     private var lastLocationAtMs: Long = 0L
     private var lastCheckpointAtMs: Long = 0L
     private var tickerJob: Job? = null
+
+    private var heartRateSampler = HeartRateSampler(0L)
+    private var heartRateSensor: PairedSensor? = null
+    private var sensorState: SensorState? = null
+    private var lastHeartRateBpm: Int? = null
+    private var lastHeartRateAtMs: Long = 0L
+    private var wasSensorConnected = false
+    private var sensorDisconnects = 0
+    private var sensorJobs: List<Job> = emptyList()
 
     private data class SpeedSample(val distanceMeters: Double, val durationMs: Long)
     private val recentSpeedSamples = ArrayDeque<SpeedSample>()
@@ -97,8 +128,11 @@ class WorkoutTrackingService : Service() {
         recentSpeedSamples.clear()
         currentSpeedMps = 0.0
         lastCheckpointAtMs = startedAtMs
+        heartRateSampler = HeartRateSampler(startedAtMs)
+        resetSensor()
 
-        startForeground(NOTIFICATION_ID, buildNotification())
+        startForegroundWithTypes(withSensor = false)
+        startHeartRateSensor()
 
         serviceScope.launch {
             val toSave = WorkoutWithDetails(
@@ -119,6 +153,72 @@ class WorkoutTrackingService : Service() {
      * (нет сигнала, стоим на месте до срабатывания minDistance) и раньше оставляли
      * "Время" на экране замороженным между фиксами.
      */
+    private fun startForegroundWithTypes(withSensor: Boolean) {
+        val types = if (withSensor) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), types)
+    }
+
+    private fun resetSensor() {
+        sensorJobs.forEach { it.cancel() }
+        sensorJobs = emptyList()
+        heartRateSensor = null
+        sensorState = null
+        lastHeartRateBpm = null
+        lastHeartRateAtMs = 0L
+        wasSensorConnected = false
+        sensorDisconnects = 0
+    }
+
+    /**
+     * Подключается к сохранённому пульсометру, если он есть и разрешение Bluetooth выдано. Без
+     * разрешения сервис остаётся только `location` — как без пульсометра.
+     */
+    private fun startHeartRateSensor() {
+        serviceScope.launch {
+            val sensor = pairedSensorRepository.getSensor(SensorType.HEART_RATE) ?: return@launch
+            heartRateSensor = sensor
+            if (!BluetoothPermissions.canConnect(this@WorkoutTrackingService)) {
+                sensorState = SensorState.Unavailable(SensorUnavailableReason.NO_PERMISSION)
+                return@launch
+            }
+            sensorState = SensorState.Connecting
+            runCatching { startForegroundWithTypes(withSensor = true) }
+
+            sensorJobs = listOf(
+                launch {
+                    sensorHub.connect(sensor).collect { state -> onSensorState(state) }
+                },
+                launch {
+                    sensorHub.heartRate.collect { sample ->
+                        lastHeartRateBpm = sample.bpm
+                        lastHeartRateAtMs = sample.timestampMs
+                        if (status == WorkoutTrackingStatus.RUNNING) heartRateSampler.add(sample)
+                    }
+                },
+                launch {
+                    sensorHub.deviceInfo.collect { info ->
+                        info[sensor.address]?.batteryPercent?.let { pairedSensorRepository.updateBattery(sensor.address, it) }
+                    }
+                }
+            )
+        }
+    }
+
+    private fun onSensorState(state: SensorState) {
+        val connected = state is SensorState.Connected || state is SensorState.NoContact
+        if (state is SensorState.Disconnected && wasSensorConnected) sensorDisconnects++
+        wasSensorConnected = connected
+        sensorState = state
+    }
+
+    /** Текущий пульс — последний отсчёт, если он свежий. */
+    private fun currentHeartRate(): Int? =
+        lastHeartRateBpm?.takeIf { System.currentTimeMillis() - lastHeartRateAtMs <= HEART_RATE_STALE_MS }
+
     private fun startTicker() {
         tickerJob?.cancel()
         tickerJob = serviceScope.launch {
@@ -197,7 +297,9 @@ class WorkoutTrackingService : Service() {
                 distanceMeters = distanceMeters.toInt(),
                 elevationGainMeters = elevationGainMeters.toInt(),
                 points = points.toList(),
-                speedMetersPerSecond = currentSpeedMps
+                speedMetersPerSecond = currentSpeedMps,
+                heartRateBpm = currentHeartRate(),
+                sensorState = sensorState
             )
         )
     }
@@ -215,11 +317,22 @@ class WorkoutTrackingService : Service() {
                         distanceMeters = distanceMeters.toInt(),
                         elevationGainMeters = elevationGainMeters.toInt(),
                         durationSeconds = elapsedSeconds()
-                    )
+                    ).withHeartRate()
                 ),
                 markUnsynced = false
             )
         }
+    }
+
+    /** Пульс в тренировку: строка кодека и агрегаты; без отсчётов — поля пусты. */
+    private fun Workout.withHeartRate(): Workout {
+        val samples = heartRateSampler.samples
+        val aggregates = HeartRateCodec.aggregates(samples)
+        return copy(
+            hrEncoded = if (samples.isEmpty()) null else HeartRateCodec.encode(startedAtMs, samples),
+            avgHeartRate = aggregates?.avgBpm,
+            maxHeartRate = aggregates?.maxBpm
+        )
     }
 
     private fun pauseTracking() {
@@ -256,18 +369,27 @@ class WorkoutTrackingService : Service() {
                 localRepository.purgeWorkoutLocally(id)
             } else {
                 localRepository.getWorkoutById(id).getOrNull()?.let { current ->
-                    workoutInteractor.updateWorkout(
-                        current.copy(
-                            workout = current.workout.copy(
-                                status = WorkoutStatus.COMPLETED,
-                                trackEncoded = TrackCodec.encode(startedAtMs, points.toList()),
-                                distanceMeters = distanceMeters.toInt(),
-                                elevationGainMeters = elevationGainMeters.toInt(),
-                                durationSeconds = elapsedSeconds()
+                    val completed = current.workout.copy(
+                        status = WorkoutStatus.COMPLETED,
+                        trackEncoded = TrackCodec.encode(startedAtMs, points.toList()),
+                        distanceMeters = distanceMeters.toInt(),
+                        elevationGainMeters = elevationGainMeters.toInt(),
+                        durationSeconds = elapsedSeconds()
+                    ).withHeartRate()
+                    workoutInteractor.updateWorkout(current.copy(workout = completed)).onSuccess {
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutSaved(
+                                sportType = sportType.toAnalytics(),
+                                status = AnalyticsEvent.DiaryWorkoutStatus.COMPLETED,
+                                isNew = true,
+                                hasHeartRate = completed.hrEncoded != null
                             )
                         )
-                    )
+                    }
                 }
+            }
+            if (heartRateSensor != null && sensorDisconnects > 0) {
+                analytics.trackEvent(AnalyticsEvent.DiarySensorDisconnected(sensorDisconnects))
             }
             finishService()
         }
@@ -275,6 +397,7 @@ class WorkoutTrackingService : Service() {
 
     private fun finishService() {
         tickerJob?.cancel()
+        resetSensor()
         trackingRepository.clear()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -291,7 +414,8 @@ class WorkoutTrackingService : Service() {
     private fun notificationText(): String {
         val km = distanceMeters / 1000.0
         val minutes = elapsedSeconds() / 60
-        return "%.1f км • %d мин".format(km, minutes)
+        val base = "%.1f км • %d мин".format(km, minutes)
+        return currentHeartRate()?.let { "$base • ♥ $it" } ?: base
     }
 
     private fun updateNotification() {
@@ -315,6 +439,8 @@ class WorkoutTrackingService : Service() {
         private const val CHECKPOINT_INTERVAL_MS = 30_000L
         private const val SPEED_SAMPLE_WINDOW = 3
         private const val MAX_SPEED_SEGMENT_MS = 15_000L
+        /** Пульс старше этого на экране и в уведомлении не показывается. */
+        private const val HEART_RATE_STALE_MS = 5_000L
 
         private const val ACTION_PAUSE = "com.competra.app.action.PAUSE_TRACKING"
         private const val ACTION_RESUME = "com.competra.app.action.RESUME_TRACKING"

@@ -45,5 +45,11 @@ data class UserResponse(
     @SerializedName("email")
     val email: String,
     @SerializedName("qualification")
-    val qualification: List<QualificationResponse>
+    val qualification: List<QualificationResponse>,
+    /** ЧСС макс, уд/мин — только в собственном профиле. */
+    @SerializedName("max_heart_rate")
+    val maxHeartRate: Int? = null,
+    /** ЧСС покоя, уд/мин — только в собственном профиле. */
+    @SerializedName("resting_heart_rate")
+    val restingHeartRate: Int? = null
 )

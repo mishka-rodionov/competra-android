@@ -7,6 +7,9 @@ import com.competra.ui.BaseAction
 /** Действия на экране списка тренировок. */
 sealed class DiaryListAction : BaseAction {
 
+    /** Открыть «Мой пульсометр». */
+    data object OpenSensors : DiaryListAction()
+
     /** Открыть форму создания новой тренировки. */
     data object OpenCreateWorkout : DiaryListAction()
 

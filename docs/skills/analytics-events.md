@@ -38,6 +38,13 @@
 | `result_status_changed_manually` | «Регистрация на финише»: организатор вручную снял или засчитал результат (`status`: finished / dsq) | `OrientReadCardViewModel.kt` |
 | `finish_participant_edited` | «Регистрация на финише»: организатор исправил участника на экране считывания (`group_changed`: true / false) | `OrientReadCardViewModel.kt` |
 | `finish_chip_unlinked` | «Регистрация на финише»: организатор отвязал чип — считывание вернулось в неразобранные (`participant_deleted`: true / false) | `OrientReadCardViewModel.kt` |
+| `diary_sensor_search_started` | «Мой пульсометр»: нажато «Найти пульсометр» / «Заменить» | `SensorsViewModel.kt` |
+| `diary_sensor_paired` | Пульсометр сохранён (`sensor_type`: heart_rate; `manufacturer`: polar / garmin / wahoo / coospo / magene / other; `is_replacement`) | `SensorsViewModel.kt` |
+| `diary_sensor_pair_failed` | Поиск или тестовое подключение не удались (`reason`: bluetooth_off / no_permission / not_found / connection_failed) | `SensorsViewModel.kt` |
+| `diary_sensor_removed` | Пульсометр удалён (`sensor_type`) | `SensorsViewModel.kt` |
+| `diary_sensor_disconnected` | Один раз в конце тренировки, если связь с датчиком рвалась (`disconnects_count`) | `WorkoutTrackingService.kt` |
+| `diary_workout_saved` | Сохранена тренировка: редактор и завершение live-трекинга (`sport_type`, `status`, `is_new`, `has_heart_rate`) | `WorkoutEditorViewModel.kt`, `WorkoutTrackingService.kt`, web `WorkoutEditorPage.tsx` |
+| `profile_heart_rate_saved` | В профиле сохранены изменённые ЧСС макс / покоя (`has_max_heart_rate`, `has_resting_heart_rate`); значения пульса не передаются | `ProfileEditorViewModel.kt`, web `ProfileEditorPage.tsx` |
 
 ### Анти-паттерны
 

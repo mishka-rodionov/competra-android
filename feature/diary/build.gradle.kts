@@ -56,6 +56,7 @@ dependencies {
     implementation(project(":core:resources"))
     implementation(project(":core:ui"))
     implementation(project(":core:analytics"))
+    implementation(project(":core:sensors"))
     implementation(project(":utils"))
 
     //compose navigation

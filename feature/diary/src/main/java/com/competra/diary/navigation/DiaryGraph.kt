@@ -7,6 +7,7 @@ import com.competra.data.navigation.DiaryNavigation
 import com.competra.diary.presentation.detail.WorkoutDetailScreen
 import com.competra.diary.presentation.editor.WorkoutEditorScreen
 import com.competra.diary.presentation.list.DiaryListScreen
+import com.competra.diary.presentation.sensors.SensorsScreen
 import com.competra.diary.presentation.track.WorkoutTrackScreen
 import com.competra.diary.presentation.tracking.LiveTrackingScreen
 import com.competra.domain.models.diary.SportType
@@ -36,4 +37,6 @@ fun NavGraphBuilder.diaryGraph() {
         val route: DiaryNavigation.WorkoutTrackRoute = backStackEntry.toRoute()
         WorkoutTrackScreen(workoutId = route.workoutId)
     }
+
+    composable<DiaryNavigation.SensorsRoute> { SensorsScreen() }
 }

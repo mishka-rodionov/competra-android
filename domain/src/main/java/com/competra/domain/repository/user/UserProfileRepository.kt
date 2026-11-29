@@ -18,12 +18,16 @@ interface UserProfileRepository {
      * @param middleName отчество
      * @param phoneNumber номер телефона
      * @param gender пол
+     * @param maxHeartRate ЧСС макс (null — не задана)
+     * @param restingHeartRate ЧСС покоя (null — не задана)
      */
     suspend fun updateProfile(
         firstName: String,
         lastName: String,
         middleName: String?,
         phoneNumber: String?,
-        gender: Gender
+        gender: Gender,
+        maxHeartRate: Int?,
+        restingHeartRate: Int?
     ): Result<User>
 }

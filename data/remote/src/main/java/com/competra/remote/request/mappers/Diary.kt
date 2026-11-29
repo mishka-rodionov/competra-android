@@ -17,6 +17,9 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     elevationGainMeters = workout.elevationGainMeters,
     notes = workout.notes,
     trackEncoded = workout.trackEncoded,
+    heartRateEncoded = workout.hrEncoded,
+    avgHeartRate = workout.avgHeartRate,
+    maxHeartRate = workout.maxHeartRate,
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
     skiDetails = skiDetails?.let { SkiDetailsRequest(style = it.style.name) }

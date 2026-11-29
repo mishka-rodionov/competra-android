@@ -33,7 +33,30 @@ import androidx.core.content.FileProvider
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.track.WorkoutTrackAction
 import com.competra.diary.presentation.common.formatWorkoutDuration
-import com.competra.domain.diary.TrackCodec
+import android.graphics.Paint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.competra.diary.data.track.WorkoutTrackState
+import com.competra.diary.presentation.common.ColoredLine
+import com.competra.diary.presentation.common.TrackColorMode
+import com.competra.diary.presentation.common.heartRateLevelColor
+import com.competra.diary.presentation.common.heartRateLines
+import com.competra.diary.presentation.common.speedLevelColor
+import com.competra.diary.presentation.common.speedLines
+import com.competra.diary.presentation.common.workoutSpeedProfile
+import com.competra.domain.diary.HEART_RATE_COLOR_STEPS
+import com.competra.domain.diary.HeartRateZones
+import com.competra.domain.diary.TrackPoint
+import com.competra.domain.diary.heartRateTrackColoring
+import com.competra.domain.models.livetrack.SPEED_COLOR_STEPS
+import com.competra.ui.components.heartRateZoneColor
 import com.competra.resources.R
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
@@ -73,13 +96,14 @@ fun WorkoutTrackScreen(
         }
     }
 
+    val lines = remember(state.points, state.heartRateSamples, state.heartRateZones, state.colorMode) { trackLines(state) }
+
     Surface(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             val workout = state.workout
-            val encoded = workout?.workout?.trackEncoded
 
-            if (workout != null && encoded != null) {
-                FullTrackMap(startedAtMs = workout.workout.startedAt ?: 0L, trackEncoded = encoded)
+            if (workout != null && state.points.isNotEmpty()) {
+                FullTrackMap(points = state.points, lines = lines)
 
                 Card(
                     modifier = Modifier
@@ -103,6 +127,34 @@ fun WorkoutTrackScreen(
                         workout.workout.elevationGainMeters?.let {
                             StatColumn(label = "Набор", value = "$it м")
                         }
+                        workout.workout.avgHeartRate?.let {
+                            StatColumn(label = "Пульс", value = "$it")
+                        }
+                    }
+                }
+
+                if (state.heartRateSamples.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(Dimens.SIZE_BASE.dp),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+                    ) {
+                        TrackLegend(state)
+                        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+                            FilterChip(
+                                selected = state.colorMode == TrackColorMode.SPEED,
+                                onClick = { viewModel.onAction(WorkoutTrackAction.SetColorMode(TrackColorMode.SPEED)) },
+                                label = { Text("Скорость") },
+                                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface)
+                            )
+                            FilterChip(
+                                selected = state.colorMode == TrackColorMode.HEART_RATE,
+                                onClick = { viewModel.onAction(WorkoutTrackAction.SetColorMode(TrackColorMode.HEART_RATE)) },
+                                label = { Text("Пульс") },
+                                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface)
+                            )
+                        }
                     }
                 }
             }
@@ -119,7 +171,7 @@ fun WorkoutTrackScreen(
                 )
             }
 
-            if (encoded != null) {
+            if (state.points.isNotEmpty()) {
                 FilledIconButton(
                     onClick = { viewModel.onAction(WorkoutTrackAction.ExportGpxClick) },
                     modifier = Modifier
@@ -137,6 +189,76 @@ fun WorkoutTrackScreen(
     }
 }
 
+/**
+ * Линии трека: без пульса — одна линия, как раньше; с пульсом — раскраска по скорости или по
+ * пульсу (зоны или шкала от мин. до макс.).
+ */
+private fun trackLines(state: WorkoutTrackState): List<ColoredLine> {
+    val points = state.points
+    if (points.size < 2) return emptyList()
+    val plain = listOf(ColoredLine(points, DEFAULT_TRACK_COLOR, 8f))
+    if (state.heartRateSamples.isEmpty()) return plain
+    return when (state.colorMode) {
+        TrackColorMode.SPEED -> workoutSpeedProfile(points)?.let { speedLines(points, it) } ?: plain
+        TrackColorMode.HEART_RATE ->
+            heartRateTrackColoring(points, state.heartRateSamples, state.heartRateZones)?.let { heartRateLines(points, it) } ?: plain
+    }
+}
+
+/** Цвет трека без раскраски — как у osmdroid Polyline по умолчанию. */
+private const val DEFAULT_TRACK_COLOR: Int = 0xFF2962FF.toInt()
+
+/** Легенда раскраски: шкала скорости, зоны пульса или шкала пульса от мин. до макс. */
+@Composable
+private fun TrackLegend(state: WorkoutTrackState) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+            when (state.colorMode) {
+                TrackColorMode.SPEED -> {
+                    val gradient = remember { (0 until SPEED_COLOR_STEPS).map { Color(speedLevelColor(it)) } }
+                    GradientBar(gradient)
+                    Row(modifier = Modifier.width(168.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("медленнее", style = MaterialTheme.typography.labelSmall)
+                        Text("быстрее", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                TrackColorMode.HEART_RATE -> {
+                    val zones = state.heartRateZones
+                    if (zones != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            for (zone in 1..HeartRateZones.ZONE_COUNT) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .background(heartRateZoneColor(zone), RoundedCornerShape(2.dp))
+                                )
+                                Text("Z$zone", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    } else {
+                        val gradient = remember { (0 until HEART_RATE_COLOR_STEPS).map { Color(heartRateLevelColor(it)) } }
+                        GradientBar(gradient)
+                        Row(modifier = Modifier.width(168.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("${state.heartRateSamples.minOf { it.bpm }}", style = MaterialTheme.typography.labelSmall)
+                            Text("${state.heartRateSamples.maxOf { it.bpm }} уд/мин", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GradientBar(colors: List<Color>) {
+    Box(
+        modifier = Modifier
+            .width(168.dp)
+            .height(8.dp)
+            .background(Brush.horizontalGradient(colors), RoundedCornerShape(4.dp))
+    )
+}
+
 @Composable
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -145,11 +267,9 @@ private fun StatColumn(label: String, value: String) {
     }
 }
 
-/** Полноэкранная неинтерактивная карта — декодирует [TrackCodec] и рисует весь маршрут. */
+/** Полноэкранная карта трека: линии [lines] перерисовываются при смене раскраски. */
 @Composable
-private fun FullTrackMap(startedAtMs: Long, trackEncoded: String) {
-    val points = remember(trackEncoded) { TrackCodec.decode(startedAtMs, trackEncoded) }
-    if (points.isEmpty()) return
+private fun FullTrackMap(points: List<TrackPoint>, lines: List<ColoredLine>) {
     val geoPoints = remember(points) { points.map { GeoPoint(it.lat, it.lon) } }
 
     AndroidView(
@@ -162,11 +282,25 @@ private fun FullTrackMap(startedAtMs: Long, trackEncoded: String) {
                 // Атрибуция OSM обязательна по правилам использования тайлов (Tile Usage Policy).
                 overlays.add(CopyrightOverlay(ctx))
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-                overlays.add(Polyline().apply { setPoints(geoPoints) })
                 post {
                     zoomToBoundingBox(BoundingBox.fromGeoPoints(geoPoints), false, 64)
                 }
             }
+        },
+        update = { mapView ->
+            mapView.overlays.removeAll { it is Polyline }
+            lines.forEach { line ->
+                mapView.overlays.add(
+                    Polyline(mapView).apply {
+                        setPoints(line.points.map { GeoPoint(it.lat, it.lon) })
+                        outlinePaint.color = line.color
+                        outlinePaint.strokeWidth = line.width
+                        outlinePaint.strokeCap = Paint.Cap.ROUND
+                        infoWindow = null
+                    }
+                )
+            }
+            mapView.invalidate()
         },
         onRelease = { mapView -> mapView.onDetach() }
     )

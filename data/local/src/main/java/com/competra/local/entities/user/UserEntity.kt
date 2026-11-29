@@ -22,6 +22,8 @@ import com.competra.local.converters.UserConverter
  * @property phoneNumber Номер телефона.
  * @property email Электронная почта.
  * @property qualification Список квалификаций.
+ * @property maxHeartRate ЧСС макс, уд/мин.
+ * @property restingHeartRate ЧСС покоя, уд/мин.
  */
 @Entity(tableName = "users")
 @TypeConverters(UserConverter::class)
@@ -38,5 +40,7 @@ data class UserEntity(
     val email: String,
     val qualification: List<Qualification>,
     @Embedded
-    val avatarCropRect: CropRect? = null
+    val avatarCropRect: CropRect? = null,
+    val maxHeartRate: Int? = null,
+    val restingHeartRate: Int? = null
 )

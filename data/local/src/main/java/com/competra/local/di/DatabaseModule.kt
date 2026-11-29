@@ -11,6 +11,7 @@ import com.competra.local.dao.diary.WorkoutDao
 import com.competra.local.dao.livetrack.LiveTrackDao
 import com.competra.local.dao.livetrack.MyStartDao
 import com.competra.local.database.DatabaseHelper
+import com.competra.local.dao.sensors.PairedSensorDao
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -26,4 +27,5 @@ val databaseModule = module {
     single<LiveTrackDao> { get<DatabaseHelper>().db.liveTrackDao() }
     single<MyStartDao> { get<DatabaseHelper>().db.myStartDao() }
     single<UnassignedChipReadDao> { get<DatabaseHelper>().db.unassignedChipReadDao() }
+    single<PairedSensorDao> { get<DatabaseHelper>().db.pairedSensorDao() }
 }

@@ -150,6 +150,7 @@ dependencies {
     implementation(project(":core:sync"))
     implementation(project(":core:analytics"))
     implementation(project(":core:tracking"))
+    implementation(project(":core:sensors"))
 
     implementation(libs.kotlinx.serialization.json)
 

@@ -34,7 +34,9 @@ class UserProfileRepositoryImpl(
         lastName: String,
         middleName: String?,
         phoneNumber: String?,
-        gender: Gender
+        gender: Gender,
+        maxHeartRate: Int?,
+        restingHeartRate: Int?
     ): Result<User> {
         return authRemoteDataSource.updateProfile(
             UserProfileUpdateRequest(
@@ -42,7 +44,10 @@ class UserProfileRepositoryImpl(
                 lastName = lastName,
                 middleName = middleName,
                 phoneNumber = phoneNumber,
-                gender = gender
+                gender = gender,
+                updateHeartRate = true,
+                maxHeartRate = maxHeartRate,
+                restingHeartRate = restingHeartRate
             )
         ).mapCatching { it.result!!.toDomain() }
     }

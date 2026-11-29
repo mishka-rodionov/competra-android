@@ -6,6 +6,10 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import com.competra.ui.components.HeartRateZonesList
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -184,6 +188,8 @@ private fun ProfileEditorContent(
             readOnly = true
         )
 
+        HeartRateSection(state = state, onAction = onAction)
+
         Spacer(modifier = Modifier.weight(1f))
 
         // Кнопка сохранения изменений
@@ -213,6 +219,53 @@ private fun ProfileEditorContent(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
+        }
+    }
+}
+
+/**
+ * «ЧСС макс» и «ЧСС покоя» (оба необязательны) и предпросмотр пяти зон: без ЧСС макс — оценка
+ * по возрасту, при ЧСС покоя — зоны по резерву (Карвонен).
+ */
+@Composable
+private fun HeartRateSection(state: ProfileEditorState, onAction: (ProfileEditorAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = "Пульсовые зоны", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DSTextInput(
+                modifier = Modifier.weight(1f),
+                text = state.maxHeartRateInput,
+                onValueChanged = { onAction(ProfileEditorAction.UpdateMaxHeartRate(it)) },
+                label = { Text("ЧСС макс") },
+                singleLine = true,
+                isError = state.heartRateError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+            DSTextInput(
+                modifier = Modifier.weight(1f),
+                text = state.restingHeartRateInput,
+                onValueChanged = { onAction(ProfileEditorAction.UpdateRestingHeartRate(it)) },
+                label = { Text("ЧСС покоя") },
+                singleLine = true,
+                isError = state.heartRateError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+        }
+        state.heartRateError?.let {
+            Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        val zones = state.previewZones()
+        if (zones == null) {
+            Text(
+                text = "Укажите ЧСС макс или дату рождения — по ним считаются зоны пульса в тренировках.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            val method = if (zones.restingHeartRate != null) "по резерву пульса (Карвонен)" else "в процентах от ЧСС макс"
+            val hint = if (zones.isMaxEstimated) "Оценка по возрасту: ${zones.maxHeartRate}. Зоны $method." else "Зоны $method."
+            Text(text = hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            HeartRateZonesList(zones = zones)
         }
     }
 }

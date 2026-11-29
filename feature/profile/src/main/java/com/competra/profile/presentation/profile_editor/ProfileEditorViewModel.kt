@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.domain.exception.NetworkException
+import com.competra.domain.diary.HeartRateProfileValidation
 import com.competra.domain.models.CropRect
 import com.competra.domain.models.Gender
 import com.competra.domain.models.NetworkErrorEvent
@@ -50,6 +51,10 @@ class ProfileEditorViewModel(
             is ProfileEditorAction.UpdatePhoneNumber -> updatePhoneNumber(action.phoneNumber)
             is ProfileEditorAction.UpdateEmail -> updateEmail(action.email)
             is ProfileEditorAction.UpdateGender -> updateGender(action.gender)
+            is ProfileEditorAction.UpdateMaxHeartRate ->
+                updateState { copy(maxHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }
+            is ProfileEditorAction.UpdateRestingHeartRate ->
+                updateState { copy(restingHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }
             is ProfileEditorAction.SaveProfile -> saveProfile()
             is ProfileEditorAction.PhotoPicked -> updateState { copy(pendingCropUri = action.uri) }
             is ProfileEditorAction.CancelCrop -> updateState { copy(pendingCropUri = null) }
@@ -66,7 +71,14 @@ class ProfileEditorViewModel(
             loadingRepository.emit(true)
             userRepository.retrieveUser()
                 .onSuccess { user ->
-                    updateState { copy(user = user, isLoading = false) }
+                    updateState {
+                        copy(
+                            user = user,
+                            isLoading = false,
+                            maxHeartRateInput = user?.maxHeartRate?.toString().orEmpty(),
+                            restingHeartRateInput = user?.restingHeartRate?.toString().orEmpty()
+                        )
+                    }
                 }
                 .onFailure {
                     updateState { copy(isLoading = false, error = "Ошибка загрузки данных") }
@@ -105,7 +117,14 @@ class ProfileEditorViewModel(
      */
     private fun saveProfile() {
         val userToSave = stateValue.user ?: return
-        updateState { copy(isSaving = true, error = null) }
+        val maxHeartRate = stateValue.maxHeartRate
+        val restingHeartRate = stateValue.restingHeartRate
+        HeartRateProfileValidation.validate(maxHeartRate, restingHeartRate)?.let { message ->
+            updateState { copy(heartRateError = message) }
+            return
+        }
+        val heartRateChanged = maxHeartRate != userToSave.maxHeartRate || restingHeartRate != userToSave.restingHeartRate
+        updateState { copy(isSaving = true, error = null, heartRateError = null) }
         viewModelScope.launch {
             loadingRepository.emit(true)
             userProfileRepository.updateProfile(
@@ -113,11 +132,21 @@ class ProfileEditorViewModel(
                 lastName = userToSave.lastName.trim(),
                 middleName = userToSave.middleName?.trim(),
                 phoneNumber = userToSave.phoneNumber?.trim(),
-                gender = userToSave.gender
+                gender = userToSave.gender,
+                maxHeartRate = maxHeartRate,
+                restingHeartRate = restingHeartRate
             )
                 .onSuccess { updatedUser ->
                     userRepository.saveUser(updatedUser)
                     analytics.trackEvent(AnalyticsEvent.ProfileEditSaved)
+                    if (heartRateChanged) {
+                        analytics.trackEvent(
+                            AnalyticsEvent.ProfileHeartRateSaved(
+                                hasMaxHeartRate = updatedUser.maxHeartRate != null,
+                                hasRestingHeartRate = updatedUser.restingHeartRate != null
+                            )
+                        )
+                    }
                     updateState { copy(user = updatedUser, isSaving = false) }
                     // TODO: Навигация назад или показ сообщения об успехе
                 }
@@ -187,6 +216,12 @@ sealed interface ProfileEditorAction : BaseAction {
     data class UpdatePhoneNumber(val phoneNumber: String) : ProfileEditorAction
     data class UpdateEmail(val email: String) : ProfileEditorAction
     data class UpdateGender(val gender: Gender) : ProfileEditorAction
+
+    /** Ввод «ЧСС макс». */
+    data class UpdateMaxHeartRate(val value: String) : ProfileEditorAction
+
+    /** Ввод «ЧСС покоя». */
+    data class UpdateRestingHeartRate(val value: String) : ProfileEditorAction
     data object SaveProfile : ProfileEditorAction
     data class PhotoPicked(val uri: Uri) : ProfileEditorAction
     data class ConfirmCrop(val cropRect: CropRect) : ProfileEditorAction

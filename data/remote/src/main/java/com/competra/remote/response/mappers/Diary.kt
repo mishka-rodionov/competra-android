@@ -26,6 +26,9 @@ fun WorkoutResponse.toDomain(): WorkoutWithDetails = WorkoutWithDetails(
         elevationGainMeters = elevationGainMeters,
         notes = notes,
         trackEncoded = trackEncoded,
+        hrEncoded = heartRateEncoded,
+        avgHeartRate = avgHeartRate,
+        maxHeartRate = maxHeartRate,
         isSynced = true,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
     ),

@@ -31,4 +31,8 @@ sealed class DiaryNavigation : BaseNavigation {
     /** Полноэкранный просмотр записанного трека тренировки. */
     @Serializable
     data class WorkoutTrackRoute(val workoutId: Long) : DiaryNavigation()
+
+    /** «Мой пульсометр»: поиск, тестовое подключение и сохранение BLE-пульсометра. */
+    @Serializable
+    data object SensorsRoute : DiaryNavigation()
 }

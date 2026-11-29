@@ -50,6 +50,7 @@ class DiaryListViewModel(
                 }
             }
             DiaryListAction.OpenSportPicker -> updateState { copy(isSportPickerVisible = true) }
+            DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
             DiaryListAction.HideSportPicker -> updateState { copy(isSportPickerVisible = false) }
             is DiaryListAction.StartTracking -> {
                 updateState { copy(isSportPickerVisible = false) }

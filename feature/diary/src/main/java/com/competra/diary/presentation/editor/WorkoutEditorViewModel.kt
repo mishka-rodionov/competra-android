@@ -85,8 +85,17 @@ class WorkoutEditorViewModel(
         val isNew = s.workoutId == null
         updateState { copy(isSaving = true) }
         viewModelScope.launch(Dispatchers.IO) {
+            // Редактор правит только поля формы: серверный id, трек и пульс берутся из сохранённой
+            // записи — иначе правка теряла бы их, а синк создавал бы на сервере дубль.
+            val existing = s.workoutId?.let { interactor.getWorkoutById(it).getOrNull()?.workout }
             val workout = Workout(
                 id = s.workoutId ?: 0,
+                remoteId = existing?.remoteId,
+                trackEncoded = existing?.trackEncoded,
+                hrEncoded = existing?.hrEncoded,
+                avgHeartRate = existing?.avgHeartRate,
+                maxHeartRate = existing?.maxHeartRate,
+                serverUpdatedAt = existing?.serverUpdatedAt,
                 sportType = s.sportType,
                 status = s.status,
                 scheduledDate = if (s.status == WorkoutStatus.PLANNED) s.dateMillis else null,
@@ -124,7 +133,8 @@ class WorkoutEditorViewModel(
                     AnalyticsEvent.DiaryWorkoutSaved(
                         sportType = s.sportType.toAnalytics(),
                         status = s.status.toAnalytics(),
-                        isNew = isNew
+                        isNew = isNew,
+                        hasHeartRate = workout.hrEncoded != null
                     )
                 )
                 updateState { copy(isSaving = false, isSaved = true) }
@@ -136,7 +146,8 @@ class WorkoutEditorViewModel(
     }
 }
 
-internal fun SportType.toAnalytics(): AnalyticsEvent.DiarySportType = when (this) {
+/** Вид спорта для параметров аналитики дневника (используется и сервисом трекинга в `:app`). */
+fun SportType.toAnalytics(): AnalyticsEvent.DiarySportType = when (this) {
     SportType.RUNNING -> AnalyticsEvent.DiarySportType.RUNNING
     SportType.CYCLING -> AnalyticsEvent.DiarySportType.CYCLING
     SportType.SKIING -> AnalyticsEvent.DiarySportType.SKIING

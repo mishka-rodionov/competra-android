@@ -20,7 +20,9 @@ fun UserResponse.toDomain(): User {
         phoneNumber = phoneNumber,
         email = email,
         qualification = qualification.map(QualificationResponse::toDomain),
-        avatarCropRect = toAvatarCropRect()
+        avatarCropRect = toAvatarCropRect(),
+        maxHeartRate = maxHeartRate,
+        restingHeartRate = restingHeartRate
     )
 }
 

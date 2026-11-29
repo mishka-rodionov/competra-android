@@ -18,6 +18,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.competra.diary.data.detail.WorkoutDetailState
+import com.competra.diary.presentation.common.HeartRateChart
+import com.competra.diary.presentation.common.TimeInZones
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +56,11 @@ fun WorkoutDetailScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.SIZE_BASE.dp)
+        ) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 IconButton(onClick = { viewModel.onAction(WorkoutDetailAction.BackClick) }) {
                     Icon(
@@ -69,6 +79,11 @@ fun WorkoutDetailScreen(
 
             state.workout?.let { workout ->
                 WorkoutDetailBody(workout)
+
+                if (state.heartRateSamples.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    HeartRateSection(state, onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) })
+                }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
 
@@ -137,6 +152,8 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
         w.durationSeconds?.let { DetailRow(label = "Длительность", value = formatWorkoutDuration(it)) }
         w.distanceMeters?.let { DetailRow(label = "Дистанция", value = "%.1f км".format(it / 1000.0)) }
         w.elevationGainMeters?.let { DetailRow(label = "Набор высоты", value = "$it м") }
+        w.avgHeartRate?.let { DetailRow(label = "Средний пульс", value = "$it уд/мин") }
+        w.maxHeartRate?.let { DetailRow(label = "Максимальный пульс", value = "$it уд/мин") }
 
         workout.runDetails?.cadenceSpm?.let { DetailRow(label = "Каденс", value = "$it шаг/мин") }
         workout.bikeDetails?.let { details ->
@@ -151,6 +168,35 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     w.notes?.takeIf { it.isNotBlank() }?.let { notes ->
         DetailRow(label = "Заметка", value = notes)
     }
+}
+
+/** Разбор пульса: график с полосами зон, время в зонах и ссылка «Настроить зоны». */
+@Composable
+private fun HeartRateSection(state: WorkoutDetailState, onConfigureZones: () -> Unit) {
+    Text(text = "Пульс", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+    HeartRateChart(samples = state.heartRateSamples, zones = state.heartRateZones, modifier = Modifier.fillMaxWidth())
+    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+    val zones = state.heartRateZones
+    if (zones != null) {
+        Text(text = "Время в зонах", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        if (zones.isMaxEstimated) {
+            Text(
+                text = "ЧСС макс — оценка по возрасту: ${zones.maxHeartRate}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+        TimeInZones(secondsByZone = state.timeInZonesSec, zones = zones, modifier = Modifier.fillMaxWidth())
+    } else {
+        Text(
+            text = "Укажите ЧСС макс или дату рождения в профиле, чтобы видеть время в пульсовых зонах.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    TextButton(onClick = onConfigureZones) { Text("Настроить зоны") }
 }
 
 @Composable

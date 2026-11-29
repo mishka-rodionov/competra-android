@@ -20,6 +20,7 @@ import com.competra.app.service.WorkoutTrackingService
 import com.competra.app.service.CompetitionTrackingService
 import com.competra.core.tracking.LiveTrackFlushWorker
 import com.competra.core.tracking.di.liveTrackingModule
+import com.competra.core.sensors.di.sensorsModule
 import com.competra.remote.di.liveTrackDataModule
 import com.competra.data.navigation.di.navigationModule
 import com.competra.eventdetails.di.eventDetailsModule
@@ -78,7 +79,7 @@ class CompetraApp : Application(), Configuration.Provider {
             // core modules
             modules(
                 retrofitModule, databaseModule, navigationModule, resourceModule, nfcModule,
-                localModule, syncModule, liveTrackingModule
+                localModule, syncModule, liveTrackingModule, sensorsModule
             )
 
             // data modules

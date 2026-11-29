@@ -62,6 +62,8 @@ enum class AnalyticsScreen(val screenName: String) {
     DiaryWorkoutDetail("diary_workout_detail"),
     DiaryLiveTracking("diary_live_tracking"),
     DiaryWorkoutTrack("diary_workout_track"),
+    /** «Мой пульсометр» — поиск и сохранение BLE-пульсометра. */
+    DiarySensors("diary_sensors"),
 
     // Clubs
     ClubsList("clubs_list"),
@@ -137,6 +139,7 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("WorkoutDetailRoute") -> DiaryWorkoutDetail
                 route.contains("LiveTrackingRoute") -> DiaryLiveTracking
                 route.contains("WorkoutTrackRoute") -> DiaryWorkoutTrack
+                route.contains("SensorsRoute") -> DiarySensors
                 route.contains("DiaryRoute") -> DiaryList
 
                 route.contains("ClubsListRoute") -> ClubsList

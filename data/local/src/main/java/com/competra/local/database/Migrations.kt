@@ -532,3 +532,23 @@ val MIGRATION_61_62 = object : Migration(61, 62) {
         )
     }
 }
+
+/**
+ * Миграция с версии 62 на 63.
+ * Пульсометр в «Дневнике тренировок»: пульс тренировки (строка HeartRateCodec + средний/максимальный),
+ * сохранённые датчики (список — под будущие типы датчиков) и ЧСС макс/покоя в локальной копии профиля.
+ */
+val MIGRATION_62_63 = object : Migration(62, 63) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE workouts ADD COLUMN hrEncoded TEXT")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN avgHeartRate INTEGER")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN maxHeartRate INTEGER")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS paired_sensors (" +
+                "address TEXT NOT NULL, type TEXT NOT NULL, name TEXT NOT NULL, manufacturer TEXT, " +
+                "batteryPercent INTEGER, pairedAt INTEGER NOT NULL, PRIMARY KEY(address))"
+        )
+        db.execSQL("ALTER TABLE users ADD COLUMN maxHeartRate INTEGER")
+        db.execSQL("ALTER TABLE users ADD COLUMN restingHeartRate INTEGER")
+    }
+}
