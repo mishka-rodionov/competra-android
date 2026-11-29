@@ -52,11 +52,15 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     syncError = syncError
 )
 
+/**
+ * В Room попадают только знакомые значения (незнакомые с сервера синк пропускает), поэтому запасные
+ * значения здесь — защита от падения, а не штатный путь.
+ */
 fun WorkoutEntity.toDomain(): Workout = Workout(
     id = id,
     remoteId = remoteId,
-    sportType = SportType.valueOf(sportType),
-    status = WorkoutStatus.valueOf(status),
+    sportType = SportType.fromName(sportType) ?: SportType.RUNNING,
+    status = WorkoutStatus.entries.firstOrNull { it.name == status } ?: WorkoutStatus.COMPLETED,
     scheduledDate = scheduledDate,
     startedAt = startedAt,
     durationSeconds = durationSeconds,
@@ -88,7 +92,8 @@ fun BikeDetailsEntity.toDomain(): BikeDetails =
     BikeDetails(workoutId = workoutId, cadenceRpm = cadenceRpm, powerWatts = powerWatts)
 
 fun SkiDetails.toEntity(): SkiDetailsEntity = SkiDetailsEntity(workoutId = workoutId, style = style.name)
-fun SkiDetailsEntity.toDomain(): SkiDetails = SkiDetails(workoutId = workoutId, style = SkiStyle.valueOf(style))
+fun SkiDetailsEntity.toDomain(): SkiDetails =
+    SkiDetails(workoutId = workoutId, style = SkiStyle.entries.firstOrNull { it.name == style } ?: SkiStyle.CLASSIC)
 
 fun WorkoutWithDetailsEntity.toDomain(): WorkoutWithDetails = WorkoutWithDetails(
     workout = workout.toDomain(),

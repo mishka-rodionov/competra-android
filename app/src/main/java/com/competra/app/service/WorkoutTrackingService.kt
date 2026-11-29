@@ -139,7 +139,7 @@ class WorkoutTrackingService : Service() {
             ACTION_STOP -> stopTracking(discard = intent.getBooleanExtra(EXTRA_DISCARD, false))
             ACTION_SKIP_CONTROL -> skipControl()
             else -> {
-                val sport = intent?.getStringExtra(EXTRA_SPORT_TYPE)?.let { runCatching { SportType.valueOf(it) }.getOrNull() }
+                val sport = SportType.fromName(intent?.getStringExtra(EXTRA_SPORT_TYPE))
                 startTracking(sport ?: SportType.RUNNING, intent?.azimuthConfig())
             }
         }

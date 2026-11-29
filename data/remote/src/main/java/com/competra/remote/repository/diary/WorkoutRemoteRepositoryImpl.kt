@@ -15,8 +15,10 @@ class WorkoutRemoteRepositoryImpl(
         return workoutRemoteDataSource.saveWorkouts(requests).mapCatching { response ->
             // Сопоставляем локальные тренировки с серверными по порядку (zip), сохраняя
             // локальный id и проставляя remoteId/serverUpdatedAt из ответа.
+            // Ответ — эхо отправленного, вид спорта и статус приложению знакомы; если всё же нет — оставляем
+            // локальную запись как есть, следующий синк попробует снова.
             workouts.zip(response.result!!) { local, server ->
-                val serverDomain = server.toDomain()
+                val serverDomain = server.toDomain() ?: return@zip local
                 serverDomain.copy(
                     workout = serverDomain.workout.copy(id = local.workout.id, trainingCourseId = local.workout.trainingCourseId),
                     runDetails = serverDomain.runDetails?.copy(workoutId = local.workout.id),
@@ -28,7 +30,7 @@ class WorkoutRemoteRepositoryImpl(
     }
 
     override suspend fun getWorkouts(): Result<List<WorkoutWithDetails>> =
-        workoutRemoteDataSource.getWorkouts().mapCatching { it.result!!.map { w -> w.toDomain() } }
+        workoutRemoteDataSource.getWorkouts().mapCatching { it.result!!.mapNotNull { w -> w.toDomain() } }
 
     override suspend fun deleteWorkoutRemotely(remoteId: Long): Result<Unit> =
         workoutRemoteDataSource.deleteWorkout(remoteId).mapCatching { }

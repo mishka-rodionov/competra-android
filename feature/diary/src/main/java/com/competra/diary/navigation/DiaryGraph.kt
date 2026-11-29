@@ -39,7 +39,7 @@ fun NavGraphBuilder.diaryGraph() {
 
     composable<DiaryNavigation.LiveTrackingRoute> { backStackEntry ->
         val route: DiaryNavigation.LiveTrackingRoute = backStackEntry.toRoute()
-        LiveTrackingScreen(sportType = SportType.valueOf(route.sportType))
+        LiveTrackingScreen(sportType = SportType.fromName(route.sportType) ?: SportType.RUNNING)
     }
 
     composable<DiaryNavigation.WorkoutTrackRoute> { backStackEntry ->

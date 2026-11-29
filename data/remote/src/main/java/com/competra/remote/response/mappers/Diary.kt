@@ -22,12 +22,21 @@ import com.competra.remote.response.diary.WorkoutResponse
 /**
  * Преобразует ответ сервера в доменную модель. Локальный [Workout.id] здесь не заполняется —
  * его сохраняет вызывающая сторона (см. [WorkoutSyncOrchestrator] zip с исходной локальной записью).
+ *
+ * `null` — тренировка с видом спорта или статусом, которых эта версия приложения не знает (их добавили
+ * на сервере или в вебе позже): такая тренировка пропускается, а не роняет синк.
  */
-fun WorkoutResponse.toDomain(): WorkoutWithDetails = WorkoutWithDetails(
+fun WorkoutResponse.toDomain(): WorkoutWithDetails? {
+    val sport = SportType.fromName(sportType) ?: return null
+    val workoutStatus = WorkoutStatus.entries.firstOrNull { it.name == status } ?: return null
+    return toDomain(sport, workoutStatus)
+}
+
+private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutStatus): WorkoutWithDetails = WorkoutWithDetails(
     workout = Workout(
         remoteId = id,
-        sportType = SportType.valueOf(sportType),
-        status = WorkoutStatus.valueOf(status),
+        sportType = sport,
+        status = workoutStatus,
         scheduledDate = scheduledDate,
         startedAt = startedAt,
         durationSeconds = durationSeconds,
@@ -47,7 +56,9 @@ fun WorkoutResponse.toDomain(): WorkoutWithDetails = WorkoutWithDetails(
     ),
     runDetails = runDetails?.let { RunDetails(workoutId = 0, cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetails(workoutId = 0, cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
-    skiDetails = skiDetails?.let { SkiDetails(workoutId = 0, style = SkiStyle.valueOf(it.style)) },
+    skiDetails = skiDetails?.let { details ->
+        SkiStyle.entries.firstOrNull { it.name == details.style }?.let { SkiDetails(workoutId = 0, style = it) }
+    },
     azimuthLegs = azimuthLegs.orEmpty().sortedBy { it.legIndex }.map { it.toDomain() },
     // Локальный trainingCourseId по серверному проставляет синк.
     trainingCourseRemoteId = trainingCourseId
