@@ -34,6 +34,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.theme.Dimens
+import com.competra.domain.models.diary.TrainingKind
 import com.competra.diary.data.detail.WorkoutDetailAction
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
 import com.competra.diary.presentation.common.formatWorkoutDuration
@@ -86,6 +87,19 @@ fun WorkoutDetailScreen(
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
+
+                if (workout.workout.trainingKind == TrainingKind.AZIMUTH) {
+                    Button(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                        onClick = { viewModel.onAction(WorkoutDetailAction.AzimuthAnalysisClick) }
+                    ) {
+                        Text("Разбор азимута")
+                    }
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                }
 
                 if (workout.workout.trackEncoded != null) {
                     OutlinedButton(

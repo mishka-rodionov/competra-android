@@ -28,7 +28,10 @@ import com.competra.local.entities.orienteering.OrienteeringParticipantEntity
 import com.competra.local.entities.orienteering.OrienteeringResultEntity
 import com.competra.local.entities.orienteering.ParticipantGroupEntity
 import com.competra.local.entities.orienteering.StageEntity
+import com.competra.local.entities.diary.AzimuthLegResultEntity
 import com.competra.local.entities.diary.BikeDetailsEntity
+import com.competra.local.entities.diary.TrainingCourseEntity
+import com.competra.local.dao.diary.TrainingCourseDao
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
@@ -52,7 +55,8 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v59: сессия онлайн-трека создаётся телефоном (isRegistered, rejectMessage) + кэш my_starts.
 // v60: «Регистрация на финише» — флаг соревнования, isStatusManual/readAt результата, очередь unassigned_chip_reads.
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
-private const val DB_VERSION = 63
+// v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
+private const val DB_VERSION = 64
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -75,7 +79,9 @@ private const val DB_VERSION = 63
         LiveTrackPointEntity::class,
         MyStartEntity::class,
         UnassignedChipReadEntity::class,
-        PairedSensorEntity::class
+        PairedSensorEntity::class,
+        TrainingCourseEntity::class,
+        AzimuthLegResultEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -98,4 +104,5 @@ abstract class CompetraDatabase : RoomDatabase() {
     abstract fun myStartDao(): MyStartDao
     abstract fun unassignedChipReadDao(): UnassignedChipReadDao
     abstract fun pairedSensorDao(): PairedSensorDao
+    abstract fun trainingCourseDao(): TrainingCourseDao
 }

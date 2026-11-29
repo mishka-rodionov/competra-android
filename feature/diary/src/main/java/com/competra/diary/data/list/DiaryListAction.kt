@@ -34,6 +34,9 @@ sealed class DiaryListAction : BaseAction {
     /** Выбран вид спорта — перейти на экран live-трекинга и запустить сервис. */
     data class StartTracking(val sportType: SportType) : DiaryListAction()
 
+    /** «Тренировка азимута» — выбор тренировочной дистанции. */
+    data object OpenAzimuth : DiaryListAction()
+
     /** Подключиться к уже идущей live-тренировке (сервис жив). */
     data object OpenInProgressWorkout : DiaryListAction()
 

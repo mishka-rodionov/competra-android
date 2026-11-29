@@ -552,3 +552,40 @@ val MIGRATION_62_63 = object : Migration(62, 63) {
         db.execSQL("ALTER TABLE users ADD COLUMN restingHeartRate INTEGER")
     }
 }
+
+/**
+ * Миграция с версии 63 на 64.
+ * Тренировка азимута в «Дневнике»: тренировочные дистанции, итоги перегонов и поля азимутной
+ * тренировки у workouts (вид, дистанция, режим, коридор, медиана точности GPS).
+ */
+val MIGRATION_63_64 = object : Migration(63, 64) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE workouts ADD COLUMN trainingKind TEXT NOT NULL DEFAULT 'REGULAR'")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN trainingCourseId INTEGER")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN azimuthMode TEXT")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN corridorHalfWidthMeters INTEGER")
+        db.execSQL("ALTER TABLE workouts ADD COLUMN medianGpsAccuracyMeters REAL")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS training_courses (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, name TEXT NOT NULL, " +
+                "pointsJson TEXT NOT NULL, mapUrl TEXT, mapTopLeftLat REAL, mapTopLeftLng REAL, " +
+                "mapTopRightLat REAL, mapTopRightLng REAL, mapBottomRightLat REAL, mapBottomRightLng REAL, " +
+                "mapFilePath TEXT, source TEXT NOT NULL, sourceDistanceRemoteId INTEGER, " +
+                "isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, isDeleted INTEGER NOT NULL, " +
+                "serverUpdatedAt INTEGER, syncError TEXT)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_training_courses_unsynced ON training_courses (isSynced)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_training_courses_remote ON training_courses (remoteId)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS azimuth_leg_results (" +
+                "workoutId INTEGER NOT NULL, legIndex INTEGER NOT NULL, fromLabel TEXT NOT NULL, toLabel TEXT NOT NULL, " +
+                "lengthMeters INTEGER NOT NULL, durationSeconds INTEGER, maxDeviationMeters INTEGER, " +
+                "meanDeviationMeters INTEGER, rmsDeviationMeters INTEGER, finishMissMeters INTEGER, " +
+                "angularErrorDeg REAL, outOfCorridorSeconds INTEGER, searchSeconds INTEGER, " +
+                "isSkipped INTEGER NOT NULL, hasPoorGps INTEGER NOT NULL, startOffsetSeconds INTEGER, " +
+                "endOffsetSeconds INTEGER, PRIMARY KEY(workoutId, legIndex), " +
+                "FOREIGN KEY(workoutId) REFERENCES workouts(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_azimuth_leg_results_workoutId ON azimuth_leg_results (workoutId)")
+    }
+}

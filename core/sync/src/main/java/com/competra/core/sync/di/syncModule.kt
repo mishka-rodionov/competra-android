@@ -5,6 +5,7 @@ import com.competra.core.sync.NetworkAvailabilityObserver
 import com.competra.core.sync.SyncCenterWorker
 import com.competra.core.sync.SyncOrchestrator
 import com.competra.core.sync.SyncTriggerImpl
+import com.competra.core.sync.TrainingCourseSyncOrchestrator
 import com.competra.core.sync.WorkoutSyncOrchestrator
 import com.competra.core.sync.WorkoutSyncWorker
 import com.competra.domain.sync.SyncTrigger
@@ -16,6 +17,7 @@ import org.koin.dsl.module
 val syncModule = module {
     singleOf(::ConflictResolver)
     singleOf(::SyncOrchestrator)
+    singleOf(::TrainingCourseSyncOrchestrator)
     singleOf(::WorkoutSyncOrchestrator)
     singleOf(::NetworkAvailabilityObserver)
     single<SyncTrigger> { SyncTriggerImpl(androidContext(), get()) }

@@ -1,6 +1,13 @@
 package com.competra.diary.di
 
+import com.competra.diary.data.azimuth.AzimuthMapStorage
+import com.competra.diary.data.interactors.TrainingCourseInteractor
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.presentation.azimuth.AzimuthAnalysisViewModel
+import com.competra.diary.presentation.azimuth.AzimuthCourseEditorViewModel
+import com.competra.diary.presentation.azimuth.AzimuthCoursesViewModel
+import com.competra.diary.presentation.azimuth.AzimuthSessionViewModel
+import com.competra.diary.presentation.azimuth.AzimuthSetupViewModel
 import com.competra.diary.presentation.detail.WorkoutDetailViewModel
 import com.competra.diary.presentation.editor.WorkoutEditorViewModel
 import com.competra.diary.presentation.list.DiaryListViewModel
@@ -19,4 +26,12 @@ val diaryModule = module {
     viewModelOf(::LiveTrackingViewModel)
     viewModelOf(::WorkoutTrackViewModel)
     viewModelOf(::SensorsViewModel)
+
+    factoryOf(::TrainingCourseInteractor)
+    factoryOf(::AzimuthMapStorage)
+    viewModelOf(::AzimuthCoursesViewModel)
+    viewModelOf(::AzimuthCourseEditorViewModel)
+    viewModelOf(::AzimuthSetupViewModel)
+    viewModelOf(::AzimuthSessionViewModel)
+    viewModelOf(::AzimuthAnalysisViewModel)
 }

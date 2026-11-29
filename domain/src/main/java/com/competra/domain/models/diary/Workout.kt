@@ -1,5 +1,7 @@
 package com.competra.domain.models.diary
 
+import com.competra.domain.models.diary.azimuth.AzimuthMode
+
 /**
  * Запись тренировочного дневника — общие для всех видов спорта поля.
  *
@@ -19,6 +21,11 @@ package com.competra.domain.models.diary
  *   Null — тренировка без пульсометра.
  * @property avgHeartRate Средний пульс, уд/мин.
  * @property maxHeartRate Максимальный пульс, уд/мин.
+ * @property trainingKind Обычная или азимутная тренировка.
+ * @property trainingCourseId Локальный id тренировочной дистанции азимутной тренировки.
+ * @property azimuthMode Режим обратной связи азимутной тренировки.
+ * @property corridorHalfWidthMeters Полуширина коридора азимутной тренировки, м.
+ * @property medianGpsAccuracyMeters Медианная точность GPS за тренировку, м — для подстройки порогов азимута.
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Флаг пометки на удаление (soft-delete).
@@ -40,6 +47,11 @@ data class Workout(
     val hrEncoded: String? = null,
     val avgHeartRate: Int? = null,
     val maxHeartRate: Int? = null,
+    val trainingKind: TrainingKind = TrainingKind.REGULAR,
+    val trainingCourseId: Long? = null,
+    val azimuthMode: AzimuthMode? = null,
+    val corridorHalfWidthMeters: Int? = null,
+    val medianGpsAccuracyMeters: Double? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,

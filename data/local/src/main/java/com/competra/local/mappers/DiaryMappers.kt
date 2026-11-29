@@ -1,6 +1,15 @@
 package com.competra.local.mappers
 
 import com.competra.domain.models.diary.BikeDetails
+import com.competra.domain.models.diary.TrainingKind
+import com.competra.domain.models.diary.azimuth.AzimuthLegResult
+import com.competra.domain.models.diary.azimuth.AzimuthMode
+import com.competra.domain.models.diary.azimuth.CoursePoint
+import com.competra.domain.models.diary.azimuth.TrainingCourse
+import com.competra.domain.models.diary.azimuth.TrainingCourseSource
+import com.competra.domain.models.orienteering.DistanceMap
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.competra.domain.models.diary.RunDetails
 import com.competra.domain.models.diary.SkiDetails
 import com.competra.domain.models.diary.SkiStyle
@@ -8,7 +17,9 @@ import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.local.entities.diary.AzimuthLegResultEntity
 import com.competra.local.entities.diary.BikeDetailsEntity
+import com.competra.local.entities.diary.TrainingCourseEntity
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
@@ -29,6 +40,11 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     hrEncoded = hrEncoded,
     avgHeartRate = avgHeartRate,
     maxHeartRate = maxHeartRate,
+    trainingKind = trainingKind.name,
+    trainingCourseId = trainingCourseId,
+    azimuthMode = azimuthMode?.name,
+    corridorHalfWidthMeters = corridorHalfWidthMeters,
+    medianGpsAccuracyMeters = medianGpsAccuracyMeters,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -51,6 +67,11 @@ fun WorkoutEntity.toDomain(): Workout = Workout(
     hrEncoded = hrEncoded,
     avgHeartRate = avgHeartRate,
     maxHeartRate = maxHeartRate,
+    trainingKind = runCatching { TrainingKind.valueOf(trainingKind) }.getOrDefault(TrainingKind.REGULAR),
+    trainingCourseId = trainingCourseId,
+    azimuthMode = azimuthMode?.let { runCatching { AzimuthMode.valueOf(it) }.getOrNull() },
+    corridorHalfWidthMeters = corridorHalfWidthMeters,
+    medianGpsAccuracyMeters = medianGpsAccuracyMeters,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -73,5 +94,86 @@ fun WorkoutWithDetailsEntity.toDomain(): WorkoutWithDetails = WorkoutWithDetails
     workout = workout.toDomain(),
     runDetails = runDetails?.toDomain(),
     bikeDetails = bikeDetails?.toDomain(),
-    skiDetails = skiDetails?.toDomain()
+    skiDetails = skiDetails?.toDomain(),
+    azimuthLegs = azimuthLegs.sortedBy { it.legIndex }.map { it.toDomain() }
+)
+
+fun AzimuthLegResult.toEntity(workoutId: Long): AzimuthLegResultEntity = AzimuthLegResultEntity(
+    workoutId = workoutId,
+    legIndex = legIndex,
+    fromLabel = fromLabel,
+    toLabel = toLabel,
+    lengthMeters = lengthMeters,
+    durationSeconds = durationSeconds,
+    maxDeviationMeters = maxDeviationMeters,
+    meanDeviationMeters = meanDeviationMeters,
+    rmsDeviationMeters = rmsDeviationMeters,
+    finishMissMeters = finishMissMeters,
+    angularErrorDeg = angularErrorDeg,
+    outOfCorridorSeconds = outOfCorridorSeconds,
+    searchSeconds = searchSeconds,
+    isSkipped = isSkipped,
+    hasPoorGps = hasPoorGps,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds
+)
+
+fun AzimuthLegResultEntity.toDomain(): AzimuthLegResult = AzimuthLegResult(
+    legIndex = legIndex,
+    fromLabel = fromLabel,
+    toLabel = toLabel,
+    lengthMeters = lengthMeters,
+    durationSeconds = durationSeconds,
+    maxDeviationMeters = maxDeviationMeters,
+    meanDeviationMeters = meanDeviationMeters,
+    rmsDeviationMeters = rmsDeviationMeters,
+    finishMissMeters = finishMissMeters,
+    angularErrorDeg = angularErrorDeg,
+    outOfCorridorSeconds = outOfCorridorSeconds,
+    searchSeconds = searchSeconds,
+    isSkipped = isSkipped,
+    hasPoorGps = hasPoorGps,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds
+)
+
+private val courseGson = Gson()
+private val coursePointsType = object : TypeToken<List<CoursePoint>>() {}.type
+
+fun TrainingCourse.toEntity(): TrainingCourseEntity = TrainingCourseEntity(
+    id = id,
+    remoteId = remoteId,
+    name = name,
+    pointsJson = courseGson.toJson(points),
+    mapUrl = map?.url,
+    mapTopLeftLat = map?.topLeft?.latitude,
+    mapTopLeftLng = map?.topLeft?.longitude,
+    mapTopRightLat = map?.topRight?.latitude,
+    mapTopRightLng = map?.topRight?.longitude,
+    mapBottomRightLat = map?.bottomRight?.latitude,
+    mapBottomRightLng = map?.bottomRight?.longitude,
+    mapFilePath = mapFilePath,
+    source = source.name,
+    sourceDistanceRemoteId = sourceDistanceRemoteId,
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
+
+fun TrainingCourseEntity.toDomain(): TrainingCourse = TrainingCourse(
+    id = id,
+    remoteId = remoteId,
+    name = name,
+    points = runCatching { courseGson.fromJson<List<CoursePoint>>(pointsJson, coursePointsType) }.getOrNull().orEmpty(),
+    map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng),
+    mapFilePath = mapFilePath,
+    source = runCatching { TrainingCourseSource.valueOf(source) }.getOrDefault(TrainingCourseSource.MANUAL),
+    sourceDistanceRemoteId = sourceDistanceRemoteId,
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
 )

@@ -5,6 +5,7 @@ import com.competra.domain.models.cyclic_event.EventParticipantGroup
 import com.competra.domain.models.cyclic_event.GroupEligibility
 import com.competra.domain.models.events.EventStatus
 import com.competra.domain.models.events.EventType
+import com.competra.domain.models.orienteering.Distance
 import com.competra.ui.BaseState
 
 /**
@@ -22,6 +23,9 @@ import com.competra.ui.BaseState
  * @param hasLiveTracks По соревнованию есть онлайн-треки участников (для зрителя).
  * @param groupEligibility Подходит ли группа (по groupId) вошедшему пользователю по полу и возрасту;
  * пусто — пользователь не вошёл. Неподходящие группы в BottomSheet регистрации неактивны.
+ * @param trainableDistances Дистанции прошедшего соревнования с координатами старта и всех КП —
+ * на них можно тренировать азимут (только для вошедшего пользователя).
+ * @param isTrainSheetVisible Видимость выбора дистанции для тренировки.
  */
 data class EventDetailsState(
     val eventDetails: CyclicEventDetails? = null,
@@ -35,8 +39,19 @@ data class EventDetailsState(
     val isLiveTrackConsentVisible: Boolean = false,
     val isStartingLiveTrack: Boolean = false,
     val hasLiveTracks: Boolean = false,
-    val groupEligibility: Map<String, GroupEligibility> = emptyMap()
+    val groupEligibility: Map<String, GroupEligibility> = emptyMap(),
+    val trainableDistances: List<Distance> = emptyList(),
+    val isTrainSheetVisible: Boolean = false
 ) : BaseState {
+
+    /**
+     * «Тренироваться на этой дистанции»: соревнование по ориентированию уже стартовало (координаты
+     * КП открыты всем — то же правило, что у карты дистанции) и есть дистанция с координатами.
+     */
+    val isTrainButtonVisible: Boolean
+        get() = eventDetails?.eventType == EventType.CyclicEvent.Orienteering &&
+            eventDetails.hasStarted && trainableDistances.isNotEmpty()
+
 
     /**
      * Показывать зрителю кнопку «Онлайн-треки»: соревнование идёт или треки уже есть (архив после

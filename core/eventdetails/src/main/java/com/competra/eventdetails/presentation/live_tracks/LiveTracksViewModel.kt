@@ -3,7 +3,10 @@ package com.competra.eventdetails.presentation.live_tracks
 import androidx.lifecycle.viewModelScope
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
+import com.competra.domain.models.orienteering.Distance
 import com.competra.domain.repository.livetrack.LiveTrackViewerRepository
+import com.competra.domain.repository.user.UserRepository
+import com.competra.eventdetails.presentation.train.TrainOnDistanceLauncher
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
 import com.competra.ui.BaseAction
 import com.competra.ui.BaseState
@@ -20,13 +23,15 @@ private const val REFRESH_INTERVAL_MS = 15_000L
  * Дистанция в списке онлайн-треков.
  *
  * @property hasMap У дистанции прикреплена карта (иначе треки будут на подложке OSM).
+ * @property canTrain На дистанции можно тренировать азимут (вошедший пользователь, координаты открыты).
  */
 data class LiveTrackDistanceItem(
     val distanceId: Long,
     val name: String,
     val activeCount: Int,
     val totalCount: Int,
-    val hasMap: Boolean
+    val hasMap: Boolean,
+    val canTrain: Boolean = false
 )
 
 /** Состояние экрана выбора дистанции. */
@@ -39,6 +44,9 @@ data class LiveTracksState(
 /** Действия экрана выбора дистанции. */
 sealed interface LiveTracksAction : BaseAction {
     data class OpenDistance(val distanceId: Long) : LiveTracksAction
+
+    /** «Тренироваться на этой дистанции». */
+    data class TrainOnDistance(val distanceId: Long) : LiveTracksAction
     data object Back : LiveTracksAction
 }
 
@@ -49,8 +57,13 @@ sealed interface LiveTracksAction : BaseAction {
 class LiveTracksViewModel(
     private val viewerRepository: LiveTrackViewerRepository,
     private val competitionRepository: OrienteeringCompetitionRemoteRepository,
-    private val navigation: Navigation
+    private val navigation: Navigation,
+    private val userRepository: UserRepository,
+    private val trainOnDistanceLauncher: TrainOnDistanceLauncher
 ) : BaseViewModel<LiveTracksState>(LiveTracksState()) {
+
+    /** Дистанции с координатами — на них можно тренировать азимут (по серверному id). */
+    private var trainable: Map<Long, Distance> = emptyMap()
 
     private var eventId: String? = null
     private var pollJob: Job? = null
@@ -64,6 +77,9 @@ class LiveTracksViewModel(
             if (mapByDistance.isEmpty()) {
                 competitionRepository.getDistancesForCompetition(eventId).onSuccess { distances ->
                     mapByDistance = distances.mapNotNull { d -> d.remoteId?.let { it to (d.name to (d.map != null)) } }.toMap()
+                    if (userRepository.isAuthorized()) {
+                        trainable = trainOnDistanceLauncher.trainable(distances).mapNotNull { d -> d.remoteId?.let { it to d } }.toMap()
+                    }
                 }
             }
             while (isActive) {
@@ -76,7 +92,8 @@ class LiveTracksViewModel(
                                 name = d.name ?: mainName ?: "Дистанция",
                                 activeCount = d.activeCount,
                                 totalCount = d.totalCount,
-                                hasMap = hasMap
+                                hasMap = hasMap,
+                                canTrain = d.distanceId in trainable
                             )
                         }
                         updateState { copy(isLoading = false, distances = items, isError = false) }
@@ -100,6 +117,10 @@ class LiveTracksViewModel(
                 viewModelScope.launch {
                     navigation.navigate(EventsNavigation.LiveTrackMapRoute(eventId = id, distanceId = action.distanceId))
                 }
+            }
+            is LiveTracksAction.TrainOnDistance -> {
+                val distance = trainable[action.distanceId] ?: return
+                viewModelScope.launch { trainOnDistanceLauncher.launch(distance, competitionName = null) }
             }
             is LiveTracksAction.Back -> viewModelScope.launch { navigation.back() }
         }

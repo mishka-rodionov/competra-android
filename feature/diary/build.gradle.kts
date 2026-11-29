@@ -57,6 +57,8 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:analytics"))
     implementation(project(":core:sensors"))
+    // Фейр-плей азимутной тренировки: запрет, пока идёт онлайн-трекинг на соревновании.
+    implementation(project(":core:tracking"))
     implementation(project(":utils"))
 
     //compose navigation

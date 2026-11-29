@@ -29,6 +29,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -241,6 +242,18 @@ private fun EventActionButtons(
             Text("Онлайн-треки участников")
         }
     }
+
+    if (state.isTrainButtonVisible) {
+        OutlinedButton(
+            onClick = { onAction(EventDetailsAction.TrainOnDistanceClick) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Text("Тренироваться на этой дистанции")
+        }
+    }
+    if (state.isTrainSheetVisible) TrainDistanceSheet(state, onAction)
 
     val status = state.eventDetails?.status
     when (status) {
@@ -907,3 +920,28 @@ private fun mockEvent(
     eventType = EventType.CyclicEvent.Orienteering,
     resultsStatus = resultsStatus
 )
+
+/** Выбор дистанции для тренировки азимута, если их несколько. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TrainDistanceSheet(state: EventDetailsState, onAction: (EventDetailsAction) -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = { onAction(EventDetailsAction.HideTrainSheet) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+            Text("Тренироваться на дистанции", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Точки дистанции скопируются в «Дневник» — тренировка азимута с картой и компасом.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            state.trainableDistances.forEach { distance ->
+                TextButton(onClick = { onAction(EventDetailsAction.SelectTrainDistance(distance)) }) {
+                    Text(distance.name ?: "Дистанция")
+                }
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        }
+    }
+}

@@ -15,6 +15,20 @@ import com.competra.app.R
 import com.competra.core.sensors.BluetoothPermissions
 import com.competra.core.sensors.SensorHub
 import com.competra.core.tracking.GpsLocationSource
+import com.competra.core.tracking.LiveTrackRecorderState
+import com.competra.domain.diary.azimuth.AzimuthDefaults
+import com.competra.domain.diary.azimuth.AzimuthEvent
+import com.competra.domain.diary.azimuth.AzimuthFix
+import com.competra.domain.diary.azimuth.LineFollowEngine
+import com.competra.domain.models.diary.TrainingKind
+import com.competra.domain.models.diary.azimuth.AzimuthCueChannel
+import com.competra.domain.models.diary.azimuth.AzimuthLegResult
+import com.competra.diary.presentation.azimuth.toAnalytics
+import com.competra.domain.models.diary.azimuth.AzimuthMode
+import com.competra.domain.models.diary.azimuth.AzimuthSessionConfig
+import com.competra.domain.models.diary.azimuth.TrainingCourse
+import com.competra.domain.repository.diary.TrainingCourseLocalRepository
+import com.competra.ui.AzimuthTrackingSnapshot
 import com.competra.diary.data.interactors.WorkoutInteractor
 import com.competra.diary.presentation.editor.toAnalytics
 import com.competra.domain.diary.HeartRateCodec
@@ -42,6 +56,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 
 /**
@@ -56,6 +71,12 @@ import org.koin.android.ext.android.inject
  * [SensorHub] (подключение не задерживает старт) и пишет пульс 1 раз в секунду тем же чек-пойнтом.
  * На паузе связь держится и пульс виден, но в запись не попадает. Тип foreground-сервиса —
  * `location`, с датчиком — `location|connectedDevice`.
+ *
+ * **Азимутная тренировка** ([AzimuthSessionConfig] в интенте старта): GPS раз в секунду без порога
+ * по расстоянию, каждый фикс идёт в [LineFollowEngine], события движка переводятся в сигналы
+ * [AzimuthCuePlayer] по режиму. После финиша запись завершается сама; итоги перегонов сохраняются в
+ * тренировке. Пока у пользователя идёт онлайн-трекинг на соревновании, азимутная тренировка не
+ * запускается (фейр-плей: телефон не должен работать как навигатор на соревновании).
  */
 class WorkoutTrackingService : Service() {
 
@@ -65,6 +86,8 @@ class WorkoutTrackingService : Service() {
     private val sensorHub: SensorHub by inject()
     private val pairedSensorRepository: PairedSensorRepository by inject()
     private val analytics: AnalyticsTracker by inject()
+    private val trainingCourseRepository: TrainingCourseLocalRepository by inject()
+    private val liveTrackRecorderState: LiveTrackRecorderState by inject()
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -96,6 +119,14 @@ class WorkoutTrackingService : Service() {
     private val recentSpeedSamples = ArrayDeque<SpeedSample>()
     private var currentSpeedMps = 0.0
 
+    private var azimuthConfig: AzimuthSessionConfig? = null
+    @Volatile private var azimuthCourse: TrainingCourse? = null
+    @Volatile private var azimuthEngine: LineFollowEngine? = null
+    private var azimuthFinishing = false
+    private val cuePlayerLazy = lazy { AzimuthCuePlayer(this) }
+    private val cuePlayer by cuePlayerLazy
+    private var headsetButton: AzimuthHeadsetButton? = null
+
     private val gps: GpsLocationSource by inject()
     private val notificationManager by lazy { getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
 
@@ -106,16 +137,27 @@ class WorkoutTrackingService : Service() {
             ACTION_PAUSE -> pauseTracking()
             ACTION_RESUME -> resumeTracking()
             ACTION_STOP -> stopTracking(discard = intent.getBooleanExtra(EXTRA_DISCARD, false))
+            ACTION_SKIP_CONTROL -> skipControl()
             else -> {
                 val sport = intent?.getStringExtra(EXTRA_SPORT_TYPE)?.let { runCatching { SportType.valueOf(it) }.getOrNull() }
-                startTracking(sport ?: SportType.RUNNING)
+                startTracking(sport ?: SportType.RUNNING, intent?.azimuthConfig())
             }
         }
         return START_REDELIVER_INTENT
     }
 
-    private fun startTracking(sport: SportType) {
+    private fun startTracking(sport: SportType, azimuth: AzimuthSessionConfig?) {
+        if (azimuth != null && liveTrackRecorderState.snapshot.value.recordingSessionId != null) {
+            // Экран подготовки это уже проверил; здесь — на случай гонки с запуском онлайн-трекинга.
+            startForegroundWithTypes(withSensor = false)
+            finishService()
+            return
+        }
         sportType = sport
+        azimuthConfig = azimuth
+        azimuthCourse = null
+        azimuthEngine = null
+        azimuthFinishing = false
         startedAtMs = System.currentTimeMillis()
         lastResumeMs = startedAtMs
         pausedAccumulatedMs = 0L
@@ -135,15 +177,33 @@ class WorkoutTrackingService : Service() {
         startHeartRateSensor()
 
         serviceScope.launch {
+            val course = azimuth?.let { trainingCourseRepository.getById(it.courseId) }
+            if (azimuth != null && course != null && course.points.size >= 2) {
+                azimuthCourse = course
+                azimuthEngine = LineFollowEngine(course.points, azimuth.corridorHalfWidthMeters, azimuth.mode, startedAtMs)
+                launch(Dispatchers.Main) {
+                    if (azimuth.cueChannel == AzimuthCueChannel.VOICE) cuePlayer.prepareVoice()
+                    headsetButton = AzimuthHeadsetButton(this@WorkoutTrackingService) { skipControl() }.also { it.activate() }
+                }
+            }
             val toSave = WorkoutWithDetails(
-                workout = Workout(sportType = sportType, status = WorkoutStatus.IN_PROGRESS, startedAt = startedAtMs)
+                workout = Workout(
+                    sportType = sportType,
+                    status = WorkoutStatus.IN_PROGRESS,
+                    startedAt = startedAtMs,
+                    trainingKind = if (azimuthEngine != null) TrainingKind.AZIMUTH else TrainingKind.REGULAR,
+                    trainingCourseId = course?.id,
+                    azimuthMode = azimuth?.mode.takeIf { azimuthEngine != null },
+                    corridorHalfWidthMeters = azimuth?.corridorHalfWidthMeters.takeIf { azimuthEngine != null }
+                )
             )
             localRepository.saveWorkout(toSave, markUnsynced = false).onSuccess { saved ->
                 workoutId = saved.workout.id
             }
+            // Подписка на GPS — после создания движка: в азимутном режиме частота другая.
+            launch(Dispatchers.Main) { requestLocationUpdates() }
         }
 
-        requestLocationUpdates()
         pushSnapshot()
         startTicker()
     }
@@ -224,6 +284,12 @@ class WorkoutTrackingService : Service() {
         tickerJob = serviceScope.launch {
             while (isActive) {
                 delay(1000)
+                // Движок и сигналы — на главном потоке, как и фиксы GPS: движок не потокобезопасен.
+                withContext(Dispatchers.Main) {
+                    if (status == WorkoutTrackingStatus.RUNNING) {
+                        azimuthEngine?.let { engine -> handleAzimuthEvents(engine.onTick(System.currentTimeMillis())) }
+                    }
+                }
                 pushSnapshot()
                 updateNotification()
             }
@@ -232,14 +298,24 @@ class WorkoutTrackingService : Service() {
 
     /** Без разрешения или с выключенным GPS подписки нет — время тикает, точки не пишутся. */
     private fun requestLocationUpdates() {
-        gps.start(MIN_TIME_MS, MIN_DISTANCE_M) { location -> handleNewLocation(location) }
+        if (azimuthEngine != null) {
+            gps.start(AzimuthDefaults.GPS_INTERVAL_MS, AzimuthDefaults.GPS_MIN_DISTANCE_M) { location -> handleNewLocation(location) }
+        } else {
+            gps.start(MIN_TIME_MS, MIN_DISTANCE_M) { location -> handleNewLocation(location) }
+        }
     }
 
     private fun handleNewLocation(location: Location) {
         if (status != WorkoutTrackingStatus.RUNNING) return
+        val now = System.currentTimeMillis()
+        // Движок азимута получает и неточные фиксы: по ним он замечает «нет точного GPS».
+        azimuthEngine?.let { engine ->
+            handleAzimuthEvents(
+                engine.onFix(AzimuthFix(location.latitude, location.longitude, now, location.accuracy.toDouble()))
+            )
+        }
         if (location.accuracy > MAX_ACCURACY_M) return
 
-        val now = System.currentTimeMillis()
         lastLocation?.let { previous ->
             val segmentDistanceMeters = previous.distanceTo(location).toDouble()
             distanceMeters += segmentDistanceMeters
@@ -299,8 +375,89 @@ class WorkoutTrackingService : Service() {
                 points = points.toList(),
                 speedMetersPerSecond = currentSpeedMps,
                 heartRateBpm = currentHeartRate(),
-                sensorState = sensorState
+                sensorState = sensorState,
+                azimuth = azimuthSnapshot()
             )
+        )
+    }
+
+    private fun azimuthSnapshot(): AzimuthTrackingSnapshot? {
+        val engine = azimuthEngine ?: return null
+        val course = azimuthCourse ?: return null
+        return AzimuthTrackingSnapshot(
+            courseName = course.name,
+            controlLabels = course.points.map { it.label },
+            corridorHalfWidthMeters = azimuthConfig?.corridorHalfWidthMeters ?: AzimuthDefaults.CORRIDOR_HALF_WIDTH_M,
+            engine = engine.state,
+            workoutId = workoutId
+        )
+    }
+
+    /**
+     * Сигналы по событиям движка (спека, 6.3). «Слепой» — только старт, КП, финиш и пропажа GPS;
+     * «Коридор» и «Тренер» — ещё выход из коридора, повтор и возврат; «Тренер» — предупреждения о направлении.
+     */
+    private fun handleAzimuthEvents(events: List<AzimuthEvent>) {
+        if (events.isEmpty()) return
+        val config = azimuthConfig ?: return
+        val channel = config.cueChannel
+        val hints = config.mode != AzimuthMode.BLIND
+        for (event in events) {
+            when (event) {
+                is AzimuthEvent.ControlReached -> when {
+                    event.isStart -> cuePlayer.play(AzimuthCue.AT_START, channel)
+                    event.isFinish -> cuePlayer.play(AzimuthCue.FINISH, channel)
+                    else -> cuePlayer.play(AzimuthCue.CONTROL_TAKEN, channel, controlLabel = event.label)
+                }
+                is AzimuthEvent.CorridorLeft -> if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)
+                is AzimuthEvent.OutOfCorridorReminder -> if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)
+                is AzimuthEvent.CorridorReturned -> if (hints) cuePlayer.play(AzimuthCue.BACK_IN_CORRIDOR, channel)
+                is AzimuthEvent.DirectionWarning -> if (hints) cuePlayer.playCorrection(event.side, channel, deviationMeters = null)
+                AzimuthEvent.GpsLost -> cuePlayer.play(AzimuthCue.NO_GPS, channel)
+                AzimuthEvent.CourseFinished -> finishAzimuthAutomatically()
+                is AzimuthEvent.LegStarted, is AzimuthEvent.LegFinished, AzimuthEvent.GpsRestored -> Unit
+            }
+        }
+        checkpointAzimuthIfNeeded(events)
+    }
+
+    /** Итоги перегонов сохраняются в Room сразу по закрытию перегона — не ждём 30-секундного чек-пойнта. */
+    private fun checkpointAzimuthIfNeeded(events: List<AzimuthEvent>) {
+        if (events.any { it is AzimuthEvent.LegFinished }) {
+            lastCheckpointAtMs = System.currentTimeMillis()
+            checkpoint()
+        }
+    }
+
+    /** Финиш взят: даём прозвучать сигналу и завершаем запись с сохранением. */
+    private fun finishAzimuthAutomatically() {
+        if (azimuthFinishing) return
+        azimuthFinishing = true
+        serviceScope.launch {
+            delay(AUTO_FINISH_DELAY_MS)
+            launch(Dispatchers.Main) { stopTracking(discard = false) }
+        }
+    }
+
+    private fun skipControl() {
+        val engine = azimuthEngine ?: return
+        if (status != WorkoutTrackingStatus.RUNNING) return
+        handleAzimuthEvents(engine.skipControl(System.currentTimeMillis()))
+        pushSnapshot()
+    }
+
+    /** Итоги движка, снятые на главном потоке, — для записи в Room из фоновой корутины. */
+    private class AzimuthCapture(val legs: List<AzimuthLegResult>, val medianAccuracyMeters: Double?)
+
+    private fun captureAzimuth(): AzimuthCapture? =
+        azimuthEngine?.let { AzimuthCapture(it.results, it.medianAccuracyMeters) }
+
+    /** Поля азимутной тренировки в сохраняемую тренировку. */
+    private fun WorkoutWithDetails.withAzimuth(capture: AzimuthCapture?): WorkoutWithDetails {
+        capture ?: return this
+        return copy(
+            workout = workout.copy(medianGpsAccuracyMeters = capture.medianAccuracyMeters),
+            azimuthLegs = capture.legs
         )
     }
 
@@ -308,6 +465,7 @@ class WorkoutTrackingService : Service() {
     private fun checkpoint() {
         val id = workoutId
         if (id == 0L) return
+        val azimuth = captureAzimuth()
         serviceScope.launch {
             val current = localRepository.getWorkoutById(id).getOrNull() ?: return@launch
             localRepository.updateWorkout(
@@ -318,7 +476,7 @@ class WorkoutTrackingService : Service() {
                         elevationGainMeters = elevationGainMeters.toInt(),
                         durationSeconds = elapsedSeconds()
                     ).withHeartRate()
-                ),
+                ).withAzimuth(azimuth),
                 markUnsynced = false
             )
         }
@@ -349,6 +507,7 @@ class WorkoutTrackingService : Service() {
     private fun resumeTracking() {
         if (status != WorkoutTrackingStatus.PAUSED) return
         lastResumeMs = System.currentTimeMillis()
+        azimuthEngine?.resume(lastResumeMs)
         status = WorkoutTrackingStatus.RUNNING
         requestLocationUpdates()
         pushSnapshot()
@@ -358,6 +517,9 @@ class WorkoutTrackingService : Service() {
     private fun stopTracking(discard: Boolean) {
         gps.stop()
         val id = workoutId
+        val engine = azimuthEngine
+        if (engine != null && !discard) engine.finish(System.currentTimeMillis())
+        val azimuth = captureAzimuth()
 
         if (id == 0L) {
             finishService()
@@ -376,7 +538,8 @@ class WorkoutTrackingService : Service() {
                         elevationGainMeters = elevationGainMeters.toInt(),
                         durationSeconds = elapsedSeconds()
                     ).withHeartRate()
-                    workoutInteractor.updateWorkout(current.copy(workout = completed)).onSuccess {
+                    val toSave = current.copy(workout = completed).withAzimuth(azimuth)
+                    workoutInteractor.updateWorkout(toSave).onSuccess {
                         analytics.trackEvent(
                             AnalyticsEvent.DiaryWorkoutSaved(
                                 sportType = sportType.toAnalytics(),
@@ -385,6 +548,10 @@ class WorkoutTrackingService : Service() {
                                 hasHeartRate = completed.hrEncoded != null
                             )
                         )
+                        if (engine != null) {
+                            trackAzimuthFinished(engine)
+                            trackingRepository.onAzimuthCompleted(id)
+                        }
                     }
                 }
             }
@@ -395,8 +562,24 @@ class WorkoutTrackingService : Service() {
         }
     }
 
+    private fun trackAzimuthFinished(engine: LineFollowEngine) {
+        val config = azimuthConfig ?: return
+        val results = engine.results
+        analytics.trackEvent(
+            AnalyticsEvent.DiaryAzimuthFinished(
+                mode = config.mode.toAnalytics(),
+                legsTotal = (azimuthCourse?.points?.size ?: 1) - 1,
+                legsCompleted = results.count { !it.isSkipped },
+                legsSkipped = results.count { it.isSkipped },
+                hasPoorGps = results.any { it.hasPoorGps }
+            )
+        )
+    }
+
     private fun finishService() {
         tickerJob?.cancel()
+        headsetButton?.release()
+        headsetButton = null
         resetSensor()
         trackingRepository.clear()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -405,13 +588,23 @@ class WorkoutTrackingService : Service() {
 
     private fun buildNotification() = NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_launcher_foreground)
-        .setContentTitle(if (status == WorkoutTrackingStatus.PAUSED) "Тренировка на паузе" else "Тренировка идёт")
+        .setContentTitle(
+            when {
+                status == WorkoutTrackingStatus.PAUSED -> "Тренировка на паузе"
+                azimuthEngine != null -> "Тренировка азимута"
+                else -> "Тренировка идёт"
+            }
+        )
         .setContentText(notificationText())
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .build()
 
     private fun notificationText(): String {
+        azimuthEngine?.state?.let { state ->
+            val legs = "Перегон ${((state.legIndex ?: state.controlIndex) + 1).coerceAtMost(state.legsCount)} из ${state.legsCount}"
+            return "$legs • %d мин".format(elapsedSeconds() / 60)
+        }
         val km = distanceMeters / 1000.0
         val minutes = elapsedSeconds() / 60
         val base = "%.1f км • %d мин".format(km, minutes)
@@ -425,6 +618,9 @@ class WorkoutTrackingService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         gps.stop()
+        if (cuePlayerLazy.isInitialized()) cuePlayer.release()
+        headsetButton?.release()
+        headsetButton = null
         serviceScope.cancel()
     }
 
@@ -441,17 +637,46 @@ class WorkoutTrackingService : Service() {
         private const val MAX_SPEED_SEGMENT_MS = 15_000L
         /** Пульс старше этого на экране и в уведомлении не показывается. */
         private const val HEART_RATE_STALE_MS = 5_000L
+        /** После сигнала «финиш» запись завершается через столько, чтобы сигнал успел прозвучать. */
+        private const val AUTO_FINISH_DELAY_MS = 2_000L
 
         private const val ACTION_PAUSE = "com.competra.app.action.PAUSE_TRACKING"
         private const val ACTION_RESUME = "com.competra.app.action.RESUME_TRACKING"
         private const val ACTION_STOP = "com.competra.app.action.STOP_TRACKING"
+        private const val ACTION_SKIP_CONTROL = "com.competra.app.action.SKIP_CONTROL"
+        private const val EXTRA_AZIMUTH_COURSE_ID = "azimuth_course_id"
+        private const val EXTRA_AZIMUTH_MODE = "azimuth_mode"
+        private const val EXTRA_AZIMUTH_CORRIDOR = "azimuth_corridor"
+        private const val EXTRA_AZIMUTH_CHANNEL = "azimuth_channel"
         private const val EXTRA_SPORT_TYPE = "sport_type"
         private const val EXTRA_DISCARD = "discard"
 
-        fun startIntent(context: Context, sportType: SportType): Intent =
+        fun startIntent(context: Context, sportType: SportType, azimuth: AzimuthSessionConfig? = null): Intent =
             Intent(context, WorkoutTrackingService::class.java).apply {
                 putExtra(EXTRA_SPORT_TYPE, sportType.name)
+                if (azimuth != null) {
+                    putExtra(EXTRA_AZIMUTH_COURSE_ID, azimuth.courseId)
+                    putExtra(EXTRA_AZIMUTH_MODE, azimuth.mode.name)
+                    putExtra(EXTRA_AZIMUTH_CORRIDOR, azimuth.corridorHalfWidthMeters)
+                    putExtra(EXTRA_AZIMUTH_CHANNEL, azimuth.cueChannel.name)
+                }
             }
+
+        fun skipControlIntent(context: Context): Intent =
+            Intent(context, WorkoutTrackingService::class.java).apply { action = ACTION_SKIP_CONTROL }
+
+        /** Настройки азимутной тренировки из интента старта; null — обычная тренировка. */
+        private fun Intent.azimuthConfig(): AzimuthSessionConfig? {
+            val courseId = getLongExtra(EXTRA_AZIMUTH_COURSE_ID, 0L).takeIf { it != 0L } ?: return null
+            return AzimuthSessionConfig(
+                courseId = courseId,
+                mode = getStringExtra(EXTRA_AZIMUTH_MODE)?.let { runCatching { AzimuthMode.valueOf(it) }.getOrNull() }
+                    ?: AzimuthMode.CORRIDOR,
+                corridorHalfWidthMeters = getIntExtra(EXTRA_AZIMUTH_CORRIDOR, AzimuthDefaults.CORRIDOR_HALF_WIDTH_M),
+                cueChannel = getStringExtra(EXTRA_AZIMUTH_CHANNEL)?.let { runCatching { AzimuthCueChannel.valueOf(it) }.getOrNull() }
+                    ?: AzimuthCueChannel.SOUND
+            )
+        }
 
         fun pauseIntent(context: Context): Intent =
             Intent(context, WorkoutTrackingService::class.java).apply { action = ACTION_PAUSE }

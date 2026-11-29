@@ -44,6 +44,9 @@
 | `diary_sensor_removed` | Пульсометр удалён (`sensor_type`) | `SensorsViewModel.kt` |
 | `diary_sensor_disconnected` | Один раз в конце тренировки, если связь с датчиком рвалась (`disconnects_count`) | `WorkoutTrackingService.kt` |
 | `diary_workout_saved` | Сохранена тренировка: редактор и завершение live-трекинга (`sport_type`, `status`, `is_new`, `has_heart_rate`) | `WorkoutEditorViewModel.kt`, `WorkoutTrackingService.kt`, web `WorkoutEditorPage.tsx` |
+| `diary_azimuth_course_created` | Тренировка азимута: сохранена тренировочная дистанция (`source`: competition_distance / manual / web_import / iof_import; `points_count`; `has_map`) | `AzimuthCourseEditorViewModel.kt`, `TrainOnDistanceLauncher.kt` |
+| `diary_azimuth_started` | Тренировка азимута: нажато «Начать» (`mode`: blind / corridor / coach; `corridor_m`; `legs_count`; `cue_channel`: sound / vibration / voice) | `AzimuthSetupViewModel.kt` |
+| `diary_azimuth_finished` | Тренировка азимута сохранена — вручную или после финиша (`mode`, `legs_total`, `legs_completed`, `legs_skipped`, `has_poor_gps`). Координаты, промахи и отклонения не передаются | `WorkoutTrackingService.kt` |
 | `profile_heart_rate_saved` | В профиле сохранены изменённые ЧСС макс / покоя (`has_max_heart_rate`, `has_resting_heart_rate`); значения пульса не передаются | `ProfileEditorViewModel.kt`, web `ProfileEditorPage.tsx` |
 
 ### Анти-паттерны

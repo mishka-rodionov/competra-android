@@ -12,10 +12,13 @@ import com.competra.eventdetails.presentation.race_graph.EventRaceGraphViewModel
 import com.competra.eventdetails.presentation.score_graph.EventScoreGraphViewModel
 import com.competra.eventdetails.presentation.result_links.ResultLinksViewModel
 import com.competra.eventdetails.presentation.results.EventResultsViewModel
+import com.competra.eventdetails.presentation.train.TrainOnDistanceLauncher
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val eventDetailsModule = module {
+    factoryOf(::TrainOnDistanceLauncher)
     viewModelOf(::EventDetailsViewModel)
     viewModelOf(::EventParticipantGroupViewModel)
     viewModelOf(::EventResultsViewModel)

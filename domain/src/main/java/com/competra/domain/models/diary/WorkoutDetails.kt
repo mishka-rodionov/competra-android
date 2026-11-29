@@ -1,5 +1,7 @@
 package com.competra.domain.models.diary
 
+import com.competra.domain.models.diary.azimuth.AzimuthLegResult
+
 /** Специфичные для бега поля тренировки. */
 data class RunDetails(
     val workoutId: Long,
@@ -19,10 +21,18 @@ data class SkiDetails(
     val style: SkiStyle
 )
 
-/** Агрегат тренировки со специфичными для её вида спорта полями. */
+/**
+ * Агрегат тренировки со специфичными для её вида спорта полями.
+ *
+ * @property azimuthLegs Итоги перегонов азимутной тренировки (пусто у обычной).
+ * @property trainingCourseRemoteId Серверный id тренировочной дистанции — заполняет синк: на сервер
+ *   уходит серверный id, в Room хранится локальный ([Workout.trainingCourseId]).
+ */
 data class WorkoutWithDetails(
     val workout: Workout,
     val runDetails: RunDetails? = null,
     val bikeDetails: BikeDetails? = null,
-    val skiDetails: SkiDetails? = null
+    val skiDetails: SkiDetails? = null,
+    val azimuthLegs: List<AzimuthLegResult> = emptyList(),
+    val trainingCourseRemoteId: Long? = null
 )

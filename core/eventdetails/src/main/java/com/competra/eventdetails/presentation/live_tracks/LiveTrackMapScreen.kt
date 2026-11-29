@@ -65,11 +65,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
 import com.competra.domain.models.livetrack.LiveTrackStatus
 import com.competra.domain.models.livetrack.REPLAY_TAIL_MS
 import com.competra.domain.models.livetrack.ReplayRunnerState
@@ -82,6 +77,7 @@ import com.competra.domain.models.livetrack.ViewerTrackPoint
 import com.competra.domain.models.orienteering.ControlPointRole
 import com.competra.domain.models.orienteering.DistanceMap
 import com.competra.resources.R
+import com.competra.ui.map.DistanceMapRaster
 import com.competra.utils.orienteering.toPace
 import kotlinx.coroutines.flow.SharedFlow
 import org.koin.androidx.compose.koinViewModel
@@ -101,9 +97,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
-
-/** Растр карты дистанции ужимается до этого размера по большей стороне — память телефона. */
-private const val MAX_RASTER_PX = 4096
 
 /** Цвета участников: контрастные на топокарте и не похожие на пурпурные КП. */
 private val TRACK_COLORS = intArrayOf(
@@ -555,23 +548,10 @@ private fun LiveTrackOsmMap(state: LiveTrackMapState, focus: SharedFlow<TrackFoc
 /** Перерисовывает наши слои: растр (только если сменился), КП, треки и маркеры. */
 private fun render(mapView: MapView, state: LiveTrackMapState, raster: Bitmap?) {
     val holder = mapView.tag as OverlayHolder
-    val corners = state.map?.corners()
 
     if (raster !== holder.groundBitmap) {
-        holder.ground?.let { mapView.overlays.remove(it) }
-        holder.ground = null
         holder.groundBitmap = raster
-        if (raster != null && corners != null) {
-            holder.ground = GroundOverlay().apply {
-                image = raster
-                setPosition(
-                    GeoPoint(corners.topLeft.latitude, corners.topLeft.longitude),
-                    GeoPoint(corners.topRight.latitude, corners.topRight.longitude),
-                    GeoPoint(corners.bottomRight.latitude, corners.bottomRight.longitude),
-                    GeoPoint(corners.bottomLeft.latitude, corners.bottomLeft.longitude)
-                )
-            }.also { mapView.overlays.add(0, it) }
-        }
+        holder.ground = DistanceMapRaster.replace(mapView, holder.ground, state.map, raster)
     }
 
     mapView.overlays.removeAll(holder.frame)
@@ -750,9 +730,7 @@ private fun markerIcon(context: Context, color: Int, label: String, faded: Boole
 private fun initialBounds(state: LiveTrackMapState): BoundingBox? {
     val map: DistanceMap? = state.map
     val points: List<GeoPoint> = when {
-        map != null -> map.corners().let { c ->
-            listOf(c.topLeft, c.topRight, c.bottomRight, c.bottomLeft).map { GeoPoint(it.latitude, it.longitude) }
-        }
+        map != null -> return DistanceMapRaster.bounds(map)
         state.controlPoints.isNotEmpty() -> state.controlPoints.mapNotNull { cp ->
             cp.latitude?.let { lat -> cp.longitude?.let { lon -> GeoPoint(lat, lon) } }
         }
@@ -761,12 +739,5 @@ private fun initialBounds(state: LiveTrackMapState): BoundingBox? {
     return if (points.size < 2) null else BoundingBox.fromGeoPoints(points)
 }
 
-/** Растр карты дистанции, ужатый до [MAX_RASTER_PX]; `null` — не удалось загрузить. */
-private suspend fun loadRaster(context: Context, url: String): Bitmap? = runCatching {
-    val request = ImageRequest.Builder(context)
-        .data(url)
-        .size(MAX_RASTER_PX)
-        .allowHardware(false)
-        .build()
-    (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
-}.getOrNull()
+/** Растр карты дистанции; `null` — не удалось загрузить. */
+private suspend fun loadRaster(context: Context, url: String): Bitmap? = DistanceMapRaster.load(context, url)

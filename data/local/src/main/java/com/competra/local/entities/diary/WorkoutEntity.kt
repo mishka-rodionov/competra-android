@@ -26,6 +26,12 @@ data class WorkoutEntity(
     val hrEncoded: String? = null,
     val avgHeartRate: Int? = null,
     val maxHeartRate: Int? = null,
+    // Тренировка азимута
+    val trainingKind: String = "REGULAR",
+    val trainingCourseId: Long? = null,
+    val azimuthMode: String? = null,
+    val corridorHalfWidthMeters: Int? = null,
+    val medianGpsAccuracyMeters: Double? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

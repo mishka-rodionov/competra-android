@@ -2,6 +2,7 @@ package com.competra.core.sync
 
 import android.util.Log
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.repository.diary.TrainingCourseLocalRepository
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 import com.competra.domain.repository.diary.WorkoutRemoteRepository
 import java.io.IOException
@@ -13,17 +14,21 @@ import java.io.IOException
  * тренировки всегда однопользовательские, поэтому сервер просто перезаписывает запись
  * (last-write-wins), а не бросает 409.
  *
- * Pipeline: push unsynced → pull remote changes → soft-delete.
+ * Pipeline: тренировочные дистанции ([TrainingCourseSyncOrchestrator]) → push unsynced → pull remote
+ * changes → soft-delete. Тренировка хранит локальный id дистанции, на сервер уходит серверный —
+ * перевод в обе стороны здесь.
  *
  * @throws IOException пробрасывается transient-ошибка для перезапуска Worker'а через backoff.
  */
 class WorkoutSyncOrchestrator(
     private val localRepository: WorkoutLocalRepository,
-    private val remoteRepository: WorkoutRemoteRepository
+    private val remoteRepository: WorkoutRemoteRepository,
+    private val courseSync: TrainingCourseSyncOrchestrator,
+    private val courseLocalRepository: TrainingCourseLocalRepository
 ) {
 
     suspend fun syncAll() {
-        var transientFailure = false
+        var transientFailure = courseSync.sync()
         transientFailure = transientFailure or pushUnsynced()
         transientFailure = transientFailure or pullRemote()
         transientFailure = transientFailure or syncDeletes()
@@ -34,7 +39,10 @@ class WorkoutSyncOrchestrator(
     }
 
     private suspend fun pushUnsynced(): Boolean {
-        val unsynced = localRepository.getUnsyncedWorkouts()
+        // Азимутная тренировка ждёт, пока её дистанция получит серверный id (иначе на сервере
+        // тренировка останется без дистанции и веб не покажет разбор); дистанцию с постоянной
+        // ошибкой синка не ждём.
+        val unsynced = localRepository.getUnsyncedWorkouts().mapNotNull { it.withCourseRemoteIdOrNull() }
         if (unsynced.isEmpty()) return false
 
         val result = remoteRepository.saveWorkouts(unsynced)
@@ -69,7 +77,7 @@ class WorkoutSyncOrchestrator(
                     .filter { it.workout.remoteId != null }
                     .associateBy { it.workout.remoteId }
 
-                remoteWorkouts.forEach { remote ->
+                remoteWorkouts.map { it.withCourseLocalId() }.forEach { remote ->
                     val existingLocal = localByRemoteId[remote.workout.remoteId]
                     if (existingLocal != null) {
                         localRepository.updateWorkout(
@@ -91,6 +99,24 @@ class WorkoutSyncOrchestrator(
                 false
             }
         }
+    }
+
+    /**
+     * Серверный id дистанции азимутной тренировки — для запроса; `null` — дистанция ещё не выгружена,
+     * тренировку отправим следующим синком.
+     */
+    private suspend fun WorkoutWithDetails.withCourseRemoteIdOrNull(): WorkoutWithDetails? {
+        val courseId = workout.trainingCourseId ?: return this
+        val course = courseLocalRepository.getById(courseId) ?: return this
+        if (course.remoteId == null && course.syncError == null && !course.isDeleted) return null
+        return copy(trainingCourseRemoteId = course.remoteId)
+    }
+
+    /** Локальный id дистанции по серверному из ответа. */
+    private suspend fun WorkoutWithDetails.withCourseLocalId(): WorkoutWithDetails {
+        val remoteId = trainingCourseRemoteId ?: return this
+        val localId = courseLocalRepository.getByRemoteId(remoteId)?.id ?: return this
+        return copy(workout = workout.copy(trainingCourseId = localId))
     }
 
     private fun WorkoutWithDetails.withLocalId(localId: Long): WorkoutWithDetails = copy(

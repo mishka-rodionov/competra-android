@@ -9,4 +9,5 @@ object TabRoutes {
     const val PROFILE = "Profile"
     const val CENTER = "CompetitionConstructor"
     const val CLUBS = "Clubs"
+    const val DIARY = "Diary"
 }

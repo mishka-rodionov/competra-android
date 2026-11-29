@@ -37,6 +37,9 @@ import com.competra.eventdetails.data.details.EventDetailsState
 import com.competra.eventdetails.data.details.LiveTrackEntry
 import com.competra.eventdetails.data.registration.RegistrationTeamState
 import com.competra.eventdetails.presentation.registration.RegistrationTeamDelegate
+import com.competra.domain.models.orienteering.Distance
+import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
+import com.competra.eventdetails.presentation.train.TrainOnDistanceLauncher
 import com.competra.ui.BaseAction
 import com.competra.ui.viewmodel.BaseViewModel
 import kotlinx.coroutines.Job
@@ -62,6 +65,8 @@ import java.util.concurrent.TimeUnit
  * @param myStartsRepository Кэш соревнований пользователя — обновляется после регистрации/отмены.
  * @param liveTrackViewerRepository Есть ли у соревнования онлайн-треки (кнопка для зрителя).
  * @param pendingTabNavigationRepository Отложенный переход в карточку клуба во вкладке «Клубы».
+ * @param competitionRepository Дистанции соревнования — для «Тренироваться на этой дистанции».
+ * @param trainOnDistanceLauncher Создание тренировочной дистанции и переход к тренировке азимута.
  */
 class EventDetailsViewModel(
     private val cyclicEventDetailsRepository: CyclicEventDetailsRepository,
@@ -77,6 +82,8 @@ class EventDetailsViewModel(
     private val myStartsRepository: MyStartsRepository,
     private val liveTrackViewerRepository: LiveTrackViewerRepository,
     private val pendingTabNavigationRepository: PendingTabNavigationRepository,
+    private val competitionRepository: OrienteeringCompetitionRemoteRepository,
+    private val trainOnDistanceLauncher: TrainOnDistanceLauncher,
 ) : BaseViewModel<EventDetailsState>(
     EventDetailsState(eventDetails = null)
 ) {
@@ -120,7 +127,30 @@ class EventDetailsViewModel(
             is EventDetailsAction.LiveTrackConsentDismissed -> updateState { copy(isLiveTrackConsentVisible = false) }
             is EventDetailsAction.LiveTrackPermissionsResult -> onLiveTrackPermissionsResult(action.locationGranted)
             is EventDetailsAction.Back -> viewModelScope.launch { navigation.back() }
+            is EventDetailsAction.TrainOnDistanceClick -> onTrainClick()
+            is EventDetailsAction.SelectTrainDistance -> trainOn(action.distance)
+            is EventDetailsAction.HideTrainSheet -> updateState { copy(isTrainSheetVisible = false) }
         }
+    }
+
+    /** Дистанции для тренировки азимута — только вошедшему пользователю и после старта соревнования. */
+    private fun loadTrainableDistances(details: CyclicEventDetails) {
+        if (currentUser == null || !details.hasStarted || details.eventType != EventType.CyclicEvent.Orienteering) return
+        viewModelScope.launch {
+            competitionRepository.getDistancesForCompetition(details.eventId).onSuccess { distances ->
+                updateState { copy(trainableDistances = trainOnDistanceLauncher.trainable(distances)) }
+            }
+        }
+    }
+
+    private fun onTrainClick() {
+        val distances = stateValue.trainableDistances
+        if (distances.size == 1) trainOn(distances.single()) else updateState { copy(isTrainSheetVisible = true) }
+    }
+
+    private fun trainOn(distance: Distance) {
+        updateState { copy(isTrainSheetVisible = false) }
+        viewModelScope.launch { trainOnDistanceLauncher.launch(distance, stateValue.eventDetails?.title) }
     }
 
     /**
@@ -144,6 +174,7 @@ class EventDetailsViewModel(
                     loadOrganizerClubName(details?.organizingClubId)
                     observeLiveTrack(eventId)
                     loadHasLiveTracks(eventId)
+                    details?.let { loadTrainableDistances(it) }
                 }
                 .onFailure {
                     handleFailure(it)
@@ -487,4 +518,13 @@ sealed interface EventDetailsAction : BaseAction {
 
     /** Стрелка «назад» в шапке. */
     data object Back : EventDetailsAction
+
+    /** «Тренироваться на этой дистанции». */
+    data object TrainOnDistanceClick : EventDetailsAction
+
+    /** Выбрана дистанция для тренировки азимута. */
+    data class SelectTrainDistance(val distance: Distance) : EventDetailsAction
+
+    /** Закрыт выбор дистанции для тренировки. */
+    data object HideTrainSheet : EventDetailsAction
 }

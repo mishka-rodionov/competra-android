@@ -64,6 +64,16 @@ enum class AnalyticsScreen(val screenName: String) {
     DiaryWorkoutTrack("diary_workout_track"),
     /** «Мой пульсометр» — поиск и сохранение BLE-пульсометра. */
     DiarySensors("diary_sensors"),
+    /** Тренировка азимута: выбор дистанции. */
+    DiaryAzimuthCourses("diary_azimuth_courses"),
+    /** Тренировка азимута: расстановка точек на карте. */
+    DiaryAzimuthCourseEditor("diary_azimuth_course_editor"),
+    /** Тренировка азимута: подготовка. */
+    DiaryAzimuthSetup("diary_azimuth_setup"),
+    /** Тренировка азимута: экран бега. */
+    DiaryAzimuthSession("diary_azimuth_session"),
+    /** Тренировка азимута: разбор. */
+    DiaryAzimuthAnalysis("diary_azimuth_analysis"),
 
     // Clubs
     ClubsList("clubs_list"),
@@ -140,6 +150,11 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("LiveTrackingRoute") -> DiaryLiveTracking
                 route.contains("WorkoutTrackRoute") -> DiaryWorkoutTrack
                 route.contains("SensorsRoute") -> DiarySensors
+                route.contains("AzimuthCoursesRoute") -> DiaryAzimuthCourses
+                route.contains("AzimuthCourseEditorRoute") -> DiaryAzimuthCourseEditor
+                route.contains("AzimuthSetupRoute") -> DiaryAzimuthSetup
+                route.contains("AzimuthSessionRoute") -> DiaryAzimuthSession
+                route.contains("AzimuthAnalysisRoute") -> DiaryAzimuthAnalysis
                 route.contains("DiaryRoute") -> DiaryList
 
                 route.contains("ClubsListRoute") -> ClubsList

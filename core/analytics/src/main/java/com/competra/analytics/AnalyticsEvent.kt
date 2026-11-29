@@ -502,6 +502,45 @@ sealed class AnalyticsEvent(
     class DiarySensorDisconnected(disconnectsCount: Int) :
         AnalyticsEvent("diary_sensor_disconnected", mapOf("disconnects_count" to disconnectsCount))
 
+    // Тренировка азимута. Координаты, промахи и отклонения в параметры не передаются
+    // (точные координаты — PII, см. docs/skills/analytics-events.md).
+
+    enum class DiaryAzimuthCourseSource { COMPETITION_DISTANCE, MANUAL, WEB_IMPORT, IOF_IMPORT }
+    enum class DiaryAzimuthMode { BLIND, CORRIDOR, COACH }
+    enum class DiaryAzimuthCueChannel { SOUND, VIBRATION, VOICE }
+
+    /** Сохранена тренировочная дистанция. */
+    class DiaryAzimuthCourseCreated(source: DiaryAzimuthCourseSource, pointsCount: Int, hasMap: Boolean) :
+        AnalyticsEvent(
+            "diary_azimuth_course_created",
+            mapOf("source" to source.name.lowercase(), "points_count" to pointsCount, "has_map" to hasMap),
+        )
+
+    /** Нажато «Начать» на подготовке азимутной тренировки. */
+    class DiaryAzimuthStarted(mode: DiaryAzimuthMode, corridorMeters: Int, legsCount: Int, cueChannel: DiaryAzimuthCueChannel) :
+        AnalyticsEvent(
+            "diary_azimuth_started",
+            mapOf(
+                "mode" to mode.name.lowercase(),
+                "corridor_m" to corridorMeters,
+                "legs_count" to legsCount,
+                "cue_channel" to cueChannel.name.lowercase(),
+            ),
+        )
+
+    /** Азимутная тренировка завершена и сохранена (вручную или после финиша). */
+    class DiaryAzimuthFinished(mode: DiaryAzimuthMode, legsTotal: Int, legsCompleted: Int, legsSkipped: Int, hasPoorGps: Boolean) :
+        AnalyticsEvent(
+            "diary_azimuth_finished",
+            mapOf(
+                "mode" to mode.name.lowercase(),
+                "legs_total" to legsTotal,
+                "legs_completed" to legsCompleted,
+                "legs_skipped" to legsSkipped,
+                "has_poor_gps" to hasPoorGps,
+            ),
+        )
+
     // endregion
 
     // region Clubs

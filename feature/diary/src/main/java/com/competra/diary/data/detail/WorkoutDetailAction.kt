@@ -12,6 +12,9 @@ sealed class WorkoutDetailAction : BaseAction {
     /** Открыть полноэкранный просмотр записанного трека. */
     data object ViewTrackClick : WorkoutDetailAction()
 
+    /** Разбор азимутной тренировки. */
+    data object AzimuthAnalysisClick : WorkoutDetailAction()
+
     /** «Настроить зоны» — редактор профиля с ЧСС макс / покоя. */
     data object ConfigureZonesClick : WorkoutDetailAction()
 }

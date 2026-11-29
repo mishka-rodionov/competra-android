@@ -63,4 +63,9 @@ dependencies {
 
     //Vico charts
     implementation(libs.vico.compose)
+
+    // Растр карты дистанции на osmdroid (DistanceMapRaster): онлайн-треки и тренировка азимута.
+    api(libs.osmdroid)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }

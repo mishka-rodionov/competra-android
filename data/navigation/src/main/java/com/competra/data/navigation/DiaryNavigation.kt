@@ -35,4 +35,24 @@ sealed class DiaryNavigation : BaseNavigation {
     /** «Мой пульсометр»: поиск, тестовое подключение и сохранение BLE-пульсометра. */
     @Serializable
     data object SensorsRoute : DiaryNavigation()
+
+    /** Тренировка азимута: выбор тренировочной дистанции. */
+    @Serializable
+    data object AzimuthCoursesRoute : DiaryNavigation()
+
+    /** Тренировка азимута: расстановка точек касанием на карте; null — новая дистанция. */
+    @Serializable
+    data class AzimuthCourseEditorRoute(val courseId: Long? = null) : DiaryNavigation()
+
+    /** Тренировка азимута: подготовка к тренировке по дистанции [courseId] (локальный id). */
+    @Serializable
+    data class AzimuthSetupRoute(val courseId: Long) : DiaryNavigation()
+
+    /** Тренировка азимута: экран бега (подключается к идущей записи). */
+    @Serializable
+    data object AzimuthSessionRoute : DiaryNavigation()
+
+    /** Тренировка азимута: разбор тренировки [workoutId] (локальный id). */
+    @Serializable
+    data class AzimuthAnalysisRoute(val workoutId: Long) : DiaryNavigation()
 }

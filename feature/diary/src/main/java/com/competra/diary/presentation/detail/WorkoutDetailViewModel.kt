@@ -65,6 +65,10 @@ class WorkoutDetailViewModel(
             WorkoutDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             WorkoutDetailAction.ConfigureZonesClick ->
                 viewModelScope.launch { navigation.navigate(ProfileNavigation.ProfileEditorRoute) }
+            WorkoutDetailAction.AzimuthAnalysisClick -> {
+                val workoutId = stateValue.workout?.workout?.id ?: return
+                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthAnalysisRoute(workoutId)) }
+            }
             WorkoutDetailAction.ViewTrackClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.WorkoutTrackRoute(workoutId)) }

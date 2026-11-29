@@ -90,7 +90,8 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
     if (state.isSportPickerVisible) {
         SportPickerDialog(
             onDismiss = { viewModel.onAction(DiaryListAction.HideSportPicker) },
-            onSelected = { viewModel.onAction(DiaryListAction.StartTracking(it)) }
+            onSelected = { viewModel.onAction(DiaryListAction.StartTracking(it)) },
+            onAzimuth = { viewModel.onAction(DiaryListAction.OpenAzimuth) }
         )
     }
 }
@@ -344,7 +345,7 @@ private fun InProgressBanner(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SportPickerDialog(onDismiss: () -> Unit, onSelected: (SportType) -> Unit) {
+private fun SportPickerDialog(onDismiss: () -> Unit, onSelected: (SportType) -> Unit, onAzimuth: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -369,6 +370,16 @@ private fun SportPickerDialog(onDismiss: () -> Unit, onSelected: (SportType) -> 
                 ) {
                     Text(sportTypeLabel(sport))
                 }
+            }
+            OutlinedButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = Dimens.SIZE_HALF.dp)
+                    .height(56.dp),
+                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                onClick = onAzimuth
+            ) {
+                Text("Азимут — с картой и компасом")
             }
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
         }

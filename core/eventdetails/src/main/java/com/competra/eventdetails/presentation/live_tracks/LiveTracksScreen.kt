@@ -18,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -76,7 +77,10 @@ private fun LiveTracksContent(state: LiveTracksState, onAction: (LiveTracksActio
                 )
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(state.distances, key = { it.distanceId }) { item ->
-                        DistanceCard(item) { onAction(LiveTracksAction.OpenDistance(item.distanceId)) }
+                        DistanceCard(
+                            item = item,
+                            onTrain = { onAction(LiveTracksAction.TrainOnDistance(item.distanceId)) }
+                        ) { onAction(LiveTracksAction.OpenDistance(item.distanceId)) }
                     }
                 }
             }
@@ -85,7 +89,7 @@ private fun LiveTracksContent(state: LiveTracksState, onAction: (LiveTracksActio
 }
 
 @Composable
-private fun DistanceCard(item: LiveTrackDistanceItem, onClick: () -> Unit) {
+private fun DistanceCard(item: LiveTrackDistanceItem, onTrain: () -> Unit = {}, onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(item.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -97,6 +101,11 @@ private fun DistanceCard(item: LiveTrackDistanceItem, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (item.canTrain) {
+                TextButton(onClick = onTrain, modifier = Modifier.offset(x = (-12).dp)) {
+                    Text("Тренироваться на этой дистанции")
+                }
             }
         }
     }

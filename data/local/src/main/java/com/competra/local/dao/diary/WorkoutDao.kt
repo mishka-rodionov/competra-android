@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.competra.local.entities.diary.AzimuthLegResultEntity
 import com.competra.local.entities.diary.BikeDetailsEntity
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
@@ -41,6 +42,12 @@ interface WorkoutDao {
 
     @Query("DELETE FROM ski_details WHERE workoutId = :workoutId")
     suspend fun deleteSkiDetails(workoutId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAzimuthLegs(legs: List<AzimuthLegResultEntity>)
+
+    @Query("DELETE FROM azimuth_leg_results WHERE workoutId = :workoutId")
+    suspend fun deleteAzimuthLegs(workoutId: Long)
 
     @Transaction
     @Query("SELECT * FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC")

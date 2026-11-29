@@ -18,7 +18,7 @@ class WorkoutRemoteRepositoryImpl(
             workouts.zip(response.result!!) { local, server ->
                 val serverDomain = server.toDomain()
                 serverDomain.copy(
-                    workout = serverDomain.workout.copy(id = local.workout.id),
+                    workout = serverDomain.workout.copy(id = local.workout.id, trainingCourseId = local.workout.trainingCourseId),
                     runDetails = serverDomain.runDetails?.copy(workoutId = local.workout.id),
                     bikeDetails = serverDomain.bikeDetails?.copy(workoutId = local.workout.id),
                     skiDetails = serverDomain.skiDetails?.copy(workoutId = local.workout.id)

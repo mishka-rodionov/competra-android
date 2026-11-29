@@ -29,6 +29,8 @@
 
     <!-- Разрешения для определения местоположения -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Сигналы азимутной тренировки вибрацией. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <uses-feature
@@ -38,6 +40,13 @@
     <uses-feature
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
+
+    <!-- Голосовые подсказки азимутной тренировки: движок TTS виден приложению с Android 11. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:name=".CompetraApp"

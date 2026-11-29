@@ -8,7 +8,10 @@ import com.competra.domain.repository.ResultConflictRepository
 import com.competra.app.presentation.main.MainViewModel
 import com.competra.app.service.CompetitionStartAlertRepository
 import com.competra.app.service.CompetitionServiceControllerImpl
+import com.competra.app.service.AzimuthCuePlayer
 import com.competra.app.service.WorkoutTrackingControllerImpl
+import com.competra.ui.AzimuthCuePreview
+import org.koin.android.ext.koin.androidContext
 import com.competra.ui.CompetitionServiceController
 import com.competra.ui.CompetitionStartTimeRepository
 import com.competra.ui.WorkoutTrackingController
@@ -23,6 +26,8 @@ val mainModule = module {
     single { CompetitionStartTimeRepository() }
     single<WorkoutTrackingController> { WorkoutTrackingControllerImpl() }
     single { WorkoutTrackingRepository() }
+    // «Проверить звук» на подготовке азимутной тренировки: свой экземпляр на экран, освобождается во ViewModel.
+    factory<AzimuthCuePreview> { AzimuthCuePlayer(androidContext()) }
     single { ResultConflictRepository() }
     single { NetworkErrorRepository() }
     single { LoadingRepository() }

@@ -9,6 +9,7 @@ import com.competra.diary.data.interactors.WorkoutInteractor
 import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
 import com.competra.diary.presentation.editor.toAnalytics
+import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.ui.BaseAction
 import com.competra.ui.WorkoutTrackingRepository
@@ -58,10 +59,18 @@ class DiaryListViewModel(
                     navigation.navigate(DiaryNavigation.LiveTrackingRoute(action.sportType.name))
                 }
             }
+            DiaryListAction.OpenAzimuth -> {
+                updateState { copy(isSportPickerVisible = false) }
+                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthCoursesRoute) }
+            }
             DiaryListAction.OpenInProgressWorkout -> {
-                val sportType = stateValue.inProgressWorkout?.workout?.sportType ?: return
+                val workout = stateValue.inProgressWorkout?.workout ?: return
                 viewModelScope.launch {
-                    navigation.navigate(DiaryNavigation.LiveTrackingRoute(sportType.name))
+                    if (workout.trainingKind == TrainingKind.AZIMUTH) {
+                        navigation.navigate(DiaryNavigation.AzimuthSessionRoute)
+                    } else {
+                        navigation.navigate(DiaryNavigation.LiveTrackingRoute(workout.sportType.name))
+                    }
                 }
             }
             DiaryListAction.FinalizeInProgressWorkout -> {

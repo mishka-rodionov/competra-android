@@ -7,6 +7,7 @@ import com.competra.local.dao.orienteering.DistanceDao
 import com.competra.local.dao.orienteering.OrienteeringParticipantDao
 import com.competra.local.dao.orienteering.OrienteeringResultDao
 import com.competra.local.dao.orienteering.UnassignedChipReadDao
+import com.competra.local.dao.diary.TrainingCourseDao
 import com.competra.local.dao.diary.WorkoutDao
 import com.competra.local.dao.livetrack.LiveTrackDao
 import com.competra.local.dao.livetrack.MyStartDao
@@ -28,4 +29,5 @@ val databaseModule = module {
     single<MyStartDao> { get<DatabaseHelper>().db.myStartDao() }
     single<UnassignedChipReadDao> { get<DatabaseHelper>().db.unassignedChipReadDao() }
     single<PairedSensorDao> { get<DatabaseHelper>().db.pairedSensorDao() }
+    single<TrainingCourseDao> { get<DatabaseHelper>().db.trainingCourseDao() }
 }

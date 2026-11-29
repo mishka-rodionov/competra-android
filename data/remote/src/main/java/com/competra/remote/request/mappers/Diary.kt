@@ -1,6 +1,12 @@
 package com.competra.remote.request.mappers
 
+import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.models.diary.azimuth.AzimuthLegResult
+import com.competra.domain.models.diary.azimuth.TrainingCourse
+import com.competra.remote.request.diary.AzimuthLegResultDto
+import com.competra.remote.request.diary.CoursePointDto
+import com.competra.remote.request.diary.TrainingCourseRequest
 import com.competra.remote.request.diary.BikeDetailsRequest
 import com.competra.remote.request.diary.RunDetailsRequest
 import com.competra.remote.request.diary.SkiDetailsRequest
@@ -20,7 +26,47 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     heartRateEncoded = workout.hrEncoded,
     avgHeartRate = workout.avgHeartRate,
     maxHeartRate = workout.maxHeartRate,
+    trainingKind = workout.trainingKind.name,
+    trainingCourseId = trainingCourseRemoteId.takeIf { workout.trainingKind == TrainingKind.AZIMUTH },
+    azimuthMode = workout.azimuthMode?.name,
+    corridorHalfWidthMeters = workout.corridorHalfWidthMeters,
+    medianGpsAccuracyMeters = workout.medianGpsAccuracyMeters,
+    azimuthLegs = azimuthLegs.map { it.toDto() },
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
     skiDetails = skiDetails?.let { SkiDetailsRequest(style = it.style.name) }
+)
+
+fun AzimuthLegResult.toDto(): AzimuthLegResultDto = AzimuthLegResultDto(
+    legIndex = legIndex,
+    fromLabel = fromLabel,
+    toLabel = toLabel,
+    lengthMeters = lengthMeters,
+    durationSeconds = durationSeconds,
+    maxDeviationMeters = maxDeviationMeters,
+    meanDeviationMeters = meanDeviationMeters,
+    rmsDeviationMeters = rmsDeviationMeters,
+    finishMissMeters = finishMissMeters,
+    angularErrorDeg = angularErrorDeg,
+    outOfCorridorSeconds = outOfCorridorSeconds,
+    searchSeconds = searchSeconds,
+    isSkipped = isSkipped,
+    hasPoorGps = hasPoorGps,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds
+)
+
+fun TrainingCourse.toRequest(): TrainingCourseRequest = TrainingCourseRequest(
+    trainingCourseId = remoteId,
+    name = name,
+    points = points.map { CoursePointDto(it.label, it.latitude, it.longitude) },
+    mapUrl = map?.url,
+    mapTopLeftLat = map?.topLeft?.latitude,
+    mapTopLeftLng = map?.topLeft?.longitude,
+    mapTopRightLat = map?.topRight?.latitude,
+    mapTopRightLng = map?.topRight?.longitude,
+    mapBottomRightLat = map?.bottomRight?.latitude,
+    mapBottomRightLng = map?.bottomRight?.longitude,
+    source = source.name,
+    sourceDistanceId = sourceDistanceRemoteId
 )

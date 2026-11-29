@@ -4,6 +4,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.competra.data.navigation.DiaryNavigation
+import com.competra.diary.presentation.azimuth.AzimuthAnalysisScreen
+import com.competra.diary.presentation.azimuth.AzimuthCourseEditorScreen
+import com.competra.diary.presentation.azimuth.AzimuthCoursesScreen
+import com.competra.diary.presentation.azimuth.AzimuthSessionScreen
+import com.competra.diary.presentation.azimuth.AzimuthSetupScreen
 import com.competra.diary.presentation.detail.WorkoutDetailScreen
 import com.competra.diary.presentation.editor.WorkoutEditorScreen
 import com.competra.diary.presentation.list.DiaryListScreen
@@ -39,4 +44,20 @@ fun NavGraphBuilder.diaryGraph() {
     }
 
     composable<DiaryNavigation.SensorsRoute> { SensorsScreen() }
+
+    // Тренировка азимута.
+    composable<DiaryNavigation.AzimuthCoursesRoute> { AzimuthCoursesScreen() }
+    composable<DiaryNavigation.AzimuthCourseEditorRoute> { backStackEntry ->
+        val route: DiaryNavigation.AzimuthCourseEditorRoute = backStackEntry.toRoute()
+        AzimuthCourseEditorScreen(courseId = route.courseId)
+    }
+    composable<DiaryNavigation.AzimuthSetupRoute> { backStackEntry ->
+        val route: DiaryNavigation.AzimuthSetupRoute = backStackEntry.toRoute()
+        AzimuthSetupScreen(courseId = route.courseId)
+    }
+    composable<DiaryNavigation.AzimuthSessionRoute> { AzimuthSessionScreen() }
+    composable<DiaryNavigation.AzimuthAnalysisRoute> { backStackEntry ->
+        val route: DiaryNavigation.AzimuthAnalysisRoute = backStackEntry.toRoute()
+        AzimuthAnalysisScreen(workoutId = route.workoutId)
+    }
 }

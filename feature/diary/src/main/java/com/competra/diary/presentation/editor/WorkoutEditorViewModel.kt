@@ -13,6 +13,7 @@ import com.competra.domain.models.diary.RunDetails
 import com.competra.domain.models.diary.SkiDetails
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
+import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
@@ -87,7 +88,8 @@ class WorkoutEditorViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             // Редактор правит только поля формы: серверный id, трек и пульс берутся из сохранённой
             // записи — иначе правка теряла бы их, а синк создавал бы на сервере дубль.
-            val existing = s.workoutId?.let { interactor.getWorkoutById(it).getOrNull()?.workout }
+            val existingWithDetails = s.workoutId?.let { interactor.getWorkoutById(it).getOrNull() }
+            val existing = existingWithDetails?.workout
             val workout = Workout(
                 id = s.workoutId ?: 0,
                 remoteId = existing?.remoteId,
@@ -95,6 +97,12 @@ class WorkoutEditorViewModel(
                 hrEncoded = existing?.hrEncoded,
                 avgHeartRate = existing?.avgHeartRate,
                 maxHeartRate = existing?.maxHeartRate,
+                // Азимутная тренировка остаётся азимутной: дистанция, режим и итоги перегонов не в форме.
+                trainingKind = existing?.trainingKind ?: TrainingKind.REGULAR,
+                trainingCourseId = existing?.trainingCourseId,
+                azimuthMode = existing?.azimuthMode,
+                corridorHalfWidthMeters = existing?.corridorHalfWidthMeters,
+                medianGpsAccuracyMeters = existing?.medianGpsAccuracyMeters,
                 serverUpdatedAt = existing?.serverUpdatedAt,
                 sportType = s.sportType,
                 status = s.status,
@@ -119,7 +127,8 @@ class WorkoutEditorViewModel(
                 } else null,
                 skiDetails = if (s.sportType == SportType.SKIING) {
                     SkiDetails(workoutId = workout.id, style = s.skiStyle)
-                } else null
+                } else null,
+                azimuthLegs = existingWithDetails?.azimuthLegs.orEmpty()
             )
 
             val result = if (s.workoutId == null) {

@@ -1,6 +1,7 @@
 package com.competra.app.service
 
 import com.competra.domain.models.diary.SportType
+import com.competra.domain.models.diary.azimuth.AzimuthSessionConfig
 import com.competra.ui.WorkoutTrackingCommand
 import com.competra.ui.WorkoutTrackingController
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,6 +19,14 @@ class WorkoutTrackingControllerImpl : WorkoutTrackingController {
 
     override suspend fun start(sportType: SportType) {
         _commands.emit(WorkoutTrackingCommand.Start(sportType))
+    }
+
+    override suspend fun startAzimuth(sportType: SportType, config: AzimuthSessionConfig) {
+        _commands.emit(WorkoutTrackingCommand.Start(sportType, config))
+    }
+
+    override suspend fun skipControl() {
+        _commands.emit(WorkoutTrackingCommand.SkipControl)
     }
 
     override suspend fun pause() {
