@@ -1,5 +1,11 @@
 package com.competra.diary.presentation.list
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,10 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +32,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -45,11 +55,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
+import com.competra.diary.data.list.DiaryViewMode
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
+import com.competra.diary.presentation.common.color
 import com.competra.diary.presentation.common.formatWorkoutDuration
 import com.competra.diary.presentation.common.label
+import com.competra.diary.presentation.common.shortTitle
+import com.competra.diary.presentation.common.summaryText
+import com.competra.domain.diary.stats.DiaryWeekGroup
+import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
-import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
 import org.koin.androidx.compose.koinViewModel
@@ -104,6 +119,13 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
+            IconButton(onClick = { onAction(DiaryListAction.OpenStats) }) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_bar_chart_24px),
+                    contentDescription = "Статистика",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             IconButton(onClick = { onAction(DiaryListAction.OpenSensors) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
@@ -152,6 +174,14 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
             }
         }
 
+        ViewModeSwitch(
+            mode = state.viewMode,
+            onSelect = { onAction(DiaryListAction.SetViewMode(it)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Dimens.SIZE_BASE.dp)
+        )
+
         state.inProgressWorkout?.let { inProgress ->
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
             InProgressBanner(
@@ -161,10 +191,11 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
             )
         }
 
-        Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
+        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
         val contentMode = when {
             state.isLoading -> DiaryContentMode.LOADING
+            state.viewMode == DiaryViewMode.CALENDAR -> DiaryContentMode.CALENDAR
             state.workouts.isEmpty() -> DiaryContentMode.EMPTY
             else -> DiaryContentMode.LIST
         }
@@ -175,40 +206,99 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                     CircularProgressIndicator()
                 }
                 DiaryContentMode.EMPTY -> EmptyDiaryView()
-                DiaryContentMode.LIST -> WorkoutList(state.workouts, onAction)
+                DiaryContentMode.LIST -> WorkoutWeeksList(state, onAction)
+                DiaryContentMode.CALENDAR -> DiaryCalendar(state, onAction)
             }
         }
     }
 }
 
-private enum class DiaryContentMode { LOADING, EMPTY, LIST }
+private enum class DiaryContentMode { LOADING, EMPTY, LIST, CALENDAR }
 
+/** Переключатель «Список | Календарь». */
 @Composable
-private fun WorkoutList(workouts: List<WorkoutWithDetails>, onAction: (DiaryListAction) -> Unit) {
+private fun ViewModeSwitch(mode: DiaryViewMode, onSelect: (DiaryViewMode) -> Unit, modifier: Modifier = Modifier) {
+    val options = listOf(DiaryViewMode.LIST to "Список", DiaryViewMode.CALENDAR to "Календарь")
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        options.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = mode == value,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size)
+            ) {
+                Text(label)
+            }
+        }
+    }
+}
+
+/** Список по неделям: «Запланировано» сверху, дальше недели с закреплённым заголовком и итогом. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WorkoutWeeksList(state: DiaryListState, onAction: (DiaryListAction) -> Unit) {
+    val groups = state.groups
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp),
         contentPadding = PaddingValues(bottom = Dimens.SIZE_BASE.dp)
     ) {
-        items(workouts, key = { it.workout.id }) { workout ->
-            WorkoutCard(
-                workout = workout,
-                onAction = onAction,
-                modifier = Modifier.animateItem(placementSpec = tween(durationMillis = 300))
-            )
+        if (groups.upcoming.isNotEmpty()) {
+            stickyHeader(key = "upcoming") { GroupHeader(title = "Запланировано", subtitle = null) }
+            workoutItems(groups.upcoming, onAction)
+        }
+        groups.weeks.forEach { week ->
+            stickyHeader(key = "week_${week.range.start}") { WeekHeader(week, state.today.year) }
+            workoutItems(week.workouts, onAction)
+        }
+        if (groups.undated.isNotEmpty()) {
+            stickyHeader(key = "undated") { GroupHeader(title = "Без даты", subtitle = null) }
+            workoutItems(groups.undated, onAction)
         }
     }
 }
 
+private fun LazyListScope.workoutItems(workouts: List<Workout>, onAction: (DiaryListAction) -> Unit) {
+    items(workouts, key = { it.id }) { workout ->
+        WorkoutCard(
+            workout = workout,
+            onClick = { onAction(DiaryListAction.OpenWorkoutDetails(workout.id)) },
+            modifier = Modifier.animateItem(placementSpec = tween(durationMillis = 300))
+        )
+    }
+}
+
 @Composable
-private fun WorkoutCard(
-    workout: WorkoutWithDetails,
-    onAction: (DiaryListAction) -> Unit,
+private fun WeekHeader(week: DiaryWeekGroup, currentYear: Int) {
+    GroupHeader(title = week.range.shortTitle(currentYear), subtitle = week.totals.summaryText())
+}
+
+/** Закреплённый заголовок группы списка: фон экрана, чтобы карточки под ним не просвечивали. */
+@Composable
+private fun GroupHeader(title: String, subtitle: String?) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(vertical = Dimens.SIZE_HALF.dp)
+    ) {
+        Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        subtitle?.let {
+            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Карточка тренировки — в списке и под календарём. */
+@Composable
+internal fun WorkoutCard(
+    workout: Workout,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val w = workout.workout
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -219,14 +309,15 @@ private fun WorkoutCard(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            SportMark(workout, modifier = Modifier.padding(end = Dimens.SIZE_BASE.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = w.sportType.label(),
+                        text = workout.sportType.label(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    if (w.status == WorkoutStatus.PLANNED) {
+                    if (workout.status == WorkoutStatus.PLANNED) {
                         Text(
                             text = "  •  запланировано",
                             style = MaterialTheme.typography.bodySmall,
@@ -238,34 +329,44 @@ private fun WorkoutCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = DateTimeFormat.transformLongToDisplayDate(w.startedAt ?: w.scheduledDate),
+                    text = DateTimeFormat.transformLongToDisplayDate(workout.startedAt ?: workout.scheduledDate),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (w.status == WorkoutStatus.COMPLETED) {
+                val summary = workoutSummary(workout)
+                if (summary.isNotEmpty()) {
                     Text(
-                        text = workoutSummary(workout),
+                        text = summary,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            IconButton(onClick = { onAction(DiaryListAction.OpenWorkoutDetails(workout)) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                    contentDescription = null
-                )
-            }
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
+                contentDescription = null
+            )
         }
     }
 }
 
+/** Метка вида спорта: выполненная — закрашенный кружок, запланированная — контур того же цвета. */
+@Composable
+internal fun SportMark(workout: Workout, modifier: Modifier = Modifier, size: Dp = 12.dp) {
+    val color = workout.sportType.color()
+    val base = modifier.size(size)
+    if (workout.status == WorkoutStatus.PLANNED) {
+        Box(modifier = base.border(width = 2.dp, color = color, shape = CircleShape))
+    } else {
+        Box(modifier = base.background(color, CircleShape))
+    }
+}
 
-private fun workoutSummary(workout: WorkoutWithDetails): String {
-    val distanceKm = workout.workout.distanceMeters?.let { it / 1000.0 }
-    val durationSeconds = workout.workout.durationSeconds
+private fun workoutSummary(workout: Workout): String {
+    val distanceKm = workout.distanceMeters?.let { it / 1000.0 }
+    val durationSeconds = workout.durationSeconds
     return buildString {
         if (distanceKm != null) append("%.1f км".format(distanceKm))
         if (durationSeconds != null) {
@@ -288,7 +389,7 @@ private fun EmptyDiaryView() {
 
 @Composable
 private fun InProgressBanner(
-    workout: WorkoutWithDetails,
+    workout: Workout,
     isAlive: Boolean,
     onAction: (DiaryListAction) -> Unit
 ) {
@@ -310,7 +411,7 @@ private fun InProgressBanner(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = workout.workout.sportType.label(),
+                    text = workout.sportType.label(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

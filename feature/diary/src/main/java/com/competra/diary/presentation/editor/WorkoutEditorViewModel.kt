@@ -22,6 +22,9 @@ import com.competra.ui.BaseAction
 import com.competra.ui.viewmodel.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 
 /** ViewModel формы создания/редактирования тренировки (ручной ввод и планирование). */
 class WorkoutEditorViewModel(
@@ -30,10 +33,21 @@ class WorkoutEditorViewModel(
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<WorkoutEditorState>(WorkoutEditorState()) {
 
-    /** Загружает существующую тренировку для редактирования. При null — форма создания. */
-    fun load(workoutId: Long?) {
+    /**
+     * Загружает существующую тренировку для редактирования. При null — форма создания: [date]
+     * (`YYYY-MM-DD`) и [status] (имя [WorkoutStatus]) приходят из «Запланировать на этот день» в календаре.
+     */
+    fun load(workoutId: Long?, date: String? = null, status: String? = null) {
         if (workoutId == null) {
-            updateState { WorkoutEditorState() }
+            val initialStatus = status?.let { runCatching { WorkoutStatus.valueOf(it) }.getOrNull() }
+                ?.takeIf { it != WorkoutStatus.IN_PROGRESS }
+                ?: WorkoutStatus.COMPLETED
+            // День из календаря — полдень этого дня: так дата не «уплывает» на соседние сутки при показе в
+            // другом часовом поясе (веб показывает scheduledDate как момент).
+            val initialDate = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?.atTime(LocalTime.NOON)?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+                ?: System.currentTimeMillis()
+            updateState { WorkoutEditorState(status = initialStatus, dateMillis = initialDate) }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {

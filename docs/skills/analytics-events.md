@@ -45,6 +45,8 @@
 | `diary_sensor_disconnected` | Один раз в конце тренировки, если связь с датчиком рвалась (`disconnects_count`) | `WorkoutTrackingService.kt` |
 | `diary_workout_type_selected` | «Какая тренировка?»: выбрана плитка, для ориентирования — вариант в шторке (`sport_type`: running / cycling / skiing / orienteering; `training_kind`: regular / azimuth) | `WorkoutTypePickerViewModel.kt` |
 | `diary_workout_saved` | Сохранена тренировка: редактор и завершение live-трекинга (`sport_type`: running / cycling / skiing / orienteering, `status`, `is_new`, `has_heart_rate`) | `WorkoutEditorViewModel.kt`, `WorkoutTrackingService.kt`, web `WorkoutEditorPage.tsx` |
+| `diary_view_mode_changed` | В «Дневнике» переключено «Список \| Календарь» (`mode`: list / calendar); экран `diary_calendar` шлётся тут же при переходе в календарь | `DiaryListViewModel.kt`, web `DiaryPage.tsx` |
+| `diary_stats_period_changed` | В «Статистике» выбран период (`period`: week / month / year); листание стрелками события не шлёт | `StatsViewModel.kt`, web `DiaryStatsPage.tsx` |
 | `diary_azimuth_course_created` | Тренировка азимута: сохранена тренировочная дистанция (`source`: competition_distance / manual / web_import / iof_import; `points_count`; `has_map`) | `AzimuthCourseEditorViewModel.kt`, `TrainOnDistanceLauncher.kt` |
 | `diary_azimuth_started` | Тренировка азимута: нажато «Начать» (`mode`: blind / corridor / coach; `corridor_m`; `legs_count`; `cue_channel`: sound / vibration / voice) | `AzimuthSetupViewModel.kt` |
 | `diary_azimuth_finished` | Тренировка азимута сохранена — вручную или после финиша (`mode`, `legs_total`, `legs_completed`, `legs_skipped`, `has_poor_gps`). Координаты, промахи и отклонения не передаются | `WorkoutTrackingService.kt` |

@@ -2,6 +2,7 @@ package com.competra.diary.data.interactors
 
 import android.content.Context
 import com.competra.core.sync.WorkoutSyncBootstrap
+import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 
@@ -23,6 +24,12 @@ class WorkoutInteractor(
         localRepository.updateWorkout(workout).onSuccess { enqueueSync() }
 
     suspend fun getWorkouts(): Result<List<WorkoutWithDetails>> = localRepository.getWorkouts()
+
+    /** Тренировки без трека и пульса — для календаря, списка и статистики. */
+    suspend fun getWorkoutsLight(): Result<List<Workout>> = localRepository.getWorkoutsLight()
+
+    /** Пульс выполненных тренировок периода `[fromMs, toMs)`: id → `hrEncoded`. */
+    suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>> = localRepository.getHeartRates(fromMs, toMs)
 
     suspend fun getWorkoutById(id: Long): Result<WorkoutWithDetails?> = localRepository.getWorkoutById(id)
 

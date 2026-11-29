@@ -1,0 +1,191 @@
+{
+  "about": "Общие тестовые примеры календаря и статистики дневника: Android (DiaryStatsFixturesTest) и web (competra-web-ts/scripts/diary-stats-fixtures.json, pnpm check:diary-stats). Ожидаемые значения посчитаны вручную; меняешь правила расчёта — правь файл в обоих репо. Поле local — только для чтения человеком.",
+  "weekOf": [
+    { "date": "2026-11-29", "start": "2026-11-23", "end": "2026-11-29" },
+    { "date": "2026-11-30", "start": "2026-11-30", "end": "2026-12-06" },
+    { "date": "2026-01-01", "start": "2025-12-29", "end": "2026-01-04" },
+    { "date": "2024-02-29", "start": "2024-02-26", "end": "2024-03-03" },
+    { "date": "2027-01-03", "start": "2026-12-28", "end": "2027-01-03" }
+  ],
+  "periods": [
+    { "type": "MONTH", "anchor": "2026-02-15", "start": "2026-02-01", "end": "2026-02-28", "previousStart": "2026-01-01", "previousEnd": "2026-01-31" },
+    { "type": "MONTH", "anchor": "2024-03-31", "start": "2024-03-01", "end": "2024-03-31", "previousStart": "2024-02-01", "previousEnd": "2024-02-29" },
+    { "type": "WEEK", "anchor": "2026-01-01", "start": "2025-12-29", "end": "2026-01-04", "previousStart": "2025-12-22", "previousEnd": "2025-12-28" },
+    { "type": "YEAR", "anchor": "2026-06-01", "start": "2026-01-01", "end": "2026-12-31", "previousStart": "2025-01-01", "previousEnd": "2025-12-31" }
+  ],
+  "monthGrid": [
+    { "month": "2026-02", "weekStarts": ["2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23"] },
+    { "month": "2026-03", "weekStarts": ["2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30"] },
+    { "month": "2021-02", "weekStarts": ["2021-02-01", "2021-02-08", "2021-02-15", "2021-02-22"] }
+  ],
+  "percentChange": [
+    [110, 100, 10],
+    [0, 100, -100],
+    [5, 0, null],
+    [1, 3, -67],
+    [2, 3, -33],
+    [1, 8, -87],
+    [15000, 8000, 88]
+  ],
+  "cases": [
+    {
+      "name": "dst_berlin_week",
+      "timeZone": "Europe/Berlin",
+      "period": { "type": "WEEK", "anchor": "2026-03-25" },
+      "zones": null,
+      "workouts": [
+        { "id": 1, "local": "2026-03-29 23:30 CEST, воскресенье после перехода на летнее время", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1774819800000, "durationSeconds": 3600, "distanceMeters": 10000, "elevationGainMeters": 100, "hrEncoded": null, "isDeleted": false },
+        { "id": 2, "local": "2026-03-30 00:10 CEST — уже следующая неделя", "sportType": "CYCLING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1774822200000, "durationSeconds": 2700, "distanceMeters": 20000, "elevationGainMeters": 150, "hrEncoded": null, "isDeleted": false },
+        { "id": 3, "local": "2026-03-23 00:10 CET, без длительности и набора", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1774221000000, "durationSeconds": null, "distanceMeters": 5000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 4, "local": "2026-03-22 23:30 CET — прошлая неделя", "sportType": "SKIING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1774218600000, "durationSeconds": 1800, "distanceMeters": 8000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 5, "local": "запланирована на 2026-03-26", "sportType": "RUNNING", "status": "PLANNED", "scheduledDate": 1774522800000, "startedAt": null, "durationSeconds": 3600, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 6, "local": "2026-03-24 09:00, удалена", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1774339200000, "durationSeconds": 3600, "distanceMeters": 10000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": true },
+        { "id": 7, "local": "выполнена, но без даты", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": null, "durationSeconds": 1200, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false }
+      ],
+      "expected": {
+        "inPeriodIds": [1, 3, 5, 6],
+        "summary": {
+          "workoutsCount": 2, "durationSeconds": 3600, "distanceMeters": 15000, "elevationGainMeters": 100,
+          "bySport": { "RUNNING": { "workoutsCount": 2, "durationSeconds": 3600, "distanceMeters": 15000, "elevationGainMeters": 100 } },
+          "timeInZonesSec": null, "workoutsWithHeartRate": 0
+        },
+        "change": { "workoutsCount": 100, "durationSeconds": 100, "distanceMeters": 88, "elevationGainMeters": null },
+        "buckets": {
+          "count": 7,
+          "first": { "start": "2026-03-23", "end": "2026-03-23" },
+          "last": { "start": "2026-03-29", "end": "2026-03-29" },
+          "nonEmpty": [
+            { "index": 0, "start": "2026-03-23", "end": "2026-03-23", "bySport": { "RUNNING": { "workoutsCount": 1, "durationSeconds": 0, "distanceMeters": 5000, "elevationGainMeters": 0 } } },
+            { "index": 6, "start": "2026-03-29", "end": "2026-03-29", "bySport": { "RUNNING": { "workoutsCount": 1, "durationSeconds": 3600, "distanceMeters": 10000, "elevationGainMeters": 100 } } }
+          ]
+        },
+        "cumulative": []
+      }
+    },
+    {
+      "name": "moscow_month_heart_rate",
+      "timeZone": "Europe/Moscow",
+      "period": { "type": "MONTH", "anchor": "2026-11-15" },
+      "zones": { "maxHeartRate": 190, "restingHeartRate": null },
+      "workouts": [
+        { "id": 11, "local": "2026-11-02 07:00", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1793592000000, "durationSeconds": 1800, "distanceMeters": 6000, "elevationGainMeters": 50, "hrEncoded": "0:120;5:125;10:160", "isDeleted": false },
+        { "id": 12, "local": "2026-11-30 23:30, без пульса", "sportType": "CYCLING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1796070600000, "durationSeconds": 3600, "distanceMeters": 30000, "elevationGainMeters": 200, "hrEncoded": null, "isDeleted": false },
+        { "id": 13, "local": "2026-12-01 00:10 — уже декабрь", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1796073000000, "durationSeconds": 2400, "distanceMeters": 8000, "elevationGainMeters": 0, "hrEncoded": "0:150;1:150", "isDeleted": false },
+        { "id": 14, "local": "2026-11-15 10:00, без дистанции, с разрывом пульса", "sportType": "ORIENTEERING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1794726000000, "durationSeconds": 5400, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": "0:90;20:100;21:180", "isDeleted": false },
+        { "id": 15, "local": "2026-10-20 10:00 — прошлый месяц", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1792479600000, "durationSeconds": 3600, "distanceMeters": 12000, "elevationGainMeters": 0, "hrEncoded": null, "isDeleted": false }
+      ],
+      "expected": {
+        "inPeriodIds": [11, 12, 14],
+        "summary": {
+          "workoutsCount": 3, "durationSeconds": 10800, "distanceMeters": 36000, "elevationGainMeters": 250,
+          "bySport": {
+            "RUNNING": { "workoutsCount": 1, "durationSeconds": 1800, "distanceMeters": 6000, "elevationGainMeters": 50 },
+            "CYCLING": { "workoutsCount": 1, "durationSeconds": 3600, "distanceMeters": 30000, "elevationGainMeters": 200 },
+            "ORIENTEERING": { "workoutsCount": 1, "durationSeconds": 5400, "distanceMeters": 0, "elevationGainMeters": 0 }
+          },
+          "timeInZonesSec": [5, 1, 10, 0, 1, 1], "workoutsWithHeartRate": 2
+        },
+        "change": { "workoutsCount": 200, "durationSeconds": 200, "distanceMeters": 200, "elevationGainMeters": null },
+        "buckets": {
+          "count": 6,
+          "first": { "start": "2026-11-01", "end": "2026-11-01" },
+          "last": { "start": "2026-11-30", "end": "2026-11-30" },
+          "nonEmpty": [
+            { "index": 1, "start": "2026-11-02", "end": "2026-11-08", "bySport": { "RUNNING": { "workoutsCount": 1, "durationSeconds": 1800, "distanceMeters": 6000, "elevationGainMeters": 50 } } },
+            { "index": 2, "start": "2026-11-09", "end": "2026-11-15", "bySport": { "ORIENTEERING": { "workoutsCount": 1, "durationSeconds": 5400, "distanceMeters": 0, "elevationGainMeters": 0 } } },
+            { "index": 5, "start": "2026-11-30", "end": "2026-11-30", "bySport": { "CYCLING": { "workoutsCount": 1, "durationSeconds": 3600, "distanceMeters": 30000, "elevationGainMeters": 200 } } }
+          ]
+        },
+        "cumulative": []
+      }
+    },
+    {
+      "name": "moscow_year_boundary",
+      "timeZone": "Europe/Moscow",
+      "period": { "type": "YEAR", "anchor": "2026-06-01" },
+      "zones": null,
+      "workouts": [
+        { "id": 21, "local": "2026-01-01 10:00 — в итогах 2026, неделя графика — 2025-го", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1767250800000, "durationSeconds": 600, "distanceMeters": 2000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 22, "local": "2025-12-31 10:00", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1767164400000, "durationSeconds": 1200, "distanceMeters": 3000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 23, "local": "2026-12-31 20:00", "sportType": "SKIING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1798736400000, "durationSeconds": 3000, "distanceMeters": 10000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 24, "local": "2027-01-02 10:00 — не в итогах 2026, но в последней неделе графика", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1798873200000, "durationSeconds": 900, "distanceMeters": 2500, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false }
+      ],
+      "expected": {
+        "inPeriodIds": [21, 23],
+        "summary": {
+          "workoutsCount": 2, "durationSeconds": 3600, "distanceMeters": 12000, "elevationGainMeters": 0,
+          "bySport": {
+            "RUNNING": { "workoutsCount": 1, "durationSeconds": 600, "distanceMeters": 2000, "elevationGainMeters": 0 },
+            "SKIING": { "workoutsCount": 1, "durationSeconds": 3000, "distanceMeters": 10000, "elevationGainMeters": 0 }
+          },
+          "timeInZonesSec": null, "workoutsWithHeartRate": 0
+        },
+        "change": { "workoutsCount": 100, "durationSeconds": 200, "distanceMeters": 300, "elevationGainMeters": null },
+        "buckets": {
+          "count": 52,
+          "first": { "start": "2026-01-05", "end": "2026-01-11" },
+          "last": { "start": "2026-12-28", "end": "2027-01-03" },
+          "nonEmpty": [
+            { "index": 51, "start": "2026-12-28", "end": "2027-01-03", "bySport": {
+              "RUNNING": { "workoutsCount": 1, "durationSeconds": 900, "distanceMeters": 2500, "elevationGainMeters": 0 },
+              "SKIING": { "workoutsCount": 1, "durationSeconds": 3000, "distanceMeters": 10000, "elevationGainMeters": 0 }
+            } }
+          ]
+        },
+        "cumulative": [
+          { "dayIndex": 0, "durationSeconds": 600, "distanceMeters": 2000 },
+          { "dayIndex": 363, "durationSeconds": 600, "distanceMeters": 2000 },
+          { "dayIndex": 364, "durationSeconds": 3600, "distanceMeters": 12000 }
+        ]
+      }
+    },
+    {
+      "name": "empty_week",
+      "timeZone": "Europe/Moscow",
+      "period": { "type": "WEEK", "anchor": "2026-11-25" },
+      "zones": { "maxHeartRate": 180, "restingHeartRate": 60 },
+      "workouts": [],
+      "expected": {
+        "inPeriodIds": [],
+        "summary": {
+          "workoutsCount": 0, "durationSeconds": 0, "distanceMeters": 0, "elevationGainMeters": 0,
+          "bySport": {},
+          "timeInZonesSec": [0, 0, 0, 0, 0, 0], "workoutsWithHeartRate": 0
+        },
+        "change": { "workoutsCount": null, "durationSeconds": null, "distanceMeters": null, "elevationGainMeters": null },
+        "buckets": {
+          "count": 7,
+          "first": { "start": "2026-11-23", "end": "2026-11-23" },
+          "last": { "start": "2026-11-29", "end": "2026-11-29" },
+          "nonEmpty": []
+        },
+        "cumulative": []
+      }
+    }
+  ],
+  "listGroups": [
+    {
+      "name": "weeks_and_upcoming",
+      "timeZone": "Europe/Moscow",
+      "today": "2026-11-29",
+      "workouts": [
+        { "id": 31, "local": "запланирована на 2026-12-03", "sportType": "RUNNING", "status": "PLANNED", "scheduledDate": 1796288400000, "startedAt": null, "durationSeconds": null, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 32, "local": "запланирована на сегодня", "sportType": "CYCLING", "status": "PLANNED", "scheduledDate": 1795942800000, "startedAt": null, "durationSeconds": null, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 33, "local": "была запланирована на 2026-11-20", "sportType": "RUNNING", "status": "PLANNED", "scheduledDate": 1795165200000, "startedAt": null, "durationSeconds": 3600, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 34, "local": "2026-11-29 08:00", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1795928400000, "durationSeconds": 3600, "distanceMeters": 10000, "elevationGainMeters": 80, "hrEncoded": null, "isDeleted": false },
+        { "id": 35, "local": "2026-11-23 00:10, понедельник", "sportType": "SKIING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1795381800000, "durationSeconds": 5400, "distanceMeters": 20000, "elevationGainMeters": 300, "hrEncoded": null, "isDeleted": false },
+        { "id": 36, "local": "2026-11-22 23:30, воскресенье", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": 1795379400000, "durationSeconds": 1800, "distanceMeters": 5000, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 37, "local": "без даты", "sportType": "RUNNING", "status": "COMPLETED", "scheduledDate": null, "startedAt": null, "durationSeconds": 600, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false },
+        { "id": 38, "local": "идёт прямо сейчас", "sportType": "RUNNING", "status": "IN_PROGRESS", "scheduledDate": null, "startedAt": 1795928400000, "durationSeconds": null, "distanceMeters": null, "elevationGainMeters": null, "hrEncoded": null, "isDeleted": false }
+      ],
+      "expected": {
+        "upcomingIds": [32, 31],
+        "weeks": [
+          { "start": "2026-11-23", "end": "2026-11-29", "ids": [34, 35], "totals": { "workoutsCount": 2, "durationSeconds": 9000, "distanceMeters": 30000, "elevationGainMeters": 380 } },
+          { "start": "2026-11-16", "end": "2026-11-22", "ids": [36, 33], "totals": { "workoutsCount": 1, "durationSeconds": 1800, "distanceMeters": 5000, "elevationGainMeters": 0 } }
+        ],
+        "undatedIds": [37]
+      }
+    }
+  ]
+}

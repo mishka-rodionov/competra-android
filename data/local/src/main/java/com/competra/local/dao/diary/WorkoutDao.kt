@@ -11,6 +11,7 @@ import com.competra.local.entities.diary.BikeDetailsEntity
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
+import com.competra.local.entities.diary.WorkoutHeartRateRow
 import com.competra.local.entities.diary.WorkoutWithDetailsEntity
 
 @Dao
@@ -52,6 +53,32 @@ interface WorkoutDao {
     @Transaction
     @Query("SELECT * FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC")
     suspend fun getAll(): List<WorkoutWithDetailsEntity>
+
+    /**
+     * Лёгкий список для календаря, списка по неделям и итогов: без `trackEncoded` и `hrEncoded`
+     * (на сотнях тренировок это мегабайты) и без деталей вида спорта. Колонки трека и пульса
+     * возвращаются как NULL — сохранять такую запись обратно нельзя, сначала [getById].
+     */
+    @Query(
+        """
+        SELECT id, remoteId, sportType, status, scheduledDate, startedAt, durationSeconds, distanceMeters,
+            elevationGainMeters, notes, NULL AS trackEncoded, NULL AS hrEncoded, avgHeartRate, maxHeartRate,
+            trainingKind, trainingCourseId, azimuthMode, corridorHalfWidthMeters, medianGpsAccuracyMeters,
+            isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
+        FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC
+        """
+    )
+    suspend fun getAllLight(): List<WorkoutEntity>
+
+    /** Пульс выполненных тренировок, начатых в `[fromMs, toMs)` — для времени в зонах за период. */
+    @Query(
+        """
+        SELECT id, startedAt, hrEncoded FROM workouts
+        WHERE isDeleted = 0 AND status = 'COMPLETED' AND hrEncoded IS NOT NULL
+            AND startedAt >= :fromMs AND startedAt < :toMs
+        """
+    )
+    suspend fun getHeartRates(fromMs: Long, toMs: Long): List<WorkoutHeartRateRow>
 
     @Transaction
     @Query("SELECT * FROM workouts WHERE id = :id")

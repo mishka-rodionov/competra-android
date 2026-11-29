@@ -18,8 +18,24 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object DiaryRoute : DiaryNavigation()
 
+    /**
+     * Редактор тренировки: [workoutId] — правка существующей, null — новая.
+     *
+     * @property date День новой тренировки `YYYY-MM-DD` («Запланировать на этот день» из календаря);
+     *   null — сегодня.
+     * @property status Статус новой тренировки — имя [com.competra.domain.models.diary.WorkoutStatus]
+     *   (`PLANNED` / `COMPLETED`); null — «Выполнена».
+     */
     @Serializable
-    data class WorkoutEditorRoute(val workoutId: Long? = null) : DiaryNavigation()
+    data class WorkoutEditorRoute(
+        val workoutId: Long? = null,
+        val date: String? = null,
+        val status: String? = null
+    ) : DiaryNavigation()
+
+    /** «Статистика» дневника: итоги за неделю / месяц / год, объём, виды спорта, зоны. */
+    @Serializable
+    data object StatsRoute : DiaryNavigation()
 
     @Serializable
     data class WorkoutDetailRoute(val workoutId: Long) : DiaryNavigation()

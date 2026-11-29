@@ -74,6 +74,7 @@ import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.PendingTabNavigationRepository
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.diary.navigation.diaryGraph
+import com.competra.eventdetails.navigation.eventDetailsGraph
 import com.competra.events.navigation.eventsGraph
 import com.competra.onboarding.presentation.OnboardingScreen
 import com.competra.profile.navigation.profileNavigation
@@ -388,6 +389,8 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
                                     diaryGraph()
                                     // «Настроить зоны» из разбора пульса тренировки — редактор профиля с ЧСС.
                                     composable<ProfileNavigation.ProfileEditorRoute> { ProfileEditorScreen() }
+                                    // Старт из «Моих стартов» в календаре дневника — детали соревнования прямо во вкладке.
+                                    eventDetailsGraph()
                                 }
                                 BottomNavItem.Clubs -> {
                                     clubsGraph()

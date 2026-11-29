@@ -480,6 +480,20 @@ sealed class AnalyticsEvent(
     class DiaryWorkoutDeleted(sportType: DiarySportType) :
         AnalyticsEvent("diary_workout_deleted", mapOf("sport_type" to sportType.name.lowercase()))
 
+    /** Вид «Дневника»: список по неделям или месячный календарь. */
+    enum class DiaryViewMode { LIST, CALENDAR }
+
+    /** Длина периода «Статистики». */
+    enum class DiaryStatsPeriod { WEEK, MONTH, YEAR }
+
+    /** Переключено «Список | Календарь» в «Дневнике». */
+    class DiaryViewModeChanged(mode: DiaryViewMode) :
+        AnalyticsEvent("diary_view_mode_changed", mapOf("mode" to mode.name.lowercase()))
+
+    /** В «Статистике» выбран период «Неделя | Месяц | Год» (листание стрелками событие не шлёт). */
+    class DiaryStatsPeriodChanged(period: DiaryStatsPeriod) :
+        AnalyticsEvent("diary_stats_period_changed", mapOf("period" to period.name.lowercase()))
+
     enum class DiarySensorType { HEART_RATE }
     enum class DiarySensorManufacturer { POLAR, GARMIN, WAHOO, COOSPO, MAGENE, OTHER }
     enum class DiarySensorPairFailReason { BLUETOOTH_OFF, NO_PERMISSION, NOT_FOUND, CONNECTION_FAILED }

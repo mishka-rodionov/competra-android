@@ -1,0 +1,330 @@
+package com.competra.diary.presentation.list
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.competra.designsystem.theme.Dimens
+import com.competra.diary.data.list.DiaryListAction
+import com.competra.diary.data.list.DiaryListState
+import com.competra.diary.presentation.common.WEEKDAY_SHORT
+import com.competra.diary.presentation.common.dayTitle
+import com.competra.diary.presentation.common.shortTitle
+import com.competra.diary.presentation.common.summaryText
+import com.competra.diary.presentation.common.title
+import com.competra.domain.diary.stats.monthGrid
+import com.competra.domain.models.diary.Workout
+import com.competra.domain.models.livetrack.MyStart
+import com.competra.resources.R
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
+
+/** Первый месяц, до которого листается календарь (страница 0 пейджера). */
+private val FIRST_MONTH: YearMonth = YearMonth.of(2000, 1)
+
+/** Сколько месяцев в пейджере: 2000–2100. */
+private const val MONTHS_COUNT = 101 * 12
+
+/** Меток тренировок в ячейке, дальше — «+2». */
+private const val MAX_MARKS = 3
+
+private fun YearMonth.toPage(): Int = (year - FIRST_MONTH.year) * 12 + (monthValue - 1)
+private fun pageToMonth(page: Int): YearMonth = FIRST_MONTH.plusMonths(page.toLong())
+
+/**
+ * Календарь «Дневника»: месячная сетка (свайп и стрелки), под ней итог недели выбранного дня,
+ * тренировки и старты дня и кнопка «Запланировать на этот день».
+ */
+@Composable
+internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) -> Unit) {
+    val pagerState = rememberPagerState(initialPage = YearMonth.from(state.selectedDate).toPage()) { MONTHS_COUNT }
+    val scope = rememberCoroutineScope()
+    val shownMonth = pageToMonth(pagerState.currentPage)
+
+    // Перелистнули месяц — выбранный день переезжает в этот месяц (сегодня или первое число).
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.distinctUntilChanged().collect { page ->
+            onAction(DiaryListAction.ShowMonth(pageToMonth(page)))
+        }
+    }
+
+    fun goTo(month: YearMonth) {
+        scope.launch { pagerState.animateScrollToPage(month.toPage()) }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp),
+        contentPadding = PaddingValues(bottom = Dimens.SIZE_BASE.dp)
+    ) {
+        item(key = "month_header") {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { goTo(shownMonth.minusMonths(1)) }) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
+                        contentDescription = "Предыдущий месяц",
+                        modifier = Modifier.rotate(180f)
+                    )
+                }
+                Text(
+                    text = shownMonth.title(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                )
+                if (shownMonth != YearMonth.from(state.today)) {
+                    TextButton(onClick = {
+                        onAction(DiaryListAction.SelectDate(state.today))
+                        goTo(YearMonth.from(state.today))
+                    }) { Text("Сегодня") }
+                }
+                IconButton(onClick = { goTo(shownMonth.plusMonths(1)) }) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
+                        contentDescription = "Следующий месяц"
+                    )
+                }
+            }
+        }
+
+        item(key = "weekdays") {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                WEEKDAY_SHORT.forEach { day ->
+                    Text(
+                        text = day,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        item(key = "grid") {
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
+                val month = pageToMonth(page)
+                MonthGrid(
+                    month = month,
+                    state = state,
+                    onDayClick = { date ->
+                        onAction(DiaryListAction.SelectDate(date))
+                        if (YearMonth.from(date) != month) goTo(YearMonth.from(date))
+                    }
+                )
+            }
+        }
+
+        item(key = "week_summary") {
+            Column(modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)) {
+                Text(
+                    text = "Неделя ${state.selectedWeek.shortTitle(state.today.year)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = state.selectedWeekTotals.summaryText(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item(key = "day_title") {
+            Text(
+                text = state.selectedDate.dayTitle(state.today),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
+            )
+        }
+
+        val dayWorkouts = state.workoutsByDay[state.selectedDate].orEmpty()
+        val dayStarts = state.startsByDay[state.selectedDate].orEmpty()
+        items(dayWorkouts, key = { "w_${it.id}" }) { workout ->
+            WorkoutCard(workout = workout, onClick = { onAction(DiaryListAction.OpenWorkoutDetails(workout.id)) })
+        }
+        items(dayStarts, key = { "s_${it.competitionId}" }) { start ->
+            StartCard(start = start, onClick = { onAction(DiaryListAction.OpenStart(start.competitionId)) })
+        }
+        val isPast = state.selectedDate.isBefore(state.today)
+        if (dayWorkouts.isEmpty() && dayStarts.isEmpty() && isPast) {
+            item(key = "day_empty") {
+                Text(
+                    text = "В этот день тренировок нет",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        item(key = "add_on_day") {
+            OutlinedButton(
+                onClick = { onAction(DiaryListAction.AddOnSelectedDay) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
+            ) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(if (isPast) "Добавить тренировку за этот день" else "Запланировать на этот день")
+            }
+        }
+    }
+}
+
+/** Сетка месяца: недели с понедельника, дни соседних месяцев — бледные. */
+@Composable
+private fun MonthGrid(month: YearMonth, state: DiaryListState, onDayClick: (LocalDate) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        monthGrid(month).forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                week.days.forEach { date ->
+                    DayCell(
+                        date = date,
+                        inMonth = YearMonth.from(date) == month,
+                        isToday = date == state.today,
+                        isSelected = date == state.selectedDate,
+                        workouts = state.workoutsByDay[date].orEmpty(),
+                        hasStart = state.startsByDay[date].orEmpty().isNotEmpty(),
+                        onClick = { onDayClick(date) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Ячейка дня: число, до трёх меток тренировок («+2» дальше), флажок старта в углу. */
+@Composable
+private fun DayCell(
+    date: LocalDate,
+    inMonth: Boolean,
+    isToday: Boolean,
+    isSelected: Boolean,
+    workouts: List<Workout>,
+    hasStart: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(8.dp)
+    var cell = modifier
+        .height(52.dp)
+        .alpha(if (inMonth) 1f else 0.4f)
+        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background, shape)
+    if (isToday) cell = cell.border(1.5.dp, MaterialTheme.colorScheme.primary, shape)
+    Box(modifier = cell.clickable(onClick = onClick)) {
+        Text(
+            text = date.dayOfMonth.toString(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 4.dp)
+        )
+        if (hasStart) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_flag_24px),
+                contentDescription = "Старт",
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(2.dp)
+                    .size(12.dp)
+            )
+        }
+        if (workouts.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                workouts.take(MAX_MARKS).forEach { SportMark(it, size = 7.dp) }
+                if (workouts.size > MAX_MARKS) {
+                    Text(
+                        text = "+${workouts.size - MAX_MARKS}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Старт из «Моих стартов» в выбранный день: название и место, нажатие — карточка соревнования. */
+@Composable
+private fun StartCard(start: MyStart, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_flag_24px),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(end = Dimens.SIZE_BASE.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = start.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                start.address?.takeIf { it.isNotBlank() }?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
+                contentDescription = null
+            )
+        }
+    }
+}

@@ -45,12 +45,14 @@ import java.util.Calendar
 @Composable
 fun WorkoutEditorScreen(
     workoutId: Long?,
+    date: String? = null,
+    status: String? = null,
     viewModel: WorkoutEditorViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(workoutId) {
-        viewModel.load(workoutId)
+    LaunchedEffect(workoutId, date, status) {
+        viewModel.load(workoutId, date, status)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

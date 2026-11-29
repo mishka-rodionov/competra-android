@@ -58,6 +58,10 @@ enum class AnalyticsScreen(val screenName: String) {
 
     // Diary
     DiaryList("diary_list"),
+    /** Календарь дневника — переключатель внутри `DiaryRoute`, шлётся при переключении, а не по маршруту. */
+    DiaryCalendar("diary_calendar"),
+    /** «Статистика» дневника. */
+    DiaryStats("diary_stats"),
     DiaryWorkoutEditor("diary_workout_editor"),
     DiaryWorkoutDetail("diary_workout_detail"),
     /** «Какая тренировка?» — плитки видов спорта перед стартом записи. */
@@ -158,6 +162,7 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("AzimuthSetupRoute") -> DiaryAzimuthSetup
                 route.contains("AzimuthSessionRoute") -> DiaryAzimuthSession
                 route.contains("AzimuthAnalysisRoute") -> DiaryAzimuthAnalysis
+                route.contains("DiaryNavigation.StatsRoute") -> DiaryStats
                 route.contains("DiaryRoute") -> DiaryList
 
                 route.contains("ClubsListRoute") -> ClubsList

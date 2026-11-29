@@ -2,11 +2,15 @@ package com.competra.domain.models.livetrack
 
 import com.competra.domain.models.orienteering.CompetitionStatus
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 /** Без контрольного времени (и как нижняя граница) локальная запись идёт столько, прежде чем остановиться сама. */
 private val DEFAULT_LOCAL_RECORDING_MS = TimeUnit.HOURS.toMillis(6)
+
+/** Многодневка длиннее этого в календаре обрезается (защита от битой даты окончания). */
+private const val MAX_LOCAL_DAYS = 31
 
 /** Запас к контрольному времени — как на сервере. */
 private val CONTROL_TIME_GRACE_MS = TimeUnit.MINUTES.toMillis(60)
@@ -44,6 +48,16 @@ data class MyStart(
         val firstDay = Instant.ofEpochMilli(startDate).atZone(zone).toLocalDate()
         val lastDay = endDate?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }?.takeIf { it >= firstDay } ?: firstDay
         return today in firstDay..lastDay
+    }
+
+    /**
+     * Дни соревнования в его поясе: от первого до последнего (у однодневного — один день). Для флажка
+     * старта в календаре дневника.
+     */
+    fun localDays(): List<LocalDate> {
+        val firstDay = Instant.ofEpochMilli(startDate).atZone(zone).toLocalDate()
+        val lastDay = endDate?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }?.takeIf { it >= firstDay } ?: firstDay
+        return generateSequence(firstDay) { it.plusDays(1) }.takeWhile { !it.isAfter(lastDay) }.take(MAX_LOCAL_DAYS).toList()
     }
 
     /**

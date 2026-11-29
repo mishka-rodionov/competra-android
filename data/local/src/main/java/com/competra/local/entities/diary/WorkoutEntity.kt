@@ -39,3 +39,13 @@ data class WorkoutEntity(
     val serverUpdatedAt: Long? = null,
     val syncError: String? = null
 )
+
+/**
+ * Пульс одной тренировки — проекция `workouts` для времени в зонах за период
+ * ([com.competra.local.dao.diary.WorkoutDao.getHeartRates]).
+ */
+data class WorkoutHeartRateRow(
+    val id: Long,
+    val startedAt: Long,
+    val hrEncoded: String
+)

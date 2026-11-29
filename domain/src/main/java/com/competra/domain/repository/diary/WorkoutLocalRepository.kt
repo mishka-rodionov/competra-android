@@ -1,5 +1,6 @@
 package com.competra.domain.repository.diary
 
+import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutWithDetails
 
 /**
@@ -17,6 +18,16 @@ interface WorkoutLocalRepository {
 
     suspend fun getWorkouts(): Result<List<WorkoutWithDetails>>
     suspend fun getWorkoutById(id: Long): Result<WorkoutWithDetails?>
+
+    /**
+     * Тренировки без трека и пульса (`trackEncoded` и `hrEncoded` — null) — для календаря, списка по
+     * неделям и итогов. Не удалённые, новые сверху. Для правки и сохранения бери полную запись
+     * через [getWorkoutById].
+     */
+    suspend fun getWorkoutsLight(): Result<List<Workout>>
+
+    /** Пульс выполненных тренировок, начатых в `[fromMs, toMs)`: id тренировки → `hrEncoded`. */
+    suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>>
 
     /** Незавершённая live-тренировка (status=IN_PROGRESS), если есть. Трекается не больше одной сразу. */
     suspend fun getInProgressWorkout(): Result<WorkoutWithDetails?>

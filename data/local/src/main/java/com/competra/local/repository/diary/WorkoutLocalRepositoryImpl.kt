@@ -1,5 +1,6 @@
 package com.competra.local.repository.diary
 
+import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 import com.competra.local.dao.diary.WorkoutDao
@@ -56,6 +57,14 @@ class WorkoutLocalRepositoryImpl(
 
     override suspend fun getWorkoutById(id: Long): Result<WorkoutWithDetails?> = runCatching {
         workoutDao.getById(id)?.toDomain()
+    }
+
+    override suspend fun getWorkoutsLight(): Result<List<Workout>> = runCatching {
+        workoutDao.getAllLight().map { it.toDomain() }
+    }
+
+    override suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>> = runCatching {
+        workoutDao.getHeartRates(fromMs, toMs).associate { it.id to it.hrEncoded }
     }
 
     override suspend fun getInProgressWorkout(): Result<WorkoutWithDetails?> = runCatching {
