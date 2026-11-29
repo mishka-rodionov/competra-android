@@ -589,3 +589,13 @@ val MIGRATION_63_64 = object : Migration(63, 64) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_azimuth_leg_results_workoutId ON azimuth_leg_results (workoutId)")
     }
 }
+
+/**
+ * Миграция 64 → 65: вид спорта «Спортивное ориентирование». Азимутные тренировки, записанные бегом
+ * или лыжами, переводятся в `ORIENTEERING`. Флаг синка не трогаем: сервер переводит их так же сам.
+ */
+val MIGRATION_64_65 = object : Migration(64, 65) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE workouts SET sportType = 'ORIENTEERING' WHERE trainingKind = 'AZIMUTH'")
+    }
+}

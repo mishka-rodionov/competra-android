@@ -50,19 +50,10 @@ class DiaryListViewModel(
                     loadWorkouts()
                 }
             }
-            DiaryListAction.OpenSportPicker -> updateState { copy(isSportPickerVisible = true) }
+            DiaryListAction.OpenWorkoutTypePicker -> viewModelScope.launch {
+                navigation.navigate(DiaryNavigation.WorkoutTypePickerRoute)
+            }
             DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
-            DiaryListAction.HideSportPicker -> updateState { copy(isSportPickerVisible = false) }
-            is DiaryListAction.StartTracking -> {
-                updateState { copy(isSportPickerVisible = false) }
-                viewModelScope.launch {
-                    navigation.navigate(DiaryNavigation.LiveTrackingRoute(action.sportType.name))
-                }
-            }
-            DiaryListAction.OpenAzimuth -> {
-                updateState { copy(isSportPickerVisible = false) }
-                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthCoursesRoute) }
-            }
             DiaryListAction.OpenInProgressWorkout -> {
                 val workout = stateValue.inProgressWorkout?.workout ?: return
                 viewModelScope.launch {

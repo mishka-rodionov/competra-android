@@ -12,6 +12,7 @@ import com.competra.diary.presentation.azimuth.AzimuthSetupScreen
 import com.competra.diary.presentation.detail.WorkoutDetailScreen
 import com.competra.diary.presentation.editor.WorkoutEditorScreen
 import com.competra.diary.presentation.list.DiaryListScreen
+import com.competra.diary.presentation.picker.WorkoutTypePickerScreen
 import com.competra.diary.presentation.sensors.SensorsScreen
 import com.competra.diary.presentation.track.WorkoutTrackScreen
 import com.competra.diary.presentation.tracking.LiveTrackingScreen
@@ -32,6 +33,8 @@ fun NavGraphBuilder.diaryGraph() {
         val route: DiaryNavigation.WorkoutDetailRoute = backStackEntry.toRoute()
         WorkoutDetailScreen(workoutId = route.workoutId)
     }
+
+    composable<DiaryNavigation.WorkoutTypePickerRoute> { WorkoutTypePickerScreen() }
 
     composable<DiaryNavigation.LiveTrackingRoute> { backStackEntry ->
         val route: DiaryNavigation.LiveTrackingRoute = backStackEntry.toRoute()

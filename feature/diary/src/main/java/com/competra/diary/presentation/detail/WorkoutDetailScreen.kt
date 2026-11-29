@@ -38,6 +38,7 @@ import com.competra.domain.models.diary.TrainingKind
 import com.competra.diary.data.detail.WorkoutDetailAction
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
 import com.competra.diary.presentation.common.formatWorkoutDuration
+import com.competra.diary.presentation.common.label
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
@@ -156,7 +157,7 @@ fun WorkoutDetailScreen(
 private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     val w = workout.workout
 
-    DetailRow(label = "Вид спорта", value = sportTypeLabel(w.sportType))
+    DetailRow(label = "Вид спорта", value = w.sportType.label())
     DetailRow(
         label = if (w.status == WorkoutStatus.PLANNED) "Запланирована на" else "Дата",
         value = DateTimeFormat.transformLongToDisplayDate(w.startedAt ?: w.scheduledDate)
@@ -221,8 +222,3 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
-private fun sportTypeLabel(sportType: SportType): String = when (sportType) {
-    SportType.RUNNING -> "Бег"
-    SportType.CYCLING -> "Велоспорт"
-    SportType.SKIING -> "Лыжи"
-}

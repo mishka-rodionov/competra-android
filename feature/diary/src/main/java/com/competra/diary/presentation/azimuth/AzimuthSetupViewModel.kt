@@ -75,7 +75,6 @@ class AzimuthSetupViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             AzimuthSetupAction.Back -> viewModelScope.launch { navigation.back() }
-            is AzimuthSetupAction.SelectSport -> updateState { copy(sportType = action.sportType) }
             is AzimuthSetupAction.SelectMode -> updateState { copy(mode = action.mode) }
             is AzimuthSetupAction.CorridorChanged -> updateState {
                 copy(corridorHalfWidthMeters = action.meters.coerceIn(AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M, AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M))
@@ -147,7 +146,7 @@ class AzimuthSetupViewModel(
             )
         )
         viewModelScope.launch {
-            controller.startAzimuth(state.sportType, config)
+            controller.startAzimuth(config)
             navigation.navigate(DiaryNavigation.AzimuthSessionRoute)
         }
     }

@@ -439,8 +439,21 @@ sealed class AnalyticsEvent(
 
     // region Diary (тренировочный дневник)
 
-    enum class DiarySportType { RUNNING, CYCLING, SKIING }
+    enum class DiarySportType { RUNNING, CYCLING, SKIING, ORIENTEERING }
     enum class DiaryWorkoutStatus { PLANNED, COMPLETED }
+    enum class DiaryTrainingKind { REGULAR, AZIMUTH }
+
+    /**
+     * На экране «Какая тренировка?» выбрана тренировка: плитка вида спорта, а для ориентирования —
+     * вариант в шторке («Обычная» / «Тренировка азимута»).
+     */
+    class DiaryWorkoutTypeSelected(sportType: DiarySportType, trainingKind: DiaryTrainingKind) : AnalyticsEvent(
+        "diary_workout_type_selected",
+        mapOf(
+            "sport_type" to sportType.name.lowercase(),
+            "training_kind" to trainingKind.name.lowercase(),
+        ),
+    )
 
     /**
      * Сохранена тренировка (создание или редактирование, ручной ввод или планирование).

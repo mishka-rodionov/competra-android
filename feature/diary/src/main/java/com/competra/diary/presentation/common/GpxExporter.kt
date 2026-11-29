@@ -55,11 +55,7 @@ object GpxExporter {
     }
 
     private fun trackName(sportType: SportType, startedAtMs: Long?): String {
-        val label = when (sportType) {
-            SportType.RUNNING -> "Бег"
-            SportType.CYCLING -> "Велоспорт"
-            SportType.SKIING -> "Лыжи"
-        }
+        val label = sportType.label()
         val date = (startedAtMs?.let { Instant.ofEpochMilli(it) } ?: Instant.now()).toString().substringBefore("T")
         return "$label $date"
     }

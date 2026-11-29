@@ -8,6 +8,7 @@ import com.competra.diary.data.editor.WorkoutEditorAction
 import com.competra.diary.data.editor.WorkoutEditorState
 import com.competra.diary.data.editor.totalDurationSeconds
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.presentation.common.hasRunDetails
 import com.competra.domain.models.diary.BikeDetails
 import com.competra.domain.models.diary.RunDetails
 import com.competra.domain.models.diary.SkiDetails
@@ -115,7 +116,7 @@ class WorkoutEditorViewModel(
             )
             val workoutWithDetails = WorkoutWithDetails(
                 workout = workout,
-                runDetails = if (s.sportType == SportType.RUNNING) {
+                runDetails = if (s.sportType.hasRunDetails()) {
                     RunDetails(workoutId = workout.id, cadenceSpm = s.cadenceSpmInput.toIntOrNull())
                 } else null,
                 bikeDetails = if (s.sportType == SportType.CYCLING) {
@@ -160,6 +161,7 @@ fun SportType.toAnalytics(): AnalyticsEvent.DiarySportType = when (this) {
     SportType.RUNNING -> AnalyticsEvent.DiarySportType.RUNNING
     SportType.CYCLING -> AnalyticsEvent.DiarySportType.CYCLING
     SportType.SKIING -> AnalyticsEvent.DiarySportType.SKIING
+    SportType.ORIENTEERING -> AnalyticsEvent.DiarySportType.ORIENTEERING
 }
 
 internal fun WorkoutStatus.toAnalytics(): AnalyticsEvent.DiaryWorkoutStatus = when (this) {

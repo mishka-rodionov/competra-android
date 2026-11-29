@@ -13,8 +13,11 @@ interface WorkoutTrackingController {
     val commands: SharedFlow<WorkoutTrackingCommand>
     suspend fun start(sportType: SportType)
 
-    /** Запуск азимутной тренировки по дистанции и настройкам [config]. */
-    suspend fun startAzimuth(sportType: SportType, config: AzimuthSessionConfig)
+    /**
+     * Запуск азимутной тренировки по дистанции и настройкам [config]. Вид спорта всегда
+     * [SportType.ORIENTEERING].
+     */
+    suspend fun startAzimuth(config: AzimuthSessionConfig)
 
     /** «Пропустить КП» в азимутной тренировке. */
     suspend fun skipControl()

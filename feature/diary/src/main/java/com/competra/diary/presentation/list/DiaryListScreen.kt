@@ -22,15 +22,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +47,7 @@ import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
 import com.competra.diary.presentation.common.formatWorkoutDuration
-import com.competra.domain.models.diary.SportType
+import com.competra.diary.presentation.common.label
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.resources.R
@@ -84,14 +81,6 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
             title = "Удалить тренировку?",
             onDismiss = { viewModel.onAction(DiaryListAction.HideDeleteDialog) },
             onConfirm = { viewModel.onAction(DiaryListAction.DeleteWorkout(workout)) }
-        )
-    }
-
-    if (state.isSportPickerVisible) {
-        SportPickerDialog(
-            onDismiss = { viewModel.onAction(DiaryListAction.HideSportPicker) },
-            onSelected = { viewModel.onAction(DiaryListAction.StartTracking(it)) },
-            onAzimuth = { viewModel.onAction(DiaryListAction.OpenAzimuth) }
         )
     }
 }
@@ -134,7 +123,7 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
-                onClick = { onAction(DiaryListAction.OpenSportPicker) },
+                onClick = { onAction(DiaryListAction.OpenWorkoutTypePicker) },
                 shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
@@ -233,7 +222,7 @@ private fun WorkoutCard(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = sportTypeLabel(w.sportType),
+                        text = w.sportType.label(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -273,11 +262,6 @@ private fun WorkoutCard(
     }
 }
 
-private fun sportTypeLabel(sportType: SportType): String = when (sportType) {
-    SportType.RUNNING -> "Бег"
-    SportType.CYCLING -> "Велоспорт"
-    SportType.SKIING -> "Лыжи"
-}
 
 private fun workoutSummary(workout: WorkoutWithDetails): String {
     val distanceKm = workout.workout.distanceMeters?.let { it / 1000.0 }
@@ -326,7 +310,7 @@ private fun InProgressBanner(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = sportTypeLabel(workout.workout.sportType),
+                    text = workout.workout.sportType.label(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -339,49 +323,6 @@ private fun InProgressBanner(
                     Text("Завершить")
                 }
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SportPickerDialog(onDismiss: () -> Unit, onSelected: (SportType) -> Unit, onAzimuth: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .padding(Dimens.SIZE_BASE.dp)
-                .fillMaxWidth()
-        ) {
-            Text(
-                text = "Какая тренировка?",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-            listOf(SportType.RUNNING, SportType.CYCLING, SportType.SKIING).forEach { sport ->
-                Button(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = Dimens.SIZE_HALF.dp)
-                        .height(56.dp),
-                    shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                    onClick = { onSelected(sport) }
-                ) {
-                    Text(sportTypeLabel(sport))
-                }
-            }
-            OutlinedButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = Dimens.SIZE_HALF.dp)
-                    .height(56.dp),
-                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                onClick = onAzimuth
-            ) {
-                Text("Азимут — с картой и компасом")
-            }
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
         }
     }
 }

@@ -11,7 +11,6 @@ import com.competra.ui.BaseState
  *   фоновые перезагрузки (после сохранения/удаления/возврата на экран) его не трогают — список
  *   обновляется без промежуточного исчезновения контента.
  * @property deletingWorkout Тренировка, для которой показан диалог подтверждения удаления.
- * @property isSportPickerVisible Показан ли выбор вида спорта перед стартом live-трекинга.
  * @property inProgressWorkout Незавершённая live-тренировка, если есть (исключена из [workouts]).
  * @property isTrackingAlive true — сервис трекинга ещё жив (можно подключиться), false — сервис
  *   мёртв (например, приложение перезапустили) и [inProgressWorkout] можно только завершить вручную.
@@ -20,7 +19,6 @@ data class DiaryListState(
     val workouts: List<WorkoutWithDetails> = emptyList(),
     val isLoading: Boolean = true,
     val deletingWorkout: WorkoutWithDetails? = null,
-    val isSportPickerVisible: Boolean = false,
     val inProgressWorkout: WorkoutWithDetails? = null,
     val isTrackingAlive: Boolean = false
 ) : BaseState

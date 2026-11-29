@@ -11,6 +11,7 @@ import com.competra.diary.presentation.azimuth.AzimuthSetupViewModel
 import com.competra.diary.presentation.detail.WorkoutDetailViewModel
 import com.competra.diary.presentation.editor.WorkoutEditorViewModel
 import com.competra.diary.presentation.list.DiaryListViewModel
+import com.competra.diary.presentation.picker.WorkoutTypePickerViewModel
 import com.competra.diary.presentation.sensors.SensorsViewModel
 import com.competra.diary.presentation.track.WorkoutTrackViewModel
 import com.competra.diary.presentation.tracking.LiveTrackingViewModel
@@ -21,6 +22,7 @@ import org.koin.dsl.module
 val diaryModule = module {
     factoryOf(::WorkoutInteractor)
     viewModelOf(::DiaryListViewModel)
+    viewModelOf(::WorkoutTypePickerViewModel)
     viewModelOf(::WorkoutEditorViewModel)
     viewModelOf(::WorkoutDetailViewModel)
     viewModelOf(::LiveTrackingViewModel)

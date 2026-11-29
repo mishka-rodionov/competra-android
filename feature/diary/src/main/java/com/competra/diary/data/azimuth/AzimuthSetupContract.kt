@@ -1,7 +1,6 @@
 package com.competra.diary.data.azimuth
 
 import com.competra.domain.diary.azimuth.AzimuthDefaults
-import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.azimuth.AzimuthCueChannel
 import com.competra.domain.models.diary.azimuth.AzimuthMode
 import com.competra.domain.models.diary.azimuth.TrainingCourse
@@ -33,7 +32,6 @@ enum class OfflineMapStatus { NO_MAP, DOWNLOADING, STORED, FAILED }
 data class AzimuthSetupState(
     val course: TrainingCourse? = null,
     val legs: List<SetupLeg> = emptyList(),
-    val sportType: SportType = SportType.RUNNING,
     val mode: AzimuthMode = AzimuthMode.CORRIDOR,
     val corridorHalfWidthMeters: Int = AzimuthDefaults.CORRIDOR_HALF_WIDTH_M,
     val cueChannel: AzimuthCueChannel = AzimuthCueChannel.SOUND,
@@ -47,7 +45,6 @@ data class AzimuthSetupState(
 /** Действия экрана подготовки. */
 sealed interface AzimuthSetupAction : BaseAction {
     data object Back : AzimuthSetupAction
-    data class SelectSport(val sportType: SportType) : AzimuthSetupAction
     data class SelectMode(val mode: AzimuthMode) : AzimuthSetupAction
     data class CorridorChanged(val meters: Int) : AzimuthSetupAction
     data class SelectChannel(val channel: AzimuthCueChannel) : AzimuthSetupAction

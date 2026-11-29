@@ -45,7 +45,6 @@ import com.competra.diary.data.azimuth.AzimuthSetupAction
 import com.competra.diary.data.azimuth.AzimuthSetupState
 import com.competra.diary.data.azimuth.OfflineMapStatus
 import com.competra.domain.diary.azimuth.AzimuthDefaults
-import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.azimuth.AzimuthCueChannel
 import com.competra.domain.models.diary.azimuth.AzimuthMode
 import com.competra.resources.R
@@ -138,13 +137,6 @@ private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-
-            SectionTitle("Вид")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(SportType.RUNNING to "Бег", SportType.SKIING to "Лыжи").forEach { (sport, label) ->
-                    FilterChip(selected = state.sportType == sport, onClick = { onAction(AzimuthSetupAction.SelectSport(sport)) }, label = { Text(label) })
                 }
             }
 

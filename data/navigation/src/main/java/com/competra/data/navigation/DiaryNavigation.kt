@@ -24,6 +24,10 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data class WorkoutDetailRoute(val workoutId: Long) : DiaryNavigation()
 
+    /** «Какая тренировка?» — плитки видов спорта перед стартом записи. */
+    @Serializable
+    data object WorkoutTypePickerRoute : DiaryNavigation()
+
     /** Экран live-трекинга. sportType строкой (имя [com.competra.domain.models.diary.SportType]). */
     @Serializable
     data class LiveTrackingRoute(val sportType: String) : DiaryNavigation()

@@ -21,8 +21,8 @@ class WorkoutTrackingControllerImpl : WorkoutTrackingController {
         _commands.emit(WorkoutTrackingCommand.Start(sportType))
     }
 
-    override suspend fun startAzimuth(sportType: SportType, config: AzimuthSessionConfig) {
-        _commands.emit(WorkoutTrackingCommand.Start(sportType, config))
+    override suspend fun startAzimuth(config: AzimuthSessionConfig) {
+        _commands.emit(WorkoutTrackingCommand.Start(SportType.ORIENTEERING, config))
     }
 
     override suspend fun skipControl() {

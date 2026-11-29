@@ -34,6 +34,7 @@ import com.competra.designsystem.components.ExposedDropdownMenuOutlined
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.editor.WorkoutEditorAction
 import com.competra.diary.data.editor.WorkoutEditorState
+import com.competra.diary.presentation.common.label
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
@@ -78,10 +79,10 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
         ExposedDropdownMenuOutlined(
             modifier = Modifier.fillMaxWidth(),
             label = "Вид спорта",
-            items = listOf(SportType.RUNNING, SportType.CYCLING, SportType.SKIING),
+            items = SportType.entries,
             selectedItem = state.sportType,
             onItemSelected = { onAction(WorkoutEditorAction.SelectSportType(it)) },
-            itemToString = ::sportTypeLabel
+            itemToString = { it.label() }
         )
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
@@ -226,7 +227,7 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
 @Composable
 private fun SportSpecificFields(state: WorkoutEditorState, onAction: (WorkoutEditorAction) -> Unit) {
     when (state.sportType) {
-        SportType.RUNNING -> DSTextInput(
+        SportType.RUNNING, SportType.ORIENTEERING -> DSTextInput(
             modifier = Modifier.fillMaxWidth(),
             text = state.cadenceSpmInput,
             onValueChanged = { onAction(WorkoutEditorAction.ChangeCadenceSpm(it)) },
@@ -271,8 +272,3 @@ private fun SportSpecificFields(state: WorkoutEditorState, onAction: (WorkoutEdi
     }
 }
 
-private fun sportTypeLabel(sportType: SportType): String = when (sportType) {
-    SportType.RUNNING -> "Бег"
-    SportType.CYCLING -> "Велоспорт"
-    SportType.SKIING -> "Лыжи"
-}
