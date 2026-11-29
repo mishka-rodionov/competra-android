@@ -255,6 +255,8 @@ sealed interface TargetIntensity {
 
 ## 8. Этапы 3–4 (коротко)
 
+Подробный проект — [training-plan-stages-3-4.md](training-plan-stages-3-4.md) (согласован 29.11.2026). Ниже — исходный набросок.
+
 **Этап 3 — долгосрочный план и форма.**
 
 - **Сезон и блоки:** цели сезона (ключевые старты с приоритетом A/B/C), блоки по 1–8 недель с фазой («Базовый», «Развивающий», «Подводящий», «Восстановительный», «Соревновательный») и целевым объёмом недели. Модель: `training_blocks` (startDate, endDate, phase, targetWeeklyDurationSeconds, targetZoneDistribution, notes).
