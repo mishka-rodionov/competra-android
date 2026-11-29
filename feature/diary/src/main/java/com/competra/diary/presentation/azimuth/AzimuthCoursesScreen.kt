@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,8 +44,9 @@ import org.koin.androidx.compose.koinViewModel
 
 /** «Тренировка азимута»: мои тренировочные дистанции и создание новой. */
 @Composable
-fun AzimuthCoursesScreen(viewModel: AzimuthCoursesViewModel = koinViewModel()) {
+fun AzimuthCoursesScreen(plannedSessionId: Long? = null, viewModel: AzimuthCoursesViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(plannedSessionId) { viewModel.setPlannedSession(plannedSessionId) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         AzimuthCoursesContent(state, viewModel::onAction)
     }

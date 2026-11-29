@@ -2,6 +2,10 @@ package com.competra.remote.request.mappers
 
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.models.diary.PlannedSession
+import com.competra.domain.models.diary.typeName
+import com.competra.domain.models.diary.value
+import com.competra.remote.request.diary.PlannedSessionRequest
 import com.competra.domain.models.diary.azimuth.AzimuthLegResult
 import com.competra.domain.models.diary.azimuth.TrainingCourse
 import com.competra.remote.request.diary.AzimuthLegResultDto
@@ -32,6 +36,9 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     corridorHalfWidthMeters = workout.corridorHalfWidthMeters,
     medianGpsAccuracyMeters = workout.medianGpsAccuracyMeters,
     azimuthLegs = azimuthLegs.map { it.toDto() },
+    plannedSessionId = plannedSessionRemoteId,
+    workoutType = workout.workoutType?.name,
+    rpe = workout.rpe,
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
     skiDetails = skiDetails?.let { SkiDetailsRequest(style = it.style.name) }
@@ -69,4 +76,20 @@ fun TrainingCourse.toRequest(): TrainingCourseRequest = TrainingCourseRequest(
     mapBottomRightLng = map?.bottomRight?.longitude,
     source = source.name,
     sourceDistanceId = sourceDistanceRemoteId
+)
+
+fun PlannedSession.toRequest(): PlannedSessionRequest = PlannedSessionRequest(
+    plannedSessionId = remoteId,
+    plannedDate = plannedDate.toString(),
+    sportType = sportType.name,
+    workoutType = workoutType.name,
+    trainingKind = trainingKind.name,
+    title = title,
+    description = description,
+    targetDurationSeconds = targetDurationSeconds,
+    targetDistanceMeters = targetDistanceMeters,
+    targetIntensityType = targetIntensity?.typeName,
+    targetIntensityValue = targetIntensity?.value,
+    trainingCourseId = trainingCourseRemoteId,
+    sortOrder = sortOrder
 )

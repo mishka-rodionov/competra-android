@@ -23,14 +23,30 @@ sealed class DiaryNavigation : BaseNavigation {
      *
      * @property date День новой тренировки `YYYY-MM-DD` («Запланировать на этот день» из календаря);
      *   null — сегодня.
-     * @property status Статус новой тренировки — имя [com.competra.domain.models.diary.WorkoutStatus]
-     *   (`PLANNED` / `COMPLETED`); null — «Выполнена».
+     * @property status Статус новой тренировки — имя [com.competra.domain.models.diary.WorkoutStatus];
+     *   null — «Выполнена». `PLANNED` устарел (план — [PlannedSessionEditorRoute]) и игнорируется.
+     * @property plannedSessionId Новая тренировка записывается по плановой (локальный id): вид спорта, тип
+     *   и день берутся из плана, тренировка сразу привязана («Записать» на карточке плановой).
      */
     @Serializable
     data class WorkoutEditorRoute(
         val workoutId: Long? = null,
         val date: String? = null,
-        val status: String? = null
+        val status: String? = null,
+        val plannedSessionId: Long? = null
+    ) : DiaryNavigation()
+
+    /**
+     * Редактор плановой тренировки (этап 2 `training-plan.md`): [plannedSessionId] — правка, null — новая.
+     *
+     * @property date День новой плановой `YYYY-MM-DD`; null — сегодня.
+     * @property fromCalendar Открыт из «Запланировать на этот день» в календаре (для аналитики `source`).
+     */
+    @Serializable
+    data class PlannedSessionEditorRoute(
+        val plannedSessionId: Long? = null,
+        val date: String? = null,
+        val fromCalendar: Boolean = false
     ) : DiaryNavigation()
 
     /** «Статистика» дневника: итоги за неделю / месяц / год, объём, виды спорта, зоны. */
@@ -44,9 +60,12 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object WorkoutTypePickerRoute : DiaryNavigation()
 
-    /** Экран live-трекинга. sportType строкой (имя [com.competra.domain.models.diary.SportType]). */
+    /**
+     * Экран live-трекинга. sportType строкой (имя [com.competra.domain.models.diary.SportType]);
+     * [plannedSessionId] — запись начата с карточки плановой («Начать»), тренировка сразу привязана к плану.
+     */
     @Serializable
-    data class LiveTrackingRoute(val sportType: String) : DiaryNavigation()
+    data class LiveTrackingRoute(val sportType: String, val plannedSessionId: Long? = null) : DiaryNavigation()
 
     /** Полноэкранный просмотр записанного трека тренировки. */
     @Serializable
@@ -56,17 +75,20 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object SensorsRoute : DiaryNavigation()
 
-    /** Тренировка азимута: выбор тренировочной дистанции. */
+    /** Тренировка азимута: выбор тренировочной дистанции; [plannedSessionId] — начата с плановой. */
     @Serializable
-    data object AzimuthCoursesRoute : DiaryNavigation()
+    data class AzimuthCoursesRoute(val plannedSessionId: Long? = null) : DiaryNavigation()
 
     /** Тренировка азимута: расстановка точек касанием на карте; null — новая дистанция. */
     @Serializable
     data class AzimuthCourseEditorRoute(val courseId: Long? = null) : DiaryNavigation()
 
-    /** Тренировка азимута: подготовка к тренировке по дистанции [courseId] (локальный id). */
+    /**
+     * Тренировка азимута: подготовка к тренировке по дистанции [courseId] (локальный id);
+     * [plannedSessionId] — начата с плановой.
+     */
     @Serializable
-    data class AzimuthSetupRoute(val courseId: Long) : DiaryNavigation()
+    data class AzimuthSetupRoute(val courseId: Long, val plannedSessionId: Long? = null) : DiaryNavigation()
 
     /** Тренировка азимута: экран бега (подключается к идущей записи). */
     @Serializable

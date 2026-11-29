@@ -7,6 +7,9 @@ import com.competra.domain.diary.stats.DiaryPeriodSummary
 import com.competra.domain.diary.stats.DiaryPeriodType
 import com.competra.domain.diary.stats.SportTotals
 import com.competra.domain.diary.stats.VolumeBucket
+import com.competra.domain.diary.load.LoadBucket
+import com.competra.domain.diary.load.LoadSummary
+import com.competra.domain.diary.plan.PlanProgress
 import com.competra.domain.models.diary.SportType
 import com.competra.ui.BaseAction
 import com.competra.ui.BaseState
@@ -30,6 +33,9 @@ enum class VolumeMetric { TIME, DISTANCE }
  * @property cumulative Накопительный объём этого года (только для года).
  * @property previousCumulative Накопительный объём прошлого года (только для года).
  * @property isLoading Первая загрузка тренировок.
+ * @property loadBuckets Нагрузка (sRPE) и план (сумма целей) по тем же корзинам, что и [buckets].
+ * @property load Нагрузка периода: sRPE с покрытием «по 4 из 5 тренировок» и TRIMP по тренировкам с пульсом.
+ * @property planProgress План и факт периода; пусто — плановых в периоде нет.
  */
 data class StatsState(
     val today: LocalDate = LocalDate.now(),
@@ -43,7 +49,10 @@ data class StatsState(
     val zones: HeartRateZones? = null,
     val cumulative: CumulativeVolume? = null,
     val previousCumulative: CumulativeVolume? = null,
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val loadBuckets: List<LoadBucket> = emptyList(),
+    val load: LoadSummary = LoadSummary(0, 0, 0),
+    val planProgress: PlanProgress = PlanProgress(0, 0, 0, 0, null)
 ) : BaseState {
 
     /** Открыт текущий (или будущий) период — стрелка «вперёд» не нужна. */

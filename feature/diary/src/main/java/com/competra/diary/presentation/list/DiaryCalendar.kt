@@ -50,6 +50,11 @@ import com.competra.diary.presentation.common.shortTitle
 import com.competra.diary.presentation.common.summaryText
 import com.competra.diary.presentation.common.title
 import com.competra.domain.diary.stats.monthGrid
+import com.competra.diary.presentation.common.summaryText
+import com.competra.diary.presentation.plan.PlannedMark
+import com.competra.domain.diary.plan.PlannedSessionStatus
+import com.competra.domain.diary.plan.plannedSessionStatus
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.livetrack.MyStart
 import com.competra.resources.R
@@ -162,11 +167,17 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = state.selectedWeekTotals.summaryText(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                listOfNotNull(
+                    state.selectedWeekTotals.summaryText(),
+                    state.selectedWeekPlan.progress.summaryText(),
+                    state.selectedWeekPlan.load.summaryText(state.selectedWeekPlan.loadChange)
+                ).forEach { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
@@ -181,6 +192,8 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
 
         val dayWorkouts = state.workoutsByDay[state.selectedDate].orEmpty()
         val dayStarts = state.startsByDay[state.selectedDate].orEmpty()
+        val dayPlanned = state.plannedByDay[state.selectedDate].orEmpty()
+        plannedItems(dayPlanned, state, onAction)
         items(dayWorkouts, key = { "w_${it.id}" }) { workout ->
             WorkoutCard(workout = workout, onClick = { onAction(DiaryListAction.OpenWorkoutDetails(workout.id)) })
         }
@@ -188,7 +201,7 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
             StartCard(start = start, onClick = { onAction(DiaryListAction.OpenStart(start.competitionId)) })
         }
         val isPast = state.selectedDate.isBefore(state.today)
-        if (dayWorkouts.isEmpty() && dayStarts.isEmpty() && isPast) {
+        if (dayWorkouts.isEmpty() && dayStarts.isEmpty() && dayPlanned.isEmpty() && isPast) {
             item(key = "day_empty") {
                 Text(
                     text = "В этот день тренировок нет",
@@ -228,6 +241,10 @@ private fun MonthGrid(month: YearMonth, state: DiaryListState, onDayClick: (Loca
                         isToday = date == state.today,
                         isSelected = date == state.selectedDate,
                         workouts = state.workoutsByDay[date].orEmpty(),
+                        // Выполненная плановая видна закрашенной меткой своей тренировки — контур не дублируем.
+                        planned = state.plannedByDay[date].orEmpty()
+                            .map { it to plannedSessionStatus(it, state.linkedWorkouts[it.id], state.today) }
+                            .filter { it.second != PlannedSessionStatus.DONE },
                         hasStart = state.startsByDay[date].orEmpty().isNotEmpty(),
                         onClick = { onDayClick(date) },
                         modifier = Modifier.weight(1f)
@@ -246,6 +263,7 @@ private fun DayCell(
     isToday: Boolean,
     isSelected: Boolean,
     workouts: List<Workout>,
+    planned: List<Pair<PlannedSession, PlannedSessionStatus>>,
     hasStart: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -277,7 +295,8 @@ private fun DayCell(
                     .size(12.dp)
             )
         }
-        if (workouts.isNotEmpty()) {
+        val marksCount = workouts.size + planned.size
+        if (marksCount > 0) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -286,9 +305,12 @@ private fun DayCell(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 workouts.take(MAX_MARKS).forEach { SportMark(it, size = 7.dp) }
-                if (workouts.size > MAX_MARKS) {
+                planned.take((MAX_MARKS - workouts.size).coerceAtLeast(0)).forEach { (session, status) ->
+                    PlannedMark(session, status, size = 7.dp)
+                }
+                if (marksCount > MAX_MARKS) {
                     Text(
-                        text = "+${workouts.size - MAX_MARKS}",
+                        text = "+${marksCount - MAX_MARKS}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

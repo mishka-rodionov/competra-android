@@ -43,6 +43,15 @@ data class WorkoutResponse(
     val medianGpsAccuracyMeters: Double? = null,
     @SerializedName("azimuthLegs")
     val azimuthLegs: List<AzimuthLegResultDto>? = null,
+    @SerializedName("plannedSessionId")
+    val plannedSessionId: Long? = null,
+    @SerializedName("workoutType")
+    val workoutType: String? = null,
+    @SerializedName("rpe")
+    val rpe: Int? = null,
+    /** Надгробие удалённой на сервере тренировки (`GET ?includeDeleted=true`, ответ upsert). */
+    @SerializedName("isDeleted")
+    val isDeleted: Boolean = false,
     @SerializedName("runDetails")
     val runDetails: RunDetailsResponse? = null,
     @SerializedName("bikeDetails")

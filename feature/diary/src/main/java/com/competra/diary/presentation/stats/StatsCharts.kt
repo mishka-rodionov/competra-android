@@ -29,7 +29,9 @@ import com.competra.diary.presentation.common.WEEKDAY_SHORT
 import com.competra.diary.presentation.common.color
 import com.competra.diary.presentation.common.formatDistanceKm
 import com.competra.diary.presentation.common.formatTotalDuration
+import com.competra.domain.diary.load.LoadBucket
 import com.competra.domain.diary.stats.DiaryPeriodType
+import com.competra.domain.diary.stats.LocalDateRange
 import com.competra.domain.diary.stats.SportTotals
 import com.competra.domain.diary.stats.VolumeBucket
 import com.competra.domain.models.diary.SportType
@@ -53,12 +55,20 @@ internal fun formatMetric(value: Long, metric: VolumeMetric): String = when (met
 
 /**
  * Столбики объёма: по дням недели или по неделям месяца / года, каждый разбит по цветам видов спорта
- * (снизу вверх в порядке [SportType]). Свой Canvas, как `HeartRateCharts.kt`.
+ * (снизу вверх в порядке [SportType]). [planned] — план той же корзины (сумма целей плановых в той же
+ * мере): рисуется контуром поверх, факт — заливкой. Свой Canvas, как `HeartRateCharts.kt`.
  */
 @Composable
-fun VolumeBarChart(buckets: List<VolumeBucket>, periodType: DiaryPeriodType, metric: VolumeMetric, modifier: Modifier = Modifier) {
+fun VolumeBarChart(
+    buckets: List<VolumeBucket>,
+    periodType: DiaryPeriodType,
+    metric: VolumeMetric,
+    modifier: Modifier = Modifier,
+    planned: List<Long> = emptyList()
+) {
     if (buckets.isEmpty()) return
-    val maxValue = buckets.maxOf { it.total.value(metric) }
+    val maxValue = maxOf(buckets.maxOf { it.total.value(metric) }, planned.maxOrNull() ?: 0L)
+    val planColor = MaterialTheme.colorScheme.onSurface
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     Column(modifier = modifier) {
@@ -91,6 +101,17 @@ fun VolumeBarChart(buckets: List<VolumeBucket>, periodType: DiaryPeriodType, met
                         cornerRadius = radius
                     )
                     top -= h
+                }
+                val plan = planned.getOrNull(index) ?: 0L
+                if (plan > 0L) {
+                    val h = size.height * plan / maxValue
+                    drawRoundRect(
+                        color = planColor,
+                        topLeft = Offset(left, size.height - h),
+                        size = Size(barWidth, h),
+                        cornerRadius = radius,
+                        style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)))
+                    )
                 }
             }
         }
@@ -200,6 +221,71 @@ fun SportLegend(sports: List<SportType>, labelOf: (SportType) -> String, modifie
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(text = labelOf(sport), style = MaterialTheme.typography.labelSmall)
             }
+        }
+    }
+}
+
+/**
+ * Столбики нагрузки sRPE по тем же корзинам, что и объём (дни недели или недели месяца / года). Тренировки
+ * без RPE в столбик не входят — покрытие подписывается под графиком.
+ */
+@Composable
+fun LoadBarChart(buckets: List<LoadBucket>, periodType: DiaryPeriodType, modifier: Modifier = Modifier) {
+    if (buckets.isEmpty()) return
+    val maxValue = buckets.maxOf { it.load.sessionRpe }
+    val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val barColor = MaterialTheme.colorScheme.tertiary
+    Column(modifier = modifier) {
+        Text(
+            text = if (maxValue > 0) "макс. $maxValue" else "нет оценок RPE",
+            style = MaterialTheme.typography.labelSmall,
+            color = axisColor
+        )
+        Canvas(modifier = Modifier.fillMaxWidth().height(CHART_HEIGHT * 0.75f)) {
+            drawLine(gridColor, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+            if (maxValue <= 0) return@Canvas
+            val slot = size.width / buckets.size
+            val barWidth = (slot * 0.7f).coerceAtLeast(1f)
+            val radius = CornerRadius(minOf(barWidth / 4f, 3.dp.toPx()))
+            buckets.forEachIndexed { index, bucket ->
+                val v = bucket.load.sessionRpe
+                if (v <= 0L) return@forEachIndexed
+                val h = size.height * v / maxValue
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = Offset(index * slot + (slot - barWidth) / 2f, size.height - h),
+                    size = Size(barWidth, h),
+                    cornerRadius = radius
+                )
+            }
+        }
+        BucketLabels(buckets.map { it.range }, periodType, axisColor)
+    }
+}
+
+/** Подписи корзин: дни недели, числа понедельников месяца или буквы месяцев года. */
+@Composable
+private fun BucketLabels(ranges: List<LocalDateRange>, periodType: DiaryPeriodType, color: Color) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        ranges.forEachIndexed { index, range ->
+            val label = when (periodType) {
+                DiaryPeriodType.WEEK -> WEEKDAY_SHORT[index]
+                DiaryPeriodType.MONTH -> "${range.start.dayOfMonth}"
+                DiaryPeriodType.YEAR -> {
+                    val month = range.start.monthValue
+                    if (index == 0 || ranges[index - 1].start.monthValue != month) MONTH_LETTERS[month - 1] else ""
+                }
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = color,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

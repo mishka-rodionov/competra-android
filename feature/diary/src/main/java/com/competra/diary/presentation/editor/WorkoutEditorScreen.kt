@@ -35,6 +35,9 @@ import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.editor.WorkoutEditorAction
 import com.competra.diary.data.editor.WorkoutEditorState
 import com.competra.diary.presentation.common.label
+import com.competra.diary.presentation.plan.PlanPromptDialog
+import com.competra.diary.presentation.plan.RpePicker
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
@@ -47,16 +50,25 @@ fun WorkoutEditorScreen(
     workoutId: Long?,
     date: String? = null,
     status: String? = null,
+    plannedSessionId: Long? = null,
     viewModel: WorkoutEditorViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(workoutId, date, status) {
-        viewModel.load(workoutId, date, status)
+    LaunchedEffect(workoutId, date, status, plannedSessionId) {
+        viewModel.load(workoutId, date, status, plannedSessionId)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         WorkoutEditorContent(state, viewModel::onAction)
+    }
+
+    if (state.planPrompt.isNotEmpty()) {
+        PlanPromptDialog(
+            candidates = state.planPrompt,
+            onLink = { viewModel.onAction(WorkoutEditorAction.LinkToPlan(it.id)) },
+            onDismiss = { viewModel.onAction(WorkoutEditorAction.DismissPlanPrompt) }
+        )
     }
 }
 
@@ -76,6 +88,14 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
             fontWeight = FontWeight.Bold
         )
 
+        state.plannedSessionTitle?.let { title ->
+            Text(
+                text = "По плану: $title",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
         Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
 
         ExposedDropdownMenuOutlined(
@@ -89,21 +109,15 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            FilterChip(
-                selected = state.status == WorkoutStatus.COMPLETED,
-                onClick = { onAction(WorkoutEditorAction.SelectStatus(WorkoutStatus.COMPLETED)) },
-                label = { Text("Выполнена") },
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-            FilterChip(
-                selected = state.status == WorkoutStatus.PLANNED,
-                onClick = { onAction(WorkoutEditorAction.SelectStatus(WorkoutStatus.PLANNED)) },
-                label = { Text("Запланирована") },
-                modifier = Modifier.weight(1f)
-            )
-        }
+        // Статуса «Запланирована» больше нет: план — отдельная плановая тренировка (календарь, «Запланировать»).
+        ExposedDropdownMenuOutlined(
+            modifier = Modifier.fillMaxWidth(),
+            label = "Тип тренировки",
+            items = listOf<WorkoutType?>(null) + WorkoutType.entries,
+            selectedItem = state.workoutType,
+            onItemSelected = { onAction(WorkoutEditorAction.SelectWorkoutType(it)) },
+            itemToString = { it?.label() ?: "Не указан" }
+        )
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
@@ -112,7 +126,7 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
             text = DateTimeFormat.transformLongToDisplayDate(state.dateMillis),
             onValueChanged = {},
             readOnly = true,
-            label = { Text(if (state.status == WorkoutStatus.PLANNED) "Дата тренировки" else "Дата") },
+            label = { Text("Дата") },
             trailingIcon = null
         )
 
@@ -168,6 +182,7 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
                 )
             }
 
+            if (state.sportType.hasDistance) {
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
             DSTextInput(
@@ -189,10 +204,16 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
+            }
 
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
             SportSpecificFields(state, onAction)
+
+            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+            Text(text = "Как тяжело было? (RPE)", style = MaterialTheme.typography.labelLarge)
+            Spacer(modifier = Modifier.height(4.dp))
+            RpePicker(selected = state.rpe, onSelect = { onAction(WorkoutEditorAction.SelectRpe(it)) })
         }
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
@@ -256,6 +277,7 @@ private fun SportSpecificFields(state: WorkoutEditorState, onAction: (WorkoutEdi
                 singleLine = true
             )
         }
+        SportType.STRENGTH -> Unit
         SportType.SKIING -> Row(modifier = Modifier.fillMaxWidth()) {
             FilterChip(
                 selected = state.skiStyle == SkiStyle.CLASSIC,

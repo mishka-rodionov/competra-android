@@ -7,7 +7,8 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "workouts",
     indices = [
-        Index(name = "idx_workouts_unsynced", value = ["isSynced"])
+        Index(name = "idx_workouts_unsynced", value = ["isSynced"]),
+        Index(name = "idx_workouts_planned_session", value = ["plannedSessionId"])
     ]
 )
 data class WorkoutEntity(
@@ -32,6 +33,10 @@ data class WorkoutEntity(
     val azimuthMode: String? = null,
     val corridorHalfWidthMeters: Int? = null,
     val medianGpsAccuracyMeters: Double? = null,
+    // План и нагрузка: локальный id плановой (без FK, как trainingCourseId), тип тренировки, RPE 1–10
+    val plannedSessionId: Long? = null,
+    val workoutType: String? = null,
+    val rpe: Int? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

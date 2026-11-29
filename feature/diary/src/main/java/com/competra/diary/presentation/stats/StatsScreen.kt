@@ -47,6 +47,9 @@ import com.competra.diary.presentation.common.TimeInZones
 import com.competra.diary.presentation.common.color
 import com.competra.diary.presentation.common.formatDistanceKm
 import com.competra.diary.presentation.common.formatTotalDuration
+import com.competra.diary.presentation.common.coverageText
+import com.competra.diary.presentation.common.summaryText
+import com.competra.diary.presentation.common.workoutsCountText
 import com.competra.diary.presentation.common.shortLabel
 import com.competra.diary.presentation.common.shortTitle
 import com.competra.diary.presentation.common.title
@@ -155,14 +158,47 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                     ) { Text(label) }
                 }
             }
+            val planned = state.loadBuckets.map {
+                if (state.volumeMetric == VolumeMetric.TIME) it.plannedDurationSeconds else it.plannedDistanceMeters
+            }
             VolumeBarChart(
                 buckets = state.buckets,
                 periodType = state.period.type,
                 metric = state.volumeMetric,
-                modifier = Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp),
+                planned = planned
             )
             if (summary.bySport.size > 1) {
                 SportLegend(summary.bySport.keys.toList(), labelOf = { it.shortLabel() }, modifier = Modifier.padding(top = 4.dp))
+            }
+            state.planProgress.summaryText()?.let { plan ->
+                Text(
+                    text = "$plan\nПлан — пунктирный контур, факт — заливка",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
+                )
+            }
+        }
+
+        if (state.load.workoutsCount > 0) {
+            Section(title = if (state.period.type == DiaryPeriodType.WEEK) "Нагрузка по дням" else "Нагрузка по неделям") {
+                LoadBarChart(buckets = state.loadBuckets, periodType = state.period.type, modifier = Modifier.fillMaxWidth())
+                val load = state.load
+                Text(
+                    text = if (load.hasSessionRpe) "sRPE (RPE × минуты): ${load.sessionRpe} · ${load.coverageText()}"
+                    else "Поставьте RPE после тренировок — нагрузка считается по оценке «Как тяжело было?»",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
+                )
+                load.trimp?.takeIf { load.workoutsWithHeartRate > 0 }?.let { trimp ->
+                    Text(
+                        text = "TRIMP по пульсу: $trimp · по ${load.workoutsWithHeartRate} из ${workoutsCountText(load.workoutsCount)} с пульсом",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 

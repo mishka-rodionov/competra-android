@@ -10,7 +10,13 @@ enum class SportType {
      * Спортивное ориентирование: обычная тренировка с картой ([TrainingKind.REGULAR]) или
      * тренировка азимута ([TrainingKind.AZIMUTH]) — азимутная всегда записывается этим видом.
      */
-    ORIENTEERING;
+    ORIENTEERING,
+
+    /** «Сила / ОФП»: без трека и дистанции, записывается вручную (в «Какая тренировка?» плитки нет). */
+    STRENGTH;
+
+    /** У вида спорта есть трек и дистанция (у «Сила / ОФП» — нет). */
+    val hasDistance: Boolean get() = this != STRENGTH
 
     companion object {
         /**

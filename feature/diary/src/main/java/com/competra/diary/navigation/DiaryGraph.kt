@@ -13,6 +13,7 @@ import com.competra.diary.presentation.detail.WorkoutDetailScreen
 import com.competra.diary.presentation.editor.WorkoutEditorScreen
 import com.competra.diary.presentation.list.DiaryListScreen
 import com.competra.diary.presentation.picker.WorkoutTypePickerScreen
+import com.competra.diary.presentation.plan.PlannedSessionEditorScreen
 import com.competra.diary.presentation.sensors.SensorsScreen
 import com.competra.diary.presentation.stats.StatsScreen
 import com.competra.diary.presentation.track.WorkoutTrackScreen
@@ -27,7 +28,17 @@ fun NavGraphBuilder.diaryGraph() {
 
     composable<DiaryNavigation.WorkoutEditorRoute> { backStackEntry ->
         val route: DiaryNavigation.WorkoutEditorRoute = backStackEntry.toRoute()
-        WorkoutEditorScreen(workoutId = route.workoutId, date = route.date, status = route.status)
+        WorkoutEditorScreen(
+            workoutId = route.workoutId,
+            date = route.date,
+            status = route.status,
+            plannedSessionId = route.plannedSessionId
+        )
+    }
+
+    composable<DiaryNavigation.PlannedSessionEditorRoute> { backStackEntry ->
+        val route: DiaryNavigation.PlannedSessionEditorRoute = backStackEntry.toRoute()
+        PlannedSessionEditorScreen(plannedSessionId = route.plannedSessionId, date = route.date, fromCalendar = route.fromCalendar)
     }
 
     composable<DiaryNavigation.WorkoutDetailRoute> { backStackEntry ->
@@ -39,7 +50,10 @@ fun NavGraphBuilder.diaryGraph() {
 
     composable<DiaryNavigation.LiveTrackingRoute> { backStackEntry ->
         val route: DiaryNavigation.LiveTrackingRoute = backStackEntry.toRoute()
-        LiveTrackingScreen(sportType = SportType.fromName(route.sportType) ?: SportType.RUNNING)
+        LiveTrackingScreen(
+            sportType = SportType.fromName(route.sportType) ?: SportType.RUNNING,
+            plannedSessionId = route.plannedSessionId
+        )
     }
 
     composable<DiaryNavigation.WorkoutTrackRoute> { backStackEntry ->
@@ -52,14 +66,17 @@ fun NavGraphBuilder.diaryGraph() {
     composable<DiaryNavigation.StatsRoute> { StatsScreen() }
 
     // Тренировка азимута.
-    composable<DiaryNavigation.AzimuthCoursesRoute> { AzimuthCoursesScreen() }
+    composable<DiaryNavigation.AzimuthCoursesRoute> { backStackEntry ->
+        val route: DiaryNavigation.AzimuthCoursesRoute = backStackEntry.toRoute()
+        AzimuthCoursesScreen(plannedSessionId = route.plannedSessionId)
+    }
     composable<DiaryNavigation.AzimuthCourseEditorRoute> { backStackEntry ->
         val route: DiaryNavigation.AzimuthCourseEditorRoute = backStackEntry.toRoute()
         AzimuthCourseEditorScreen(courseId = route.courseId)
     }
     composable<DiaryNavigation.AzimuthSetupRoute> { backStackEntry ->
         val route: DiaryNavigation.AzimuthSetupRoute = backStackEntry.toRoute()
-        AzimuthSetupScreen(courseId = route.courseId)
+        AzimuthSetupScreen(courseId = route.courseId, plannedSessionId = route.plannedSessionId)
     }
     composable<DiaryNavigation.AzimuthSessionRoute> { AzimuthSessionScreen() }
     composable<DiaryNavigation.AzimuthAnalysisRoute> { backStackEntry ->

@@ -439,7 +439,7 @@ sealed class AnalyticsEvent(
 
     // region Diary (тренировочный дневник)
 
-    enum class DiarySportType { RUNNING, CYCLING, SKIING, ORIENTEERING }
+    enum class DiarySportType { RUNNING, CYCLING, SKIING, ORIENTEERING, STRENGTH }
     enum class DiaryWorkoutStatus { PLANNED, COMPLETED }
     enum class DiaryTrainingKind { REGULAR, AZIMUTH }
 
@@ -479,6 +479,52 @@ sealed class AnalyticsEvent(
     /** Тренировка удалена из дневника. */
     class DiaryWorkoutDeleted(sportType: DiarySportType) :
         AnalyticsEvent("diary_workout_deleted", mapOf("sport_type" to sportType.name.lowercase()))
+
+    // ====== План и факт (training-plan.md, этап 2). Тексты заданий и пульс не передаются. ======
+
+    /** Тип тренировки (`WorkoutType`). */
+    enum class DiaryWorkoutType { EASY, LONG, TEMPO, INTERVALS, TECHNIQUE, STRENGTH, RECOVERY, RACE, OTHER }
+
+    /** Откуда открыт редактор плановой: «Запланировать на этот день» в календаре или кнопка в списке / карточке. */
+    enum class DiaryPlannedSessionSource { CALENDAR_DAY, EDITOR }
+
+    /** Сохранена плановая тренировка. */
+    class DiaryPlannedSessionSaved(
+        sportType: DiarySportType,
+        workoutType: DiaryWorkoutType,
+        isNew: Boolean,
+        hasTargetIntensity: Boolean,
+        source: DiaryPlannedSessionSource,
+    ) : AnalyticsEvent(
+        "diary_planned_session_saved",
+        mapOf(
+            "sport_type" to sportType.name.lowercase(),
+            "workout_type" to workoutType.name.lowercase(),
+            "is_new" to isNew,
+            "has_target_intensity" to hasTargetIntensity,
+            "source" to source.name.lowercase(),
+        ),
+    )
+
+    /** «Начать» на карточке плановой. */
+    class DiaryPlannedSessionStarted(sportType: DiarySportType, workoutType: DiaryWorkoutType) : AnalyticsEvent(
+        "diary_planned_session_started",
+        mapOf("sport_type" to sportType.name.lowercase(), "workout_type" to workoutType.name.lowercase()),
+    )
+
+    /** Как тренировка привязана к плану. */
+    enum class DiaryPlanLinkSource { STARTED_FROM_PLAN, SAVE_PROMPT, DETAIL }
+
+    /** Тренировка привязана к плановой. */
+    class DiaryWorkoutLinkedToPlan(source: DiaryPlanLinkSource) :
+        AnalyticsEvent("diary_workout_linked_to_plan", mapOf("source" to source.name.lowercase()))
+
+    /** Где поставлен RPE: шторка после live-тренировки или поле в редакторе / карточке. */
+    enum class DiaryRpeSource { AFTER_SAVE, EDITOR }
+
+    /** Поставлен RPE (субъективная оценка 1–10, не данные о здоровье). */
+    class DiaryWorkoutRpeSet(rpe: Int, source: DiaryRpeSource) :
+        AnalyticsEvent("diary_workout_rpe_set", mapOf("rpe" to rpe, "source" to source.name.lowercase()))
 
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }

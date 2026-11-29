@@ -17,12 +17,12 @@ class WorkoutTrackingControllerImpl : WorkoutTrackingController {
     private val _commands = MutableSharedFlow<WorkoutTrackingCommand>(extraBufferCapacity = 1)
     override val commands: SharedFlow<WorkoutTrackingCommand> = _commands.asSharedFlow()
 
-    override suspend fun start(sportType: SportType) {
-        _commands.emit(WorkoutTrackingCommand.Start(sportType))
+    override suspend fun start(sportType: SportType, plannedSessionId: Long?) {
+        _commands.emit(WorkoutTrackingCommand.Start(sportType, plannedSessionId = plannedSessionId))
     }
 
     override suspend fun startAzimuth(config: AzimuthSessionConfig) {
-        _commands.emit(WorkoutTrackingCommand.Start(SportType.ORIENTEERING, config))
+        _commands.emit(WorkoutTrackingCommand.Start(SportType.ORIENTEERING, config, config.plannedSessionId))
     }
 
     override suspend fun skipControl() {

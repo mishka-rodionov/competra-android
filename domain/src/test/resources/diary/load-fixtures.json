@@ -1,0 +1,1026 @@
+{
+  "_comment": "Общие с web примеры плана и нагрузки (training-plan.md, этап 2). Ожидаемые значения посчитаны вручную. Копия — competra-web-ts/scripts/diary-load-fixtures.json; меняются вместе.",
+  "sessionRpe": [
+    {
+      "rpe": 5,
+      "durationSeconds": 3600,
+      "expected": 300
+    },
+    {
+      "rpe": 7,
+      "durationSeconds": 2730,
+      "expected": 319
+    },
+    {
+      "rpe": 3,
+      "durationSeconds": 30,
+      "expected": 2
+    },
+    {
+      "rpe": null,
+      "durationSeconds": 3600,
+      "expected": null
+    },
+    {
+      "rpe": 5,
+      "durationSeconds": null,
+      "expected": null
+    },
+    {
+      "rpe": 5,
+      "durationSeconds": 0,
+      "expected": null
+    },
+    {
+      "rpe": 11,
+      "durationSeconds": 3600,
+      "expected": null
+    }
+  ],
+  "trimp": [
+    {
+      "timeInZonesSec": [
+        0,
+        600,
+        1200,
+        1800,
+        600,
+        300
+      ],
+      "expected": 205
+    },
+    {
+      "timeInZonesSec": [
+        900,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "timeInZonesSec": [
+        0,
+        90,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": 2
+    },
+    {
+      "timeInZonesSec": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        30
+      ],
+      "expected": 3
+    }
+  ],
+  "status": [
+    {
+      "plannedDate": "2026-11-24",
+      "today": "2026-11-25",
+      "linked": null,
+      "expected": "MISSED"
+    },
+    {
+      "plannedDate": "2026-11-24",
+      "today": "2026-11-25",
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false
+      },
+      "expected": "DONE"
+    },
+    {
+      "plannedDate": "2026-11-24",
+      "today": "2026-11-25",
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": true
+      },
+      "expected": "MISSED"
+    },
+    {
+      "plannedDate": "2026-11-25",
+      "today": "2026-11-25",
+      "linked": null,
+      "expected": "TODAY"
+    },
+    {
+      "plannedDate": "2026-11-25",
+      "today": "2026-11-25",
+      "linked": {
+        "status": "IN_PROGRESS",
+        "isDeleted": false
+      },
+      "expected": "TODAY"
+    },
+    {
+      "plannedDate": "2026-11-26",
+      "today": "2026-11-25",
+      "linked": null,
+      "expected": "UPCOMING"
+    },
+    {
+      "plannedDate": "2026-11-26",
+      "today": "2026-11-25",
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false
+      },
+      "expected": "DONE"
+    }
+  ],
+  "weeks": [
+    {
+      "name": "неделя из спеки: план 6 ч, сделано 4 ч 40 мин (78 %), 4 из 5; удалённые плановая и тренировка не считаются; 23:30 воскресенья — прошлая неделя",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "INTERVALS",
+          "targetDurationSeconds": 4500,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 3,
+          "plannedDate": "2026-11-27",
+          "sportType": "CYCLING",
+          "workoutType": "LONG",
+          "targetDurationSeconds": 6300,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 4,
+          "plannedDate": "2026-11-28",
+          "sportType": "ORIENTEERING",
+          "workoutType": "TECHNIQUE",
+          "targetDurationSeconds": 5400,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 5,
+          "plannedDate": "2026-11-29",
+          "sportType": "STRENGTH",
+          "workoutType": "STRENGTH",
+          "targetDurationSeconds": 1800,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 6,
+          "plannedDate": "2026-11-26",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3000,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": true
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": 9800,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795620600000,
+          "durationSeconds": 4620,
+          "distanceMeters": null,
+          "rpe": 7,
+          "plannedSessionId": 2,
+          "isDeleted": false
+        },
+        {
+          "id": 103,
+          "sportType": "CYCLING",
+          "status": "COMPLETED",
+          "startedAt": 1795762800000,
+          "durationSeconds": 5400,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 3,
+          "isDeleted": false
+        },
+        {
+          "id": 104,
+          "sportType": "ORIENTEERING",
+          "status": "COMPLETED",
+          "startedAt": 1795897800000,
+          "durationSeconds": 3300,
+          "distanceMeters": null,
+          "rpe": 5,
+          "plannedSessionId": 4,
+          "isDeleted": false
+        },
+        {
+          "id": 105,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795379400000,
+          "durationSeconds": 1800,
+          "distanceMeters": null,
+          "rpe": 4,
+          "plannedSessionId": null,
+          "isDeleted": false
+        },
+        {
+          "id": 107,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795942800000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": 9,
+          "plannedSessionId": 5,
+          "isDeleted": true
+        }
+      ],
+      "expected": {
+        "progress": {
+          "plannedCount": 5,
+          "doneCount": 4,
+          "plannedDurationSeconds": 21600,
+          "doneDurationSeconds": 16800,
+          "percent": 78
+        },
+        "load": {
+          "sessionRpe": 988,
+          "workoutsWithRpe": 3,
+          "workoutsCount": 4
+        },
+        "previousLoad": {
+          "sessionRpe": 120,
+          "workoutsWithRpe": 1,
+          "workoutsCount": 1
+        },
+        "loadChangePercent": 723
+      }
+    },
+    {
+      "name": "тренировка сверх плана входит в «сделано»",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": null,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 106,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795665600000,
+          "durationSeconds": 1200,
+          "distanceMeters": null,
+          "rpe": 2,
+          "plannedSessionId": null,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "progress": {
+          "plannedCount": 1,
+          "doneCount": 1,
+          "plannedDurationSeconds": 3600,
+          "doneDurationSeconds": 4680,
+          "percent": 130
+        },
+        "load": {
+          "sessionRpe": 214,
+          "workoutsWithRpe": 2,
+          "workoutsCount": 2
+        },
+        "previousLoad": {
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "workoutsCount": 0
+        },
+        "loadChangePercent": null
+      }
+    },
+    {
+      "name": "план без длительностей — процента нет",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [],
+      "expected": {
+        "progress": {
+          "plannedCount": 1,
+          "doneCount": 0,
+          "plannedDurationSeconds": 0,
+          "doneDurationSeconds": 0,
+          "percent": null
+        },
+        "load": {
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "workoutsCount": 0
+        },
+        "previousLoad": {
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "workoutsCount": 0
+        },
+        "loadChangePercent": null
+      }
+    },
+    {
+      "name": "переход на летнее время в Берлине: 23:30 воскресенья 29 марта — эта неделя, 00:10 понедельника — следующая",
+      "timeZone": "Europe/Berlin",
+      "range": {
+        "start": "2026-03-23",
+        "end": "2026-03-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-03-29",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 201,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1774819800000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": 6,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 202,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1774822200000,
+          "durationSeconds": 600,
+          "distanceMeters": null,
+          "rpe": 10,
+          "plannedSessionId": null,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "progress": {
+          "plannedCount": 1,
+          "doneCount": 1,
+          "plannedDurationSeconds": 3600,
+          "doneDurationSeconds": 3600,
+          "percent": 100
+        },
+        "load": {
+          "sessionRpe": 360,
+          "workoutsWithRpe": 1,
+          "workoutsCount": 1
+        },
+        "previousLoad": {
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "workoutsCount": 0
+        },
+        "loadChangePercent": null
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "name": "вопрос после сохранения и «Привязать к плану»",
+      "timeZone": "Europe/Moscow",
+      "workout": {
+        "id": 1,
+        "sportType": "RUNNING",
+        "status": "COMPLETED",
+        "startedAt": 1795582800000,
+        "durationSeconds": 3600,
+        "distanceMeters": null,
+        "rpe": null,
+        "plannedSessionId": null,
+        "isDeleted": false
+      },
+      "sessions": [
+        {
+          "id": 11,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 12,
+          "plannedDate": "2026-11-25",
+          "sportType": "CYCLING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 13,
+          "plannedDate": "2026-11-24",
+          "sportType": "RUNNING",
+          "workoutType": "LONG",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 14,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "TEMPO",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 15,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": true
+        },
+        {
+          "id": 16,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "RECOVERY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 17,
+          "plannedDate": "2026-11-27",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "otherWorkouts": [
+        {
+          "id": 2,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795622400000,
+          "durationSeconds": 1800,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 14,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "promptIds": [
+          11,
+          16
+        ],
+        "linkIds": [
+          11,
+          16,
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "name": "уже привязанной тренировке вопроса нет, текущая плановая не предлагается",
+      "timeZone": "Europe/Moscow",
+      "workout": {
+        "id": 1,
+        "sportType": "RUNNING",
+        "status": "COMPLETED",
+        "startedAt": 1795582800000,
+        "durationSeconds": 3600,
+        "distanceMeters": null,
+        "rpe": null,
+        "plannedSessionId": 11,
+        "isDeleted": false
+      },
+      "sessions": [
+        {
+          "id": 11,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 16,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "RECOVERY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 12,
+          "plannedDate": "2026-11-26",
+          "sportType": "CYCLING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "otherWorkouts": [],
+      "expected": {
+        "promptIds": [],
+        "linkIds": [
+          16,
+          12
+        ]
+      }
+    }
+  ],
+  "buckets": [
+    {
+      "name": "неделя по дням",
+      "timeZone": "Europe/Moscow",
+      "period": {
+        "type": "WEEK",
+        "anchor": "2026-11-25"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "INTERVALS",
+          "targetDurationSeconds": 4500,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 3,
+          "plannedDate": "2026-11-27",
+          "sportType": "CYCLING",
+          "workoutType": "LONG",
+          "targetDurationSeconds": 6300,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 4,
+          "plannedDate": "2026-11-28",
+          "sportType": "ORIENTEERING",
+          "workoutType": "TECHNIQUE",
+          "targetDurationSeconds": 5400,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 5,
+          "plannedDate": "2026-11-29",
+          "sportType": "STRENGTH",
+          "workoutType": "STRENGTH",
+          "targetDurationSeconds": 1800,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 6,
+          "plannedDate": "2026-11-26",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3000,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": true
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": 9800,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795620600000,
+          "durationSeconds": 4620,
+          "distanceMeters": null,
+          "rpe": 7,
+          "plannedSessionId": 2,
+          "isDeleted": false
+        },
+        {
+          "id": 103,
+          "sportType": "CYCLING",
+          "status": "COMPLETED",
+          "startedAt": 1795762800000,
+          "durationSeconds": 5400,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 3,
+          "isDeleted": false
+        },
+        {
+          "id": 104,
+          "sportType": "ORIENTEERING",
+          "status": "COMPLETED",
+          "startedAt": 1795897800000,
+          "durationSeconds": 3300,
+          "distanceMeters": null,
+          "rpe": 5,
+          "plannedSessionId": 4,
+          "isDeleted": false
+        },
+        {
+          "id": 105,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795379400000,
+          "durationSeconds": 1800,
+          "distanceMeters": null,
+          "rpe": 4,
+          "plannedSessionId": null,
+          "isDeleted": false
+        },
+        {
+          "id": 107,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795942800000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": 9,
+          "plannedSessionId": 5,
+          "isDeleted": true
+        }
+      ],
+      "expected": [
+        {
+          "start": "2026-11-23",
+          "end": "2026-11-23",
+          "sessionRpe": 174,
+          "workoutsWithRpe": 1,
+          "plannedDurationSeconds": 3600,
+          "plannedDistanceMeters": 10000
+        },
+        {
+          "start": "2026-11-24",
+          "end": "2026-11-24",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-25",
+          "end": "2026-11-25",
+          "sessionRpe": 539,
+          "workoutsWithRpe": 1,
+          "plannedDurationSeconds": 4500,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-26",
+          "end": "2026-11-26",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-27",
+          "end": "2026-11-27",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 6300,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-28",
+          "end": "2026-11-28",
+          "sessionRpe": 275,
+          "workoutsWithRpe": 1,
+          "plannedDurationSeconds": 5400,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-29",
+          "end": "2026-11-29",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 1800,
+          "plannedDistanceMeters": 0
+        }
+      ]
+    },
+    {
+      "name": "месяц по неделям, обрезанным по месяцу",
+      "timeZone": "Europe/Moscow",
+      "period": {
+        "type": "MONTH",
+        "anchor": "2026-11-25"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "INTERVALS",
+          "targetDurationSeconds": 4500,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 3,
+          "plannedDate": "2026-11-27",
+          "sportType": "CYCLING",
+          "workoutType": "LONG",
+          "targetDurationSeconds": 6300,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 4,
+          "plannedDate": "2026-11-28",
+          "sportType": "ORIENTEERING",
+          "workoutType": "TECHNIQUE",
+          "targetDurationSeconds": 5400,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 5,
+          "plannedDate": "2026-11-29",
+          "sportType": "STRENGTH",
+          "workoutType": "STRENGTH",
+          "targetDurationSeconds": 1800,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 6,
+          "plannedDate": "2026-11-26",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3000,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": true
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": 9800,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795620600000,
+          "durationSeconds": 4620,
+          "distanceMeters": null,
+          "rpe": 7,
+          "plannedSessionId": 2,
+          "isDeleted": false
+        },
+        {
+          "id": 103,
+          "sportType": "CYCLING",
+          "status": "COMPLETED",
+          "startedAt": 1795762800000,
+          "durationSeconds": 5400,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 3,
+          "isDeleted": false
+        },
+        {
+          "id": 104,
+          "sportType": "ORIENTEERING",
+          "status": "COMPLETED",
+          "startedAt": 1795897800000,
+          "durationSeconds": 3300,
+          "distanceMeters": null,
+          "rpe": 5,
+          "plannedSessionId": 4,
+          "isDeleted": false
+        },
+        {
+          "id": 105,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795379400000,
+          "durationSeconds": 1800,
+          "distanceMeters": null,
+          "rpe": 4,
+          "plannedSessionId": null,
+          "isDeleted": false
+        },
+        {
+          "id": 107,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795942800000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": 9,
+          "plannedSessionId": 5,
+          "isDeleted": true
+        }
+      ],
+      "expected": [
+        {
+          "start": "2026-11-01",
+          "end": "2026-11-01",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-02",
+          "end": "2026-11-08",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-09",
+          "end": "2026-11-15",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-16",
+          "end": "2026-11-22",
+          "sessionRpe": 120,
+          "workoutsWithRpe": 1,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        },
+        {
+          "start": "2026-11-23",
+          "end": "2026-11-29",
+          "sessionRpe": 988,
+          "workoutsWithRpe": 3,
+          "plannedDurationSeconds": 21600,
+          "plannedDistanceMeters": 10000
+        },
+        {
+          "start": "2026-11-30",
+          "end": "2026-11-30",
+          "sessionRpe": 0,
+          "workoutsWithRpe": 0,
+          "plannedDurationSeconds": 0,
+          "plannedDistanceMeters": 0
+        }
+      ]
+    }
+  ]
+}

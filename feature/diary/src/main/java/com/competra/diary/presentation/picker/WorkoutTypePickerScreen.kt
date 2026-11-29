@@ -75,7 +75,8 @@ private fun WorkoutTypePickerContent(onAction: (WorkoutTypePickerAction) -> Unit
             }
             Text("Какая тренировка?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
-        SportType.entries.chunked(2).forEach { row ->
+        // «Сила / ОФП» — без трека: записывается вручную, плитки записи у неё нет.
+        SportType.entries.filter { it.hasDistance }.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { sport ->
                     SportTile(

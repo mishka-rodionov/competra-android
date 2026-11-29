@@ -1,6 +1,9 @@
 package com.competra.remote.di
 
 import com.competra.domain.repository.diary.TrainingCourseRemoteRepository
+import com.competra.domain.repository.diary.PlannedSessionRemoteRepository
+import com.competra.remote.datasource.diary.PlannedSessionRemoteDataSource
+import com.competra.remote.repository.diary.PlannedSessionRemoteRepositoryImpl
 import com.competra.domain.repository.diary.WorkoutRemoteRepository
 import com.competra.remote.datasource.diary.TrainingCourseRemoteDataSource
 import com.competra.remote.repository.diary.TrainingCourseRemoteRepositoryImpl
@@ -16,4 +19,6 @@ val diaryDataModule = module {
     singleOf(::WorkoutRemoteRepositoryImpl) bind WorkoutRemoteRepository::class
     singleRemoteDataSourceOf(TrainingCourseRemoteDataSource::class.java)
     singleOf(::TrainingCourseRemoteRepositoryImpl) bind TrainingCourseRemoteRepository::class
+    singleRemoteDataSourceOf(PlannedSessionRemoteDataSource::class.java)
+    singleOf(::PlannedSessionRemoteRepositoryImpl) bind PlannedSessionRemoteRepository::class
 }

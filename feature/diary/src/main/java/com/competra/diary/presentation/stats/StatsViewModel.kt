@@ -6,6 +6,14 @@ import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.domain.diary.load.LoadBucket
+import com.competra.domain.diary.load.LoadSummary
+import com.competra.domain.diary.load.loadBuckets
+import com.competra.domain.diary.load.loadOf
+import com.competra.domain.diary.plan.PlanProgress
+import com.competra.domain.diary.plan.planProgress
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.diary.data.stats.StatsAction
 import com.competra.diary.data.stats.StatsState
 import com.competra.diary.presentation.common.currentHeartRateZones
@@ -39,18 +47,21 @@ import java.time.ZoneId
  */
 class StatsViewModel(
     private val interactor: WorkoutInteractor,
+    private val planInteractor: PlannedSessionInteractor,
     private val userRepository: UserRepository,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<StatsState>(StatsState()) {
 
     private var workouts: List<Workout> = emptyList()
+    private var sessions: List<PlannedSession> = emptyList()
     private var zones: HeartRateZones? = null
     private var recomputeJob: Job? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             workouts = interactor.getWorkoutsLight().getOrNull().orEmpty().filter { it.isCountedInStats() }
+            sessions = planInteractor.getActive()
             zones = userRepository.currentHeartRateZones()
             updateState { copy(zones = this@StatsViewModel.zones, isLoading = false) }
             recompute(stateValue.period, stateValue.sportFilter)
@@ -95,6 +106,7 @@ class StatsViewModel(
         recomputeJob = viewModelScope.launch(Dispatchers.IO) {
             val zone = ZoneId.systemDefault()
             val all = workouts
+            val allSessions = sessions
             val currentZones = zones
             val heartRates = if (currentZones == null) emptyMap() else {
                 interactor.getHeartRates(period.range.startMillis(zone), period.range.endMillisExclusive(zone)).getOrNull().orEmpty()
@@ -104,6 +116,7 @@ class StatsViewModel(
                 val available = (inPeriod.map { it.sportType } + listOfNotNull(sport)).distinct().sortedBy { it.ordinal }
                 val bySport = if (sport == null) all else all.filter { it.sportType == sport }
                 val filtered = workoutsIn(bySport, period.range, zone).map { w -> w.copy(hrEncoded = heartRates[w.id]) }
+                val sessionsBySport = if (sport == null) allSessions else allSessions.filter { it.sportType == sport }
                 val isYear = period.type == DiaryPeriodType.YEAR
                 Computed(
                     available = available,
@@ -111,7 +124,10 @@ class StatsViewModel(
                     previousTotals = totalsOf(workoutsIn(bySport, period.previous().range, zone)),
                     buckets = volumeBuckets(bySport, period, zone),
                     cumulative = if (isYear) cumulativeVolume(bySport, period.range.start.year, zone) else null,
-                    previousCumulative = if (isYear) cumulativeVolume(bySport, period.range.start.year - 1, zone) else null
+                    previousCumulative = if (isYear) cumulativeVolume(bySport, period.range.start.year - 1, zone) else null,
+                    loadBuckets = loadBuckets(bySport, sessionsBySport, period, zone),
+                    load = loadOf(filtered, currentZones),
+                    planProgress = planProgress(sessionsBySport, bySport, period.range, zone)
                 )
             }
             updateState {
@@ -121,7 +137,10 @@ class StatsViewModel(
                     previousTotals = result.previousTotals,
                     buckets = result.buckets,
                     cumulative = result.cumulative,
-                    previousCumulative = result.previousCumulative
+                    previousCumulative = result.previousCumulative,
+                    loadBuckets = result.loadBuckets,
+                    load = result.load,
+                    planProgress = result.planProgress
                 )
             }
         }
@@ -133,6 +152,9 @@ class StatsViewModel(
         val previousTotals: SportTotals,
         val buckets: List<VolumeBucket>,
         val cumulative: CumulativeVolume?,
-        val previousCumulative: CumulativeVolume?
+        val previousCumulative: CumulativeVolume?,
+        val loadBuckets: List<LoadBucket>,
+        val load: LoadSummary,
+        val planProgress: PlanProgress
     )
 }

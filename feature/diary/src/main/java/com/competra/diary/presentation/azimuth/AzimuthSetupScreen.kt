@@ -53,12 +53,12 @@ import kotlin.math.roundToInt
 
 /** Подготовка к тренировке азимута: дистанция на карте, перегоны, режим, коридор, сигналы, «Начать». */
 @Composable
-fun AzimuthSetupScreen(courseId: Long, viewModel: AzimuthSetupViewModel = koinViewModel()) {
+fun AzimuthSetupScreen(courseId: Long, plannedSessionId: Long? = null, viewModel: AzimuthSetupViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     // Перезагрузка при каждом возврате на экран — после правки точек в редакторе.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, courseId) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.load(courseId) }
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.load(courseId, plannedSessionId) }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }

@@ -3,6 +3,8 @@ package com.competra.diary.data.editor
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
+import com.competra.domain.models.diary.WorkoutType
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.ui.BaseState
 
 /**
@@ -10,6 +12,12 @@ import com.competra.ui.BaseState
  *
  * Числовые поля хранятся как сырой пользовательский ввод (String), чтобы не терять
  * промежуточные некорректные значения при вводе — валидация/парсинг происходит при сохранении.
+ *
+ * @property workoutType Тип тренировки; null — не указан.
+ * @property rpe Субъективная тяжесть 1–10; null — не поставлена.
+ * @property plannedSessionId Плановая, по которой записана тренировка (локальный id).
+ * @property plannedSessionTitle Название этой плановой — «По плану: …» в шапке формы.
+ * @property planPrompt Плановые для вопроса «Это тренировка по плану «…»?» после сохранения; пусто — вопроса нет.
  */
 data class WorkoutEditorState(
     val workoutId: Long? = null,
@@ -26,6 +34,11 @@ data class WorkoutEditorState(
     val cadenceRpmInput: String = "",
     val powerWattsInput: String = "",
     val skiStyle: SkiStyle = SkiStyle.CLASSIC,
+    val workoutType: WorkoutType? = null,
+    val rpe: Int? = null,
+    val plannedSessionId: Long? = null,
+    val plannedSessionTitle: String? = null,
+    val planPrompt: List<PlannedSession> = emptyList(),
     val isSaving: Boolean = false,
     val isSaved: Boolean = false
 ) : BaseState

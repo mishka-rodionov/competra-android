@@ -1,5 +1,7 @@
 package com.competra.diary.data.list
 
+import com.competra.diary.presentation.plan.PlanCardAction
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
 import com.competra.ui.BaseAction
 import java.time.LocalDate
@@ -50,8 +52,32 @@ sealed class DiaryListAction : BaseAction {
      */
     data class ShowMonth(val month: YearMonth) : DiaryListAction()
 
-    /** «Запланировать на этот день» / «Добавить тренировку за этот день» — редактор с датой выбранного дня. */
+    /**
+     * «Запланировать на этот день» (сегодня и позже — редактор плановой) / «Добавить тренировку за этот день»
+     * (прошедший день — редактор выполненной).
+     */
     data object AddOnSelectedDay : DiaryListAction()
+
+    /** «Запланировать тренировку» в списке — редактор плановой на сегодня. */
+    data object AddPlanned : DiaryListAction()
+
+    /** Открыть плановую (редактор). */
+    data class OpenPlannedSession(val session: PlannedSession) : DiaryListAction()
+
+    /** Кнопка на карточке плановой: «Начать» или «Записать». */
+    data class PlannedSessionButton(val session: PlannedSession, val action: PlanCardAction) : DiaryListAction()
+
+    /** Шторка после тренировки: поставлен RPE. */
+    data class SetAfterWorkoutRpe(val rpe: Int) : DiaryListAction()
+
+    /** Шторка после тренировки: «Пропустить». */
+    data object SkipAfterWorkoutRpe : DiaryListAction()
+
+    /** Вопрос о плане после тренировки: «Да» / выбор из списка. */
+    data class LinkAfterWorkout(val session: PlannedSession) : DiaryListAction()
+
+    /** Вопрос о плане после тренировки: «Нет». */
+    data object DismissAfterWorkoutPlan : DiaryListAction()
 
     /** Открыть соревнование из «Моих стартов». */
     data class OpenStart(val competitionId: String) : DiaryListAction()

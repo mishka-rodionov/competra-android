@@ -72,6 +72,24 @@ class WorkoutTrackingRepository {
         _completedAzimuthWorkoutId.value = null
     }
 
+    private val _completedWorkoutId = MutableStateFlow<Long?>(null)
+
+    /**
+     * Только что сохранённая live-тренировка (обычная или азимута): «Дневник» показывает шторку RPE
+     * «Как тяжело было?», а затем вопрос о привязке к плану, и вызывает [consumeCompletedWorkout].
+     */
+    val completedWorkoutId: StateFlow<Long?> = _completedWorkoutId.asStateFlow()
+
+    /** Сервис сохранил live-тренировку [workoutId]. */
+    fun onWorkoutCompleted(workoutId: Long) {
+        _completedWorkoutId.value = workoutId
+    }
+
+    /** Шторка после тренировки показана. */
+    fun consumeCompletedWorkout() {
+        _completedWorkoutId.value = null
+    }
+
     fun update(snapshot: WorkoutTrackingSnapshot) {
         _snapshot.value = snapshot
     }

@@ -1,6 +1,7 @@
 package com.competra.domain.repository.diary
 
 import com.competra.domain.models.diary.Workout
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.WorkoutWithDetails
 
 /**
@@ -35,6 +36,20 @@ interface WorkoutLocalRepository {
     /** Помечает тренировку на удаление (soft-delete) до выгрузки DELETE на сервер. */
     suspend fun markWorkoutDeleted(id: Long): Result<Unit>
 
+    /**
+     * Привязывает тренировку к плановой [plannedSessionId] (или отвязывает — `null`). Одна плановая — не больше
+     * одной тренировки: у другой тренировки с этой плановой ссылка обнуляется. Тип тренировки без своего
+     * наследуется от плана ([workoutTypeFromPlan]). Обе тренировки уйдут на сервер следующим синком.
+     */
+    suspend fun linkToPlan(
+        workoutId: Long,
+        plannedSessionId: Long?,
+        workoutTypeFromPlan: WorkoutType? = null
+    ): Result<Unit>
+
+    /** Ставит RPE (1–10, `null` — снять); тренировка уйдёт на сервер следующим синком. */
+    suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit>
+
     // ====== Запросы для WorkoutSyncWorker ======
 
     suspend fun getUnsyncedWorkouts(): List<WorkoutWithDetails>
@@ -42,4 +57,10 @@ interface WorkoutLocalRepository {
 
     /** Физически удаляет тренировку из локальной БД (вызывается Worker'ом после успешного DELETE). */
     suspend fun purgeWorkoutLocally(id: Long)
+
+    /**
+     * Все тренировки, включая мягко удалённые, — для сопоставления с сервером при pull (удалённую на
+     * сервере тренировку синк стирает и локально).
+     */
+    suspend fun getAllIncludingDeleted(): List<WorkoutWithDetails>
 }

@@ -1,6 +1,7 @@
 package com.competra.local.repository.diary
 
 import com.competra.domain.models.diary.Workout
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 import com.competra.local.dao.diary.WorkoutDao
@@ -83,6 +84,18 @@ class WorkoutLocalRepositoryImpl(
         marked.persist()
         Unit
     }
+
+    override suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType?): Result<Unit> =
+        runCatching {
+            workoutDao.linkToPlan(workoutId, plannedSessionId, workoutTypeFromPlan?.name, System.currentTimeMillis())
+        }
+
+    override suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit> = runCatching {
+        workoutDao.setRpe(workoutId, rpe?.takeIf { it in 1..10 }, System.currentTimeMillis())
+    }
+
+    override suspend fun getAllIncludingDeleted(): List<WorkoutWithDetails> =
+        workoutDao.getAllIncludingDeleted().map { it.toDomain() }
 
     override suspend fun getUnsyncedWorkouts(): List<WorkoutWithDetails> =
         workoutDao.getUnsynced().map { it.toDomain() }

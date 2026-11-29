@@ -64,7 +64,7 @@ interface WorkoutDao {
         SELECT id, remoteId, sportType, status, scheduledDate, startedAt, durationSeconds, distanceMeters,
             elevationGainMeters, notes, NULL AS trackEncoded, NULL AS hrEncoded, avgHeartRate, maxHeartRate,
             trainingKind, trainingCourseId, azimuthMode, corridorHalfWidthMeters, medianGpsAccuracyMeters,
-            isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
+            plannedSessionId, workoutType, rpe, isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
         FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC
         """
     )
@@ -91,6 +91,38 @@ interface WorkoutDao {
     @Transaction
     @Query("SELECT * FROM workouts WHERE isSynced = 0 AND isDeleted = 1")
     suspend fun getMarkedForDeletion(): List<WorkoutWithDetailsEntity>
+
+    /** Все тренировки, включая мягко удалённые, — сопоставление с сервером при pull. */
+    @Transaction
+    @Query("SELECT * FROM workouts")
+    suspend fun getAllIncludingDeleted(): List<WorkoutWithDetailsEntity>
+
+    /** Другие тренировки, привязанные к плановой, — при привязке ссылка переносится. */
+    @Query("SELECT id FROM workouts WHERE plannedSessionId = :plannedSessionId AND id != :exceptId")
+    suspend fun getLinkedToPlan(plannedSessionId: Long, exceptId: Long): List<Long>
+
+    /** Меняет ссылку на план (и тип, если задан) и помечает тренировку к выгрузке. */
+    @Query(
+        """
+        UPDATE workouts SET plannedSessionId = :plannedSessionId, workoutType = COALESCE(workoutType, :workoutType),
+            isSynced = 0, lastModified = :now, syncError = NULL
+        WHERE id = :id
+        """
+    )
+    suspend fun setPlannedSession(id: Long, plannedSessionId: Long?, workoutType: String?, now: Long)
+
+    /** Ставит RPE и помечает тренировку к выгрузке. */
+    @Query("UPDATE workouts SET rpe = :rpe, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id")
+    suspend fun setRpe(id: Long, rpe: Int?, now: Long)
+
+    /** Привязка к плану с переносом ссылки: у другой тренировки с этой плановой ссылка обнуляется. */
+    @Transaction
+    suspend fun linkToPlan(id: Long, plannedSessionId: Long?, workoutType: String?, now: Long) {
+        if (plannedSessionId != null) {
+            getLinkedToPlan(plannedSessionId, id).forEach { other -> setPlannedSession(other, null, null, now) }
+        }
+        setPlannedSession(id, plannedSessionId, workoutType, now)
+    }
 
     /** Незавершённая live-тренировка, если есть — трекается не больше одной одновременно. */
     @Transaction

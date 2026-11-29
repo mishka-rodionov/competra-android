@@ -63,6 +63,8 @@ enum class AnalyticsScreen(val screenName: String) {
     /** «Статистика» дневника. */
     DiaryStats("diary_stats"),
     DiaryWorkoutEditor("diary_workout_editor"),
+    /** Редактор плановой тренировки (план и факт, этап 2 `training-plan.md`). */
+    DiaryPlannedSessionEditor("diary_planned_session_editor"),
     DiaryWorkoutDetail("diary_workout_detail"),
     /** «Какая тренировка?» — плитки видов спорта перед стартом записи. */
     DiaryWorkoutTypePicker("diary_workout_type_picker"),
@@ -151,6 +153,7 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("PushPreferencesRoute") -> ProfilePushPreferences
                 route.contains("GuidesRoute") -> ProfileGuides
 
+                route.contains("PlannedSessionEditorRoute") -> DiaryPlannedSessionEditor
                 route.contains("WorkoutEditorRoute") -> DiaryWorkoutEditor
                 route.contains("WorkoutDetailRoute") -> DiaryWorkoutDetail
                 route.contains("WorkoutTypePickerRoute") -> DiaryWorkoutTypePicker

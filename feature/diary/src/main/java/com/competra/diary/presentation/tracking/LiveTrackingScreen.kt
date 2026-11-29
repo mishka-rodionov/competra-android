@@ -70,12 +70,13 @@ import org.osmdroid.views.overlay.Polyline
 @Composable
 fun LiveTrackingScreen(
     sportType: SportType,
+    plannedSessionId: Long? = null,
     viewModel: LiveTrackingViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(sportType) {
-        viewModel.start(sportType)
+        viewModel.start(sportType, plannedSessionId)
     }
 
     Surface(modifier = Modifier.fillMaxSize()) {

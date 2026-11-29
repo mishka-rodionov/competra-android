@@ -27,6 +27,7 @@ import com.competra.diary.presentation.azimuth.toAnalytics
 import com.competra.domain.models.diary.azimuth.AzimuthMode
 import com.competra.domain.models.diary.azimuth.AzimuthSessionConfig
 import com.competra.domain.models.diary.azimuth.TrainingCourse
+import com.competra.domain.repository.diary.PlannedSessionLocalRepository
 import com.competra.domain.repository.diary.TrainingCourseLocalRepository
 import com.competra.ui.AzimuthTrackingSnapshot
 import com.competra.diary.data.interactors.WorkoutInteractor
@@ -87,6 +88,7 @@ class WorkoutTrackingService : Service() {
     private val pairedSensorRepository: PairedSensorRepository by inject()
     private val analytics: AnalyticsTracker by inject()
     private val trainingCourseRepository: TrainingCourseLocalRepository by inject()
+    private val plannedSessionRepository: PlannedSessionLocalRepository by inject()
     private val liveTrackRecorderState: LiveTrackRecorderState by inject()
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -140,13 +142,14 @@ class WorkoutTrackingService : Service() {
             ACTION_SKIP_CONTROL -> skipControl()
             else -> {
                 val sport = SportType.fromName(intent?.getStringExtra(EXTRA_SPORT_TYPE))
-                startTracking(sport ?: SportType.RUNNING, intent?.azimuthConfig())
+                val plannedSessionId = intent?.getLongExtra(EXTRA_PLANNED_SESSION_ID, 0L)?.takeIf { it != 0L }
+                startTracking(sport ?: SportType.RUNNING, intent?.azimuthConfig(), plannedSessionId)
             }
         }
         return START_REDELIVER_INTENT
     }
 
-    private fun startTracking(sport: SportType, azimuth: AzimuthSessionConfig?) {
+    private fun startTracking(sport: SportType, azimuth: AzimuthSessionConfig?, plannedSessionId: Long?) {
         if (azimuth != null && liveTrackRecorderState.snapshot.value.recordingSessionId != null) {
             // Экран подготовки это уже проверил; здесь — на случай гонки с запуском онлайн-трекинга.
             startForegroundWithTypes(withSensor = false)
@@ -186,10 +189,14 @@ class WorkoutTrackingService : Service() {
                     headsetButton = AzimuthHeadsetButton(this@WorkoutTrackingService) { skipControl() }.also { it.activate() }
                 }
             }
+            // «Начать» на карточке плановой: тренировка сразу привязана к плану и наследует его тип.
+            val plan = plannedSessionId?.let { plannedSessionRepository.getById(it) }?.takeIf { !it.isDeleted }
             val toSave = WorkoutWithDetails(
                 workout = Workout(
                     sportType = sportType,
                     status = WorkoutStatus.IN_PROGRESS,
+                    plannedSessionId = plan?.id,
+                    workoutType = plan?.workoutType,
                     startedAt = startedAtMs,
                     trainingKind = if (azimuthEngine != null) TrainingKind.AZIMUTH else TrainingKind.REGULAR,
                     trainingCourseId = course?.id,
@@ -539,6 +546,10 @@ class WorkoutTrackingService : Service() {
                         durationSeconds = elapsedSeconds()
                     ).withHeartRate()
                     val toSave = current.copy(workout = completed).withAzimuth(azimuth)
+                    // Одна плановая — не больше одной тренировки: перенос ссылки с другой тренировки, если была.
+                    completed.plannedSessionId?.let { planId ->
+                        localRepository.linkToPlan(id, planId)
+                    }
                     workoutInteractor.updateWorkout(toSave).onSuccess {
                         analytics.trackEvent(
                             AnalyticsEvent.DiaryWorkoutSaved(
@@ -548,10 +559,17 @@ class WorkoutTrackingService : Service() {
                                 hasHeartRate = completed.hrEncoded != null
                             )
                         )
+                        if (completed.plannedSessionId != null) {
+                            analytics.trackEvent(
+                                AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN)
+                            )
+                        }
                         if (engine != null) {
                             trackAzimuthFinished(engine)
                             trackingRepository.onAzimuthCompleted(id)
                         }
+                        // Шторка RPE и вопрос о плане в «Дневнике».
+                        trackingRepository.onWorkoutCompleted(id)
                     }
                 }
             }
@@ -650,10 +668,17 @@ class WorkoutTrackingService : Service() {
         private const val EXTRA_AZIMUTH_CHANNEL = "azimuth_channel"
         private const val EXTRA_SPORT_TYPE = "sport_type"
         private const val EXTRA_DISCARD = "discard"
+        private const val EXTRA_PLANNED_SESSION_ID = "planned_session_id"
 
-        fun startIntent(context: Context, sportType: SportType, azimuth: AzimuthSessionConfig? = null): Intent =
+        fun startIntent(
+            context: Context,
+            sportType: SportType,
+            azimuth: AzimuthSessionConfig? = null,
+            plannedSessionId: Long? = null
+        ): Intent =
             Intent(context, WorkoutTrackingService::class.java).apply {
                 putExtra(EXTRA_SPORT_TYPE, sportType.name)
+                (plannedSessionId ?: azimuth?.plannedSessionId)?.let { putExtra(EXTRA_PLANNED_SESSION_ID, it) }
                 if (azimuth != null) {
                     putExtra(EXTRA_AZIMUTH_COURSE_ID, azimuth.courseId)
                     putExtra(EXTRA_AZIMUTH_MODE, azimuth.mode.name)

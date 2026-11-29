@@ -13,6 +13,11 @@ import com.competra.domain.repository.user.UserRepository
 import com.competra.diary.data.detail.WorkoutDetailAction
 import com.competra.diary.data.detail.WorkoutDetailState
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.domain.diary.load.sessionRpe
+import com.competra.domain.diary.load.trimp
+import com.competra.domain.diary.plan.linkCandidates
+import java.time.ZoneId
 import com.competra.diary.presentation.editor.toAnalytics
 import com.competra.ui.BaseAction
 import com.competra.ui.viewmodel.BaseViewModel
@@ -22,6 +27,7 @@ import kotlinx.coroutines.launch
 /** ViewModel карточки одной тренировки. */
 class WorkoutDetailViewModel(
     private val interactor: WorkoutInteractor,
+    private val planInteractor: PlannedSessionInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker,
     private val userRepository: UserRepository
@@ -33,12 +39,16 @@ class WorkoutDetailViewModel(
             val workout = interactor.getWorkoutById(workoutId).getOrNull()
             val samples = workout?.workout?.let { HeartRateCodec.decode(it.startedAt ?: 0L, it.hrEncoded) }.orEmpty()
             val zones = if (samples.isEmpty()) null else userRepository.currentHeartRateZones()
+            val plan = workout?.workout?.plannedSessionId?.let { planInteractor.getById(it) }?.takeIf { !it.isDeleted }
             updateState {
                 copy(
                     workout = workout,
                     heartRateSamples = samples,
                     heartRateZones = zones,
-                    timeInZonesSec = zones?.let { timeInZonesSec(samples, it) }.orEmpty()
+                    timeInZonesSec = zones?.let { timeInZonesSec(samples, it) }.orEmpty(),
+                    plan = plan,
+                    sessionRpe = workout?.workout?.sessionRpe(),
+                    trimp = workout?.workout?.trimp(zones)
                 )
             }
         }
@@ -68,6 +78,52 @@ class WorkoutDetailViewModel(
             WorkoutDetailAction.AzimuthAnalysisClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthAnalysisRoute(workoutId)) }
+            }
+            WorkoutDetailAction.OpenPlanClick -> {
+                val planId = stateValue.plan?.id ?: return
+                viewModelScope.launch { navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(plannedSessionId = planId)) }
+            }
+            WorkoutDetailAction.UnlinkPlanClick -> {
+                val workoutId = stateValue.workout?.workout?.id ?: return
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.linkToPlan(workoutId, null)
+                    load(workoutId)
+                }
+            }
+            WorkoutDetailAction.LinkPlanClick -> {
+                val workout = stateValue.workout?.workout ?: return
+                viewModelScope.launch(Dispatchers.IO) {
+                    val candidates = linkCandidates(
+                        workout,
+                        planInteractor.getActive(),
+                        interactor.getWorkoutsLight().getOrNull().orEmpty(),
+                        ZoneId.systemDefault()
+                    )
+                    updateState { copy(linkCandidates = candidates) }
+                }
+            }
+            WorkoutDetailAction.DismissLinkDialog -> updateState { copy(linkCandidates = null) }
+            is WorkoutDetailAction.LinkToPlan -> {
+                val workoutId = stateValue.workout?.workout?.id ?: return
+                updateState { copy(linkCandidates = null) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.linkToPlan(workoutId, action.session.id, action.session.workoutType).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.DETAIL))
+                    }
+                    load(workoutId)
+                }
+            }
+            WorkoutDetailAction.RpeClick -> updateState { copy(isRpeSheetVisible = true) }
+            WorkoutDetailAction.DismissRpe -> updateState { copy(isRpeSheetVisible = false) }
+            is WorkoutDetailAction.SetRpe -> {
+                val workoutId = stateValue.workout?.workout?.id ?: return
+                updateState { copy(isRpeSheetVisible = false) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.setRpe(workoutId, action.rpe).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.EDITOR))
+                    }
+                    load(workoutId)
+                }
             }
             WorkoutDetailAction.ViewTrackClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return

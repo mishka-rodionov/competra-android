@@ -1,0 +1,273 @@
+package com.competra.diary.presentation.plan
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.competra.designsystem.theme.Dimens
+import com.competra.diary.presentation.common.color
+import com.competra.diary.presentation.common.factText
+import com.competra.diary.presentation.common.label
+import com.competra.diary.presentation.common.rpeLabel
+import com.competra.diary.presentation.common.targetsText
+import com.competra.diary.presentation.common.titleText
+import com.competra.domain.diary.plan.PlannedSessionStatus
+import com.competra.domain.models.diary.PlannedSession
+import com.competra.domain.models.diary.Workout
+import com.competra.domain.models.diary.WorkoutType
+
+/** Серый контур пропущенной плановой — в календаре и на карточке. */
+private val MISSED_COLOR = Color(0xFF9E9E9E)
+
+/** Метка плановой: кружок-контур цвета вида спорта, пропущенная — серым контуром. */
+@Composable
+internal fun PlannedMark(session: PlannedSession, status: PlannedSessionStatus, modifier: Modifier = Modifier, size: Dp = 12.dp) {
+    val color = if (status == PlannedSessionStatus.MISSED) MISSED_COLOR else session.sportType.color()
+    Box(modifier = modifier.size(size).border(width = 2.dp, color = color, shape = CircleShape))
+}
+
+/** Что можно сделать с плановой на карточке. */
+enum class PlanCardAction {
+    /** «Начать» — запись трека (или азимут) с привязкой к плану. */
+    START,
+
+    /** «Записать» — ручной ввод с привязкой (вид без трека или прошедший день). */
+    RECORD
+}
+
+/** Какую кнопку показать на карточке плановой; `null` — без кнопки. */
+internal fun planCardAction(session: PlannedSession, status: PlannedSessionStatus): PlanCardAction? = when (status) {
+    PlannedSessionStatus.TODAY -> if (session.sportType.hasDistance) PlanCardAction.START else PlanCardAction.RECORD
+    PlannedSessionStatus.MISSED -> PlanCardAction.RECORD
+    PlannedSessionStatus.DONE, PlannedSessionStatus.UPCOMING -> null
+}
+
+/**
+ * Карточка плановой тренировки: тип и задание, цели, статус; выполненная — с фактом рядом с планом
+ * («План 60 мин · Z2 → 58 мин · 9,8 км»). Нажатие — план (или выполненная тренировка).
+ */
+@Composable
+internal fun PlannedSessionCard(
+    session: PlannedSession,
+    status: PlannedSessionStatus,
+    linked: Workout?,
+    onClick: () -> Unit,
+    onAction: (PlanCardAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
+        Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PlannedMark(session, status, modifier = Modifier.padding(end = Dimens.SIZE_BASE.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = session.titleText(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "${session.sportType.label()}  •  ${status.label()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = when (status) {
+                        PlannedSessionStatus.DONE -> MaterialTheme.colorScheme.primary
+                        PlannedSessionStatus.MISSED -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+                val targets = session.targetsText()
+                val fact = linked?.factText().orEmpty()
+                when {
+                    targets.isNotEmpty() && fact.isNotEmpty() -> PlanLine("План $targets → $fact")
+                    targets.isNotEmpty() -> PlanLine("План: $targets")
+                    fact.isNotEmpty() -> PlanLine("Сделано: $fact")
+                }
+                session.description?.takeIf { it.isNotBlank() && linked == null }?.let { PlanLine(it, maxLines = 2) }
+            }
+            when (planCardAction(session, status)) {
+                PlanCardAction.START -> Button(onClick = { onAction(PlanCardAction.START) }) { Text("Начать") }
+                PlanCardAction.RECORD -> OutlinedButton(onClick = { onAction(PlanCardAction.RECORD) }) { Text("Записать") }
+                null -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanLine(text: String, maxLines: Int = 1) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = maxLines
+    )
+}
+
+/** Шкала RPE 1–10: чипы, под ними подпись выбранного значения. [selected] `null` — не поставлен. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RpePicker(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            (1..10).forEach { value ->
+                FilterChip(
+                    selected = selected == value,
+                    onClick = { onSelect(if (selected == value) null else value) },
+                    label = { Text("$value") }
+                )
+            }
+        }
+        Text(
+            text = selected?.let { "$it — ${rpeLabel(it)}" } ?: "1 — очень легко · 5 — тяжеловато · 7 — тяжело · 10 — максимум",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * Шторка «Как тяжело было?» после live-тренировки: крупные кнопки 1–10 с подписями и крупная
+ * «Пропустить» (оценку можно поставить позже в карточке тренировки).
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun RpeSheet(onSelect: (Int) -> Unit, onSkip: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onSkip, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth()) {
+            Text("Как тяжело было?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                "Оценка 1–10 даёт нагрузку тренировки — и без пульсометра.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
+            (1..10).chunked(5).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    row.forEach { value ->
+                        FilledTonalButton(
+                            onClick = { onSelect(value) },
+                            modifier = Modifier.weight(1f).height(56.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("$value", style = MaterialTheme.typography.titleMedium) }
+                    }
+                }
+            }
+            Text(
+                "1 — очень легко · 3 — умеренно · 5 — тяжеловато · 7 — тяжело · 10 — максимум",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
+            OutlinedButton(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onSkip) { Text("Пропустить") }
+            Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
+        }
+    }
+}
+
+/**
+ * Вопрос после сохранения тренировки без плана: одна плановая того же вида на этот день —
+ * «Это тренировка по плану «…»?» (Да / Нет); несколько — список.
+ */
+@Composable
+internal fun PlanPromptDialog(candidates: List<PlannedSession>, onLink: (PlannedSession) -> Unit, onDismiss: () -> Unit) {
+    val single = candidates.singleOrNull()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (single != null) "Это тренировка по плану «${single.titleText()}»?" else "Это тренировка по плану?") },
+        text = if (single != null) {
+            single.targetsText().takeIf { it.isNotEmpty() }?.let { targets -> { Text("План: $targets") } }
+        } else {
+            {
+                Column {
+                    candidates.forEach { session ->
+                        TextButton(onClick = { onLink(session) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                listOf(session.titleText(), session.targetsText()).filter { it.isNotEmpty() }.joinToString(" · "),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (single != null) TextButton(onClick = { onLink(single) }) { Text("Да") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Нет") } }
+    )
+}
+
+/** Выбор плановой для «Привязать к плану» (день тренировки ±1 день). */
+@Composable
+internal fun LinkToPlanDialog(candidates: List<PlannedSession>, onLink: (PlannedSession) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Привязать к плану") },
+        text = {
+            if (candidates.isEmpty()) {
+                Text("На этот день, день до и после нет свободных плановых тренировок.")
+            } else {
+                Column {
+                    candidates.forEach { session ->
+                        TextButton(onClick = { onLink(session) }, modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(session.titleText(), fontWeight = FontWeight.Bold)
+                                Text(
+                                    listOf("${session.plannedDate.dayOfMonth}.${"%02d".format(session.plannedDate.monthValue)}", session.sportType.label(), session.targetsText())
+                                        .filter { it.isNotEmpty() }.joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+    )
+}
+
+/** Подписи типов тренировки для выпадающего списка. */
+internal val WORKOUT_TYPES: List<WorkoutType> = WorkoutType.entries
+
+/** Отступ между полями формы. */
+internal val FIELD_GAP: Dp = Dimens.SIZE_BASE.dp
+
+@Composable
+internal fun FieldGap() = Spacer(modifier = Modifier.height(FIELD_GAP).width(0.dp))

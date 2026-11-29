@@ -3,6 +3,7 @@ package com.competra.diary.data.editor
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.ui.BaseAction
 
 /** Действия на экране создания/редактирования тренировки. */
@@ -20,5 +21,17 @@ sealed class WorkoutEditorAction : BaseAction {
     data class ChangeCadenceRpm(val value: String) : WorkoutEditorAction()
     data class ChangePowerWatts(val value: String) : WorkoutEditorAction()
     data class SelectSkiStyle(val style: SkiStyle) : WorkoutEditorAction()
+
+    /** Тип тренировки; null — «Не указан». */
+    data class SelectWorkoutType(val workoutType: WorkoutType?) : WorkoutEditorAction()
+
+    /** RPE 1–10; null — снять оценку. */
+    data class SelectRpe(val rpe: Int?) : WorkoutEditorAction()
     data object Save : WorkoutEditorAction()
+
+    /** Ответ «Да» на вопрос «Это тренировка по плану «…»?» после сохранения — привязать к [plannedSessionId]. */
+    data class LinkToPlan(val plannedSessionId: Long) : WorkoutEditorAction()
+
+    /** Ответ «Нет» — закрыть вопрос и выйти из редактора. */
+    data object DismissPlanPrompt : WorkoutEditorAction()
 }

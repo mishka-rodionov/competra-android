@@ -8,6 +8,22 @@ import com.competra.data.navigation.DiaryNavigation
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.diary.data.list.AfterWorkoutPrompt
+import com.competra.diary.data.list.WeekPlanSummary
+import com.competra.diary.presentation.common.toAnalytics
+import com.competra.diary.presentation.plan.PlanCardAction
+import com.competra.domain.diary.load.loadIn
+import com.competra.domain.diary.plan.linkedWorkouts
+import com.competra.domain.diary.plan.planProgress
+import com.competra.domain.diary.plan.planPromptCandidates
+import com.competra.domain.diary.plan.plannedSessionsByDay
+import com.competra.domain.diary.plan.upcomingPlannedSessions
+import com.competra.domain.diary.stats.DiaryListGroups
+import com.competra.domain.diary.stats.LocalDateRange
+import com.competra.domain.diary.stats.percentChange
+import com.competra.domain.models.diary.PlannedSession
+import kotlinx.coroutines.flow.filterNotNull
 import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
 import com.competra.diary.data.list.DiaryViewMode
@@ -38,6 +54,7 @@ import java.time.ZoneId
 /** ViewModel «Дневника»: список по неделям и месячный календарь. */
 class DiaryListViewModel(
     private val interactor: WorkoutInteractor,
+    private val planInteractor: PlannedSessionInteractor,
     private val trackingRepository: WorkoutTrackingRepository,
     private val myStartsRepository: MyStartsRepository,
     private val viewPreferences: DiaryViewPreferences,
@@ -47,6 +64,20 @@ class DiaryListViewModel(
 
     init {
         loadWorkouts()
+        planInteractor.observeActive()
+            .onEach { sessions ->
+                updateState { copy(plannedSessions = sessions) }
+                recomputePlan()
+            }
+            .launchIn(viewModelScope)
+        // Только что сохранённая live-тренировка: шторка RPE, затем вопрос о плане.
+        trackingRepository.completedWorkoutId
+            .filterNotNull()
+            .onEach { id ->
+                trackingRepository.consumeCompletedWorkout()
+                onWorkoutCompleted(id)
+            }
+            .launchIn(viewModelScope)
         myStartsRepository.observe()
             .onEach { starts -> updateState { copy(startsByDay = starts.byDay()) } }
             .launchIn(viewModelScope)
@@ -110,13 +141,50 @@ class DiaryListViewModel(
             }
             DiaryListAction.AddOnSelectedDay -> {
                 val s = stateValue
-                val status = if (s.selectedDate.isBefore(s.today)) WorkoutStatus.COMPLETED else WorkoutStatus.PLANNED
                 viewModelScope.launch {
-                    navigation.navigate(
-                        DiaryNavigation.WorkoutEditorRoute(date = s.selectedDate.toString(), status = status.name)
-                    )
+                    if (s.selectedDate.isBefore(s.today)) {
+                        navigation.navigate(
+                            DiaryNavigation.WorkoutEditorRoute(date = s.selectedDate.toString(), status = WorkoutStatus.COMPLETED.name)
+                        )
+                    } else {
+                        navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(date = s.selectedDate.toString(), fromCalendar = true))
+                    }
                 }
             }
+            DiaryListAction.AddPlanned -> viewModelScope.launch {
+                navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(date = stateValue.today.toString()))
+            }
+            is DiaryListAction.OpenPlannedSession -> viewModelScope.launch {
+                navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(plannedSessionId = action.session.id))
+            }
+            is DiaryListAction.PlannedSessionButton -> onPlannedSessionButton(action.session, action.action)
+            is DiaryListAction.SetAfterWorkoutRpe -> {
+                val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
+                updateState { copy(afterWorkout = null) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.setRpe(prompt.workoutId, action.rpe).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE))
+                    }
+                    loadWorkouts()
+                    askPlanAfterWorkout(prompt.workoutId)
+                }
+            }
+            DiaryListAction.SkipAfterWorkoutRpe -> {
+                val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
+                updateState { copy(afterWorkout = null) }
+                viewModelScope.launch(Dispatchers.IO) { askPlanAfterWorkout(prompt.workoutId) }
+            }
+            is DiaryListAction.LinkAfterWorkout -> {
+                val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Plan ?: return
+                updateState { copy(afterWorkout = null) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.linkToPlan(prompt.workoutId, action.session.id, action.session.workoutType).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))
+                    }
+                    loadWorkouts()
+                }
+            }
+            DiaryListAction.DismissAfterWorkoutPlan -> updateState { copy(afterWorkout = null) }
             is DiaryListAction.OpenStart -> viewModelScope.launch {
                 navigation.navigate(EventsNavigation.EventDetailsRoute(eventId = action.competitionId))
             }
@@ -140,7 +208,106 @@ class DiaryListViewModel(
     }
 
     private fun selectDate(date: LocalDate) {
-        updateState { copy(selectedDate = date, selectedWeekTotals = weekTotals(workouts, date)) }
+        updateState {
+            copy(
+                selectedDate = date,
+                selectedWeekTotals = weekTotals(workouts, date),
+                selectedWeekPlan = weekPlan(plannedSessions, workouts, weekOf(date))
+            )
+        }
+    }
+
+    /** «Начать» — запись трека или азимут с привязкой к плану; «Записать» — ручной ввод по плану. */
+    private fun onPlannedSessionButton(session: PlannedSession, action: PlanCardAction) {
+        viewModelScope.launch {
+            when (action) {
+                PlanCardAction.START -> {
+                    analytics.trackEvent(
+                        AnalyticsEvent.DiaryPlannedSessionStarted(session.sportType.toAnalytics(), session.workoutType.toAnalytics())
+                    )
+                    val courseId = session.trainingCourseId
+                    navigation.navigate(
+                        when {
+                            session.trainingKind == TrainingKind.AZIMUTH && courseId != null ->
+                                DiaryNavigation.AzimuthSetupRoute(courseId, session.id)
+                            session.trainingKind == TrainingKind.AZIMUTH -> DiaryNavigation.AzimuthCoursesRoute(session.id)
+                            else -> DiaryNavigation.LiveTrackingRoute(session.sportType.name, session.id)
+                        }
+                    )
+                }
+                PlanCardAction.RECORD -> navigation.navigate(DiaryNavigation.WorkoutEditorRoute(plannedSessionId = session.id))
+            }
+        }
+    }
+
+    /** Live-тренировка сохранена: без RPE — шторка «Как тяжело было?», иначе сразу вопрос о плане. */
+    private fun onWorkoutCompleted(workoutId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            loadWorkouts()
+            val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return@launch
+            if (workout.rpe == null) {
+                updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(workoutId)) }
+            } else {
+                askPlanAfterWorkout(workoutId)
+            }
+        }
+    }
+
+    /** Вопрос «Это тренировка по плану «…»?», если у тренировки нет плана и на её день есть плановые того же вида. */
+    private suspend fun askPlanAfterWorkout(workoutId: Long) {
+        val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return
+        val sessions = planInteractor.getActive()
+        val workouts = interactor.getWorkoutsLight().getOrNull().orEmpty()
+        val candidates = planPromptCandidates(workout, sessions, workouts, ZoneId.systemDefault())
+        if (candidates.isNotEmpty()) updateState { copy(afterWorkout = AfterWorkoutPrompt.Plan(workoutId, candidates)) }
+    }
+
+    /** Пересчёт всего, что зависит от плана: дни, «Запланировано», недели. */
+    private fun recomputePlan() {
+        viewModelScope.launch(Dispatchers.Default) {
+            val s = stateValue
+            val derived = planDerived(s.plannedSessions, s.workouts, s.today, s.groups)
+            updateState {
+                copy(
+                    plannedByDay = derived.byDay,
+                    linkedWorkouts = derived.linked,
+                    upcomingPlanned = derived.upcoming,
+                    weekPlans = derived.weekPlans,
+                    selectedWeekPlan = weekPlan(plannedSessions, workouts, weekOf(selectedDate))
+                )
+            }
+        }
+    }
+
+    private data class PlanDerived(
+        val byDay: Map<LocalDate, List<PlannedSession>>,
+        val linked: Map<Long, Workout>,
+        val upcoming: List<PlannedSession>,
+        val weekPlans: Map<LocalDate, WeekPlanSummary>
+    )
+
+    private fun planDerived(
+        sessions: List<PlannedSession>,
+        workouts: List<Workout>,
+        today: LocalDate,
+        groups: DiaryListGroups
+    ): PlanDerived = PlanDerived(
+        byDay = plannedSessionsByDay(sessions),
+        linked = linkedWorkouts(workouts),
+        upcoming = upcomingPlannedSessions(sessions, workouts, today),
+        weekPlans = groups.weeks.associate { it.range.start to weekPlan(sessions, workouts, it.range) }
+    )
+
+    /** План и факт и нагрузка недели [week] с разницей нагрузки к прошлой неделе. */
+    private fun weekPlan(sessions: List<PlannedSession>, workouts: List<Workout>, week: LocalDateRange): WeekPlanSummary {
+        val zone = ZoneId.systemDefault()
+        val load = loadIn(workouts, week, zone)
+        val previous = loadIn(workouts, LocalDateRange(week.start.minusWeeks(1), week.endInclusive.minusWeeks(1)), zone)
+        return WeekPlanSummary(
+            progress = planProgress(sessions, workouts, week, zone),
+            load = load,
+            loadChange = if (load.hasSessionRpe) percentChange(load.sessionRpe, previous.sessionRpe) else null
+        )
     }
 
     /** Кэш «Моих стартов» обновляется при открытии календаря; без сети показывается то, что в кэше. */
@@ -166,6 +333,8 @@ class DiaryListViewModel(
                     val (groups, byDay) = withContext(Dispatchers.Default) {
                         groupByWeeks(rest, today, zone) to workoutsByDay(rest, zone)
                     }
+                    val sessions = stateValue.plannedSessions
+                    val derived = withContext(Dispatchers.Default) { planDerived(sessions, rest, today, groups) }
                     updateState {
                         copy(
                             workouts = rest,
@@ -175,6 +344,11 @@ class DiaryListViewModel(
                             selectedWeekTotals = weekTotals(rest, selectedDate),
                             inProgressWorkout = inProgress,
                             isTrackingAlive = trackingRepository.snapshot.value != null,
+                            plannedByDay = derived.byDay,
+                            linkedWorkouts = derived.linked,
+                            upcomingPlanned = derived.upcoming,
+                            weekPlans = derived.weekPlans,
+                            selectedWeekPlan = weekPlan(plannedSessions, rest, weekOf(selectedDate)),
                             isLoading = false
                         )
                     }

@@ -46,7 +46,7 @@ class WorkoutTypePickerViewModel(
         val destination: BaseNavigation = when (trainingKind) {
             TrainingKind.REGULAR -> DiaryNavigation.LiveTrackingRoute(sportType.name)
             // Азимутная тренировка всегда ориентирование: вид спорта задаёт сервис при старте.
-            TrainingKind.AZIMUTH -> DiaryNavigation.AzimuthCoursesRoute
+            TrainingKind.AZIMUTH -> DiaryNavigation.AzimuthCoursesRoute()
         }
         viewModelScope.launch {
             navigation.back()

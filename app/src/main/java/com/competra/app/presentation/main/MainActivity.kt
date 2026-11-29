@@ -165,7 +165,9 @@ class MainActivity : ComponentActivity() {
                 viewModel.workoutTrackingCommands.collect { cmd ->
                     when (cmd) {
                         is WorkoutTrackingCommand.Start ->
-                            startForegroundService(WorkoutTrackingService.startIntent(this@MainActivity, cmd.sportType, cmd.azimuth))
+                            startForegroundService(
+                                WorkoutTrackingService.startIntent(this@MainActivity, cmd.sportType, cmd.azimuth, cmd.plannedSessionId)
+                            )
                         WorkoutTrackingCommand.SkipControl ->
                             startService(WorkoutTrackingService.skipControlIntent(this@MainActivity))
                         WorkoutTrackingCommand.Pause ->

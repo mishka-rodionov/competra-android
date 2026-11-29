@@ -1,6 +1,6 @@
 # Календарь, статистика и план тренировок в «Дневнике тренировок» — дизайн-спека
 
-Статус: **согласовано 29.11.2026**; **этап 1 реализован 29.11.2026** (Android и web, ветки `feature/diary-calendar`) — описание в [docs/features/diary-calendar](../features/diary-calendar/README.md). Решения по открытым вопросам — в разделе 12.
+Статус: **согласовано 29.11.2026**; **этап 1 реализован 29.11.2026** (Android и web, ветки `feature/diary-calendar`) — описание в [docs/features/diary-calendar](../features/diary-calendar/README.md); **этап 2 реализован 29.11.2026** (Android, web и eSport, ветки `feature/planned-sessions`) — описание в [docs/features/diary-planned-sessions](../features/diary-planned-sessions/README.md). Решения по открытым вопросам — в разделе 12.
 
 Кросс-проектность: `competra-android` (основная платформа), `competra-web-ts` (те же экраны в вебе), `eSport` (хранение плана — с этапа 2). Этап 1 сервер не трогает: календарь и статистика строятся из тех тренировок, что уже синхронизируются.
 
@@ -135,7 +135,9 @@ fun weekOf(date: LocalDate): LocalDateRange           // понедельник�
 
 ---
 
-## 6. План и факт (этап 2)
+## 6. План и факт (этап 2) — реализовано
+
+Отличия реализации от этого раздела и раздела 7 — в [diary-planned-sessions](../features/diary-planned-sessions/README.md): `GET /diary/workouts` отдаёт надгробия удалённых только с `?includeDeleted=true` (старые клиенты поля `isDeleted` не знают); целевая интенсивность в API и Room — пара `targetIntensityType` / `targetIntensityValue`; у `planned_sessions` есть `source_workout_id` (из какой PLANNED-тренировки сделана); «сделано» в итоге недели — все выполненные тренировки недели, а не только привязанные.
 
 ### 6.1. Плановая тренировка
 
@@ -179,7 +181,7 @@ sealed interface TargetIntensity {
 ```
 
 - `WorkoutType` — у плановой **и** у выполненной тренировки (`Workout.workoutType`, `null` — не указан). Выполненная по плану наследует тип плана.
-- Вид спорта «Сила / ОФП» как `SportType` — **открытый вопрос** (раздел 12): сейчас ОФП можно записать только типом тренировки при каком-то виде спорта.
+- Вид спорта «Сила / ОФП» — `SportType.STRENGTH` (решение 2 раздела 12), реализован в этапе 2.
 - Структурированные интервалы (шаги с длительностью и зоной, подсказки во время записи) — этап 4. Поле `description` остаётся текстом.
 
 ### 6.2. Изменения `Workout`

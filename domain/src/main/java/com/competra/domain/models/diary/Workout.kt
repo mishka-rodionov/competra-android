@@ -8,8 +8,8 @@ import com.competra.domain.models.diary.azimuth.AzimuthMode
  * @property id Локальный идентификатор.
  * @property remoteId Идентификатор на сервере.
  * @property sportType Вид спорта.
- * @property status Запланирована или выполнена.
- * @property scheduledDate Дата, на которую запланирована тренировка (для [WorkoutStatus.PLANNED]).
+ * @property status Выполнена или идёт сейчас ([WorkoutStatus.PLANNED] устарел — план теперь [PlannedSession]).
+ * @property scheduledDate Дата, на которую запланирована тренировка (устаревший [WorkoutStatus.PLANNED]).
  * @property startedAt Время начала выполненной тренировки.
  * @property durationSeconds Длительность тренировки в секундах.
  * @property distanceMeters Дистанция в метрах.
@@ -26,6 +26,10 @@ import com.competra.domain.models.diary.azimuth.AzimuthMode
  * @property azimuthMode Режим обратной связи азимутной тренировки.
  * @property corridorHalfWidthMeters Полуширина коридора азимутной тренировки, м.
  * @property medianGpsAccuracyMeters Медианная точность GPS за тренировку, м — для подстройки порогов азимута.
+ * @property plannedSessionId Локальный id плановой тренировки, по которой выполнена эта; на сервер уходит
+ *   серверный ([WorkoutWithDetails.plannedSessionRemoteId]). Одна плановая — не больше одной тренировки.
+ * @property workoutType Тип тренировки; `null` — не указан.
+ * @property rpe Субъективная тяжесть 1–10; `null` — не поставлена (тогда нагрузка sRPE не считается).
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Флаг пометки на удаление (soft-delete).
@@ -52,6 +56,9 @@ data class Workout(
     val azimuthMode: AzimuthMode? = null,
     val corridorHalfWidthMeters: Int? = null,
     val medianGpsAccuracyMeters: Double? = null,
+    val plannedSessionId: Long? = null,
+    val workoutType: WorkoutType? = null,
+    val rpe: Int? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,

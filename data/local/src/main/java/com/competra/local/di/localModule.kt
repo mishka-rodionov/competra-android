@@ -16,6 +16,8 @@ import com.competra.local.repository.UnassignedChipReadRepositoryImpl
 import com.competra.domain.repository.orienteering.UnassignedChipReadRepository
 import com.competra.local.repository.auth.TokenRepositoryImpl
 import com.competra.local.repository.diary.TrainingCourseLocalRepositoryImpl
+import com.competra.local.repository.diary.PlannedSessionLocalRepositoryImpl
+import com.competra.domain.repository.diary.PlannedSessionLocalRepository
 import com.competra.local.repository.diary.WorkoutLocalRepositoryImpl
 import com.competra.local.repository.onboarding.OnboardingRepositoryImpl
 import com.competra.local.repository.push.PushPreferencesRepositoryImpl
@@ -38,4 +40,5 @@ val localModule = module {
     singleOf(::UnassignedChipReadRepositoryImpl) bind UnassignedChipReadRepository::class
     singleOf(::PairedSensorRepositoryImpl) bind PairedSensorRepository::class
     singleOf(::TrainingCourseLocalRepositoryImpl) bind TrainingCourseLocalRepository::class
+    singleOf(::PlannedSessionLocalRepositoryImpl) bind PlannedSessionLocalRepository::class
 }

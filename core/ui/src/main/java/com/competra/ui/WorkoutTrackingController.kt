@@ -11,7 +11,11 @@ import kotlinx.coroutines.flow.SharedFlow
  */
 interface WorkoutTrackingController {
     val commands: SharedFlow<WorkoutTrackingCommand>
-    suspend fun start(sportType: SportType)
+    /**
+     * Запуск обычной записи трека. [plannedSessionId] — локальный id плановой («Начать» на её карточке):
+     * тренировка создаётся уже привязанной к плану и наследует его тип.
+     */
+    suspend fun start(sportType: SportType, plannedSessionId: Long? = null)
 
     /**
      * Запуск азимутной тренировки по дистанции и настройкам [config]. Вид спорта всегда
@@ -27,8 +31,15 @@ interface WorkoutTrackingController {
 }
 
 sealed class WorkoutTrackingCommand {
-    /** @property azimuth Настройки азимутной тренировки; null — обычная тренировка. */
-    data class Start(val sportType: SportType, val azimuth: AzimuthSessionConfig? = null) : WorkoutTrackingCommand()
+    /**
+     * @property azimuth Настройки азимутной тренировки; null — обычная тренировка.
+     * @property plannedSessionId Плановая, по которой начата тренировка (у азимута — в [azimuth]).
+     */
+    data class Start(
+        val sportType: SportType,
+        val azimuth: AzimuthSessionConfig? = null,
+        val plannedSessionId: Long? = null
+    ) : WorkoutTrackingCommand()
     data object SkipControl : WorkoutTrackingCommand()
     data object Pause : WorkoutTrackingCommand()
     data object Resume : WorkoutTrackingCommand()

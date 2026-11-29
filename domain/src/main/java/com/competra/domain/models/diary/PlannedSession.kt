@@ -1,0 +1,52 @@
+package com.competra.domain.models.diary
+
+import java.time.LocalDate
+
+/**
+ * Тренировка из плана: задание на день (спека `training-plan.md`, раздел 6.1). Отдельная запись, а не
+ * статус тренировки: выполненная тренировка ссылается на плановую ([Workout.plannedSessionId]), план при
+ * этом не меняется. Статус («Выполнена» / «Пропущена» / «Сегодня» / «Впереди») не хранится, а выводится —
+ * [com.competra.domain.diary.plan.plannedSessionStatus].
+ *
+ * @property id Локальный идентификатор.
+ * @property remoteId Идентификатор на сервере.
+ * @property plannedDate День плана; в API и Room — строка `YYYY-MM-DD` (не Unix ms: план — это день,
+ *   а не момент, и в ms он «уплывает» между часовыми поясами).
+ * @property sportType Вид спорта.
+ * @property workoutType Тип тренировки.
+ * @property trainingKind Обычная запись трека или тренировка азимута.
+ * @property title Коротко: «3×10′ Z4».
+ * @property description Задание целиком.
+ * @property targetDurationSeconds Целевая длительность, с.
+ * @property targetDistanceMeters Целевая дистанция, м.
+ * @property targetIntensity Целевая интенсивность: зона пульса или RPE.
+ * @property trainingCourseId Локальный id тренировочной дистанции азимута, выбранной заранее.
+ * @property trainingCourseRemoteId Серверный id этой дистанции — заполняет синк (в Room не хранится).
+ * @property sortOrder Порядок в дне (утро / вечер).
+ * @property isSynced Флаг синхронизации с сервером.
+ * @property lastModified Время последнего локального изменения.
+ * @property isDeleted Мягкое удаление до выгрузки DELETE на сервер.
+ * @property serverUpdatedAt Время последнего подтверждённого сервером изменения.
+ * @property syncError Текст последней ошибки синхронизации.
+ */
+data class PlannedSession(
+    val id: Long = 0,
+    val remoteId: Long? = null,
+    val plannedDate: LocalDate,
+    val sportType: SportType,
+    val workoutType: WorkoutType,
+    val trainingKind: TrainingKind = TrainingKind.REGULAR,
+    val title: String? = null,
+    val description: String? = null,
+    val targetDurationSeconds: Int? = null,
+    val targetDistanceMeters: Int? = null,
+    val targetIntensity: TargetIntensity? = null,
+    val trainingCourseId: Long? = null,
+    val trainingCourseRemoteId: Long? = null,
+    val sortOrder: Int = 0,
+    val isSynced: Boolean = false,
+    val lastModified: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
+    val serverUpdatedAt: Long? = null,
+    val syncError: String? = null
+)

@@ -8,6 +8,10 @@ import com.competra.diary.data.editor.WorkoutEditorAction
 import com.competra.diary.data.editor.WorkoutEditorState
 import com.competra.diary.data.editor.totalDurationSeconds
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.diary.presentation.common.titleText
+import com.competra.domain.diary.plan.planPromptCandidates
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.diary.presentation.common.hasRunDetails
 import com.competra.domain.models.diary.BikeDetails
 import com.competra.domain.models.diary.RunDetails
@@ -29,30 +33,49 @@ import java.time.ZoneId
 /** ViewModel формы создания/редактирования тренировки (ручной ввод и планирование). */
 class WorkoutEditorViewModel(
     private val interactor: WorkoutInteractor,
+    private val planInteractor: PlannedSessionInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<WorkoutEditorState>(WorkoutEditorState()) {
 
+    /** RPE сохранённой записи — событие `diary_workout_rpe_set` шлётся, только если оценка изменилась. */
+    private var initialRpe: Int? = null
+
+    /** Тренировка, сохранённая перед вопросом о плане. */
+    private var savedWorkoutId: Long? = null
+
     /**
-     * Загружает существующую тренировку для редактирования. При null — форма создания: [date]
-     * (`YYYY-MM-DD`) и [status] (имя [WorkoutStatus]) приходят из «Запланировать на этот день» в календаре.
+     * Загружает существующую тренировку для редактирования. При null — форма создания: [date] (`YYYY-MM-DD`)
+     * — день из календаря («Добавить тренировку за этот день»); [plannedSessionId] — «Записать» на карточке
+     * плановой: вид спорта, тип и день берутся из плана. Статус новой тренировки — всегда «Выполнена»
+     * ([status] `PLANNED` устарел: план — отдельная сущность).
      */
-    fun load(workoutId: Long?, date: String? = null, status: String? = null) {
+    fun load(workoutId: Long?, date: String? = null, status: String? = null, plannedSessionId: Long? = null) {
         if (workoutId == null) {
-            val initialStatus = status?.let { runCatching { WorkoutStatus.valueOf(it) }.getOrNull() }
-                ?.takeIf { it != WorkoutStatus.IN_PROGRESS }
-                ?: WorkoutStatus.COMPLETED
-            // День из календаря — полдень этого дня: так дата не «уплывает» на соседние сутки при показе в
-            // другом часовом поясе (веб показывает scheduledDate как момент).
-            val initialDate = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                ?.atTime(LocalTime.NOON)?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
-                ?: System.currentTimeMillis()
-            updateState { WorkoutEditorState(status = initialStatus, dateMillis = initialDate) }
+            viewModelScope.launch(Dispatchers.IO) {
+                val plan = plannedSessionId?.let { planInteractor.getById(it) }?.takeIf { !it.isDeleted }
+                // День — полдень: так дата не «уплывает» на соседние сутки при показе в другом часовом поясе.
+                val day = plan?.plannedDate ?: date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val initialDate = day?.atTime(LocalTime.NOON)?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+                    ?: System.currentTimeMillis()
+                updateState {
+                    WorkoutEditorState(
+                        status = WorkoutStatus.COMPLETED,
+                        dateMillis = initialDate,
+                        sportType = plan?.sportType ?: SportType.RUNNING,
+                        workoutType = plan?.workoutType,
+                        plannedSessionId = plan?.id,
+                        plannedSessionTitle = plan?.titleText()
+                    )
+                }
+            }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
             interactor.getWorkoutById(workoutId).onSuccess { existing ->
                 val details = existing ?: return@onSuccess
+                initialRpe = details.workout.rpe
+                val plan = details.workout.plannedSessionId?.let { planInteractor.getById(it) }
                 updateState {
                     WorkoutEditorState(
                         workoutId = details.workout.id,
@@ -70,7 +93,11 @@ class WorkoutEditorViewModel(
                         cadenceSpmInput = details.runDetails?.cadenceSpm?.toString().orEmpty(),
                         cadenceRpmInput = details.bikeDetails?.cadenceRpm?.toString().orEmpty(),
                         powerWattsInput = details.bikeDetails?.powerWatts?.toString().orEmpty(),
-                        skiStyle = details.skiDetails?.style ?: SkiStyle.CLASSIC
+                        skiStyle = details.skiDetails?.style ?: SkiStyle.CLASSIC,
+                        workoutType = details.workout.workoutType,
+                        rpe = details.workout.rpe,
+                        plannedSessionId = details.workout.plannedSessionId,
+                        plannedSessionTitle = plan?.titleText()
                     )
                 }
             }
@@ -92,7 +119,24 @@ class WorkoutEditorViewModel(
             is WorkoutEditorAction.ChangeCadenceRpm -> updateState { copy(cadenceRpmInput = action.value) }
             is WorkoutEditorAction.ChangePowerWatts -> updateState { copy(powerWattsInput = action.value) }
             is WorkoutEditorAction.SelectSkiStyle -> updateState { copy(skiStyle = action.style) }
+            is WorkoutEditorAction.SelectWorkoutType -> updateState { copy(workoutType = action.workoutType) }
+            is WorkoutEditorAction.SelectRpe -> updateState { copy(rpe = action.rpe) }
             WorkoutEditorAction.Save -> save()
+            is WorkoutEditorAction.LinkToPlan -> {
+                val workoutId = savedWorkoutId ?: return
+                val plan = stateValue.planPrompt.firstOrNull { it.id == action.plannedSessionId }
+                updateState { copy(planPrompt = emptyList()) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    interactor.linkToPlan(workoutId, action.plannedSessionId, plan?.workoutType).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))
+                    }
+                    navigation.back()
+                }
+            }
+            WorkoutEditorAction.DismissPlanPrompt -> {
+                updateState { copy(planPrompt = emptyList()) }
+                viewModelScope.launch { navigation.back() }
+            }
         }
     }
 
@@ -120,13 +164,18 @@ class WorkoutEditorViewModel(
                 medianGpsAccuracyMeters = existing?.medianGpsAccuracyMeters,
                 serverUpdatedAt = existing?.serverUpdatedAt,
                 sportType = s.sportType,
-                status = s.status,
-                scheduledDate = if (s.status == WorkoutStatus.PLANNED) s.dateMillis else null,
-                startedAt = if (s.status == WorkoutStatus.COMPLETED) s.dateMillis else null,
+                // Редактор сохраняет только выполненные: план — отдельная сущность (PlannedSession).
+                status = WorkoutStatus.COMPLETED,
+                scheduledDate = null,
+                startedAt = s.dateMillis,
                 durationSeconds = s.totalDurationSeconds(),
-                distanceMeters = s.distanceKmInput.toDoubleOrNull()?.times(1000)?.toInt(),
-                elevationGainMeters = s.elevationGainInput.toIntOrNull(),
-                notes = s.notes.ifBlank { null }
+                // «Сила / ОФП» — без дистанции и набора.
+                distanceMeters = s.distanceKmInput.toDoubleOrNull()?.times(1000)?.toInt()?.takeIf { s.sportType.hasDistance },
+                elevationGainMeters = s.elevationGainInput.toIntOrNull()?.takeIf { s.sportType.hasDistance },
+                notes = s.notes.ifBlank { null },
+                plannedSessionId = s.plannedSessionId,
+                workoutType = s.workoutType,
+                rpe = s.rpe
             )
             val workoutWithDetails = WorkoutWithDetails(
                 workout = workout,
@@ -146,27 +195,48 @@ class WorkoutEditorViewModel(
                 azimuthLegs = existingWithDetails?.azimuthLegs.orEmpty()
             )
 
-            val result = if (s.workoutId == null) {
-                interactor.saveWorkout(workoutWithDetails)
+            val result: Result<Long> = if (s.workoutId == null) {
+                interactor.saveWorkout(workoutWithDetails).map { it.workout.id }
             } else {
-                interactor.updateWorkout(workoutWithDetails)
+                interactor.updateWorkout(workoutWithDetails).map { s.workoutId }
             }
 
-            result.onSuccess {
+            result.onSuccess { savedId ->
                 analytics.trackEvent(
                     AnalyticsEvent.DiaryWorkoutSaved(
                         sportType = s.sportType.toAnalytics(),
-                        status = s.status.toAnalytics(),
+                        status = AnalyticsEvent.DiaryWorkoutStatus.COMPLETED,
                         isNew = isNew,
                         hasHeartRate = workout.hrEncoded != null
                     )
                 )
-                updateState { copy(isSaving = false, isSaved = true) }
-                navigation.back()
+                if (s.rpe != null && s.rpe != initialRpe) {
+                    analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(s.rpe, AnalyticsEvent.DiaryRpeSource.EDITOR))
+                }
+                savedWorkoutId = savedId
+                val planId = s.plannedSessionId
+                if (planId != null) {
+                    // Одна плановая — не больше одной тренировки: ссылка переносится с другой, если была.
+                    interactor.linkToPlan(savedId, planId)
+                    if (isNew) {
+                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN))
+                    }
+                }
+                val candidates = if (isNew && planId == null) planPromptFor(workout.copy(id = savedId)) else emptyList()
+                updateState { copy(isSaving = false, isSaved = true, planPrompt = candidates) }
+                if (candidates.isEmpty()) navigation.back()
             }.onFailure {
                 updateState { copy(isSaving = false) }
             }
         }
+    }
+
+    /** Плановые для вопроса «Это тренировка по плану «…»?» после сохранения новой тренировки без плана. */
+    private suspend fun planPromptFor(workout: Workout): List<PlannedSession> {
+        val sessions = planInteractor.getActive()
+        if (sessions.isEmpty()) return emptyList()
+        val workouts = interactor.getWorkoutsLight().getOrNull().orEmpty()
+        return planPromptCandidates(workout, sessions, workouts, ZoneId.systemDefault())
     }
 }
 
@@ -176,6 +246,7 @@ fun SportType.toAnalytics(): AnalyticsEvent.DiarySportType = when (this) {
     SportType.CYCLING -> AnalyticsEvent.DiarySportType.CYCLING
     SportType.SKIING -> AnalyticsEvent.DiarySportType.SKIING
     SportType.ORIENTEERING -> AnalyticsEvent.DiarySportType.ORIENTEERING
+    SportType.STRENGTH -> AnalyticsEvent.DiarySportType.STRENGTH
 }
 
 internal fun WorkoutStatus.toAnalytics(): AnalyticsEvent.DiaryWorkoutStatus = when (this) {

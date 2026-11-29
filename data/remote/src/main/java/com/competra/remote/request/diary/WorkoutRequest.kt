@@ -51,6 +51,14 @@ data class WorkoutRequest(
     /** Итоги перегонов азимутной тренировки — заменяют сохранённые на сервере целиком. */
     @SerializedName("azimuthLegs")
     val azimuthLegs: List<AzimuthLegResultDto>? = null,
+    /** Серверный id плановой тренировки, по которой выполнена эта. */
+    @SerializedName("plannedSessionId")
+    val plannedSessionId: Long? = null,
+    @SerializedName("workoutType")
+    val workoutType: String? = null,
+    /** Субъективная тяжесть 1–10. */
+    @SerializedName("rpe")
+    val rpe: Int? = null,
     @SerializedName("runDetails")
     val runDetails: RunDetailsRequest? = null,
     @SerializedName("bikeDetails")

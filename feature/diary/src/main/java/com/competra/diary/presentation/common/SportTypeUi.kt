@@ -11,11 +11,13 @@ fun SportType.label(): String = when (this) {
     SportType.CYCLING -> "Велоспорт"
     SportType.SKIING -> "Лыжи"
     SportType.ORIENTEERING -> "Спортивное ориентирование"
+    SportType.STRENGTH -> "Сила / ОФП"
 }
 
 /** Короткое название — для подписей графиков и меток календаря. */
 fun SportType.shortLabel(): String = when (this) {
     SportType.ORIENTEERING -> "Ориентирование"
+    SportType.STRENGTH -> "Сила"
     else -> label()
 }
 
@@ -28,6 +30,7 @@ fun SportType.color(): Color = when (this) {
     SportType.CYCLING -> Color(0xFF1971C2)
     SportType.SKIING -> Color(0xFF0C8599)
     SportType.ORIENTEERING -> Color(0xFF2F9E44)
+    SportType.STRENGTH -> Color(0xFF9C36B5)
 }
 
 /** Значок вида спорта (плитки выбора тренировки). */
@@ -37,6 +40,7 @@ fun SportType.iconRes(): Int = when (this) {
     SportType.CYCLING -> R.drawable.ic_sport_cycling_24px
     SportType.SKIING -> R.drawable.ic_sport_skiing_24px
     SportType.ORIENTEERING -> R.drawable.ic_sport_orienteering_24px
+    SportType.STRENGTH -> R.drawable.ic_sport_strength_24px
 }
 
 /**

@@ -16,6 +16,13 @@ import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
+import com.competra.domain.models.diary.WorkoutType
+import com.competra.domain.models.diary.PlannedSession
+import com.competra.domain.models.diary.TargetIntensity
+import com.competra.domain.models.diary.typeName
+import com.competra.domain.models.diary.value
+import com.competra.local.entities.diary.PlannedSessionEntity
+import java.time.LocalDate
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.local.entities.diary.AzimuthLegResultEntity
 import com.competra.local.entities.diary.BikeDetailsEntity
@@ -45,6 +52,9 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     azimuthMode = azimuthMode?.name,
     corridorHalfWidthMeters = corridorHalfWidthMeters,
     medianGpsAccuracyMeters = medianGpsAccuracyMeters,
+    plannedSessionId = plannedSessionId,
+    workoutType = workoutType?.name,
+    rpe = rpe,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -76,6 +86,9 @@ fun WorkoutEntity.toDomain(): Workout = Workout(
     azimuthMode = azimuthMode?.let { runCatching { AzimuthMode.valueOf(it) }.getOrNull() },
     corridorHalfWidthMeters = corridorHalfWidthMeters,
     medianGpsAccuracyMeters = medianGpsAccuracyMeters,
+    plannedSessionId = plannedSessionId,
+    workoutType = WorkoutType.fromName(workoutType),
+    rpe = rpe?.takeIf { it in 1..10 },
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -182,3 +195,54 @@ fun TrainingCourseEntity.toDomain(): TrainingCourse = TrainingCourse(
     serverUpdatedAt = serverUpdatedAt,
     syncError = syncError
 )
+
+fun PlannedSession.toEntity(): PlannedSessionEntity = PlannedSessionEntity(
+    id = id,
+    remoteId = remoteId,
+    plannedDate = plannedDate.toString(),
+    sportType = sportType.name,
+    workoutType = workoutType.name,
+    trainingKind = trainingKind.name,
+    title = title,
+    description = description,
+    targetDurationSeconds = targetDurationSeconds,
+    targetDistanceMeters = targetDistanceMeters,
+    targetIntensityType = targetIntensity?.typeName,
+    targetIntensityValue = targetIntensity?.value,
+    trainingCourseId = trainingCourseId,
+    sortOrder = sortOrder,
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
+
+/**
+ * Плановая из Room. `null` — значения, которых эта версия не знает (в Room их не пишет синк, это защита):
+ * такая запись не показывается.
+ */
+fun PlannedSessionEntity.toDomain(): PlannedSession? {
+    val sport = SportType.fromName(sportType) ?: return null
+    val date = runCatching { LocalDate.parse(plannedDate) }.getOrNull() ?: return null
+    return PlannedSession(
+        id = id,
+        remoteId = remoteId,
+        plannedDate = date,
+        sportType = sport,
+        workoutType = WorkoutType.fromName(workoutType) ?: WorkoutType.OTHER,
+        trainingKind = runCatching { TrainingKind.valueOf(trainingKind) }.getOrDefault(TrainingKind.REGULAR),
+        title = title,
+        description = description,
+        targetDurationSeconds = targetDurationSeconds,
+        targetDistanceMeters = targetDistanceMeters,
+        targetIntensity = TargetIntensity.of(targetIntensityType, targetIntensityValue),
+        trainingCourseId = trainingCourseId,
+        sortOrder = sortOrder,
+        isSynced = isSynced,
+        lastModified = lastModified,
+        isDeleted = isDeleted,
+        serverUpdatedAt = serverUpdatedAt,
+        syncError = syncError
+    )
+}

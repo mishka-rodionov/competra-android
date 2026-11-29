@@ -51,12 +51,12 @@ class LiveTrackingViewModel(
     /**
      * Открывает сессию для [sportType]. Если сервис уже трекает (например, экран переоткрыт
      * после сворачивания приложения) — новую сессию не запускает, просто подключается
-     * к уже идущей через [trackingRepository].
+     * к уже идущей через [trackingRepository]. [plannedSessionId] — запись начата с карточки плановой.
      */
-    fun start(sportType: SportType) {
+    fun start(sportType: SportType, plannedSessionId: Long? = null) {
         if (trackingRepository.snapshot.value != null) return
         updateState { copy(sportType = sportType) }
-        viewModelScope.launch { controller.start(sportType) }
+        viewModelScope.launch { controller.start(sportType, plannedSessionId) }
     }
 
     override fun onAction(action: BaseAction) {

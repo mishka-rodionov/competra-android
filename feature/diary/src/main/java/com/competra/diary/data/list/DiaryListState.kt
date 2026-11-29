@@ -4,6 +4,9 @@ import com.competra.domain.diary.stats.DiaryListGroups
 import com.competra.domain.diary.stats.LocalDateRange
 import com.competra.domain.diary.stats.SportTotals
 import com.competra.domain.diary.stats.weekOf
+import com.competra.domain.diary.load.LoadSummary
+import com.competra.domain.diary.plan.PlanProgress
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.livetrack.MyStart
 import com.competra.ui.BaseState
@@ -27,6 +30,13 @@ import java.time.LocalDate
  * @property inProgressWorkout Незавершённая live-тренировка, если есть (исключена из [workouts]).
  * @property isTrackingAlive true — сервис трекинга ещё жив (можно подключиться), false — сервис
  *   мёртв (например, приложение перезапустили) и [inProgressWorkout] можно только завершить вручную.
+ * @property plannedSessions Плановые тренировки (не удалённые).
+ * @property plannedByDay Плановые по дням для месячной сетки и дня под ней.
+ * @property linkedWorkouts Плановая → выполненная по ней тренировка (статус «Выполнена», факт рядом с планом).
+ * @property upcomingPlanned Плановые на сегодня и позже, ещё не выполненные — группа «Запланировано».
+ * @property weekPlans План и факт, нагрузка недели — по понедельнику недели (заголовки списка).
+ * @property selectedWeekPlan То же для недели выбранного в календаре дня.
+ * @property afterWorkout Шторка RPE или вопрос о плане после только что сохранённой live-тренировки.
  */
 data class DiaryListState(
     val workouts: List<Workout> = emptyList(),
@@ -40,9 +50,39 @@ data class DiaryListState(
     val isLoading: Boolean = true,
     val deletingWorkout: Workout? = null,
     val inProgressWorkout: Workout? = null,
-    val isTrackingAlive: Boolean = false
+    val isTrackingAlive: Boolean = false,
+    val plannedSessions: List<PlannedSession> = emptyList(),
+    val plannedByDay: Map<LocalDate, List<PlannedSession>> = emptyMap(),
+    val linkedWorkouts: Map<Long, Workout> = emptyMap(),
+    val upcomingPlanned: List<PlannedSession> = emptyList(),
+    val weekPlans: Map<LocalDate, WeekPlanSummary> = emptyMap(),
+    val selectedWeekPlan: WeekPlanSummary = WeekPlanSummary.EMPTY,
+    val afterWorkout: AfterWorkoutPrompt? = null
 ) : BaseState {
 
     /** Неделя выбранного дня. */
     val selectedWeek: LocalDateRange get() = weekOf(selectedDate)
+}
+
+/**
+ * План и факт и нагрузка недели: «План 6 ч · сделано 4 ч 40 мин (78 %) · 4 из 5» и «Нагрузка 988 · +12 % к
+ * прошлой · по 3 из 4 тренировок».
+ *
+ * @property loadChange Разница sRPE с прошлой неделей, %; null — у прошлой недели нагрузки нет.
+ */
+data class WeekPlanSummary(val progress: PlanProgress, val load: LoadSummary, val loadChange: Int?) {
+    companion object {
+        val EMPTY = WeekPlanSummary(PlanProgress(0, 0, 0, 0, null), LoadSummary(0, 0, 0), null)
+    }
+}
+
+/** Что показать после только что сохранённой live-тренировки. */
+sealed interface AfterWorkoutPrompt {
+    val workoutId: Long
+
+    /** Шторка «Как тяжело было?». */
+    data class Rpe(override val workoutId: Long) : AfterWorkoutPrompt
+
+    /** Вопрос «Это тренировка по плану «…»?» — одна или несколько плановых. */
+    data class Plan(override val workoutId: Long, val candidates: List<PlannedSession>) : AfterWorkoutPrompt
 }

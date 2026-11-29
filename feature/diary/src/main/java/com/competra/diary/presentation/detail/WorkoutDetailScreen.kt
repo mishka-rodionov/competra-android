@@ -39,6 +39,13 @@ import com.competra.diary.data.detail.WorkoutDetailAction
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
 import com.competra.diary.presentation.common.formatWorkoutDuration
 import com.competra.diary.presentation.common.label
+import com.competra.diary.presentation.common.factText
+import com.competra.diary.presentation.common.rpeLabel
+import com.competra.diary.presentation.common.targetsText
+import com.competra.diary.presentation.common.titleText
+import com.competra.diary.presentation.plan.LinkToPlanDialog
+import com.competra.diary.presentation.plan.RpeSheet
+import com.competra.domain.models.diary.TargetIntensity
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
@@ -81,6 +88,10 @@ fun WorkoutDetailScreen(
 
             state.workout?.let { workout ->
                 WorkoutDetailBody(workout)
+
+                if (workout.workout.status == WorkoutStatus.COMPLETED) {
+                    PlanAndLoadSection(state, viewModel::onAction)
+                }
 
                 if (state.heartRateSamples.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
@@ -144,6 +155,21 @@ fun WorkoutDetailScreen(
         }
     }
 
+    state.linkCandidates?.let { candidates ->
+        LinkToPlanDialog(
+            candidates = candidates,
+            onLink = { viewModel.onAction(WorkoutDetailAction.LinkToPlan(it)) },
+            onDismiss = { viewModel.onAction(WorkoutDetailAction.DismissLinkDialog) }
+        )
+    }
+
+    if (state.isRpeSheetVisible) {
+        RpeSheet(
+            onSelect = { viewModel.onAction(WorkoutDetailAction.SetRpe(it)) },
+            onSkip = { viewModel.onAction(WorkoutDetailAction.DismissRpe) }
+        )
+    }
+
     if (state.isDeleteDialogVisible) {
         DeleteConfirmationDialog(
             title = "Удалить тренировку?",
@@ -158,6 +184,7 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     val w = workout.workout
 
     DetailRow(label = "Вид спорта", value = w.sportType.label())
+    w.workoutType?.let { DetailRow(label = "Тип тренировки", value = it.label()) }
     DetailRow(
         label = if (w.status == WorkoutStatus.PLANNED) "Запланирована на" else "Дата",
         value = DateTimeFormat.transformLongToDisplayDate(w.startedAt ?: w.scheduledDate)
@@ -183,6 +210,50 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     w.notes?.takeIf { it.isNotBlank() }?.let { notes ->
         DetailRow(label = "Заметка", value = notes)
     }
+}
+
+/**
+ * «По плану: Интервалы 3×10′ Z4» (план → факт, «Отвязать») или «Привязать к плану»; RPE и нагрузка
+ * (sRPE и, при пульсе, TRIMP — две меры не смешиваются).
+ */
+@Composable
+private fun PlanAndLoadSection(state: WorkoutDetailState, onAction: (WorkoutDetailAction) -> Unit) {
+    val workout = state.workout?.workout ?: return
+    val plan = state.plan
+    if (plan != null) {
+        DetailRow(label = "По плану", value = plan.titleText())
+        val targets = plan.targetsText()
+        if (targets.isNotEmpty()) {
+            DetailRow(label = "План → факт", value = "$targets → ${workout.factText()}${planZoneShare(state).orEmpty()}")
+        }
+        Row {
+            TextButton(onClick = { onAction(WorkoutDetailAction.OpenPlanClick) }) { Text("Открыть план") }
+            TextButton(onClick = { onAction(WorkoutDetailAction.UnlinkPlanClick) }) { Text("Отвязать") }
+        }
+    } else {
+        TextButton(onClick = { onAction(WorkoutDetailAction.LinkPlanClick) }) { Text("Привязать к плану") }
+    }
+
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = "Как тяжело было? (RPE)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = workout.rpe?.let { "$it — ${rpeLabel(it)}" } ?: "не поставлено",
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+        TextButton(onClick = { onAction(WorkoutDetailAction.RpeClick) }) { Text(if (workout.rpe == null) "Поставить" else "Изменить") }
+    }
+    state.sessionRpe?.let { DetailRow(label = "Нагрузка (sRPE = RPE × минуты)", value = "$it") }
+    state.trimp?.let { DetailRow(label = "TRIMP (минуты в зоне × номер зоны)", value = "$it") }
+}
+
+/** «, 71 % в Z2» — доля времени в целевой зоне плана, если цель — зона пульса и пульс есть. */
+private fun planZoneShare(state: WorkoutDetailState): String? {
+    val zone = (state.plan?.targetIntensity as? TargetIntensity.HeartRateZone)?.zone ?: return null
+    val total = state.timeInZonesSec.sum().takeIf { it > 0 } ?: return null
+    val inZone = state.timeInZonesSec.getOrNull(zone) ?: return null
+    return ", ${Math.round(inZone * 100.0 / total)} % в Z$zone"
 }
 
 /** Разбор пульса: график с полосами зон, время в зонах и ссылка «Настроить зоны». */

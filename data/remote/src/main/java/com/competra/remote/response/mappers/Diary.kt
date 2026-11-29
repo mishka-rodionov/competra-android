@@ -8,6 +8,11 @@ import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.models.diary.WorkoutType
+import com.competra.domain.models.diary.PlannedSession
+import com.competra.domain.models.diary.TargetIntensity
+import com.competra.remote.response.diary.PlannedSessionResponse
+import java.time.LocalDate
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.azimuth.AzimuthLegResult
 import com.competra.domain.models.diary.azimuth.AzimuthMode
@@ -51,7 +56,10 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         azimuthMode = azimuthMode?.let { runCatching { AzimuthMode.valueOf(it) }.getOrNull() },
         corridorHalfWidthMeters = corridorHalfWidthMeters,
         medianGpsAccuracyMeters = medianGpsAccuracyMeters,
+        workoutType = WorkoutType.fromName(workoutType),
+        rpe = rpe?.takeIf { it in 1..10 },
         isSynced = true,
+        isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
     ),
     runDetails = runDetails?.let { RunDetails(workoutId = 0, cadenceSpm = it.cadenceSpm) },
@@ -60,8 +68,9 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         SkiStyle.entries.firstOrNull { it.name == details.style }?.let { SkiDetails(workoutId = 0, style = it) }
     },
     azimuthLegs = azimuthLegs.orEmpty().sortedBy { it.legIndex }.map { it.toDomain() },
-    // Локальный trainingCourseId по серверному проставляет синк.
-    trainingCourseRemoteId = trainingCourseId
+    // Локальные trainingCourseId и plannedSessionId по серверным проставляет синк.
+    trainingCourseRemoteId = trainingCourseId,
+    plannedSessionRemoteId = plannedSessionId
 )
 
 fun AzimuthLegResultDto.toDomain(): AzimuthLegResult = AzimuthLegResult(
@@ -95,3 +104,30 @@ fun TrainingCourseResponse.toDomain(): TrainingCourse = TrainingCourse(
     isDeleted = isDeleted,
     serverUpdatedAt = updatedAt.takeIf { it > 0L }
 )
+
+/**
+ * Плановая с сервера; локальные id плановой и дистанции проставляет синк (серверный id дистанции — в
+ * [PlannedSession.trainingCourseRemoteId]). `null` — вид спорта или дата, которых эта версия не знает:
+ * такая плановая пропускается.
+ */
+fun PlannedSessionResponse.toDomain(): PlannedSession? {
+    val sport = SportType.fromName(sportType) ?: return null
+    val date = runCatching { LocalDate.parse(plannedDate) }.getOrNull() ?: return null
+    return PlannedSession(
+        remoteId = id,
+        plannedDate = date,
+        sportType = sport,
+        workoutType = WorkoutType.fromName(workoutType) ?: WorkoutType.OTHER,
+        trainingKind = trainingKind?.let { runCatching { TrainingKind.valueOf(it) }.getOrNull() } ?: TrainingKind.REGULAR,
+        title = title,
+        description = description,
+        targetDurationSeconds = targetDurationSeconds,
+        targetDistanceMeters = targetDistanceMeters,
+        targetIntensity = TargetIntensity.of(targetIntensityType, targetIntensityValue),
+        trainingCourseRemoteId = trainingCourseId,
+        sortOrder = sortOrder,
+        isSynced = true,
+        isDeleted = isDeleted,
+        serverUpdatedAt = updatedAt.takeIf { it > 0L }
+    )
+}

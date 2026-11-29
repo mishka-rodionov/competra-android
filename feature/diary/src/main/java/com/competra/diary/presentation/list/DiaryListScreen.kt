@@ -56,6 +56,13 @@ import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
 import com.competra.diary.data.list.DiaryViewMode
+import com.competra.diary.data.list.AfterWorkoutPrompt
+import com.competra.diary.data.list.WeekPlanSummary
+import com.competra.diary.presentation.plan.PlanPromptDialog
+import com.competra.diary.presentation.plan.PlannedSessionCard
+import com.competra.diary.presentation.plan.RpeSheet
+import com.competra.domain.diary.plan.plannedSessionStatus
+import com.competra.domain.models.diary.PlannedSession
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
 import com.competra.diary.presentation.common.color
 import com.competra.diary.presentation.common.formatWorkoutDuration
@@ -97,6 +104,20 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
             onDismiss = { viewModel.onAction(DiaryListAction.HideDeleteDialog) },
             onConfirm = { viewModel.onAction(DiaryListAction.DeleteWorkout(workout)) }
         )
+    }
+
+    // После live-тренировки: «Как тяжело было?», затем «Это тренировка по плану «…»?».
+    when (val prompt = state.afterWorkout) {
+        is AfterWorkoutPrompt.Rpe -> RpeSheet(
+            onSelect = { viewModel.onAction(DiaryListAction.SetAfterWorkoutRpe(it)) },
+            onSkip = { viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe) }
+        )
+        is AfterWorkoutPrompt.Plan -> PlanPromptDialog(
+            candidates = prompt.candidates,
+            onLink = { viewModel.onAction(DiaryListAction.LinkAfterWorkout(it)) },
+            onDismiss = { viewModel.onAction(DiaryListAction.DismissAfterWorkoutPlan) }
+        )
+        null -> Unit
     }
 }
 
@@ -196,7 +217,7 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
         val contentMode = when {
             state.isLoading -> DiaryContentMode.LOADING
             state.viewMode == DiaryViewMode.CALENDAR -> DiaryContentMode.CALENDAR
-            state.workouts.isEmpty() -> DiaryContentMode.EMPTY
+            state.workouts.isEmpty() && state.upcomingPlanned.isEmpty() -> DiaryContentMode.EMPTY
             else -> DiaryContentMode.LIST
         }
 
@@ -205,7 +226,7 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 DiaryContentMode.LOADING -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                DiaryContentMode.EMPTY -> EmptyDiaryView()
+                DiaryContentMode.EMPTY -> EmptyDiaryView(onAddPlanned = { onAction(DiaryListAction.AddPlanned) })
                 DiaryContentMode.LIST -> WorkoutWeeksList(state, onAction)
                 DiaryContentMode.CALENDAR -> DiaryCalendar(state, onAction)
             }
@@ -242,18 +263,48 @@ private fun WorkoutWeeksList(state: DiaryListState, onAction: (DiaryListAction) 
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp),
         contentPadding = PaddingValues(bottom = Dimens.SIZE_BASE.dp)
     ) {
-        if (groups.upcoming.isNotEmpty()) {
+        item(key = "add_planned") {
+            OutlinedButton(
+                onClick = { onAction(DiaryListAction.AddPlanned) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
+            ) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Запланировать тренировку")
+            }
+        }
+        if (state.upcomingPlanned.isNotEmpty() || groups.upcoming.isNotEmpty()) {
             stickyHeader(key = "upcoming") { GroupHeader(title = "Запланировано", subtitle = null) }
+            plannedItems(state.upcomingPlanned, state, onAction)
             workoutItems(groups.upcoming, onAction)
         }
         groups.weeks.forEach { week ->
-            stickyHeader(key = "week_${week.range.start}") { WeekHeader(week, state.today.year) }
+            stickyHeader(key = "week_${week.range.start}") { WeekHeader(week, state.weekPlans[week.range.start], state.today.year) }
             workoutItems(week.workouts, onAction)
         }
         if (groups.undated.isNotEmpty()) {
             stickyHeader(key = "undated") { GroupHeader(title = "Без даты", subtitle = null) }
             workoutItems(groups.undated, onAction)
         }
+    }
+}
+
+/** Карточки плановых — в «Запланировано» и под календарём. */
+internal fun LazyListScope.plannedItems(sessions: List<PlannedSession>, state: DiaryListState, onAction: (DiaryListAction) -> Unit) {
+    items(sessions, key = { "p_${it.id}" }) { session ->
+        val linked = state.linkedWorkouts[session.id]
+        PlannedSessionCard(
+            session = session,
+            status = plannedSessionStatus(session, linked, state.today),
+            linked = linked,
+            onClick = { onAction(DiaryListAction.OpenPlannedSession(session)) },
+            onAction = { onAction(DiaryListAction.PlannedSessionButton(session, it)) }
+        )
     }
 }
 
@@ -268,8 +319,9 @@ private fun LazyListScope.workoutItems(workouts: List<Workout>, onAction: (Diary
 }
 
 @Composable
-private fun WeekHeader(week: DiaryWeekGroup, currentYear: Int) {
-    GroupHeader(title = week.range.shortTitle(currentYear), subtitle = week.totals.summaryText())
+private fun WeekHeader(week: DiaryWeekGroup, plan: WeekPlanSummary?, currentYear: Int) {
+    val lines = listOfNotNull(week.totals.summaryText(), plan?.progress?.summaryText(), plan?.load?.summaryText(plan.loadChange))
+    GroupHeader(title = week.range.shortTitle(currentYear), subtitle = lines.joinToString("\n"))
 }
 
 /** Закреплённый заголовок группы списка: фон экрана, чтобы карточки под ним не просвечивали. */
@@ -324,6 +376,13 @@ internal fun WorkoutCard(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+                    if (workout.plannedSessionId != null) {
+                        Text(
+                            text = "  •  по плану",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -365,7 +424,7 @@ internal fun SportMark(workout: Workout, modifier: Modifier = Modifier, size: Dp
 }
 
 private fun workoutSummary(workout: Workout): String {
-    val distanceKm = workout.distanceMeters?.let { it / 1000.0 }
+    val distanceKm = workout.distanceMeters?.takeIf { it > 0 }?.let { it / 1000.0 }
     val durationSeconds = workout.durationSeconds
     return buildString {
         if (distanceKm != null) append("%.1f км".format(distanceKm))
@@ -373,17 +432,28 @@ private fun workoutSummary(workout: Workout): String {
             if (isNotEmpty()) append(" • ")
             append(formatWorkoutDuration(durationSeconds))
         }
+        workout.rpe?.let {
+            if (isNotEmpty()) append(" • ")
+            append("RPE $it")
+        }
     }
 }
 
 @Composable
-private fun EmptyDiaryView() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun EmptyDiaryView(onAddPlanned: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
-            text = "Тренировок пока нет.\nДобавьте первую тренировку вручную.",
+            text = "Тренировок пока нет.\nДобавьте первую тренировку вручную или запланируйте её.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        OutlinedButton(onClick = onAddPlanned, modifier = Modifier.padding(top = Dimens.SIZE_BASE.dp)) {
+            Text("Запланировать тренировку")
+        }
     }
 }
 

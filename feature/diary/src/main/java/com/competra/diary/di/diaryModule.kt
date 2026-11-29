@@ -3,6 +3,8 @@ package com.competra.diary.di
 import com.competra.diary.data.azimuth.AzimuthMapStorage
 import com.competra.diary.data.interactors.TrainingCourseInteractor
 import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.diary.presentation.plan.PlannedSessionEditorViewModel
 import com.competra.diary.data.list.DiaryViewPreferences
 import com.competra.diary.presentation.azimuth.AzimuthAnalysisViewModel
 import com.competra.diary.presentation.azimuth.AzimuthCourseEditorViewModel
@@ -23,6 +25,8 @@ import org.koin.dsl.module
 
 val diaryModule = module {
     factoryOf(::WorkoutInteractor)
+    factoryOf(::PlannedSessionInteractor)
+    viewModelOf(::PlannedSessionEditorViewModel)
     factoryOf(::DiaryViewPreferences)
     viewModelOf(::DiaryListViewModel)
     viewModelOf(::StatsViewModel)

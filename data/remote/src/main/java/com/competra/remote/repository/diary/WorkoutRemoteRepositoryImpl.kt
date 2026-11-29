@@ -20,7 +20,12 @@ class WorkoutRemoteRepositoryImpl(
             workouts.zip(response.result!!) { local, server ->
                 val serverDomain = server.toDomain() ?: return@zip local
                 serverDomain.copy(
-                    workout = serverDomain.workout.copy(id = local.workout.id, trainingCourseId = local.workout.trainingCourseId),
+                    workout = serverDomain.workout.copy(
+                        id = local.workout.id,
+                        trainingCourseId = local.workout.trainingCourseId,
+                        // Сервер обнуляет чужую или удалённую плановую — тогда и локально ссылки нет.
+                        plannedSessionId = local.workout.plannedSessionId.takeIf { server.plannedSessionId != null }
+                    ),
                     runDetails = serverDomain.runDetails?.copy(workoutId = local.workout.id),
                     bikeDetails = serverDomain.bikeDetails?.copy(workoutId = local.workout.id),
                     skiDetails = serverDomain.skiDetails?.copy(workoutId = local.workout.id)

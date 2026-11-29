@@ -17,6 +17,14 @@ class AzimuthCoursesViewModel(
     private val navigation: Navigation
 ) : BaseViewModel<AzimuthCoursesState>(AzimuthCoursesState()) {
 
+    /** Плановая, с карточки которой начата тренировка азимута; передаётся дальше в подготовку. */
+    private var plannedSessionId: Long? = null
+
+    /** Тренировка начата с плановой [id] (null — без плана). */
+    fun setPlannedSession(id: Long?) {
+        plannedSessionId = id
+    }
+
     init {
         viewModelScope.launch {
             interactor.observeCourses().collect { courses -> updateState { copy(courses = courses, isLoading = false) } }
@@ -27,7 +35,7 @@ class AzimuthCoursesViewModel(
         when (action) {
             AzimuthCoursesAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthCoursesAction.OpenCourse ->
-                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthSetupRoute(action.course.id)) }
+                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthSetupRoute(action.course.id, plannedSessionId)) }
             AzimuthCoursesAction.CreateOnMap ->
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthCourseEditorRoute()) }
             AzimuthCoursesAction.FromCompetition -> viewModelScope.launch { navigation.switchTab(TabRoutes.EVENTS) }

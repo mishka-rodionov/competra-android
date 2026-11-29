@@ -3,6 +3,7 @@ package com.competra.diary.data.interactors
 import android.content.Context
 import com.competra.core.sync.WorkoutSyncBootstrap
 import com.competra.domain.models.diary.Workout
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 
@@ -32,6 +33,17 @@ class WorkoutInteractor(
     suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>> = localRepository.getHeartRates(fromMs, toMs)
 
     suspend fun getWorkoutById(id: Long): Result<WorkoutWithDetails?> = localRepository.getWorkoutById(id)
+
+    /**
+     * Привязывает тренировку к плановой (null — отвязывает); ссылка переносится с другой тренировки. Тип
+     * тренировки без своего наследуется от плана.
+     */
+    suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType? = null): Result<Unit> =
+        localRepository.linkToPlan(workoutId, plannedSessionId, workoutTypeFromPlan).onSuccess { enqueueSync() }
+
+    /** Ставит RPE 1–10 (null — снять). */
+    suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit> =
+        localRepository.setRpe(workoutId, rpe).onSuccess { enqueueSync() }
 
     suspend fun deleteWorkout(id: Long): Result<Unit> =
         localRepository.markWorkoutDeleted(id).onSuccess { enqueueSync() }

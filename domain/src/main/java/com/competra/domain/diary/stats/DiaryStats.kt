@@ -142,21 +142,27 @@ data class VolumeBucket(val range: LocalDateRange, val bySport: Map<SportType, S
  *   своего понедельника (итоги года при этом режутся точно по 1 января, см. [yearOf]).
  */
 fun volumeBuckets(workouts: List<Workout>, period: DiaryPeriod, zone: ZoneId): List<VolumeBucket> {
-    val ranges: List<LocalDateRange> = when (period.type) {
-        DiaryPeriodType.WEEK -> period.range.days.map { LocalDateRange(it, it) }
-        DiaryPeriodType.MONTH -> monthGrid(YearMonth.from(period.range.start))
-            .mapNotNull { it.intersect(period.range) }
-        DiaryPeriodType.YEAR -> {
-            val firstMonday = period.range.start.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))
-            generateSequence(firstMonday) { it.plusWeeks(1) }
-                .takeWhile { !it.isAfter(period.range.endInclusive) }
-                .map { weekOf(it) }
-                .toList()
-        }
-    }
+    val ranges = bucketRanges(period)
     val byDay = workouts.filter { it.isCountedInStats() }.groupBy { it.localDate(zone)!! }
     return ranges.map { range ->
         VolumeBucket(range, totalsBySport(range.days.flatMap { byDay[it].orEmpty() }))
+    }
+}
+
+/**
+ * Дни корзин графика периода: дни недели, недели месяца (обрезанные по месяцу) или недели года (по году
+ * понедельника, целиком) — общие для объёма ([volumeBuckets]) и нагрузки (`loadBuckets`).
+ */
+fun bucketRanges(period: DiaryPeriod): List<LocalDateRange> = when (period.type) {
+    DiaryPeriodType.WEEK -> period.range.days.map { LocalDateRange(it, it) }
+    DiaryPeriodType.MONTH -> monthGrid(YearMonth.from(period.range.start))
+        .mapNotNull { it.intersect(period.range) }
+    DiaryPeriodType.YEAR -> {
+        val firstMonday = period.range.start.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))
+        generateSequence(firstMonday) { it.plusWeeks(1) }
+            .takeWhile { !it.isAfter(period.range.endInclusive) }
+            .map { weekOf(it) }
+            .toList()
     }
 }
 

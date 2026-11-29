@@ -46,9 +46,13 @@ class AzimuthSetupViewModel(
 
     private var courseId: Long? = null
 
-    /** Загружает дистанцию (повторно — после правки точек). */
-    fun load(id: Long) {
+    /** Плановая, с карточки которой начата тренировка; null — без плана. */
+    private var plannedSessionId: Long? = null
+
+    /** Загружает дистанцию (повторно — после правки точек); [planId] — тренировка начата с плановой. */
+    fun load(id: Long, planId: Long? = null) {
         courseId = id
+        plannedSessionId = planId
         viewModelScope.launch {
             val course = interactor.getById(id)
             if (course == null || course.points.size < 2) {
@@ -136,7 +140,7 @@ class AzimuthSetupViewModel(
             updateState { copy(blockedMessage = "Уже идёт другая тренировка. Завершите её, чтобы начать тренировку азимута.") }
             return
         }
-        val config = AzimuthSessionConfig(course.id, state.mode, state.corridorHalfWidthMeters, state.cueChannel)
+        val config = AzimuthSessionConfig(course.id, state.mode, state.corridorHalfWidthMeters, state.cueChannel, plannedSessionId)
         analytics.trackEvent(
             AnalyticsEvent.DiaryAzimuthStarted(
                 mode = state.mode.toAnalytics(),

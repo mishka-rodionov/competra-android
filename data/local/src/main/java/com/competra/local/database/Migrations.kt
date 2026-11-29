@@ -599,3 +599,39 @@ val MIGRATION_64_65 = object : Migration(64, 65) {
         db.execSQL("UPDATE workouts SET sportType = 'ORIENTEERING' WHERE trainingKind = 'AZIMUTH'")
     }
 }
+
+/**
+ * Миграция 65 → 66: план и факт в «Дневнике» (`docs/specs/training-plan.md`, этап 2). Плановые тренировки —
+ * отдельная таблица `planned_sessions`; у тренировки — ссылка на плановую, тип тренировки и RPE.
+ *
+ * Свои `PLANNED`-тренировки телефон помечает удалёнными и к выгрузке (`isDeleted = 1`, `isSynced = 0`), а не
+ * переводит в плановые: перевод делает только сервер (решение 3 раздела 12), плановые приходят синком.
+ * Не выгруженные на сервер `PLANNED` при этом теряются — сознательно.
+ *
+ * SQL вынесен в [MIGRATION_65_66_SQL], чтобы его проверял JVM-тест на настоящем SQLite (`MigrationTest`).
+ */
+val MIGRATION_65_66 = object : Migration(65, 66) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_65_66_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_65_66] по порядку. */
+val MIGRATION_65_66_SQL: List<String> = listOf(
+    "CREATE TABLE IF NOT EXISTS planned_sessions (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, plannedDate TEXT NOT NULL, " +
+        "sportType TEXT NOT NULL, workoutType TEXT NOT NULL, trainingKind TEXT NOT NULL, title TEXT, " +
+        "description TEXT, targetDurationSeconds INTEGER, targetDistanceMeters INTEGER, " +
+        "targetIntensityType TEXT, targetIntensityValue INTEGER, trainingCourseId INTEGER, " +
+        "sortOrder INTEGER NOT NULL, isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, " +
+        "isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)",
+    "CREATE INDEX IF NOT EXISTS idx_planned_sessions_unsynced ON planned_sessions (isSynced)",
+    "CREATE INDEX IF NOT EXISTS idx_planned_sessions_remote ON planned_sessions (remoteId)",
+    "CREATE INDEX IF NOT EXISTS idx_planned_sessions_date ON planned_sessions (plannedDate)",
+    "ALTER TABLE workouts ADD COLUMN plannedSessionId INTEGER",
+    "ALTER TABLE workouts ADD COLUMN workoutType TEXT",
+    "ALTER TABLE workouts ADD COLUMN rpe INTEGER",
+    "CREATE INDEX IF NOT EXISTS idx_workouts_planned_session ON workouts (plannedSessionId)",
+    "UPDATE workouts SET isDeleted = 1, isSynced = 0, lastModified = CAST(strftime('%s', 'now') AS INTEGER) * 1000 " +
+        "WHERE status = 'PLANNED' AND isDeleted = 0"
+)
