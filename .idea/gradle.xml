@@ -29,6 +29,7 @@
             <option value="$PROJECT_DIR$/core/eventdetails" />
             <option value="$PROJECT_DIR$/core/nfchelper" />
             <option value="$PROJECT_DIR$/core/resources" />
+            <option value="$PROJECT_DIR$/core/sensors" />
             <option value="$PROJECT_DIR$/core/sync" />
             <option value="$PROJECT_DIR$/core/tracking" />
             <option value="$PROJECT_DIR$/core/ui" />
