@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.preference.PreferenceManager
+import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -71,7 +72,7 @@ fun AzimuthCourseMap(
         modifier = modifier,
         factory = { ctx ->
             Configuration.getInstance().load(ctx, PreferenceManager.getDefaultSharedPreferences(ctx))
-            MapView(ctx).apply {
+            GestureOwningMapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
                 setMultiTouchControls(true)
                 zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
@@ -106,6 +107,23 @@ fun AzimuthCourseMap(
         },
         onRelease = { it.onDetach() }
     )
+}
+
+/**
+ * [MapView], который забирает себе жесты, начатые на нём: карта стоит внутри прокручиваемых
+ * экранов (подготовка, разбор), и без этого прокрутка экрана перехватывает щипок и перетаскивание
+ * карты. Запрет перехвата Compose пробрасывает из `AndroidView` в свои прокручиваемые контейнеры.
+ */
+private class GestureOwningMapView(context: Context) : MapView(context) {
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN ->
+                parent?.requestDisallowInterceptTouchEvent(true)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return super.dispatchTouchEvent(event)
+    }
 }
 
 /** Наши слои на карте — чтобы при обновлении заменять только их. */
