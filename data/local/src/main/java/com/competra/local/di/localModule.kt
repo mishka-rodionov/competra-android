@@ -1,5 +1,7 @@
 package com.competra.local.di
 
+import com.competra.local.repository.diary.SeasonLocalRepositoryImpl
+import com.competra.domain.repository.diary.SeasonLocalRepository
 import com.competra.domain.repository.livetrack.LiveTrackLocalRepository
 import com.competra.domain.repository.livetrack.MyStartsRepository
 import com.competra.local.repository.livetrack.LiveTrackLocalRepositoryImpl
@@ -41,4 +43,5 @@ val localModule = module {
     singleOf(::PairedSensorRepositoryImpl) bind PairedSensorRepository::class
     singleOf(::TrainingCourseLocalRepositoryImpl) bind TrainingCourseLocalRepository::class
     singleOf(::PlannedSessionLocalRepositoryImpl) bind PlannedSessionLocalRepository::class
+    singleOf(::SeasonLocalRepositoryImpl) bind SeasonLocalRepository::class
 }

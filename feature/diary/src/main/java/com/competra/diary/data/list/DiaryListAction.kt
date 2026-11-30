@@ -16,6 +16,9 @@ sealed class DiaryListAction : BaseAction {
     /** Открыть «Статистику». */
     data object OpenStats : DiaryListAction()
 
+    /** Открыть «Сезон» — годовой график и блоки. */
+    data object OpenSeason : DiaryListAction()
+
     /** Открыть «Форму» (карточка формы на главной). */
     data object OpenForm : DiaryListAction()
 

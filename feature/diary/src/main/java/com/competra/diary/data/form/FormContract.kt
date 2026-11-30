@@ -6,8 +6,8 @@ import com.competra.ui.BaseAction
 import com.competra.ui.BaseState
 import java.time.LocalDate
 
-/** Отрезок графика «Формы». */
-enum class FormRange(val days: Long) { DAYS_90(90), DAYS_365(365) }
+/** Отрезок графика «Формы»: 90 дней или текущий сезон (по умолчанию — с 1 ноября). */
+enum class FormRange { DAYS_90, SEASON }
 
 /**
  * Прогноз свежести к старту по плану (раздел 4.5 спеки).

@@ -57,6 +57,20 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object FormRoute : DiaryNavigation()
 
+    /** «Сезон»: годовой график, блоки плана и шаблоны недели (этап 3а). */
+    @Serializable
+    data object SeasonRoute : DiaryNavigation()
+
+    /**
+     * Редактор блока плана: [blockId] — правка, null — новый в сезоне [seasonId] с недели [startDate] (`YYYY-MM-DD`).
+     */
+    @Serializable
+    data class BlockEditorRoute(
+        val blockId: Long? = null,
+        val seasonId: Long? = null,
+        val startDate: String? = null
+    ) : DiaryNavigation()
+
     @Serializable
     data class WorkoutDetailRoute(val workoutId: Long) : DiaryNavigation()
 

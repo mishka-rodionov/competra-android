@@ -118,7 +118,7 @@ private fun FormContent(state: FormState, onAction: (FormAction) -> Unit) {
                     selected = state.range == range,
                     onClick = { onAction(FormAction.SelectRange(range)) },
                     shape = SegmentedButtonDefaults.itemShape(index, FormRange.entries.size)
-                ) { Text(if (range == FormRange.DAYS_90) "90 дней" else "Год") }
+                ) { Text(if (range == FormRange.DAYS_90) "90 дней" else "Сезон") }
             }
         }
 

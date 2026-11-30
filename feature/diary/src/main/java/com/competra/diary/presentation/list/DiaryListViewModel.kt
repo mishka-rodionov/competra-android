@@ -118,6 +118,7 @@ class DiaryListViewModel(
             DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
             DiaryListAction.OpenStats -> viewModelScope.launch { navigation.navigate(DiaryNavigation.StatsRoute) }
             DiaryListAction.OpenForm -> viewModelScope.launch { navigation.navigate(DiaryNavigation.FormRoute) }
+            DiaryListAction.OpenSeason -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SeasonRoute) }
             DiaryListAction.OpenInProgressWorkout -> {
                 val workout = stateValue.inProgressWorkout ?: return
                 viewModelScope.launch {

@@ -1,5 +1,7 @@
 package com.competra.diary.navigation
 
+import com.competra.diary.presentation.season.SeasonScreen
+import com.competra.diary.presentation.season.BlockEditorScreen
 import com.competra.diary.presentation.form.FormScreen
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -66,6 +68,11 @@ fun NavGraphBuilder.diaryGraph() {
 
     composable<DiaryNavigation.StatsRoute> { StatsScreen() }
     composable<DiaryNavigation.FormRoute> { FormScreen() }
+    composable<DiaryNavigation.SeasonRoute> { SeasonScreen() }
+    composable<DiaryNavigation.BlockEditorRoute> { backStackEntry ->
+        val route: DiaryNavigation.BlockEditorRoute = backStackEntry.toRoute()
+        BlockEditorScreen(blockId = route.blockId, seasonId = route.seasonId, startDate = route.startDate)
+    }
 
     // Тренировка азимута.
     composable<DiaryNavigation.AzimuthCoursesRoute> { backStackEntry ->

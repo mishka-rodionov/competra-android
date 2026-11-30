@@ -144,6 +144,13 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
+            IconButton(onClick = { onAction(DiaryListAction.OpenSeason) }) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_date_range_24px),
+                    contentDescription = "Сезон",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             IconButton(onClick = { onAction(DiaryListAction.OpenStats) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_bar_chart_24px),

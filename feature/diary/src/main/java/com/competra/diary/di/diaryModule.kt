@@ -1,5 +1,8 @@
 package com.competra.diary.di
 
+import com.competra.diary.presentation.season.SeasonViewModel
+import com.competra.diary.presentation.season.BlockEditorViewModel
+import com.competra.diary.data.interactors.SeasonInteractor
 import com.competra.diary.presentation.form.FormViewModel
 import com.competra.diary.data.azimuth.AzimuthMapStorage
 import com.competra.diary.data.interactors.TrainingCourseInteractor
@@ -27,11 +30,14 @@ import org.koin.dsl.module
 val diaryModule = module {
     factoryOf(::WorkoutInteractor)
     factoryOf(::PlannedSessionInteractor)
+    factoryOf(::SeasonInteractor)
     viewModelOf(::PlannedSessionEditorViewModel)
     factoryOf(::DiaryViewPreferences)
     viewModelOf(::DiaryListViewModel)
     viewModelOf(::StatsViewModel)
     viewModelOf(::FormViewModel)
+    viewModelOf(::SeasonViewModel)
+    viewModelOf(::BlockEditorViewModel)
     viewModelOf(::WorkoutTypePickerViewModel)
     viewModelOf(::WorkoutEditorViewModel)
     viewModelOf(::WorkoutDetailViewModel)

@@ -1,5 +1,6 @@
 package com.competra.local.di
 
+import com.competra.local.dao.diary.SeasonDao
 import com.competra.local.dao.OrienteeringCompetitionDao
 import com.competra.local.dao.ParticipantGroupDao
 import com.competra.local.dao.UserDao
@@ -32,4 +33,5 @@ val databaseModule = module {
     single<PairedSensorDao> { get<DatabaseHelper>().db.pairedSensorDao() }
     single<TrainingCourseDao> { get<DatabaseHelper>().db.trainingCourseDao() }
     single<PlannedSessionDao> { get<DatabaseHelper>().db.plannedSessionDao() }
+    single<SeasonDao> { get<DatabaseHelper>().db.seasonDao() }
 }

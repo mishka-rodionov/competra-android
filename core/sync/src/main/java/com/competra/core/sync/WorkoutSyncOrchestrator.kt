@@ -15,7 +15,7 @@ import java.io.IOException
  * тренировки всегда однопользовательские, поэтому сервер просто перезаписывает запись
  * (last-write-wins), а не бросает 409.
  *
- * Pipeline: тренировочные дистанции ([TrainingCourseSyncOrchestrator]) → плановые тренировки
+ * Pipeline: тренировочные дистанции ([TrainingCourseSyncOrchestrator]) → сезоны и блоки ([SeasonSyncOrchestrator]) → плановые тренировки
  * ([PlannedSessionSyncOrchestrator]) → push unsynced → pull remote changes → soft-delete. Тренировка хранит
  * локальные id дистанции и плановой, на сервер уходят серверные — перевод в обе стороны здесь.
  *
@@ -30,11 +30,13 @@ class WorkoutSyncOrchestrator(
     private val courseSync: TrainingCourseSyncOrchestrator,
     private val courseLocalRepository: TrainingCourseLocalRepository,
     private val plannedSessionSync: PlannedSessionSyncOrchestrator,
-    private val plannedSessionLocalRepository: PlannedSessionLocalRepository
+    private val plannedSessionLocalRepository: PlannedSessionLocalRepository,
+    private val seasonSync: SeasonSyncOrchestrator
 ) {
 
     suspend fun syncAll() {
         var transientFailure = courseSync.sync()
+        transientFailure = transientFailure or seasonSync.sync()
         transientFailure = transientFailure or plannedSessionSync.sync()
         transientFailure = transientFailure or pushUnsynced()
         transientFailure = transientFailure or pullRemote()

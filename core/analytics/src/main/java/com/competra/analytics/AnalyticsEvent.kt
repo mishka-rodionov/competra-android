@@ -539,6 +539,30 @@ sealed class AnalyticsEvent(
     class DiaryFormOpened(history: DiaryFormHistory) :
         AnalyticsEvent("diary_form_opened", mapOf("history_days" to history.value))
 
+    /** Сохранён сезон (этап 3а). */
+    class DiarySeasonSaved(isNew: Boolean) : AnalyticsEvent("diary_season_saved", mapOf("is_new" to isNew))
+
+    /** Фаза блока плана для параметров. */
+    enum class DiaryTrainingPhase { BASE, BUILD, PEAK, RACE, RECOVERY, TRANSITION }
+
+    /** Сохранён блок плана (этап 3а). Название и заметки не передаются. */
+    class DiaryBlockSaved(
+        phase: DiaryTrainingPhase,
+        weeksCount: Int,
+        hasTargetVolume: Boolean,
+        hasZoneTarget: Boolean,
+        isNew: Boolean,
+    ) : AnalyticsEvent(
+        "diary_block_saved",
+        mapOf(
+            "phase" to phase.name.lowercase(),
+            "weeks_count" to weeksCount,
+            "has_target_volume" to hasTargetVolume,
+            "has_zone_target" to hasZoneTarget,
+            "is_new" to isNew,
+        )
+    )
+
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }
 

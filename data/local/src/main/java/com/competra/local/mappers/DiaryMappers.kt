@@ -1,5 +1,10 @@
 package com.competra.local.mappers
 
+import com.competra.domain.models.diary.Season
+import com.competra.domain.models.diary.TrainingBlock
+import com.competra.domain.models.diary.TrainingPhase
+import com.competra.local.entities.diary.SeasonEntity
+import com.competra.local.entities.diary.TrainingBlockEntity
 import com.competra.domain.models.diary.BikeDetails
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.azimuth.AzimuthLegResult
@@ -253,6 +258,81 @@ fun PlannedSessionEntity.toDomain(): PlannedSession? {
         racePriority = RacePriority.fromName(racePriority),
         sourceCompetitionId = sourceCompetitionId,
         sourceDay = sourceDay,
+        isSynced = isSynced,
+        lastModified = lastModified,
+        isDeleted = isDeleted,
+        serverUpdatedAt = serverUpdatedAt,
+        syncError = syncError
+    )
+}
+
+fun Season.toEntity(): SeasonEntity = SeasonEntity(
+    id = id,
+    remoteId = remoteId,
+    title = title,
+    startDate = startDate.toString(),
+    endDate = endDate.toString(),
+    goal = goal,
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
+
+/** Сезон из Room; битые даты — `null` (запись не показывается). */
+fun SeasonEntity.toDomain(): Season? {
+    val start = runCatching { LocalDate.parse(startDate) }.getOrNull() ?: return null
+    val end = runCatching { LocalDate.parse(endDate) }.getOrNull() ?: return null
+    return Season(
+        id = id,
+        remoteId = remoteId,
+        title = title,
+        startDate = start,
+        endDate = end,
+        goal = goal,
+        isSynced = isSynced,
+        lastModified = lastModified,
+        isDeleted = isDeleted,
+        serverUpdatedAt = serverUpdatedAt,
+        syncError = syncError
+    )
+}
+
+fun TrainingBlock.toEntity(): TrainingBlockEntity = TrainingBlockEntity(
+    id = id,
+    remoteId = remoteId,
+    seasonId = seasonId,
+    startDate = startDate.toString(),
+    endDate = endDate.toString(),
+    phase = phase.name,
+    title = title,
+    targetWeeklyDurationSeconds = targetWeeklyDurationSeconds,
+    targetZoneShare = targetZoneShare?.joinToString(","),
+    notes = notes,
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
+
+/** Блок из Room; незнакомая фаза или битые даты — `null`. */
+fun TrainingBlockEntity.toDomain(): TrainingBlock? {
+    val phaseValue = TrainingPhase.fromName(phase) ?: return null
+    val start = runCatching { LocalDate.parse(startDate) }.getOrNull() ?: return null
+    val end = runCatching { LocalDate.parse(endDate) }.getOrNull() ?: return null
+    return TrainingBlock(
+        id = id,
+        remoteId = remoteId,
+        seasonId = seasonId,
+        startDate = start,
+        endDate = end,
+        phase = phaseValue,
+        title = title,
+        targetWeeklyDurationSeconds = targetWeeklyDurationSeconds,
+        targetZoneShare = targetZoneShare?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size == 5 },
+        notes = notes,
         isSynced = isSynced,
         lastModified = lastModified,
         isDeleted = isDeleted,

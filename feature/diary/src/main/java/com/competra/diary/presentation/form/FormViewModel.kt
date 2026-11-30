@@ -1,5 +1,9 @@
 package com.competra.diary.presentation.form
 
+import com.competra.diary.data.interactors.SeasonInteractor
+import com.competra.domain.diary.season.defaultSeason
+import com.competra.domain.models.diary.Season
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
@@ -35,17 +39,22 @@ import java.time.temporal.ChronoUnit
 class FormViewModel(
     private val interactor: WorkoutInteractor,
     private val planInteractor: PlannedSessionInteractor,
+    private val seasonInteractor: SeasonInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<FormState>(FormState()) {
 
     private var workouts: List<Workout> = emptyList()
     private var plan: List<PlannedSession> = emptyList()
+    private var season: Season? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             workouts = interactor.getWorkoutsLight().getOrNull().orEmpty()
             plan = planInteractor.getActive()
+            val today = LocalDate.now()
+            season = seasonInteractor.observeSeasons().first()
+                .firstOrNull { !today.isBefore(it.startDate) && !today.isAfter(it.endDate) } ?: defaultSeason(today)
             recompute(stateValue.range)
             val historyDays = state.value.let { s ->
                 workouts.mapNotNull { it.startedAt }.minOrNull()?.let {
@@ -78,7 +87,11 @@ class FormViewModel(
     private fun recompute(range: FormRange) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
-        val snapshot = formSnapshot(workouts, zone, today, range.days)
+        val days = when (range) {
+            FormRange.DAYS_90 -> 90L
+            FormRange.SEASON -> season?.let { ChronoUnit.DAYS.between(it.startDate, today) + 1 }?.coerceAtLeast(7L) ?: 90L
+        }
+        val snapshot = formSnapshot(workouts, zone, today, days)
         val race = nextRace(plan, today)
         val ahead = race?.let { r ->
             forecast(snapshot.series, plan.filter { it.plannedDate.isAfter(today) }, r.plannedDate, snapshot.calibration)

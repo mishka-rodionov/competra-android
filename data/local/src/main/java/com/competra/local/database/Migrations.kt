@@ -656,3 +656,31 @@ val MIGRATION_66_67_SQL: List<String> = listOf(
     "ALTER TABLE workouts ADD COLUMN externalId TEXT",
     "ALTER TABLE workouts ADD COLUMN sourceCompetitionId TEXT"
 )
+
+/**
+ * Миграция 67 → 68: сезон и блоки плана (`docs/specs/training-plan-stages-3-4.md`, этап 3а) — таблицы `seasons` и
+ * `training_blocks`. Данные приходят синком.
+ */
+val MIGRATION_67_68 = object : Migration(67, 68) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_67_68_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_67_68] по порядку. */
+val MIGRATION_67_68_SQL: List<String> = listOf(
+    "CREATE TABLE IF NOT EXISTS seasons (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, title TEXT NOT NULL, startDate TEXT NOT NULL, " +
+        "endDate TEXT NOT NULL, goal TEXT, isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, " +
+        "isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)",
+    "CREATE INDEX IF NOT EXISTS idx_seasons_unsynced ON seasons (isSynced)",
+    "CREATE INDEX IF NOT EXISTS idx_seasons_remote ON seasons (remoteId)",
+    "CREATE TABLE IF NOT EXISTS training_blocks (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, seasonId INTEGER, startDate TEXT NOT NULL, " +
+        "endDate TEXT NOT NULL, phase TEXT NOT NULL, title TEXT, targetWeeklyDurationSeconds INTEGER, " +
+        "targetZoneShare TEXT, notes TEXT, isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, " +
+        "isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)",
+    "CREATE INDEX IF NOT EXISTS idx_training_blocks_unsynced ON training_blocks (isSynced)",
+    "CREATE INDEX IF NOT EXISTS idx_training_blocks_remote ON training_blocks (remoteId)",
+    "CREATE INDEX IF NOT EXISTS idx_training_blocks_start ON training_blocks (startDate)"
+)
