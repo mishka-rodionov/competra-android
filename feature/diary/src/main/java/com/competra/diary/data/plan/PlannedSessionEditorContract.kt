@@ -1,5 +1,6 @@
 package com.competra.diary.data.plan
 
+import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.azimuth.TrainingCourse
@@ -20,6 +21,8 @@ enum class IntensityKind { NONE, HEART_RATE_ZONE, RPE }
  * @property durationMinutesInput Целевая длительность, минуты.
  * @property distanceKmInput Целевая дистанция, км.
  * @property intensityValue Зона 1–5 или RPE 1–10 — по [intensityKind].
+ * @property racePriority Приоритет старта A / B / C (у типа «Старт»).
+ * @property isFromCompetition Старт из регистрации на соревнование Competra: день, вид спорта и тип — от соревнования.
  * @property fromCalendar Открыт из «Запланировать на этот день» (аналитика `source`).
  * @property isDeleteDialogVisible Показан диалог удаления.
  * @property error Ошибка проверки формы.
@@ -38,6 +41,8 @@ data class PlannedSessionEditorState(
     val distanceKmInput: String = "",
     val intensityKind: IntensityKind = IntensityKind.NONE,
     val intensityValue: Int? = null,
+    val racePriority: RacePriority = RacePriority.B,
+    val isFromCompetition: Boolean = false,
     val fromCalendar: Boolean = false,
     val isSaving: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
@@ -60,6 +65,7 @@ sealed class PlannedSessionEditorAction : BaseAction {
     data class ChangeDistance(val value: String) : PlannedSessionEditorAction()
     data class SelectIntensityKind(val kind: IntensityKind) : PlannedSessionEditorAction()
     data class SelectIntensityValue(val value: Int) : PlannedSessionEditorAction()
+    data class SelectRacePriority(val priority: RacePriority) : PlannedSessionEditorAction()
     data object Save : PlannedSessionEditorAction()
     data object AskDelete : PlannedSessionEditorAction()
     data object CancelDelete : PlannedSessionEditorAction()

@@ -64,7 +64,8 @@ interface WorkoutDao {
         SELECT id, remoteId, sportType, status, scheduledDate, startedAt, durationSeconds, distanceMeters,
             elevationGainMeters, notes, NULL AS trackEncoded, NULL AS hrEncoded, avgHeartRate, maxHeartRate,
             trainingKind, trainingCourseId, azimuthMode, corridorHalfWidthMeters, medianGpsAccuracyMeters,
-            plannedSessionId, workoutType, rpe, isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
+            plannedSessionId, workoutType, rpe, source, externalId, sourceCompetitionId,
+            isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
         FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC
         """
     )

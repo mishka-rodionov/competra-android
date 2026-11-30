@@ -33,6 +33,10 @@ data class PlannedSessionEntity(
     val targetIntensityValue: Int? = null,
     val trainingCourseId: Long? = null,
     val sortOrder: Int = 0,
+    // Старты в плане (этап 3в): приоритет A/B/C, соревнование Competra и день многодневки
+    val racePriority: String? = null,
+    val sourceCompetitionId: String? = null,
+    val sourceDay: Int? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

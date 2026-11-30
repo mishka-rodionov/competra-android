@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.list
 
+import com.competra.domain.repository.diary.RaceResultRemoteRepository
+import com.competra.domain.models.diary.isRaceFromCompetition
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsScreen
@@ -57,6 +59,7 @@ class DiaryListViewModel(
     private val planInteractor: PlannedSessionInteractor,
     private val trackingRepository: WorkoutTrackingRepository,
     private val myStartsRepository: MyStartsRepository,
+    private val raceResultRepository: RaceResultRemoteRepository,
     private val viewPreferences: DiaryViewPreferences,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
@@ -81,6 +84,7 @@ class DiaryListViewModel(
         myStartsRepository.observe()
             .onEach { starts -> updateState { copy(startsByDay = starts.byDay()) } }
             .launchIn(viewModelScope)
+        refreshRaceResults()
         if (stateValue.viewMode == DiaryViewMode.CALENDAR) {
             // Открыли «Дневник» сразу в календаре (выбор запомнен) — экран календаря тоже засчитывается.
             analytics.trackScreen(AnalyticsScreen.DiaryCalendar)
@@ -166,13 +170,14 @@ class DiaryListViewModel(
                         analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE))
                     }
                     loadWorkouts()
-                    askPlanAfterWorkout(prompt.workoutId)
+                    // Тренировку-старт сервер уже привязал к плановой «Старт».
+                    if (prompt.raceTitle == null) askPlanAfterWorkout(prompt.workoutId)
                 }
             }
             DiaryListAction.SkipAfterWorkoutRpe -> {
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
                 updateState { copy(afterWorkout = null) }
-                viewModelScope.launch(Dispatchers.IO) { askPlanAfterWorkout(prompt.workoutId) }
+                if (prompt.raceTitle == null) viewModelScope.launch(Dispatchers.IO) { askPlanAfterWorkout(prompt.workoutId) }
             }
             is DiaryListAction.LinkAfterWorkout -> {
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Plan ?: return
@@ -310,6 +315,35 @@ class DiaryListViewModel(
         )
     }
 
+    /** Результаты стартов Competra для карточек плановых «Старт»; без сети — без строки результата. */
+    private fun refreshRaceResults() {
+        viewModelScope.launch(Dispatchers.IO) {
+            raceResultRepository.getRaceResults().onSuccess { results ->
+                updateState { copy(raceResults = results.associateBy { it.competitionId }) }
+            }
+        }
+    }
+
+    /**
+     * Тренировка-старт, пришедшая с сервера без RPE: шторка «Как тяжело было на старте «…»?» один раз на тренировку
+     * и только у свежих (за последние [RACE_PROMPT_DAYS] дней) — не за все старые старты после переустановки.
+     */
+    private fun promptRaceRpe(workouts: List<Workout>, today: LocalDate, zone: ZoneId) {
+        if (stateValue.afterWorkout != null) return
+        val prompted = viewPreferences.promptedRaceWorkouts
+        val since = today.minusDays(RACE_PROMPT_DAYS).atStartOfDay(zone).toInstant().toEpochMilli()
+        val race = workouts.firstOrNull { w ->
+            w.isRaceFromCompetition && w.rpe == null && w.remoteId != null && w.remoteId !in prompted &&
+                (w.startedAt ?: 0L) >= since
+        } ?: return
+        viewPreferences.promptedRaceWorkouts = prompted + race.remoteId!!
+        val title = stateValue.plannedSessions.firstOrNull { it.id == race.plannedSessionId }?.title
+            ?: stateValue.raceResults.values.firstOrNull { it.competitionId == race.sourceCompetitionId }?.competitionTitle
+            ?: "соревнования"
+        updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(race.id, raceTitle = title)) }
+        analytics.trackEvent(AnalyticsEvent.DiaryRaceWorkoutRpePrompted)
+    }
+
     /** Кэш «Моих стартов» обновляется при открытии календаря; без сети показывается то, что в кэше. */
     private fun refreshStarts() {
         viewModelScope.launch { myStartsRepository.refresh() }
@@ -352,6 +386,7 @@ class DiaryListViewModel(
                             isLoading = false
                         )
                     }
+                    promptRaceRpe(rest, today, zone)
                 }
                 .onFailure { updateState { copy(isLoading = false) } }
         }
@@ -362,4 +397,9 @@ class DiaryListViewModel(
 
     private fun List<MyStart>.byDay(): Map<LocalDate, List<MyStart>> =
         flatMap { start -> start.localDays().map { it to start } }.groupBy({ it.first }, { it.second })
+
+    private companion object {
+        /** Шторка RPE — только у тренировок-стартов не старше двух недель. */
+        const val RACE_PROMPT_DAYS = 14L
+    }
 }

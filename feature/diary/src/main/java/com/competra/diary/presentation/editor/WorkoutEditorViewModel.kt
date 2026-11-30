@@ -21,6 +21,7 @@ import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
+import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.ui.BaseAction
 import com.competra.ui.viewmodel.BaseViewModel
@@ -175,7 +176,11 @@ class WorkoutEditorViewModel(
                 notes = s.notes.ifBlank { null },
                 plannedSessionId = s.plannedSessionId,
                 workoutType = s.workoutType,
-                rpe = s.rpe
+                rpe = s.rpe,
+                // Источник и связь с соревнованием от формы не зависят: новая — «вручную», правка их сохраняет.
+                source = existing?.source ?: WorkoutSource.MANUAL,
+                externalId = existing?.externalId,
+                sourceCompetitionId = existing?.sourceCompetitionId
             )
             val workoutWithDetails = WorkoutWithDetails(
                 workout = workout,

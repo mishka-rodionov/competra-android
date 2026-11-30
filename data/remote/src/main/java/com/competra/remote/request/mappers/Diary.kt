@@ -1,5 +1,7 @@
 package com.competra.remote.request.mappers
 
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.models.diary.PlannedSession
@@ -39,6 +41,8 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     plannedSessionId = plannedSessionRemoteId,
     workoutType = workout.workoutType?.name,
     rpe = workout.rpe,
+    // COMPETITION сервер не примет от клиента и сохранит сам.
+    source = workout.source?.takeIf { it != WorkoutSource.COMPETITION }?.name,
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
     skiDetails = skiDetails?.let { SkiDetailsRequest(style = it.style.name) }
@@ -91,5 +95,6 @@ fun PlannedSession.toRequest(): PlannedSessionRequest = PlannedSessionRequest(
     targetIntensityType = targetIntensity?.typeName,
     targetIntensityValue = targetIntensity?.value,
     trainingCourseId = trainingCourseRemoteId,
-    sortOrder = sortOrder
+    sortOrder = sortOrder,
+    racePriority = racePriority?.name?.takeIf { workoutType == WorkoutType.RACE }
 )

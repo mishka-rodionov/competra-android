@@ -23,6 +23,10 @@ import java.time.LocalDate
  * @property trainingCourseId Локальный id тренировочной дистанции азимута, выбранной заранее.
  * @property trainingCourseRemoteId Серверный id этой дистанции — заполняет синк (в Room не хранится).
  * @property sortOrder Порядок в дне (утро / вечер).
+ * @property racePriority Приоритет старта A / B / C — только у типа [WorkoutType.RACE].
+ * @property sourceCompetitionId Соревнование Competra, из регистрации на которое сервер создал эту плановую;
+ *   дату и вид спорта такой плановой редактор менять не даёт.
+ * @property sourceDay День многодневного соревнования (0 — первый).
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Мягкое удаление до выгрузки DELETE на сервер.
@@ -44,9 +48,15 @@ data class PlannedSession(
     val trainingCourseId: Long? = null,
     val trainingCourseRemoteId: Long? = null,
     val sortOrder: Int = 0,
+    val racePriority: RacePriority? = null,
+    val sourceCompetitionId: String? = null,
+    val sourceDay: Int? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,
     val serverUpdatedAt: Long? = null,
     val syncError: String? = null
 )
+
+/** Плановая — старт из регистрации на соревнование Competra (создал сервер). */
+val PlannedSession.isFromCompetition: Boolean get() = sourceCompetitionId != null

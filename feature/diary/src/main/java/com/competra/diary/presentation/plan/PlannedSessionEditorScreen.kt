@@ -1,5 +1,9 @@
 package com.competra.diary.presentation.plan
 
+import com.competra.domain.models.diary.WorkoutType
+import com.competra.domain.models.diary.RacePriority
+import com.competra.diary.presentation.common.label
+import com.competra.diary.presentation.common.hint
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -110,7 +114,13 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
             readOnly = true,
             label = { Text("День") }
         )
-        OutlinedButton(onClick = {
+        if (state.isFromCompetition) {
+            Text(
+                "Старт из Competra: день, вид спорта и тип берутся из соревнования",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else OutlinedButton(onClick = {
             DatePickerDialog(
                 context,
                 { _, year, month, day -> onAction(PlannedSessionEditorAction.ChangeDate(LocalDate.of(year, month + 1, day))) },
@@ -121,17 +131,19 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
         }) { Text("Изменить день") }
         FieldGap()
 
-        ExposedDropdownMenuOutlined(
-            modifier = Modifier.fillMaxWidth(),
-            label = "Вид спорта",
-            items = SportType.entries,
-            selectedItem = state.sportType,
-            onItemSelected = { onAction(PlannedSessionEditorAction.SelectSportType(it)) },
-            itemToString = { it.label() }
-        )
-        FieldGap()
+        if (!state.isFromCompetition) {
+            ExposedDropdownMenuOutlined(
+                modifier = Modifier.fillMaxWidth(),
+                label = "Вид спорта",
+                items = SportType.entries,
+                selectedItem = state.sportType,
+                onItemSelected = { onAction(PlannedSessionEditorAction.SelectSportType(it)) },
+                itemToString = { it.label() }
+            )
+            FieldGap()
+        }
 
-        if (state.sportType == SportType.ORIENTEERING) {
+        if (state.sportType == SportType.ORIENTEERING && !state.isFromCompetition) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Тренировка азимута", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Switch(checked = state.isAzimuth, onCheckedChange = { onAction(PlannedSessionEditorAction.SetAzimuth(it)) })
@@ -150,7 +162,7 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
             FieldGap()
         }
 
-        if (!state.isAzimuth) {
+        if (!state.isAzimuth && !state.isFromCompetition) {
             ExposedDropdownMenuOutlined(
                 modifier = Modifier.fillMaxWidth(),
                 label = "Тип тренировки",
@@ -158,6 +170,25 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
                 selectedItem = state.workoutType,
                 onItemSelected = { onAction(PlannedSessionEditorAction.SelectWorkoutType(it)) },
                 itemToString = { it.label() }
+            )
+            FieldGap()
+        }
+
+        if (state.workoutType == WorkoutType.RACE) {
+            Text("Приоритет старта", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+                RacePriority.entries.forEach { priority ->
+                    FilterChip(
+                        selected = state.racePriority == priority,
+                        onClick = { onAction(PlannedSessionEditorAction.SelectRacePriority(priority)) },
+                        label = { Text(priority.label()) }
+                    )
+                }
+            }
+            Text(
+                state.racePriority.hint(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FieldGap()
         }

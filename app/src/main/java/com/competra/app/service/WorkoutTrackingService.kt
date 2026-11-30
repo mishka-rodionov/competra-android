@@ -44,6 +44,7 @@ import com.competra.domain.repository.sensors.PairedSensorRepository
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
+import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
 import com.competra.ui.WorkoutTrackingRepository
@@ -195,6 +196,7 @@ class WorkoutTrackingService : Service() {
                 workout = Workout(
                     sportType = sportType,
                     status = WorkoutStatus.IN_PROGRESS,
+                    source = WorkoutSource.APP,
                     plannedSessionId = plan?.id,
                     workoutType = plan?.workoutType,
                     startedAt = startedAtMs,

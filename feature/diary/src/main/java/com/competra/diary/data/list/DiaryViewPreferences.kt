@@ -22,8 +22,19 @@ class DiaryViewPreferences(context: Context) {
             prefs.edit().putString(KEY_VIEW_MODE, value.name).apply()
         }
 
+    /**
+     * Серверные id тренировок-стартов, для которых уже показана шторка RPE (этап 3в): шторка — один раз на
+     * тренировку, даже если спортсмен её пропустил.
+     */
+    var promptedRaceWorkouts: Set<Long>
+        get() = prefs.getStringSet(KEY_PROMPTED_RACES, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+        set(value) {
+            prefs.edit().putStringSet(KEY_PROMPTED_RACES, value.map { it.toString() }.toSet()).apply()
+        }
+
     private companion object {
         const val PREFS_NAME = "diary_view_prefs"
         const val KEY_VIEW_MODE = "view_mode"
+        const val KEY_PROMPTED_RACES = "prompted_race_workouts"
     }
 }

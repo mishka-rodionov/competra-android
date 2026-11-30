@@ -526,6 +526,12 @@ sealed class AnalyticsEvent(
     class DiaryWorkoutRpeSet(rpe: Int, source: DiaryRpeSource) :
         AnalyticsEvent("diary_workout_rpe_set", mapOf("rpe" to rpe, "source" to source.name.lowercase()))
 
+    /**
+     * Показана шторка RPE для тренировки-старта, которую сервер создал из результатов соревнования (этап 3в).
+     * Сама оценка уходит обычным [DiaryWorkoutRpeSet] с `source = after_save`.
+     */
+    data object DiaryRaceWorkoutRpePrompted : AnalyticsEvent("diary_race_workout_rpe_prompted")
+
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }
 

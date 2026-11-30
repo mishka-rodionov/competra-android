@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.common
 
+import com.competra.domain.models.diary.RacePriority
+import com.competra.domain.models.diary.isRaceFromCompetition
 import com.competra.analytics.AnalyticsEvent
 import com.competra.domain.diary.load.LoadSummary
 import com.competra.domain.diary.plan.PlanProgress
@@ -47,11 +49,37 @@ fun rpeLabel(value: Int): String = when (value) {
     else -> "максимум"
 }
 
-/** Название плановой: «Интервалы 3×10′ Z4» — тип и короткий заголовок. */
-fun PlannedSession.titleText(): String = listOfNotNull(
-    if (trainingKind == TrainingKind.AZIMUTH) "Азимут" else workoutType.label(),
-    title?.takeIf { it.isNotBlank() }
-).joinToString(" ")
+/** Название плановой: «Интервалы 3×10′ Z4» — тип и короткий заголовок; у старта — «Старт · A · Иркутская весна». */
+fun PlannedSession.titleText(): String {
+    if (workoutType == WorkoutType.RACE) {
+        return listOfNotNull(workoutType.label(), racePriority?.name, title?.takeIf { it.isNotBlank() }).joinToString(" · ")
+    }
+    return listOfNotNull(
+        if (trainingKind == TrainingKind.AZIMUTH) "Азимут" else workoutType.label(),
+        title?.takeIf { it.isNotBlank() }
+    ).joinToString(" ")
+}
+
+/** Приоритет старта: «A — главный». */
+fun RacePriority.label(): String = when (this) {
+    RacePriority.A -> "A — главный"
+    RacePriority.B -> "B — важный"
+    RacePriority.C -> "C — тренировочный"
+}
+
+/** Что значит приоритет. */
+fun RacePriority.hint(): String = when (this) {
+    RacePriority.A -> "Главный старт сезона: к нему считается прогноз свежести"
+    RacePriority.B -> "Важный старт"
+    RacePriority.C -> "Тренировочный старт"
+}
+
+/** Строка результата тренировки-старта — первая строка заметки, её пишет сервер; `null` — не старт. */
+fun Workout.raceResultLine(): String? =
+    notes?.lineSequence()?.firstOrNull()?.takeIf { isRaceFromCompetition && it.isNotBlank() }
+
+/** Ссылка на результаты соревнования тренировки-старта или плановой. */
+fun competitionResultsUrl(competitionId: String): String = "https://competra.ru/competition/$competitionId"
 
 /** Цели плановой: «60 мин · 10,0 км · Z2»; пусто — целей нет. */
 fun PlannedSession.targetsText(): String = buildList {

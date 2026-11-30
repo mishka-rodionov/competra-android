@@ -1,5 +1,8 @@
 package com.competra.diary.presentation.detail
 
+import androidx.compose.ui.platform.LocalUriHandler
+import com.competra.diary.presentation.common.raceResultLine
+import com.competra.diary.presentation.common.competitionResultsUrl
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -220,6 +223,14 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
 private fun PlanAndLoadSection(state: WorkoutDetailState, onAction: (WorkoutDetailAction) -> Unit) {
     val workout = state.workout?.workout ?: return
     val plan = state.plan
+    // Тренировка-старт из результатов Competra: строка результата и ссылка на протокол.
+    workout.raceResultLine()?.let { line ->
+        val uriHandler = LocalUriHandler.current
+        DetailRow(label = "Результат старта", value = line)
+        workout.sourceCompetitionId?.let { competitionId ->
+            TextButton(onClick = { uriHandler.openUri(competitionResultsUrl(competitionId)) }) { Text("Результаты соревнования") }
+        }
+    }
     if (plan != null) {
         DetailRow(label = "По плану", value = plan.titleText())
         val targets = plan.targetsText()

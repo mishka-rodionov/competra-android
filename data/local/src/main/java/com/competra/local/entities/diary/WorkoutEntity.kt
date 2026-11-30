@@ -37,6 +37,10 @@ data class WorkoutEntity(
     val plannedSessionId: Long? = null,
     val workoutType: String? = null,
     val rpe: Int? = null,
+    // Источник (этап 3в): APP / MANUAL / FILE / COMPETITION, внешний id и соревнование тренировки-старта
+    val source: String? = null,
+    val externalId: String? = null,
+    val sourceCompetitionId: String? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

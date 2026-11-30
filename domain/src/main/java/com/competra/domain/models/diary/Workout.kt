@@ -30,6 +30,9 @@ import com.competra.domain.models.diary.azimuth.AzimuthMode
  *   серверный ([WorkoutWithDetails.plannedSessionRemoteId]). Одна плановая — не больше одной тренировки.
  * @property workoutType Тип тренировки; `null` — не указан.
  * @property rpe Субъективная тяжесть 1–10; `null` — не поставлена (тогда нагрузка sRPE не считается).
+ * @property source Откуда тренировка; `null` — записана до этапа 3в.
+ * @property externalId Внешний id: у тренировки-старта — id участника соревнования.
+ * @property sourceCompetitionId Соревнование тренировки-старта — для ссылки «Результаты соревнования».
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Флаг пометки на удаление (soft-delete).
@@ -59,9 +62,15 @@ data class Workout(
     val plannedSessionId: Long? = null,
     val workoutType: WorkoutType? = null,
     val rpe: Int? = null,
+    val source: WorkoutSource? = null,
+    val externalId: String? = null,
+    val sourceCompetitionId: String? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,
     val serverUpdatedAt: Long? = null,
     val syncError: String? = null
 )
+
+/** Тренировка-старт из результатов соревнования Competra (создал или дополнил сервер). */
+val Workout.isRaceFromCompetition: Boolean get() = source == WorkoutSource.COMPETITION

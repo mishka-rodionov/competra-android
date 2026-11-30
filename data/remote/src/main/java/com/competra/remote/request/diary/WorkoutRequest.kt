@@ -59,6 +59,9 @@ data class WorkoutRequest(
     /** Субъективная тяжесть 1–10. */
     @SerializedName("rpe")
     val rpe: Int? = null,
+    /** APP / MANUAL / FILE; COMPETITION ставит только сервер, null — не менять. */
+    @SerializedName("source")
+    val source: String? = null,
     @SerializedName("runDetails")
     val runDetails: RunDetailsRequest? = null,
     @SerializedName("bikeDetails")

@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.plan
 
+import com.competra.domain.models.diary.RacePriority
+import com.competra.domain.models.diary.isFromCompetition
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
@@ -72,6 +74,8 @@ class PlannedSessionEditorViewModel(
                         is TargetIntensity.Rpe -> intensity.value
                         null -> null
                     },
+                    racePriority = session.racePriority ?: RacePriority.B,
+                    isFromCompetition = session.isFromCompetition,
                     fromCalendar = fromCalendar
                 )
             }
@@ -111,6 +115,7 @@ class PlannedSessionEditorViewModel(
                 )
             }
             is PlannedSessionEditorAction.SelectIntensityValue -> updateState { copy(intensityValue = action.value) }
+            is PlannedSessionEditorAction.SelectRacePriority -> updateState { copy(racePriority = action.priority) }
             PlannedSessionEditorAction.Save -> save()
             PlannedSessionEditorAction.AskDelete -> updateState { copy(isDeleteDialogVisible = true) }
             PlannedSessionEditorAction.CancelDelete -> updateState { copy(isDeleteDialogVisible = false) }
@@ -150,7 +155,8 @@ class PlannedSessionEditorViewModel(
             targetDurationSeconds = minutes?.times(60),
             targetDistanceMeters = km?.let { (it * 1000).roundToInt() }?.takeIf { s.sportType.hasDistance },
             targetIntensity = intensity,
-            trainingCourseId = s.trainingCourseId.takeIf { isAzimuth }
+            trainingCourseId = s.trainingCourseId.takeIf { isAzimuth },
+            racePriority = s.racePriority.takeIf { s.workoutType == WorkoutType.RACE }
         )
         updateState { copy(isSaving = true, error = null) }
         viewModelScope.launch(Dispatchers.IO) {

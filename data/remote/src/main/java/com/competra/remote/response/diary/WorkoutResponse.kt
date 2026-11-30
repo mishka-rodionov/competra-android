@@ -49,6 +49,13 @@ data class WorkoutResponse(
     val workoutType: String? = null,
     @SerializedName("rpe")
     val rpe: Int? = null,
+    @SerializedName("source")
+    val source: String? = null,
+    /** У тренировки-старта — id участника соревнования. */
+    @SerializedName("externalId")
+    val externalId: String? = null,
+    @SerializedName("sourceCompetitionId")
+    val sourceCompetitionId: String? = null,
     /** Надгробие удалённой на сервере тренировки (`GET ?includeDeleted=true`, ответ upsert). */
     @SerializedName("isDeleted")
     val isDeleted: Boolean = false,

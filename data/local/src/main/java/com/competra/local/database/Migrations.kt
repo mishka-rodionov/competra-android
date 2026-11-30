@@ -635,3 +635,24 @@ val MIGRATION_65_66_SQL: List<String> = listOf(
     "UPDATE workouts SET isDeleted = 1, isSynced = 0, lastModified = CAST(strftime('%s', 'now') AS INTEGER) * 1000 " +
         "WHERE status = 'PLANNED' AND isDeleted = 0"
 )
+
+/**
+ * Миграция 66 → 67: старты в плане (`docs/specs/training-plan-stages-3-4.md`, этап 3в). У плановой — приоритет
+ * старта и соревнование Competra, из регистрации на которое её создал сервер; у тренировки — источник и внешний id
+ * (тренировка-старт из результатов). Данные не меняются: новые поля приходят синком.
+ */
+val MIGRATION_66_67 = object : Migration(66, 67) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_66_67_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_66_67] по порядку. */
+val MIGRATION_66_67_SQL: List<String> = listOf(
+    "ALTER TABLE planned_sessions ADD COLUMN racePriority TEXT",
+    "ALTER TABLE planned_sessions ADD COLUMN sourceCompetitionId TEXT",
+    "ALTER TABLE planned_sessions ADD COLUMN sourceDay INTEGER",
+    "ALTER TABLE workouts ADD COLUMN source TEXT",
+    "ALTER TABLE workouts ADD COLUMN externalId TEXT",
+    "ALTER TABLE workouts ADD COLUMN sourceCompetitionId TEXT"
+)

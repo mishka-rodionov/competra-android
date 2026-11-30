@@ -1,5 +1,9 @@
 package com.competra.remote.response.mappers
 
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.models.diary.RacePriority
+import com.competra.domain.models.diary.RaceResult
+import com.competra.remote.response.diary.RaceResultResponse
 import com.competra.domain.models.diary.BikeDetails
 import com.competra.domain.models.diary.RunDetails
 import com.competra.domain.models.diary.SkiDetails
@@ -58,6 +62,9 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         medianGpsAccuracyMeters = medianGpsAccuracyMeters,
         workoutType = WorkoutType.fromName(workoutType),
         rpe = rpe?.takeIf { it in 1..10 },
+        source = WorkoutSource.fromName(source),
+        externalId = externalId,
+        sourceCompetitionId = sourceCompetitionId,
         isSynced = true,
         isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
@@ -126,8 +133,27 @@ fun PlannedSessionResponse.toDomain(): PlannedSession? {
         targetIntensity = TargetIntensity.of(targetIntensityType, targetIntensityValue),
         trainingCourseRemoteId = trainingCourseId,
         sortOrder = sortOrder,
+        racePriority = RacePriority.fromName(racePriority),
+        sourceCompetitionId = sourceCompetitionId,
+        sourceDay = sourceDay,
         isSynced = true,
         isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
     )
 }
+
+/** Результат на соревновании для дневника. */
+fun RaceResultResponse.toDomain(): RaceResult = RaceResult(
+    competitionId = competitionId,
+    competitionTitle = competitionTitle,
+    date = date,
+    participantId = participantId,
+    groupName = groupName,
+    status = status,
+    rank = rank,
+    rankedCount = rankedCount,
+    timeSeconds = timeSeconds,
+    gapSeconds = gapSeconds,
+    resultLine = resultLine,
+    resultUrl = resultUrl
+)

@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.presentation.common.raceResultLine
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -110,7 +111,8 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
     when (val prompt = state.afterWorkout) {
         is AfterWorkoutPrompt.Rpe -> RpeSheet(
             onSelect = { viewModel.onAction(DiaryListAction.SetAfterWorkoutRpe(it)) },
-            onSkip = { viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe) }
+            onSkip = { viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe) },
+            title = prompt.raceTitle?.let { "Как тяжело было на старте «$it»?" } ?: "Как тяжело было?"
         )
         is AfterWorkoutPrompt.Plan -> PlanPromptDialog(
             candidates = prompt.candidates,
@@ -303,7 +305,8 @@ internal fun LazyListScope.plannedItems(sessions: List<PlannedSession>, state: D
             status = plannedSessionStatus(session, linked, state.today),
             linked = linked,
             onClick = { onAction(DiaryListAction.OpenPlannedSession(session)) },
-            onAction = { onAction(DiaryListAction.PlannedSessionButton(session, it)) }
+            onAction = { onAction(DiaryListAction.PlannedSessionButton(session, it)) },
+            resultLine = linked?.raceResultLine() ?: session.sourceCompetitionId?.let { state.raceResults[it]?.resultLine }
         )
     }
 }

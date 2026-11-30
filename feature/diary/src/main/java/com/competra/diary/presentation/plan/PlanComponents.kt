@@ -85,7 +85,8 @@ internal fun PlannedSessionCard(
     linked: Workout?,
     onClick: () -> Unit,
     onAction: (PlanCardAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resultLine: String? = null
 ) {
     Card(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -117,7 +118,8 @@ internal fun PlannedSessionCard(
                     targets.isNotEmpty() -> PlanLine("План: $targets")
                     fact.isNotEmpty() -> PlanLine("Сделано: $fact")
                 }
-                session.description?.takeIf { it.isNotBlank() && linked == null }?.let { PlanLine(it, maxLines = 2) }
+                resultLine?.let { PlanLine(it) }
+                session.description?.takeIf { it.isNotBlank() && linked == null && resultLine == null }?.let { PlanLine(it, maxLines = 2) }
             }
             when (planCardAction(session, status)) {
                 PlanCardAction.START -> Button(onClick = { onAction(PlanCardAction.START) }) { Text("Начать") }
@@ -166,10 +168,10 @@ internal fun RpePicker(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modif
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun RpeSheet(onSelect: (Int) -> Unit, onSkip: () -> Unit) {
+internal fun RpeSheet(onSelect: (Int) -> Unit, onSkip: () -> Unit, title: String = "Как тяжело было?") {
     ModalBottomSheet(onDismissRequest = onSkip, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth()) {
-            Text("Как тяжело было?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
                 "Оценка 1–10 даёт нагрузку тренировки — и без пульсометра.",
                 style = MaterialTheme.typography.bodyMedium,

@@ -23,5 +23,7 @@ data class PlannedSessionRequest(
     @SerializedName("targetIntensityType") val targetIntensityType: String?,
     @SerializedName("targetIntensityValue") val targetIntensityValue: Int?,
     @SerializedName("trainingCourseId") val trainingCourseId: Long?,
-    @SerializedName("sortOrder") val sortOrder: Int
+    @SerializedName("sortOrder") val sortOrder: Int,
+    /** Приоритет старта A / B / C (только у RACE). */
+    @SerializedName("racePriority") val racePriority: String? = null
 )

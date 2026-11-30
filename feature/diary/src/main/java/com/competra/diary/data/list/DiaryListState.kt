@@ -1,5 +1,6 @@
 package com.competra.diary.data.list
 
+import com.competra.domain.models.diary.RaceResult
 import com.competra.domain.diary.stats.DiaryListGroups
 import com.competra.domain.diary.stats.LocalDateRange
 import com.competra.domain.diary.stats.SportTotals
@@ -36,6 +37,8 @@ import java.time.LocalDate
  * @property upcomingPlanned Плановые на сегодня и позже, ещё не выполненные — группа «Запланировано».
  * @property weekPlans План и факт, нагрузка недели — по понедельнику недели (заголовки списка).
  * @property selectedWeekPlan То же для недели выбранного в календаре дня.
+ * @property raceResults Результаты пользователя на соревнованиях Competra по id соревнования — строка результата
+ *   на карточке плановой «Старт», пока тренировка-старт не пришла синком.
  * @property afterWorkout Шторка RPE или вопрос о плане после только что сохранённой live-тренировки.
  */
 data class DiaryListState(
@@ -57,6 +60,7 @@ data class DiaryListState(
     val upcomingPlanned: List<PlannedSession> = emptyList(),
     val weekPlans: Map<LocalDate, WeekPlanSummary> = emptyMap(),
     val selectedWeekPlan: WeekPlanSummary = WeekPlanSummary.EMPTY,
+    val raceResults: Map<String, RaceResult> = emptyMap(),
     val afterWorkout: AfterWorkoutPrompt? = null
 ) : BaseState {
 
@@ -80,8 +84,11 @@ data class WeekPlanSummary(val progress: PlanProgress, val load: LoadSummary, va
 sealed interface AfterWorkoutPrompt {
     val workoutId: Long
 
-    /** Шторка «Как тяжело было?». */
-    data class Rpe(override val workoutId: Long) : AfterWorkoutPrompt
+    /**
+     * Шторка «Как тяжело было?». [raceTitle] — у тренировки-старта, пришедшей с сервера: «Как тяжело было на
+     * старте «…»?».
+     */
+    data class Rpe(override val workoutId: Long, val raceTitle: String? = null) : AfterWorkoutPrompt
 
     /** Вопрос «Это тренировка по плану «…»?» — одна или несколько плановых. */
     data class Plan(override val workoutId: Long, val candidates: List<PlannedSession>) : AfterWorkoutPrompt

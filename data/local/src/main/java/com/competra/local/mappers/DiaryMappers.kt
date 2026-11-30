@@ -17,6 +17,8 @@ import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutType
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.TargetIntensity
 import com.competra.domain.models.diary.typeName
@@ -55,6 +57,9 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     plannedSessionId = plannedSessionId,
     workoutType = workoutType?.name,
     rpe = rpe,
+    source = source?.name,
+    externalId = externalId,
+    sourceCompetitionId = sourceCompetitionId,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -89,6 +94,9 @@ fun WorkoutEntity.toDomain(): Workout = Workout(
     plannedSessionId = plannedSessionId,
     workoutType = WorkoutType.fromName(workoutType),
     rpe = rpe?.takeIf { it in 1..10 },
+    source = WorkoutSource.fromName(source),
+    externalId = externalId,
+    sourceCompetitionId = sourceCompetitionId,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -211,6 +219,9 @@ fun PlannedSession.toEntity(): PlannedSessionEntity = PlannedSessionEntity(
     targetIntensityValue = targetIntensity?.value,
     trainingCourseId = trainingCourseId,
     sortOrder = sortOrder,
+    racePriority = racePriority?.name,
+    sourceCompetitionId = sourceCompetitionId,
+    sourceDay = sourceDay,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -239,6 +250,9 @@ fun PlannedSessionEntity.toDomain(): PlannedSession? {
         targetIntensity = TargetIntensity.of(targetIntensityType, targetIntensityValue),
         trainingCourseId = trainingCourseId,
         sortOrder = sortOrder,
+        racePriority = RacePriority.fromName(racePriority),
+        sourceCompetitionId = sourceCompetitionId,
+        sourceDay = sourceDay,
         isSynced = isSynced,
         lastModified = lastModified,
         isDeleted = isDeleted,
