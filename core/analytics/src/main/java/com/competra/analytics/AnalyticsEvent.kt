@@ -563,6 +563,27 @@ sealed class AnalyticsEvent(
         )
     )
 
+    /** Причина пропуска плановой. */
+    enum class DiarySkipReason { ILLNESS, INJURY, FATIGUE, WEATHER, WORK, FAMILY, OTHER }
+
+    /** «Пропущу» на плановой (этап 3г). Заметка не передаётся. */
+    class DiaryPlannedSessionSkipped(reason: DiarySkipReason) :
+        AnalyticsEvent("diary_planned_session_skipped", mapOf("reason" to reason.name.lowercase()))
+
+    /** Как скопирована неделя или применён шаблон: заменить план недели или добавить к нему. */
+    enum class DiaryWeekCopyMode { REPLACE, APPEND }
+
+    /** Скопирована неделя плана (этап 3д). */
+    class DiaryWeekCopied(mode: DiaryWeekCopyMode, sessionsCount: Int) :
+        AnalyticsEvent("diary_week_copied", mapOf("mode" to mode.name.lowercase(), "sessions_count" to sessionsCount))
+
+    /** Куда применён шаблон недели. */
+    enum class DiaryTemplateTarget { WEEK, BLOCK }
+
+    /** Применён шаблон недели — к неделе или ко всем неделям блока (этап 3д). */
+    class DiaryTemplateApplied(target: DiaryTemplateTarget, sessionsCount: Int) :
+        AnalyticsEvent("diary_template_applied", mapOf("target" to target.name.lowercase(), "sessions_count" to sessionsCount))
+
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }
 

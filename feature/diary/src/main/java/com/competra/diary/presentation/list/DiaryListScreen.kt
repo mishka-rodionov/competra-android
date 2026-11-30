@@ -1,5 +1,8 @@
 package com.competra.diary.presentation.list
 
+import androidx.compose.foundation.combinedClickable
+import com.competra.diary.data.list.WeekDialog
+import com.competra.diary.presentation.plan.SkipDialog
 import com.competra.diary.presentation.common.cardText
 import com.competra.domain.diary.form.freshnessZone
 import com.competra.diary.presentation.common.raceResultLine
@@ -108,6 +111,15 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
             onConfirm = { viewModel.onAction(DiaryListAction.DeleteWorkout(workout)) }
         )
     }
+
+    state.skipping?.let { session ->
+        SkipDialog(
+            session = session,
+            onConfirm = { reason, note -> viewModel.onAction(DiaryListAction.ConfirmSkip(reason, note)) },
+            onDismiss = { viewModel.onAction(DiaryListAction.CancelSkip) }
+        )
+    }
+    state.weekDialog?.let { WeekPlanDialogs(it, state.templates, viewModel::onAction) }
 
     // После live-тренировки: «Как тяжело было?», затем «Это тренировка по плану «…»?».
     when (val prompt = state.afterWorkout) {
@@ -315,7 +327,11 @@ private fun WorkoutWeeksList(state: DiaryListState, onAction: (DiaryListAction) 
             workoutItems(groups.upcoming, onAction)
         }
         groups.weeks.forEach { week ->
-            stickyHeader(key = "week_${week.range.start}") { WeekHeader(week, state.weekPlans[week.range.start], state.today.year) }
+            stickyHeader(key = "week_${week.range.start}") {
+                WeekHeader(week, state.weekPlans[week.range.start], state.today.year) {
+                    onAction(DiaryListAction.ShowWeekDialog(WeekDialog.Menu(week.range.start)))
+                }
+            }
             workoutItems(week.workouts, onAction)
         }
         if (groups.undated.isNotEmpty()) {
@@ -351,9 +367,12 @@ private fun LazyListScope.workoutItems(workouts: List<Workout>, onAction: (Diary
 }
 
 @Composable
-private fun WeekHeader(week: DiaryWeekGroup, plan: WeekPlanSummary?, currentYear: Int) {
+private fun WeekHeader(week: DiaryWeekGroup, plan: WeekPlanSummary?, currentYear: Int, onLongPress: () -> Unit) {
     val lines = listOfNotNull(week.totals.summaryText(), plan?.progress?.summaryText(), plan?.load?.summaryText(plan.loadChange))
-    GroupHeader(title = week.range.shortTitle(currentYear), subtitle = lines.joinToString("\n"))
+    // Долгое нажатие на заголовок недели — «Копировать неделю…» и шаблоны (этап 3д).
+    Box(modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress)) {
+        GroupHeader(title = week.range.shortTitle(currentYear), subtitle = lines.joinToString("\n"))
+    }
 }
 
 /** Закреплённый заголовок группы списка: фон экрана, чтобы карточки под ним не просвечивали. */

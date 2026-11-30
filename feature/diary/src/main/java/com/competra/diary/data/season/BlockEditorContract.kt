@@ -1,5 +1,7 @@
 package com.competra.diary.data.season
 
+import com.competra.domain.models.diary.PlanTemplate
+import com.competra.domain.diary.plan.WeekCopyMode
 import com.competra.diary.presentation.common.ZoneSharePreset
 import com.competra.domain.models.diary.Season
 import com.competra.domain.models.diary.TrainingBlock
@@ -29,6 +31,10 @@ data class BlockEditorState(
     val overlaps: List<TrainingBlock> = emptyList(),
     val isSaving: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
+    val templates: List<PlanTemplate> = emptyList(),
+    val isFillDialogVisible: Boolean = false,
+    val fillMode: WeekCopyMode = WeekCopyMode.APPEND,
+    val message: String? = null,
     val error: String? = null
 ) : BaseState {
     /** Воскресенье последней недели. */
@@ -54,6 +60,13 @@ sealed class BlockEditorAction : BaseAction {
     /** Пересечение: укоротить этот блок до начала следующего. */
     data object Shorten : BlockEditorAction()
     data object Save : BlockEditorAction()
+
+    /** «Заполнить блок из шаблона»: показать / скрыть выбор шаблона (этап 3д). */
+    data class ShowFill(val visible: Boolean) : BlockEditorAction()
+    data class SelectFillMode(val mode: WeekCopyMode) : BlockEditorAction()
+
+    /** Заполнить все недели блока шаблоном [templateId] с масштабом под цель блока. */
+    data class FillFromTemplate(val templateId: Long) : BlockEditorAction()
     data object AskDelete : BlockEditorAction()
     data object CancelDelete : BlockEditorAction()
     data object ConfirmDelete : BlockEditorAction()

@@ -96,5 +96,7 @@ fun PlannedSession.toRequest(): PlannedSessionRequest = PlannedSessionRequest(
     targetIntensityValue = targetIntensity?.value,
     trainingCourseId = trainingCourseRemoteId,
     sortOrder = sortOrder,
-    racePriority = racePriority?.name?.takeIf { workoutType == WorkoutType.RACE }
+    racePriority = racePriority?.name?.takeIf { workoutType == WorkoutType.RACE },
+    skipReason = skipReason?.name,
+    skipNote = skipNote?.takeIf { skipReason != null }
 )

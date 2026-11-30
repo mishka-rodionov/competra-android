@@ -1,5 +1,8 @@
 package com.competra.diary.presentation.season
 
+import com.competra.diary.data.interactors.PlanTemplateInteractor
+import com.competra.domain.diary.plan.linkedWorkouts
+import com.competra.domain.models.diary.SkipReason
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
@@ -40,6 +43,7 @@ class SeasonViewModel(
     private val seasonInteractor: SeasonInteractor,
     private val planInteractor: PlannedSessionInteractor,
     private val workoutInteractor: WorkoutInteractor,
+    private val templateInteractor: PlanTemplateInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<SeasonState>(SeasonState()) {
@@ -64,6 +68,9 @@ class SeasonViewModel(
                 recompute()
             }.launchIn(viewModelScope)
         }
+        templateInteractor.observeActive()
+            .onEach { templates -> updateState { copy(templates = templates) } }
+            .launchIn(viewModelScope)
     }
 
     override fun onAction(action: BaseAction) {
@@ -93,6 +100,7 @@ class SeasonViewModel(
                 viewModelScope.launch(Dispatchers.IO) { seasonInteractor.deleteSeason(id) }
             }
             is SeasonAction.SelectWeek -> updateState { copy(selectedWeek = action.week) }
+            is SeasonAction.DeleteTemplate -> viewModelScope.launch(Dispatchers.IO) { templateInteractor.delete(action.templateId) }
             is SeasonAction.OpenBlock -> viewModelScope.launch { navigation.navigate(DiaryNavigation.BlockEditorRoute(blockId = action.blockId)) }
             is SeasonAction.AddBlock -> {
                 val s = stateValue
@@ -155,6 +163,11 @@ class SeasonViewModel(
         }
     }
 
-    /** Пропуски по болезни по неделям — значок недели (этап 3г). */
-    private fun illnessSkips(): Map<LocalDate, Int> = emptyMap()
+    /** Пропуски по болезни по неделям — значок недели при ≥ 3 (этап 3г). */
+    private fun illnessSkips(): Map<LocalDate, Int> {
+        val linked = linkedWorkouts(workouts).keys
+        return plan.filter { it.skipReason == SkipReason.ILLNESS && it.id !in linked }
+            .groupingBy { mondayOf(it.plannedDate) }
+            .eachCount()
+    }
 }

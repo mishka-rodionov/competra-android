@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.season
 
+import com.competra.domain.diary.plan.volumeSeconds
 import android.app.DatePickerDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -164,6 +165,27 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
         }
         state.blocks.forEach { block ->
             BlockCard(block, state, onClick = { onAction(SeasonAction.OpenBlock(block.id)) })
+        }
+
+        Text("Шаблоны", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (state.templates.isEmpty()) {
+            Text(
+                "Сохраните неделю как шаблон в «Дневнике» (долгое нажатие на заголовок недели или «Неделя…» в календаре).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        state.templates.forEach { template ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(template.volumeSeconds())}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { onAction(SeasonAction.DeleteTemplate(template.id)) }) {
+                    Text("Удалить", color = MaterialTheme.colorScheme.error)
+                }
+            }
         }
     }
 }

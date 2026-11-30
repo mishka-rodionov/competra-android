@@ -1,5 +1,5 @@
 {
-  "_comment": "Общие с web примеры плана и нагрузки (training-plan.md, этап 2). Ожидаемые значения посчитаны вручную. Копия — competra-web-ts/scripts/diary-load-fixtures.json; меняются вместе.",
+  "_comment": "Общие с web примеры плана и нагрузки (training-plan.md, этап 2). Ожидаемые значения посчитаны вручную. Копия — competra-web-ts/scripts/diary-load-fixtures.json; меняются вместе. Этап 3г: статус SKIPPED — есть причина пропуска и нет привязанной тренировки.",
   "sessionRpe": [
     {
       "rpe": 5,
@@ -136,6 +136,30 @@
         "status": "COMPLETED",
         "isDeleted": false
       },
+      "expected": "DONE"
+    },
+    {
+      "plannedDate": "2026-11-24",
+      "today": "2026-11-25",
+      "linked": null,
+      "skipReason": "ILLNESS",
+      "expected": "SKIPPED"
+    },
+    {
+      "plannedDate": "2026-11-27",
+      "today": "2026-11-25",
+      "linked": null,
+      "skipReason": "WORK",
+      "expected": "SKIPPED"
+    },
+    {
+      "plannedDate": "2026-11-24",
+      "today": "2026-11-25",
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false
+      },
+      "skipReason": "ILLNESS",
       "expected": "DONE"
     }
   ],

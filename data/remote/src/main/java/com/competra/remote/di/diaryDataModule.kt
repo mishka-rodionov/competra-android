@@ -1,5 +1,8 @@
 package com.competra.remote.di
 
+import com.competra.remote.datasource.diary.PlanTemplateRemoteDataSource
+import com.competra.remote.repository.diary.PlanTemplateRemoteRepositoryImpl
+import com.competra.domain.repository.diary.PlanTemplateRemoteRepository
 import com.competra.remote.datasource.diary.SeasonRemoteDataSource
 import com.competra.remote.repository.diary.SeasonRemoteRepositoryImpl
 import com.competra.domain.repository.diary.SeasonRemoteRepository
@@ -31,4 +34,6 @@ val diaryDataModule = module {
     singleOf(::RaceResultRemoteRepositoryImpl) bind RaceResultRemoteRepository::class
     singleRemoteDataSourceOf(SeasonRemoteDataSource::class.java)
     singleOf(::SeasonRemoteRepositoryImpl) bind SeasonRemoteRepository::class
+    singleRemoteDataSourceOf(PlanTemplateRemoteDataSource::class.java)
+    singleOf(::PlanTemplateRemoteRepositoryImpl) bind PlanTemplateRemoteRepository::class
 }

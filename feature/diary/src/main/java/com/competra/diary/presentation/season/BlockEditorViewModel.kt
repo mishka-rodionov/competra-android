@@ -1,5 +1,16 @@
 package com.competra.diary.presentation.season
 
+import com.competra.diary.data.interactors.PlanTemplateInteractor
+import com.competra.diary.data.interactors.PlannedSessionInteractor
+import com.competra.diary.data.interactors.WorkoutInteractor
+import com.competra.domain.diary.plan.WeekCopyMode
+import com.competra.domain.diary.plan.WeekPlanChange
+import com.competra.domain.diary.plan.copyableSessions
+import com.competra.domain.diary.plan.linkedWorkouts
+import com.competra.domain.diary.plan.scaleFor
+import com.competra.domain.diary.plan.sessionsFromTemplate
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
@@ -25,12 +36,21 @@ import kotlin.math.roundToInt
 /** ViewModel редактора блока плана (этап 3а). Пересечения с другими блоками — предупреждение, не запрет. */
 class BlockEditorViewModel(
     private val interactor: SeasonInteractor,
+    private val templateInteractor: PlanTemplateInteractor,
+    private val planInteractor: PlannedSessionInteractor,
+    private val workoutInteractor: WorkoutInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<BlockEditorState>(BlockEditorState()) {
 
     private var existing: TrainingBlock? = null
     private var others: List<TrainingBlock> = emptyList()
+
+    init {
+        templateInteractor.observeActive()
+            .onEach { templates -> updateState { copy(templates = templates) } }
+            .launchIn(viewModelScope)
+    }
 
     /** Загружает блок [blockId] или открывает новый в сезоне [seasonId] с недели [startDate]. */
     fun load(blockId: Long?, seasonId: Long?, startDate: String?) {
@@ -82,6 +102,9 @@ class BlockEditorViewModel(
             BlockEditorAction.ShiftNext -> shiftNext()
             BlockEditorAction.Shorten -> shorten()
             BlockEditorAction.Save -> save()
+            is BlockEditorAction.ShowFill -> updateState { copy(isFillDialogVisible = action.visible, message = null) }
+            is BlockEditorAction.SelectFillMode -> updateState { copy(fillMode = action.mode) }
+            is BlockEditorAction.FillFromTemplate -> fillFromTemplate(action.templateId)
             BlockEditorAction.AskDelete -> updateState { copy(isDeleteDialogVisible = true) }
             BlockEditorAction.CancelDelete -> updateState { copy(isDeleteDialogVisible = false) }
             BlockEditorAction.ConfirmDelete -> {
@@ -174,6 +197,28 @@ class BlockEditorViewModel(
                 )
                 navigation.back()
             }.onFailure { updateState { copy(isSaving = false, error = "Не удалось сохранить") } }
+        }
+    }
+
+    /**
+     * Все недели сохранённого блока — из шаблона; длительности умножаются на `цель блока / объём шаблона` с
+     * округлением до 5 минут (раздел 5.6 спеки).
+     */
+    private fun fillFromTemplate(templateId: Long) {
+        val block = existing ?: return
+        updateState { copy(isFillDialogVisible = false) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val template = templateInteractor.getById(templateId) ?: return@launch
+            val scale = scaleFor(template, block.targetWeeklyDurationSeconds)
+            val mondays = generateSequence(block.startDate) { it.plusWeeks(1) }.takeWhile { !it.isAfter(block.endDate) }.toList()
+            val sessions = planInteractor.getActive()
+            val linked = linkedWorkouts(workoutInteractor.getWorkoutsLight().getOrNull().orEmpty()).keys
+            val toDelete = if (stateValue.fillMode == WeekCopyMode.REPLACE) {
+                mondays.flatMap { copyableSessions(sessions, it) }.filterNot { it.id in linked }
+            } else emptyList()
+            val created = planInteractor.apply(WeekPlanChange(mondays.flatMap { sessionsFromTemplate(template, it, scale) }, toDelete))
+            analytics.trackEvent(AnalyticsEvent.DiaryTemplateApplied(AnalyticsEvent.DiaryTemplateTarget.BLOCK, created))
+            updateState { copy(message = "Добавлено плановых: $created") }
         }
     }
 

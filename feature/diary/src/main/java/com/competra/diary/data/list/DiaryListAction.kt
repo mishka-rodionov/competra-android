@@ -1,5 +1,6 @@
 package com.competra.diary.data.list
 
+import com.competra.domain.models.diary.SkipReason
 import com.competra.diary.presentation.plan.PlanCardAction
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
@@ -84,6 +85,24 @@ sealed class DiaryListAction : BaseAction {
 
     /** Вопрос о плане после тренировки: «Нет». */
     data object DismissAfterWorkoutPlan : DiaryListAction()
+
+    /** «Пропущу…»: причина и заметка. */
+    data class ConfirmSkip(val reason: SkipReason, val note: String?) : DiaryListAction()
+
+    /** Закрыть диалог «Пропущу…». */
+    data object CancelSkip : DiaryListAction()
+
+    /** Открыть или сменить диалог недели плана (этап 3д); null — закрыть. */
+    data class ShowWeekDialog(val dialog: WeekDialog?) : DiaryListAction()
+
+    /** Скопировать неделю по открытому диалогу. */
+    data object ConfirmCopyWeek : DiaryListAction()
+
+    /** Сохранить неделю как шаблон по открытому диалогу. */
+    data object ConfirmSaveTemplate : DiaryListAction()
+
+    /** Заполнить неделю из шаблона [templateId]. */
+    data class ConfirmFillTemplate(val templateId: Long) : DiaryListAction()
 
     /** Открыть соревнование из «Моих стартов». */
     data class OpenStart(val competitionId: String) : DiaryListAction()

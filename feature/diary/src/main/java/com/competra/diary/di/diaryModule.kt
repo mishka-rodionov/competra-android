@@ -1,5 +1,6 @@
 package com.competra.diary.di
 
+import com.competra.diary.data.interactors.PlanTemplateInteractor
 import com.competra.diary.presentation.season.SeasonViewModel
 import com.competra.diary.presentation.season.BlockEditorViewModel
 import com.competra.diary.data.interactors.SeasonInteractor
@@ -31,6 +32,7 @@ val diaryModule = module {
     factoryOf(::WorkoutInteractor)
     factoryOf(::PlannedSessionInteractor)
     factoryOf(::SeasonInteractor)
+    factoryOf(::PlanTemplateInteractor)
     viewModelOf(::PlannedSessionEditorViewModel)
     factoryOf(::DiaryViewPreferences)
     viewModelOf(::DiaryListViewModel)

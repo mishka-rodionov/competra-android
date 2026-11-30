@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.stats
 
+import com.competra.domain.models.diary.SkipReason
+import com.competra.diary.presentation.common.label
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -183,6 +185,25 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
+                )
+            }
+        }
+
+        // Пропуски с причиной за период (этап 3г): «Болезнь — 2, работа — 1».
+        state.planProgress.skippedByReason.takeIf { it.isNotEmpty() }?.let { skips ->
+            Section(title = "Пропуски") {
+                SkipReason.entries.forEach { reason ->
+                    skips[reason]?.let { count ->
+                        Text(
+                            "${reason.label().replaceFirstChar { it.uppercase() }} — $count",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+                Text(
+                    "Пропущенные с причиной не считаются невыполненными.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

@@ -1,5 +1,7 @@
 package com.competra.local.database
 
+import com.competra.local.entities.diary.PlanTemplateEntity
+import com.competra.local.dao.diary.PlanTemplateDao
 import com.competra.local.entities.diary.SeasonEntity
 import com.competra.local.entities.diary.TrainingBlockEntity
 import com.competra.local.dao.diary.SeasonDao
@@ -61,7 +63,7 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v60: «Регистрация на финише» — флаг соревнования, isStatusManual/readAt результата, очередь unassigned_chip_reads.
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
 // v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
-private const val DB_VERSION = 68
+private const val DB_VERSION = 69
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -89,7 +91,8 @@ private const val DB_VERSION = 68
         AzimuthLegResultEntity::class,
         PlannedSessionEntity::class,
         SeasonEntity::class,
-        TrainingBlockEntity::class
+        TrainingBlockEntity::class,
+        PlanTemplateEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -116,4 +119,6 @@ abstract class CompetraDatabase : RoomDatabase() {
     abstract fun plannedSessionDao(): PlannedSessionDao
 
     abstract fun seasonDao(): SeasonDao
+
+    abstract fun planTemplateDao(): PlanTemplateDao
 }

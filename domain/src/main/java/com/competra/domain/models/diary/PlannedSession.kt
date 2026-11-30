@@ -27,6 +27,8 @@ import java.time.LocalDate
  * @property sourceCompetitionId Соревнование Competra, из регистрации на которое сервер создал эту плановую;
  *   дату и вид спорта такой плановой редактор менять не даёт.
  * @property sourceDay День многодневного соревнования (0 — первый).
+ * @property skipReason Причина пропуска («Пропущу…», этап 3г); статус — [com.competra.domain.diary.plan.PlannedSessionStatus.SKIPPED].
+ * @property skipNote Заметка к пропуску.
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Мягкое удаление до выгрузки DELETE на сервер.
@@ -51,6 +53,8 @@ data class PlannedSession(
     val racePriority: RacePriority? = null,
     val sourceCompetitionId: String? = null,
     val sourceDay: Int? = null,
+    val skipReason: SkipReason? = null,
+    val skipNote: String? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,
@@ -60,3 +64,13 @@ data class PlannedSession(
 
 /** Плановая — старт из регистрации на соревнование Competra (создал сервер). */
 val PlannedSession.isFromCompetition: Boolean get() = sourceCompetitionId != null
+
+/** Причина пропуска плановой (этап 3г). */
+enum class SkipReason {
+    ILLNESS, INJURY, FATIGUE, WEATHER, WORK, FAMILY, OTHER;
+
+    companion object {
+        /** Причина по имени из API или Room; незнакомая — «Другое», `null` — пропуска нет (раздел 9.5 спеки). */
+        fun fromName(name: String?): SkipReason? = name?.let { value -> entries.firstOrNull { it.name == value } ?: OTHER }
+    }
+}

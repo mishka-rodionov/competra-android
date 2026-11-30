@@ -1,5 +1,6 @@
 package com.competra.domain.diary.plan
 
+import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.diary.stats.LocalDateRange
 import com.competra.domain.diary.stats.isCountedInStats
 import com.competra.domain.diary.stats.localDate
@@ -26,12 +27,16 @@ enum class PlannedSessionStatus {
     TODAY,
 
     /** «Впереди». */
-    UPCOMING
+    UPCOMING,
+
+    /** «Пропущу» / «Пропущена: болезнь» — у плановой есть причина пропуска и нет привязанной тренировки (этап 3г). */
+    SKIPPED
 }
 
 /** Статус плановой [session] при привязанной тренировке [linked] (или без неё) на день [today]. */
 fun plannedSessionStatus(session: PlannedSession, linked: Workout?, today: LocalDate): PlannedSessionStatus = when {
     linked != null && linked.isCountedAsDone() -> PlannedSessionStatus.DONE
+    session.skipReason != null -> PlannedSessionStatus.SKIPPED
     session.plannedDate.isBefore(today) -> PlannedSessionStatus.MISSED
     session.plannedDate == today -> PlannedSessionStatus.TODAY
     else -> PlannedSessionStatus.UPCOMING
@@ -73,7 +78,9 @@ data class PlanProgress(
     val doneCount: Int,
     val plannedDurationSeconds: Long,
     val doneDurationSeconds: Long,
-    val percent: Int?
+    val percent: Int?,
+    /** Пропущенные с причиной (и без привязанной тренировки) по причинам — «4 из 5 (1 — болезнь)». */
+    val skippedByReason: Map<SkipReason, Int> = emptyMap()
 ) {
     /** В отрезке нет плановых — блок «План» не показывается. */
     val isEmpty: Boolean get() = plannedCount == 0
@@ -97,8 +104,21 @@ fun planProgress(
         doneCount = planned.count { linked.containsKey(it.id) },
         plannedDurationSeconds = plannedDuration,
         doneDurationSeconds = doneDuration,
-        percent = if (plannedDuration > 0) Math.round(doneDuration * 100.0 / plannedDuration).toInt() else null
+        percent = if (plannedDuration > 0) Math.round(doneDuration * 100.0 / plannedDuration).toInt() else null,
+        skippedByReason = planned
+            .filter { it.skipReason != null && !linked.containsKey(it.id) }
+            .groupingBy { it.skipReason!! }
+            .eachCount()
     )
+}
+
+/** Пропуски с причиной за отрезок по причинам — блок «Пропуски» в «Статистике». */
+fun skipsIn(sessions: Iterable<PlannedSession>, workouts: Iterable<Workout>, range: LocalDateRange): Map<SkipReason, Int> {
+    val linked = linkedWorkouts(workouts)
+    return sessions
+        .filter { !it.isDeleted && it.plannedDate in range && it.skipReason != null && !linked.containsKey(it.id) }
+        .groupingBy { it.skipReason!! }
+        .eachCount()
 }
 
 /**

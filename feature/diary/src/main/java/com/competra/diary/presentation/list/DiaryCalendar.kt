@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.data.list.WeekDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -162,11 +163,18 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
 
         item(key = "week_summary") {
             Column(modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)) {
-                Text(
-                    text = "Неделя ${state.selectedWeek.shortTitle(state.today.year)}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Неделя ${state.selectedWeek.shortTitle(state.today.year)}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    // Копирование недели и шаблоны (этап 3д).
+                    TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(WeekDialog.Menu(state.selectedWeek.start))) }) {
+                        Text("Неделя…")
+                    }
+                }
                 listOfNotNull(
                     state.selectedWeekTotals.summaryText(),
                     state.selectedWeekPlan.progress.summaryText(),

@@ -1,5 +1,6 @@
 package com.competra.core.sync.di
 
+import com.competra.core.sync.PlanTemplateSyncOrchestrator
 import com.competra.core.sync.SeasonSyncOrchestrator
 import com.competra.core.sync.ConflictResolver
 import com.competra.core.sync.NetworkAvailabilityObserver
@@ -22,6 +23,7 @@ val syncModule = module {
     singleOf(::TrainingCourseSyncOrchestrator)
     singleOf(::PlannedSessionSyncOrchestrator)
     singleOf(::SeasonSyncOrchestrator)
+    singleOf(::PlanTemplateSyncOrchestrator)
     singleOf(::WorkoutSyncOrchestrator)
     singleOf(::NetworkAvailabilityObserver)
     single<SyncTrigger> { SyncTriggerImpl(androidContext(), get()) }

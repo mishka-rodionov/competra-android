@@ -1,5 +1,7 @@
 package com.competra.diary.data.list
 
+import com.competra.domain.models.diary.PlanTemplate
+import com.competra.domain.diary.plan.WeekCopyMode
 import com.competra.domain.diary.form.FormDay
 import com.competra.domain.models.diary.RaceResult
 import com.competra.domain.diary.stats.DiaryListGroups
@@ -41,6 +43,9 @@ import java.time.LocalDate
  * @property raceResults Результаты пользователя на соревнованиях Competra по id соревнования — строка результата
  *   на карточке плановой «Старт», пока тренировка-старт не пришла синком.
  * @property formToday Форма на сегодня (CTL / ATL / TSB, этап 3б) — карточка «Форма 412 · свежесть −12 %».
+ * @property skipping Плановая, для которой открыт диалог «Пропущу…» (этап 3г).
+ * @property weekDialog Действия с неделей плана: меню, копирование, шаблоны (этап 3д).
+ * @property templates Шаблоны недели.
  * @property afterWorkout Шторка RPE или вопрос о плане после только что сохранённой live-тренировки.
  */
 data class DiaryListState(
@@ -64,6 +69,9 @@ data class DiaryListState(
     val selectedWeekPlan: WeekPlanSummary = WeekPlanSummary.EMPTY,
     val raceResults: Map<String, RaceResult> = emptyMap(),
     val formToday: FormDay? = null,
+    val skipping: PlannedSession? = null,
+    val weekDialog: WeekDialog? = null,
+    val templates: List<PlanTemplate> = emptyList(),
     val afterWorkout: AfterWorkoutPrompt? = null
 ) : BaseState {
 
@@ -95,4 +103,21 @@ sealed interface AfterWorkoutPrompt {
 
     /** Вопрос «Это тренировка по плану «…»?» — одна или несколько плановых. */
     data class Plan(override val workoutId: Long, val candidates: List<PlannedSession>) : AfterWorkoutPrompt
+}
+
+/** Диалоги недели плана (этап 3д); [monday] — понедельник недели. */
+sealed interface WeekDialog {
+    val monday: LocalDate
+
+    /** «Копировать неделю…», «Сохранить неделю как шаблон», «Заполнить из шаблона». */
+    data class Menu(override val monday: LocalDate) : WeekDialog
+
+    /** Копирование на неделю [target] — по умолчанию следующую. */
+    data class Copy(override val monday: LocalDate, val target: LocalDate, val mode: WeekCopyMode = WeekCopyMode.REPLACE) : WeekDialog
+
+    /** Название нового шаблона. */
+    data class SaveTemplate(override val monday: LocalDate, val title: String) : WeekDialog
+
+    /** Выбор шаблона для недели. */
+    data class FillTemplate(override val monday: LocalDate, val mode: WeekCopyMode = WeekCopyMode.APPEND) : WeekDialog
 }

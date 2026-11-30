@@ -37,6 +37,9 @@ data class PlannedSessionEntity(
     val racePriority: String? = null,
     val sourceCompetitionId: String? = null,
     val sourceDay: Int? = null,
+    // Пропуск с причиной (этап 3г)
+    val skipReason: String? = null,
+    val skipNote: String? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

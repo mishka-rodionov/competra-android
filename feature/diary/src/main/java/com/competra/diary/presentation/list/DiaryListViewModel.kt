@@ -1,5 +1,13 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.data.interactors.PlanTemplateInteractor
+import com.competra.diary.data.list.WeekDialog
+import com.competra.domain.diary.plan.WeekCopyMode
+import com.competra.domain.diary.plan.WeekPlanChange
+import com.competra.domain.diary.plan.copyWeek
+import com.competra.domain.diary.plan.copyableSessions
+import com.competra.domain.diary.plan.sessionsFromTemplate
+import com.competra.domain.diary.plan.templateFromWeek
 import com.competra.domain.diary.form.formSnapshot
 import com.competra.domain.repository.diary.RaceResultRemoteRepository
 import com.competra.domain.models.diary.isRaceFromCompetition
@@ -61,6 +69,7 @@ class DiaryListViewModel(
     private val trackingRepository: WorkoutTrackingRepository,
     private val myStartsRepository: MyStartsRepository,
     private val raceResultRepository: RaceResultRemoteRepository,
+    private val templateInteractor: PlanTemplateInteractor,
     private val viewPreferences: DiaryViewPreferences,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker
@@ -86,6 +95,9 @@ class DiaryListViewModel(
             .onEach { starts -> updateState { copy(startsByDay = starts.byDay()) } }
             .launchIn(viewModelScope)
         refreshRaceResults()
+        templateInteractor.observeActive()
+            .onEach { templates -> updateState { copy(templates = templates) } }
+            .launchIn(viewModelScope)
         if (stateValue.viewMode == DiaryViewMode.CALENDAR) {
             // Открыли «Дневник» сразу в календаре (выбор запомнен) — экран календаря тоже засчитывается.
             analytics.trackScreen(AnalyticsScreen.DiaryCalendar)
@@ -193,6 +205,20 @@ class DiaryListViewModel(
                 }
             }
             DiaryListAction.DismissAfterWorkoutPlan -> updateState { copy(afterWorkout = null) }
+            is DiaryListAction.ConfirmSkip -> {
+                val session = stateValue.skipping ?: return
+                updateState { copy(skipping = null) }
+                viewModelScope.launch(Dispatchers.IO) {
+                    planInteractor.save(session.copy(skipReason = action.reason, skipNote = action.note)).onSuccess {
+                        analytics.trackEvent(AnalyticsEvent.DiaryPlannedSessionSkipped(AnalyticsEvent.DiarySkipReason.valueOf(action.reason.name)))
+                    }
+                }
+            }
+            DiaryListAction.CancelSkip -> updateState { copy(skipping = null) }
+            is DiaryListAction.ShowWeekDialog -> updateState { copy(weekDialog = action.dialog) }
+            DiaryListAction.ConfirmCopyWeek -> copyWeek()
+            DiaryListAction.ConfirmSaveTemplate -> saveWeekAsTemplate()
+            is DiaryListAction.ConfirmFillTemplate -> fillWeekFromTemplate(action.templateId)
             is DiaryListAction.OpenStart -> viewModelScope.launch {
                 navigation.navigate(EventsNavigation.EventDetailsRoute(eventId = action.competitionId))
             }
@@ -244,6 +270,8 @@ class DiaryListViewModel(
                     )
                 }
                 PlanCardAction.RECORD -> navigation.navigate(DiaryNavigation.WorkoutEditorRoute(plannedSessionId = session.id))
+                PlanCardAction.SKIP -> updateState { copy(skipping = session) }
+                PlanCardAction.UNSKIP -> launch(Dispatchers.IO) { planInteractor.save(session.copy(skipReason = null, skipNote = null)) }
             }
         }
     }
@@ -316,6 +344,42 @@ class DiaryListViewModel(
             load = load,
             loadChange = if (load.hasSessionRpe) percentChange(load.sessionRpe, previous.sessionRpe) else null
         )
+    }
+
+    /** «Копировать неделю…»: плановые со сдвигом на целое число недель, без стартов и пропусков. */
+    private fun copyWeek() {
+        val dialog = stateValue.weekDialog as? WeekDialog.Copy ?: return
+        updateState { copy(weekDialog = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val change = copyWeek(planInteractor.getActive(), dialog.monday, dialog.target, dialog.mode, stateValue.linkedWorkouts.keys)
+            val created = planInteractor.apply(change)
+            analytics.trackEvent(AnalyticsEvent.DiaryWeekCopied(AnalyticsEvent.DiaryWeekCopyMode.valueOf(dialog.mode.name), created))
+        }
+    }
+
+    /** «Сохранить неделю как шаблон». */
+    private fun saveWeekAsTemplate() {
+        val dialog = stateValue.weekDialog as? WeekDialog.SaveTemplate ?: return
+        val title = dialog.title.trim().ifEmpty { return }
+        updateState { copy(weekDialog = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            templateInteractor.save(templateFromWeek(title, planInteractor.getActive(), dialog.monday))
+        }
+    }
+
+    /** «Заполнить неделю из шаблона» — без масштаба (масштаб под цель — у блока). */
+    private fun fillWeekFromTemplate(templateId: Long) {
+        val dialog = stateValue.weekDialog as? WeekDialog.FillTemplate ?: return
+        updateState { copy(weekDialog = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val template = templateInteractor.getById(templateId) ?: return@launch
+            val sessions = planInteractor.getActive()
+            val toDelete = if (dialog.mode == WeekCopyMode.REPLACE) {
+                copyableSessions(sessions, dialog.monday).filterNot { it.id in stateValue.linkedWorkouts.keys }
+            } else emptyList()
+            val created = planInteractor.apply(WeekPlanChange(sessionsFromTemplate(template, dialog.monday), toDelete))
+            analytics.trackEvent(AnalyticsEvent.DiaryTemplateApplied(AnalyticsEvent.DiaryTemplateTarget.WEEK, created))
+        }
     }
 
     /** Результаты стартов Competra для карточек плановых «Старт»; без сети — без строки результата. */

@@ -53,6 +53,9 @@
 | `diary_form_opened` | Открыта «Форма» — CTL / ATL / TSB (`history_days`: <42 / 42-180 / >180 — длина истории тренировок); значения формы не передаются. Экран — `diary_form` | `FormViewModel.kt`, web `DiaryFormPage.tsx` |
 | `diary_season_saved` | Сохранён сезон (`is_new`). Экран «Сезон» — `diary_season` | `SeasonViewModel.kt`, web `DiarySeasonPage.tsx` |
 | `diary_block_saved` | Сохранён блок плана (`phase`: base / build / peak / race / recovery / transition; `weeks_count`; `has_target_volume`; `has_zone_target`; `is_new`); название и заметки не передаются. Экран — `diary_block_editor` | `BlockEditorViewModel.kt`, web `BlockEditorDialog.tsx` |
+| `diary_planned_session_skipped` | «Пропущу…» на карточке плановой (`reason`: illness / injury / fatigue / weather / work / family / other); заметка не передаётся | `DiaryListViewModel.kt`, web `PlanViews.tsx` |
+| `diary_week_copied` | Скопирована неделя плана (`mode`: replace / append; `sessions_count` — сколько плановых создано) | `DiaryListViewModel.kt`, web `WeekPlanDialogs.tsx` |
+| `diary_template_applied` | Применён шаблон недели (`target`: week / block; `sessions_count`) | `DiaryListViewModel.kt`, `BlockEditorViewModel.kt`, web `WeekPlanDialogs.tsx`, `BlockEditorDialog.tsx` |
 | `diary_view_mode_changed` | В «Дневнике» переключено «Список \| Календарь» (`mode`: list / calendar); экран `diary_calendar` шлётся тут же при переходе в календарь | `DiaryListViewModel.kt`, web `DiaryPage.tsx` |
 | `diary_stats_period_changed` | В «Статистике» выбран период (`period`: week / month / year); листание стрелками события не шлёт | `StatsViewModel.kt`, web `DiaryStatsPage.tsx` |
 | `diary_azimuth_course_created` | Тренировка азимута: сохранена тренировочная дистанция (`source`: competition_distance / manual / web_import / iof_import; `points_count`; `has_map`) | `AzimuthCourseEditorViewModel.kt`, `TrainOnDistanceLauncher.kt` |

@@ -1,5 +1,10 @@
 package com.competra.diary.presentation.season
 
+import com.competra.domain.diary.plan.volumeSeconds
+import com.competra.diary.presentation.common.formatTotalDuration
+import com.competra.diary.presentation.list.ModeChips
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.AlertDialog
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -202,8 +207,39 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
             OutlinedButton(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                onClick = { onAction(BlockEditorAction.ShowFill(true)) }
+            ) { Text("Заполнить блок из шаблона") }
+            state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
                 onClick = { onAction(BlockEditorAction.AskDelete) }
             ) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
         }
+    }
+    if (state.isFillDialogVisible) {
+        AlertDialog(
+            onDismissRequest = { onAction(BlockEditorAction.ShowFill(false)) },
+            title = { Text("Заполнить ${state.weeksCount} нед. из шаблона") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModeChips(state.fillMode) { onAction(BlockEditorAction.SelectFillMode(it)) }
+                    Text(
+                        "Длительности подстраиваются под цель блока (округление до 5 минут). Сначала сохраните цель недели.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (state.templates.isEmpty()) Text("Шаблонов пока нет", style = MaterialTheme.typography.bodyMedium)
+                    state.templates.forEach { template ->
+                        Text(
+                            "${template.title} · ${formatTotalDuration(template.volumeSeconds())}",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().clickable { onAction(BlockEditorAction.FillFromTemplate(template.id)) }.padding(vertical = 10.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { onAction(BlockEditorAction.ShowFill(false)) }) { Text("Отмена") } }
+        )
     }
 }

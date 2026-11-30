@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.common
 
+import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.isRaceFromCompetition
 import com.competra.analytics.AnalyticsEvent
@@ -101,7 +102,30 @@ fun PlannedSessionStatus.label(): String = when (this) {
     PlannedSessionStatus.MISSED -> "Пропущена"
     PlannedSessionStatus.TODAY -> "Сегодня"
     PlannedSessionStatus.UPCOMING -> "Впереди"
+    PlannedSessionStatus.SKIPPED -> "Пропущена"
 }
+
+/** Статус плановой с причиной пропуска: «Пропущу: болезнь» (сегодня и позже), «Пропущена: болезнь». */
+fun PlannedSession.statusText(status: PlannedSessionStatus, today: java.time.LocalDate): String {
+    val reason = skipReason
+    if (status != PlannedSessionStatus.SKIPPED || reason == null) return status.label()
+    return (if (plannedDate.isBefore(today)) "Пропущена: " else "Пропущу: ") + reason.label()
+}
+
+/** Причина пропуска строчными: «болезнь». */
+fun SkipReason.label(): String = when (this) {
+    SkipReason.ILLNESS -> "болезнь"
+    SkipReason.INJURY -> "травма"
+    SkipReason.FATIGUE -> "усталость"
+    SkipReason.WEATHER -> "погода"
+    SkipReason.WORK -> "работа"
+    SkipReason.FAMILY -> "семья"
+    SkipReason.OTHER -> "другое"
+}
+
+/** Пропуски по причинам: «1 — болезнь, 2 — работа». */
+fun Map<SkipReason, Int>.skipsText(): String =
+    SkipReason.entries.mapNotNull { reason -> this[reason]?.let { "$it — ${reason.label()}" } }.joinToString(", ")
 
 /**
  * План и факт недели: «План 6 ч · сделано 4 ч 40 мин (78 %) · 4 из 5». Без длительностей в плане —
@@ -109,7 +133,8 @@ fun PlannedSessionStatus.label(): String = when (this) {
  */
 fun PlanProgress.summaryText(): String? {
     if (isEmpty) return null
-    val done = "$doneCount из $plannedCount"
+    val skips = skippedByReason.takeIf { it.isNotEmpty() }?.let { " (${it.skipsText()})" }.orEmpty()
+    val done = "$doneCount из $plannedCount$skips"
     if (plannedDurationSeconds <= 0) return "План: выполнено $done"
     val percentText = percent?.let { " ($it %)" }.orEmpty()
     return "План ${formatTotalDuration(plannedDurationSeconds)} · сделано ${formatTotalDuration(doneDurationSeconds)}$percentText · $done"

@@ -21,6 +21,8 @@ data class PlannedSessionResponse(
     /** Соревнование Competra, из регистрации на которое сервер создал плановую. */
     @SerializedName("sourceCompetitionId") val sourceCompetitionId: String? = null,
     @SerializedName("sourceDay") val sourceDay: Int? = null,
+    @SerializedName("skipReason") val skipReason: String? = null,
+    @SerializedName("skipNote") val skipNote: String? = null,
     @SerializedName("isDeleted") val isDeleted: Boolean,
     @SerializedName("updatedAt") val updatedAt: Long
 )

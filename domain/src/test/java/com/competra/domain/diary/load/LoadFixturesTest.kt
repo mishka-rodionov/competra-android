@@ -1,5 +1,6 @@
 package com.competra.domain.diary.load
 
+import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.diary.plan.PlannedSessionStatus
 import com.competra.domain.diary.plan.linkCandidates
 import com.competra.domain.diary.plan.planProgress
@@ -50,7 +51,7 @@ class LoadFixturesTest {
     @Test
     fun `planned session status`() {
         fixtures.status.forEach { c ->
-            val session = session(1, c.plannedDate)
+            val session = session(1, c.plannedDate).copy(skipReason = SkipReason.fromName(c.skipReason))
             val linked = c.linked?.let {
                 Workout(sportType = SportType.RUNNING, status = WorkoutStatus.valueOf(it.status), isDeleted = it.isDeleted, plannedSessionId = 1)
             }
@@ -134,7 +135,13 @@ class LoadFixturesTest {
     private data class SessionRpeCase(val rpe: Int?, val durationSeconds: Int?, val expected: Int?)
     private data class TrimpCase(val timeInZonesSec: List<Long>, val expected: Int)
     private data class LinkedRef(val status: String, val isDeleted: Boolean)
-    private data class StatusCase(val plannedDate: String, val today: String, val linked: LinkedRef?, val expected: String)
+    private data class StatusCase(
+        val plannedDate: String,
+        val today: String,
+        val linked: LinkedRef?,
+        val expected: String,
+        val skipReason: String? = null
+    )
 
     private data class FixtureSession(
         val id: Long, val plannedDate: String, val sportType: String, val workoutType: String,

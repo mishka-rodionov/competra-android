@@ -1,5 +1,6 @@
 package com.competra.remote.response.mappers
 
+import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.RaceResult
@@ -136,6 +137,8 @@ fun PlannedSessionResponse.toDomain(): PlannedSession? {
         racePriority = RacePriority.fromName(racePriority),
         sourceCompetitionId = sourceCompetitionId,
         sourceDay = sourceDay,
+        skipReason = SkipReason.fromName(skipReason),
+        skipNote = skipNote,
         isSynced = true,
         isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }

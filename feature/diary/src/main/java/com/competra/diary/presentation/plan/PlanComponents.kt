@@ -1,5 +1,14 @@
 package com.competra.diary.presentation.plan
 
+import java.time.LocalDate
+import com.competra.diary.presentation.common.statusText
+import com.competra.domain.models.diary.isFromCompetition
+import com.competra.domain.models.diary.SkipReason
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +63,7 @@ private val MISSED_COLOR = Color(0xFF9E9E9E)
 /** Метка плановой: кружок-контур цвета вида спорта, пропущенная — серым контуром. */
 @Composable
 internal fun PlannedMark(session: PlannedSession, status: PlannedSessionStatus, modifier: Modifier = Modifier, size: Dp = 12.dp) {
-    val color = if (status == PlannedSessionStatus.MISSED) MISSED_COLOR else session.sportType.color()
+    val color = if (status == PlannedSessionStatus.MISSED || status == PlannedSessionStatus.SKIPPED) MISSED_COLOR else session.sportType.color()
     Box(modifier = modifier.size(size).border(width = 2.dp, color = color, shape = CircleShape))
 }
 
@@ -64,14 +73,20 @@ enum class PlanCardAction {
     START,
 
     /** «Записать» — ручной ввод с привязкой (вид без трека или прошедший день). */
-    RECORD
+    RECORD,
+
+    /** «Пропущу…» — причина пропуска (этап 3г). */
+    SKIP,
+
+    /** «Отменить пропуск». */
+    UNSKIP
 }
 
 /** Какую кнопку показать на карточке плановой; `null` — без кнопки. */
 internal fun planCardAction(session: PlannedSession, status: PlannedSessionStatus): PlanCardAction? = when (status) {
     PlannedSessionStatus.TODAY -> if (session.sportType.hasDistance) PlanCardAction.START else PlanCardAction.RECORD
     PlannedSessionStatus.MISSED -> PlanCardAction.RECORD
-    PlannedSessionStatus.DONE, PlannedSessionStatus.UPCOMING -> null
+    PlannedSessionStatus.DONE, PlannedSessionStatus.UPCOMING, PlannedSessionStatus.SKIPPED -> null
 }
 
 /**
@@ -103,7 +118,7 @@ internal fun PlannedSessionCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "${session.sportType.label()}  •  ${status.label()}",
+                    text = "${session.sportType.label()}  •  ${session.statusText(status, LocalDate.now())}",
                     style = MaterialTheme.typography.bodySmall,
                     color = when (status) {
                         PlannedSessionStatus.DONE -> MaterialTheme.colorScheme.primary
@@ -119,12 +134,20 @@ internal fun PlannedSessionCard(
                     fact.isNotEmpty() -> PlanLine("Сделано: $fact")
                 }
                 resultLine?.let { PlanLine(it) }
+                session.skipNote?.takeIf { status == PlannedSessionStatus.SKIPPED }?.let { PlanLine(it) }
+                when (status) {
+                    PlannedSessionStatus.SKIPPED -> TextButton(onClick = { onAction(PlanCardAction.UNSKIP) }) { Text("Отменить пропуск") }
+                    PlannedSessionStatus.DONE -> Unit
+                    else -> if (!session.isFromCompetition) {
+                        TextButton(onClick = { onAction(PlanCardAction.SKIP) }) { Text("Пропущу…") }
+                    }
+                }
                 session.description?.takeIf { it.isNotBlank() && linked == null && resultLine == null }?.let { PlanLine(it, maxLines = 2) }
             }
             when (planCardAction(session, status)) {
                 PlanCardAction.START -> Button(onClick = { onAction(PlanCardAction.START) }) { Text("Начать") }
                 PlanCardAction.RECORD -> OutlinedButton(onClick = { onAction(PlanCardAction.RECORD) }) { Text("Записать") }
-                null -> Unit
+                else -> Unit
             }
         }
     }
@@ -273,3 +296,28 @@ internal val FIELD_GAP: Dp = Dimens.SIZE_BASE.dp
 
 @Composable
 internal fun FieldGap() = Spacer(modifier = Modifier.height(FIELD_GAP).width(0.dp))
+
+/** Диалог «Пропущу…»: причина и необязательная заметка (этап 3г). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SkipDialog(session: PlannedSession, onConfirm: (SkipReason, String?) -> Unit, onDismiss: () -> Unit) {
+    var reason by remember { mutableStateOf(session.skipReason ?: SkipReason.ILLNESS) }
+    var note by remember { mutableStateOf(session.skipNote.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Пропущу «${session.titleText()}»") },
+        text = {
+            Column {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SkipReason.entries.forEach { r ->
+                        FilterChip(selected = reason == r, onClick = { reason = r }, label = { Text(r.label().replaceFirstChar { it.uppercase() }) })
+                    }
+                }
+                Spacer(Modifier.height(Dimens.SIZE_HALF.dp))
+                OutlinedTextField(value = note, onValueChange = { note = it.take(500) }, label = { Text("Заметка (необязательно)") })
+            }
+        },
+        confirmButton = { TextButton(onClick = { onConfirm(reason, note.trim().ifEmpty { null }) }) { Text("Пропущу") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+    )
+}

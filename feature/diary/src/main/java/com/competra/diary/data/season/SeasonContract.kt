@@ -1,5 +1,6 @@
 package com.competra.diary.data.season
 
+import com.competra.domain.models.diary.PlanTemplate
 import com.competra.domain.diary.season.SeasonWeek
 import com.competra.domain.models.diary.Season
 import com.competra.domain.models.diary.TrainingBlock
@@ -42,6 +43,7 @@ data class SeasonState(
     val overlapping: Set<Long> = emptySet(),
     val selectedWeek: SeasonWeek? = null,
     val draft: SeasonDraft? = null,
+    val templates: List<PlanTemplate> = emptyList(),
     val isDeleteDialogVisible: Boolean = false
 ) : BaseState {
     val selectedSeason: Season? get() = seasons.firstOrNull { it.id == selectedSeasonId }
@@ -61,6 +63,9 @@ sealed class SeasonAction : BaseAction {
     data object ConfirmDeleteSeason : SeasonAction()
     data class SelectWeek(val week: SeasonWeek?) : SeasonAction()
     data class OpenBlock(val blockId: Long) : SeasonAction()
+
+    /** Удалить шаблон недели (этап 3д). */
+    data class DeleteTemplate(val templateId: Long) : SeasonAction()
 
     /** «Добавить блок» — с недели [startDate] (по умолчанию — после последнего блока или текущей). */
     data class AddBlock(val startDate: LocalDate? = null) : SeasonAction()

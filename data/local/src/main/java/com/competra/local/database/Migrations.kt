@@ -684,3 +684,24 @@ val MIGRATION_67_68_SQL: List<String> = listOf(
     "CREATE INDEX IF NOT EXISTS idx_training_blocks_remote ON training_blocks (remoteId)",
     "CREATE INDEX IF NOT EXISTS idx_training_blocks_start ON training_blocks (startDate)"
 )
+
+/**
+ * Миграция 68 → 69: пропуск с причиной и шаблоны недели (`docs/specs/training-plan-stages-3-4.md`, этап 3г–3д) —
+ * колонки `skipReason` / `skipNote` у плановой и таблица `plan_templates`.
+ */
+val MIGRATION_68_69 = object : Migration(68, 69) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_68_69_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_68_69] по порядку. */
+val MIGRATION_68_69_SQL: List<String> = listOf(
+    "ALTER TABLE planned_sessions ADD COLUMN skipReason TEXT",
+    "ALTER TABLE planned_sessions ADD COLUMN skipNote TEXT",
+    "CREATE TABLE IF NOT EXISTS plan_templates (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, title TEXT NOT NULL, sessionsJson TEXT NOT NULL, " +
+        "isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)",
+    "CREATE INDEX IF NOT EXISTS idx_plan_templates_unsynced ON plan_templates (isSynced)",
+    "CREATE INDEX IF NOT EXISTS idx_plan_templates_remote ON plan_templates (remoteId)"
+)

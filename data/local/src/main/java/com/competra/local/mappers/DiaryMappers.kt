@@ -1,5 +1,9 @@
 package com.competra.local.mappers
 
+import com.competra.domain.models.diary.SkipReason
+import com.competra.domain.models.diary.PlanTemplate
+import com.competra.domain.models.diary.TemplateSession
+import com.competra.local.entities.diary.PlanTemplateEntity
 import com.competra.domain.models.diary.Season
 import com.competra.domain.models.diary.TrainingBlock
 import com.competra.domain.models.diary.TrainingPhase
@@ -227,6 +231,8 @@ fun PlannedSession.toEntity(): PlannedSessionEntity = PlannedSessionEntity(
     racePriority = racePriority?.name,
     sourceCompetitionId = sourceCompetitionId,
     sourceDay = sourceDay,
+    skipReason = skipReason?.name,
+    skipNote = skipNote,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -258,6 +264,8 @@ fun PlannedSessionEntity.toDomain(): PlannedSession? {
         racePriority = RacePriority.fromName(racePriority),
         sourceCompetitionId = sourceCompetitionId,
         sourceDay = sourceDay,
+        skipReason = SkipReason.fromName(skipReason),
+        skipNote = skipNote,
         isSynced = isSynced,
         lastModified = lastModified,
         isDeleted = isDeleted,
@@ -340,3 +348,63 @@ fun TrainingBlockEntity.toDomain(): TrainingBlock? {
         syncError = syncError
     )
 }
+
+private val templateSessionsType = object : TypeToken<List<TemplateSessionJson>>() {}.type
+
+/** Плановая шаблона в JSON колонки `plan_templates.sessionsJson` — тот же формат, что в API. */
+private data class TemplateSessionJson(
+    val dayOfWeek: Int,
+    val sortOrder: Int? = null,
+    val sportType: String?,
+    val workoutType: String?,
+    val title: String? = null,
+    val description: String? = null,
+    val targetDurationSeconds: Int? = null,
+    val targetDistanceMeters: Int? = null,
+    val targetIntensityType: String? = null,
+    val targetIntensityValue: Int? = null
+)
+
+fun PlanTemplate.toEntity(): PlanTemplateEntity = PlanTemplateEntity(
+    id = id,
+    remoteId = remoteId,
+    title = title,
+    sessionsJson = courseGson.toJson(sessions.map {
+        TemplateSessionJson(
+            it.dayOfWeek, it.sortOrder, it.sportType.name, it.workoutType.name, it.title, it.description,
+            it.targetDurationSeconds, it.targetDistanceMeters, it.targetIntensity?.typeName, it.targetIntensity?.value
+        )
+    }),
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
+
+/** Шаблон из Room; плановые с незнакомым видом спорта пропускаются. */
+fun PlanTemplateEntity.toDomain(): PlanTemplate = PlanTemplate(
+    id = id,
+    remoteId = remoteId,
+    title = title,
+    sessions = runCatching { courseGson.fromJson<List<TemplateSessionJson>>(sessionsJson, templateSessionsType) }.getOrNull().orEmpty()
+        .mapNotNull { j ->
+            val sport = SportType.fromName(j.sportType) ?: return@mapNotNull null
+            TemplateSession(
+                dayOfWeek = j.dayOfWeek.coerceIn(1, 7),
+                sortOrder = j.sortOrder ?: 0,
+                sportType = sport,
+                workoutType = WorkoutType.fromName(j.workoutType) ?: WorkoutType.OTHER,
+                title = j.title,
+                description = j.description,
+                targetDurationSeconds = j.targetDurationSeconds,
+                targetDistanceMeters = j.targetDistanceMeters,
+                targetIntensity = TargetIntensity.of(j.targetIntensityType, j.targetIntensityValue)
+            )
+        },
+    isSynced = isSynced,
+    lastModified = lastModified,
+    isDeleted = isDeleted,
+    serverUpdatedAt = serverUpdatedAt,
+    syncError = syncError
+)
