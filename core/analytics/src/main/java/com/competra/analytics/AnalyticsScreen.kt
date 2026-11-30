@@ -62,6 +62,7 @@ enum class AnalyticsScreen(val screenName: String) {
     DiaryCalendar("diary_calendar"),
     /** «Статистика» дневника. */
     DiaryStats("diary_stats"),
+    DiaryForm("diary_form"),
     DiaryWorkoutEditor("diary_workout_editor"),
     /** Редактор плановой тренировки (план и факт, этап 2 `training-plan.md`). */
     DiaryPlannedSessionEditor("diary_planned_session_editor"),
@@ -166,6 +167,7 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("AzimuthSessionRoute") -> DiaryAzimuthSession
                 route.contains("AzimuthAnalysisRoute") -> DiaryAzimuthAnalysis
                 route.contains("DiaryNavigation.StatsRoute") -> DiaryStats
+                route.contains("DiaryNavigation.FormRoute") -> DiaryForm
                 route.contains("DiaryRoute") -> DiaryList
 
                 route.contains("ClubsListRoute") -> ClubsList

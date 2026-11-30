@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.presentation.common.cardText
+import com.competra.domain.diary.form.freshnessZone
 import com.competra.diary.presentation.common.raceResultLine
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -194,6 +196,26 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = "Добавить вручную", fontSize = 16.sp)
+            }
+        }
+
+        state.formToday?.let { form ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.SIZE_BASE.dp)
+                    .clickable { onAction(DiaryListAction.OpenForm) },
+                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            ) {
+                Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
+                    freshnessZone(form)?.let { zone ->
+                        Box(modifier = Modifier.size(10.dp).background(zone.color(), CircleShape))
+                        Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+                    }
+                    Text(form.cardText(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("Подробнее", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                }
             }
         }
 

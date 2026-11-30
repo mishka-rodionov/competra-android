@@ -1,5 +1,6 @@
 package com.competra.diary.data.list
 
+import com.competra.domain.diary.form.FormDay
 import com.competra.domain.models.diary.RaceResult
 import com.competra.domain.diary.stats.DiaryListGroups
 import com.competra.domain.diary.stats.LocalDateRange
@@ -39,6 +40,7 @@ import java.time.LocalDate
  * @property selectedWeekPlan То же для недели выбранного в календаре дня.
  * @property raceResults Результаты пользователя на соревнованиях Competra по id соревнования — строка результата
  *   на карточке плановой «Старт», пока тренировка-старт не пришла синком.
+ * @property formToday Форма на сегодня (CTL / ATL / TSB, этап 3б) — карточка «Форма 412 · свежесть −12 %».
  * @property afterWorkout Шторка RPE или вопрос о плане после только что сохранённой live-тренировки.
  */
 data class DiaryListState(
@@ -61,6 +63,7 @@ data class DiaryListState(
     val weekPlans: Map<LocalDate, WeekPlanSummary> = emptyMap(),
     val selectedWeekPlan: WeekPlanSummary = WeekPlanSummary.EMPTY,
     val raceResults: Map<String, RaceResult> = emptyMap(),
+    val formToday: FormDay? = null,
     val afterWorkout: AfterWorkoutPrompt? = null
 ) : BaseState {
 

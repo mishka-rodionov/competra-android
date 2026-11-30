@@ -532,6 +532,13 @@ sealed class AnalyticsEvent(
      */
     data object DiaryRaceWorkoutRpePrompted : AnalyticsEvent("diary_race_workout_rpe_prompted")
 
+    /** Длина истории тренировок при открытии «Формы»: < 42 дней, 42–180, > 180. */
+    enum class DiaryFormHistory(val value: String) { SHORT("<42"), MEDIUM("42-180"), LONG(">180") }
+
+    /** Открыта «Форма» (этап 3б). Значения формы не передаются — только корзина длины истории. */
+    class DiaryFormOpened(history: DiaryFormHistory) :
+        AnalyticsEvent("diary_form_opened", mapOf("history_days" to history.value))
+
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }
 

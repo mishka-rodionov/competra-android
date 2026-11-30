@@ -84,7 +84,13 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
             IconButton(onClick = { onAction(StatsAction.BackClick) }) {
                 Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
             }
-            Text(text = "Статистика", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                text = "Статистика",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = { onAction(StatsAction.OpenForm) }) { Text("Форма") }
         }
 
         PeriodTypeSwitch(state.period.type) { onAction(StatsAction.SelectPeriodType(it)) }

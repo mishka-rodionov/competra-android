@@ -16,6 +16,9 @@ sealed class DiaryListAction : BaseAction {
     /** Открыть «Статистику». */
     data object OpenStats : DiaryListAction()
 
+    /** Открыть «Форму» (карточка формы на главной). */
+    data object OpenForm : DiaryListAction()
+
     /** Открыть форму создания новой тренировки. */
     data object OpenCreateWorkout : DiaryListAction()
 

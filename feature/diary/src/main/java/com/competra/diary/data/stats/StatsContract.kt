@@ -61,6 +61,9 @@ data class StatsState(
 
 /** Действия на экране «Статистика». */
 sealed class StatsAction : BaseAction {
+    /** Открыть «Форму» (этап 3б). */
+    data object OpenForm : StatsAction()
+
     /** «Назад». */
     data object BackClick : StatsAction()
 

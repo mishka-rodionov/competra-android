@@ -1,0 +1,929 @@
+{
+  "_comment": "Общие с web примеры формы (training-plan-stages-3-4.md, раздел 4). Ожидаемые значения посчитаны независимо от приложений по формулам спеки (CTL τ=42, ATL τ=7, TSB по вчерашним), с точностью 0,01. Копия — competra-web-ts/scripts/diary-form-fixtures.json; меняются вместе.",
+  "defaultRpe": {
+    "EASY": 3,
+    "RECOVERY": 3,
+    "LONG": 4,
+    "TECHNIQUE": 4,
+    "STRENGTH": 5,
+    "TEMPO": 6,
+    "INTERVALS": 7,
+    "RACE": 8,
+    "OTHER": 4,
+    "NONE": 4
+  },
+  "series": [
+    {
+      "name": "manual60",
+      "timeZone": "Europe/Moscow",
+      "workouts": [
+        {
+          "startedAt": "2026-09-01T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-02T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-09-03T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-09-05T07:30",
+          "durationSeconds": 5400,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-09-06T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-08T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-09T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-09-10T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-09-12T07:30",
+          "durationSeconds": 5400,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-09-13T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-15T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-16T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-09-17T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-09-19T07:30",
+          "durationSeconds": 5400,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-09-20T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-22T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-23T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-09-24T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-09-26T07:30",
+          "durationSeconds": 5400,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-09-27T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-29T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-30T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-10-01T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-10-03T07:30",
+          "durationSeconds": 6600,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-10-04T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-06T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-07T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-10-08T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-10-10T07:30",
+          "durationSeconds": 6600,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-10-11T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-13T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-14T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-10-15T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-10-17T07:30",
+          "durationSeconds": 6600,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-10-18T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-20T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-21T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-10-22T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-10-24T07:30",
+          "durationSeconds": 6600,
+          "rpe": 4,
+          "workoutType": "LONG"
+        },
+        {
+          "startedAt": "2026-10-25T07:30",
+          "durationSeconds": 2400,
+          "rpe": 3,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-27T07:30",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-10-28T07:30",
+          "durationSeconds": 2700,
+          "rpe": 3,
+          "workoutType": "RECOVERY"
+        },
+        {
+          "startedAt": "2026-10-29T07:30",
+          "durationSeconds": 3000,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        },
+        {
+          "startedAt": "2026-09-17T19:00",
+          "durationSeconds": 1800,
+          "rpe": 6,
+          "workoutType": "TEMPO"
+        },
+        {
+          "startedAt": "2026-09-20T10:00",
+          "durationSeconds": 3600,
+          "rpe": 9,
+          "workoutType": "RACE",
+          "isDeleted": true
+        },
+        {
+          "startedAt": "2026-10-30T10:00",
+          "durationSeconds": 3600,
+          "rpe": 9,
+          "workoutType": "RACE",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "startedAt": "2026-10-29T10:00",
+          "durationSeconds": 0,
+          "rpe": 5,
+          "workoutType": "EASY"
+        }
+      ],
+      "from": "2026-09-01",
+      "to": "2026-10-30",
+      "expected": {
+        "workoutsCount": 44,
+        "workoutsWithRpe": 44,
+        "firstDay": "2026-09-01",
+        "daysCount": 60,
+        "days": [
+          {
+            "date": "2026-09-01",
+            "load": 300.0,
+            "ctl": 7.06,
+            "atl": 39.94,
+            "tsb": 0.0
+          },
+          {
+            "date": "2026-09-02",
+            "load": 135.0,
+            "ctl": 10.07,
+            "atl": 52.59,
+            "tsb": -32.88
+          },
+          {
+            "date": "2026-09-07",
+            "load": 0.0,
+            "ctl": 27.26,
+            "atl": 101.92,
+            "tsb": -89.66
+          },
+          {
+            "date": "2026-09-14",
+            "load": 0.0,
+            "ctl": 50.33,
+            "atl": 139.41,
+            "tsb": -109.28
+          },
+          {
+            "date": "2026-09-17",
+            "load": 530.0,
+            "ctl": 69.16,
+            "atl": 206.96,
+            "tsb": -99.3
+          },
+          {
+            "date": "2026-09-28",
+            "load": 0.0,
+            "ctl": 89.66,
+            "atl": 163.26,
+            "tsb": -96.51
+          },
+          {
+            "date": "2026-10-12",
+            "load": 0.0,
+            "ctl": 117.89,
+            "atl": 172.46,
+            "tsb": -78.21
+          },
+          {
+            "date": "2026-10-13",
+            "load": 300.0,
+            "ctl": 122.17,
+            "atl": 189.43,
+            "tsb": -54.57
+          },
+          {
+            "date": "2026-10-30",
+            "load": 0.0,
+            "ctl": 143.21,
+            "atl": 178.0,
+            "tsb": -58.68
+          }
+        ]
+      }
+    },
+    {
+      "name": "historyStart",
+      "timeZone": "Europe/Moscow",
+      "workouts": [
+        {
+          "startedAt": "2026-09-10T08:00",
+          "durationSeconds": 3600,
+          "rpe": 5,
+          "workoutType": "EASY"
+        },
+        {
+          "startedAt": "2026-09-12T08:00",
+          "durationSeconds": 2400,
+          "rpe": 7,
+          "workoutType": "INTERVALS"
+        }
+      ],
+      "from": "2026-09-01",
+      "to": "2026-09-12",
+      "expected": {
+        "firstDay": "2026-09-10",
+        "days": [
+          {
+            "date": "2026-09-10",
+            "load": 300.0,
+            "ctl": 7.06,
+            "atl": 39.94,
+            "tsb": 0.0
+          },
+          {
+            "date": "2026-09-11",
+            "load": 0.0,
+            "ctl": 6.89,
+            "atl": 34.62,
+            "tsb": -32.88
+          },
+          {
+            "date": "2026-09-12",
+            "load": 280.0,
+            "ctl": 13.32,
+            "atl": 67.29,
+            "tsb": -27.73
+          }
+        ]
+      }
+    },
+    {
+      "name": "noWorkouts",
+      "timeZone": "Europe/Moscow",
+      "workouts": [],
+      "from": "2026-09-01",
+      "to": "2026-09-12",
+      "expected": {
+        "firstDay": null,
+        "days": []
+      }
+    }
+  ],
+  "manualWindow": {
+    "from": "2026-10-01",
+    "to": "2026-10-30",
+    "expected": {
+      "daysCount": 30,
+      "first": {
+        "date": "2026-10-01",
+        "load": 350.0,
+        "ctl": 101.54,
+        "atl": 198.54,
+        "tsb": -79.72
+      }
+    }
+  },
+  "calibration": {
+    "name": "calibration",
+    "timeZone": "Europe/Moscow",
+    "workouts": [
+      {
+        "startedAt": "2026-08-01T07:00",
+        "durationSeconds": 2700,
+        "rpe": 2,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-02T07:00",
+        "durationSeconds": 2700,
+        "rpe": 2,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-03T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-04T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-05T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-06T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-07T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-08T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-09T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-10T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-11T07:00",
+        "durationSeconds": 2700,
+        "rpe": 5,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-12T07:00",
+        "durationSeconds": 2700,
+        "rpe": 5,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-14T07:00",
+        "durationSeconds": 2400,
+        "rpe": 8,
+        "workoutType": "INTERVALS"
+      },
+      {
+        "startedAt": "2026-08-15T07:00",
+        "durationSeconds": 2400,
+        "rpe": 8,
+        "workoutType": "INTERVALS"
+      },
+      {
+        "startedAt": "2026-08-16T07:00",
+        "durationSeconds": 2400,
+        "rpe": 8,
+        "workoutType": "INTERVALS"
+      },
+      {
+        "startedAt": "2026-08-20T07:00",
+        "durationSeconds": 3600,
+        "rpe": null,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-21T07:00",
+        "durationSeconds": 3600,
+        "rpe": null,
+        "workoutType": "INTERVALS"
+      },
+      {
+        "startedAt": "2026-08-22T07:00",
+        "durationSeconds": 1800,
+        "rpe": null,
+        "workoutType": null
+      },
+      {
+        "startedAt": "2026-08-23T07:00",
+        "durationSeconds": 3000,
+        "rpe": null,
+        "workoutType": "RACE"
+      },
+      {
+        "startedAt": "2026-08-24T07:00",
+        "durationSeconds": 2400,
+        "rpe": null,
+        "workoutType": "RECOVERY"
+      }
+    ],
+    "expected": {
+      "medians": {
+        "EASY": 3.5
+      },
+      "workoutsCount": 20,
+      "workoutsWithRpe": 15,
+      "loads": {
+        "2026-08-20": 210.0,
+        "2026-08-21": 420.0,
+        "2026-08-22": 120.0,
+        "2026-08-23": 400.0,
+        "2026-08-24": 120.0
+      },
+      "estimates": {
+        "EASY": 3.5,
+        "INTERVALS": 7,
+        "NONE": 4,
+        "RACE": 8,
+        "RECOVERY": 3,
+        "STRENGTH": 5,
+        "TEMPO": 6,
+        "LONG": 4,
+        "TECHNIQUE": 4,
+        "OTHER": 4
+      }
+    }
+  },
+  "calibrationBelowThreshold": {
+    "workouts": [
+      {
+        "startedAt": "2026-08-01T07:00",
+        "durationSeconds": 2700,
+        "rpe": 2,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-02T07:00",
+        "durationSeconds": 2700,
+        "rpe": 2,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-03T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-04T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-05T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-06T07:00",
+        "durationSeconds": 2700,
+        "rpe": 3,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-07T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-08T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-09T07:00",
+        "durationSeconds": 2700,
+        "rpe": 4,
+        "workoutType": "EASY"
+      },
+      {
+        "startedAt": "2026-08-20T07:00",
+        "durationSeconds": 3600,
+        "rpe": null,
+        "workoutType": "EASY"
+      }
+    ],
+    "expected": {
+      "medians": {},
+      "load": 180.0
+    }
+  },
+  "zones": [
+    {
+      "ctl": 49.9,
+      "tsb": -30.0,
+      "expected": null,
+      "ratioPercent": -60
+    },
+    {
+      "ctl": 400,
+      "tsb": -121,
+      "expected": "HIGH_FATIGUE",
+      "ratioPercent": -30
+    },
+    {
+      "ctl": 400,
+      "tsb": -120,
+      "expected": "BUILDING",
+      "ratioPercent": -30
+    },
+    {
+      "ctl": 400,
+      "tsb": -100,
+      "expected": "BUILDING",
+      "ratioPercent": -25
+    },
+    {
+      "ctl": 400,
+      "tsb": -40,
+      "expected": "MAINTAINING",
+      "ratioPercent": -10
+    },
+    {
+      "ctl": 400,
+      "tsb": 0,
+      "expected": "MAINTAINING",
+      "ratioPercent": 0
+    },
+    {
+      "ctl": 400,
+      "tsb": 40,
+      "expected": "MAINTAINING",
+      "ratioPercent": 10
+    },
+    {
+      "ctl": 400,
+      "tsb": 41,
+      "expected": "FRESH",
+      "ratioPercent": 10
+    },
+    {
+      "ctl": 400,
+      "tsb": 100,
+      "expected": "FRESH",
+      "ratioPercent": 25
+    },
+    {
+      "ctl": 400,
+      "tsb": 101,
+      "expected": "DETRAINING",
+      "ratioPercent": 25
+    },
+    {
+      "ctl": 50,
+      "tsb": -20,
+      "expected": "HIGH_FATIGUE",
+      "ratioPercent": -40
+    },
+    {
+      "ctl": 412,
+      "tsb": -49.4,
+      "expected": "BUILDING",
+      "ratioPercent": -12
+    }
+  ],
+  "forecast": {
+    "name": "forecast",
+    "until": "2026-11-13",
+    "plan": [
+      {
+        "plannedDate": "2026-10-31",
+        "workoutType": "EASY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 3600
+      },
+      {
+        "plannedDate": "2026-11-01",
+        "workoutType": "INTERVALS",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 3000,
+        "targetIntensityType": "HEART_RATE_ZONE",
+        "targetIntensityValue": 4
+      },
+      {
+        "plannedDate": "2026-11-03",
+        "workoutType": "LONG",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 5400,
+        "targetIntensityType": "HEART_RATE_ZONE",
+        "targetIntensityValue": 2
+      },
+      {
+        "plannedDate": "2026-11-04",
+        "workoutType": "EASY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 2400,
+        "targetIntensityType": "RPE",
+        "targetIntensityValue": 3
+      },
+      {
+        "plannedDate": "2026-11-06",
+        "workoutType": "TEMPO",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 2700
+      },
+      {
+        "plannedDate": "2026-11-07",
+        "workoutType": "RECOVERY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 1800
+      },
+      {
+        "plannedDate": "2026-11-09",
+        "workoutType": "INTERVALS",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 2400,
+        "targetIntensityType": "RPE",
+        "targetIntensityValue": 7
+      },
+      {
+        "plannedDate": "2026-11-10",
+        "workoutType": "EASY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 1800,
+        "targetIntensityType": "HEART_RATE_ZONE",
+        "targetIntensityValue": 1
+      },
+      {
+        "plannedDate": "2026-11-12",
+        "workoutType": "EASY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 1200
+      },
+      {
+        "plannedDate": "2026-11-13",
+        "workoutType": "RACE",
+        "sportType": "ORIENTEERING",
+        "targetDurationSeconds": null,
+        "racePriority": "A"
+      },
+      {
+        "plannedDate": "2026-11-05",
+        "workoutType": "EASY",
+        "sportType": "RUNNING",
+        "targetDurationSeconds": 3600,
+        "isDeleted": true
+      }
+    ],
+    "expected": {
+      "daysCount": 14,
+      "days": [
+        {
+          "date": "2026-10-31",
+          "load": 300.0,
+          "ctl": 146.9,
+          "atl": 194.24,
+          "tsb": -34.79
+        },
+        {
+          "date": "2026-11-01",
+          "load": 350.0,
+          "ctl": 151.68,
+          "atl": 214.98,
+          "tsb": -47.34
+        },
+        {
+          "date": "2026-11-03",
+          "load": 270.0,
+          "ctl": 150.98,
+          "atl": 197.49,
+          "tsb": -38.25
+        },
+        {
+          "date": "2026-11-06",
+          "load": 270.0,
+          "ctl": 149.62,
+          "atl": 176.6,
+          "tsb": -15.55
+        },
+        {
+          "date": "2026-11-12",
+          "load": 100.0,
+          "ctl": 141.41,
+          "atl": 124.41,
+          "tsb": 14.25
+        },
+        {
+          "date": "2026-11-13",
+          "load": 0.0,
+          "ctl": 138.08,
+          "atl": 107.85,
+          "tsb": 17.0
+        }
+      ],
+      "raceDay": {
+        "date": "2026-11-13",
+        "tsb": 17.0,
+        "ctl": 138.08,
+        "zone": "FRESH",
+        "ratioPercent": 12
+      }
+    }
+  },
+  "nextRace": {
+    "today": "2026-10-30",
+    "plan": [
+      {
+        "plannedDate": "2026-11-08",
+        "workoutType": "RACE",
+        "racePriority": "B"
+      },
+      {
+        "plannedDate": "2026-11-20",
+        "workoutType": "RACE",
+        "racePriority": "A"
+      },
+      {
+        "plannedDate": "2026-10-30",
+        "workoutType": "RACE",
+        "racePriority": "A"
+      },
+      {
+        "plannedDate": "2026-12-01",
+        "workoutType": "RACE",
+        "racePriority": "A",
+        "isDeleted": true
+      }
+    ],
+    "expected": "2026-11-20",
+    "withoutA": {
+      "plan": [
+        {
+          "plannedDate": "2026-11-20",
+          "workoutType": "RACE",
+          "racePriority": "C"
+        },
+        {
+          "plannedDate": "2026-11-08",
+          "workoutType": "RACE",
+          "racePriority": null
+        },
+        {
+          "plannedDate": "2026-11-02",
+          "workoutType": "EASY"
+        }
+      ],
+      "expected": "2026-11-08"
+    }
+  }
+}

@@ -53,6 +53,10 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object StatsRoute : DiaryNavigation()
 
+    /** «Форма»: фитнес (CTL), усталость (ATL) и свежесть (TSB) по нагрузке sRPE, прогноз к старту (этап 3б). */
+    @Serializable
+    data object FormRoute : DiaryNavigation()
+
     @Serializable
     data class WorkoutDetailRoute(val workoutId: Long) : DiaryNavigation()
 

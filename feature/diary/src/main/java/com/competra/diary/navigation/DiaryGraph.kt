@@ -1,5 +1,6 @@
 package com.competra.diary.navigation
 
+import com.competra.diary.presentation.form.FormScreen
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -64,6 +65,7 @@ fun NavGraphBuilder.diaryGraph() {
     composable<DiaryNavigation.SensorsRoute> { SensorsScreen() }
 
     composable<DiaryNavigation.StatsRoute> { StatsScreen() }
+    composable<DiaryNavigation.FormRoute> { FormScreen() }
 
     // Тренировка азимута.
     composable<DiaryNavigation.AzimuthCoursesRoute> { backStackEntry ->

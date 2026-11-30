@@ -1,5 +1,6 @@
 package com.competra.diary.di
 
+import com.competra.diary.presentation.form.FormViewModel
 import com.competra.diary.data.azimuth.AzimuthMapStorage
 import com.competra.diary.data.interactors.TrainingCourseInteractor
 import com.competra.diary.data.interactors.WorkoutInteractor
@@ -30,6 +31,7 @@ val diaryModule = module {
     factoryOf(::DiaryViewPreferences)
     viewModelOf(::DiaryListViewModel)
     viewModelOf(::StatsViewModel)
+    viewModelOf(::FormViewModel)
     viewModelOf(::WorkoutTypePickerViewModel)
     viewModelOf(::WorkoutEditorViewModel)
     viewModelOf(::WorkoutDetailViewModel)

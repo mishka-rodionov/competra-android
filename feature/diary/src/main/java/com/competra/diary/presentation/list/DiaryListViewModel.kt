@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import com.competra.domain.diary.form.formSnapshot
 import com.competra.domain.repository.diary.RaceResultRemoteRepository
 import com.competra.domain.models.diary.isRaceFromCompetition
 import androidx.lifecycle.viewModelScope
@@ -116,6 +117,7 @@ class DiaryListViewModel(
             }
             DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
             DiaryListAction.OpenStats -> viewModelScope.launch { navigation.navigate(DiaryNavigation.StatsRoute) }
+            DiaryListAction.OpenForm -> viewModelScope.launch { navigation.navigate(DiaryNavigation.FormRoute) }
             DiaryListAction.OpenInProgressWorkout -> {
                 val workout = stateValue.inProgressWorkout ?: return
                 viewModelScope.launch {
@@ -369,6 +371,7 @@ class DiaryListViewModel(
                     }
                     val sessions = stateValue.plannedSessions
                     val derived = withContext(Dispatchers.Default) { planDerived(sessions, rest, today, groups) }
+                    val form = withContext(Dispatchers.Default) { formSnapshot(rest, zone, today, 1).today }
                     updateState {
                         copy(
                             workouts = rest,
@@ -383,6 +386,7 @@ class DiaryListViewModel(
                             upcomingPlanned = derived.upcoming,
                             weekPlans = derived.weekPlans,
                             selectedWeekPlan = weekPlan(plannedSessions, rest, weekOf(selectedDate)),
+                            formToday = form,
                             isLoading = false
                         )
                     }
