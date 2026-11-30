@@ -6,6 +6,7 @@ import android.nfc.Tag
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.viewModelScope
 import com.competra.data.navigation.BaseNavigation
+import com.competra.data.navigation.DiaryNavigation
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.PendingTabNavigationRepository
@@ -219,6 +220,17 @@ class MainViewModel(
     fun onNewTagDetected(tag: Tag) {
         viewModelScope.launch {
             sportiduinoHelper.onNewTagDetected(tag)
+        }
+    }
+
+    /**
+     * Файл тренировки из другого приложения («Открыть с помощью Competra»): экран импорта во вкладке «Дневник» —
+     * как переход по push, через [PendingTabNavigationRepository].
+     */
+    fun onWorkoutFileOpened(uri: String) {
+        pendingTabNavigationRepository.set(TabRoutes.DIARY, DiaryNavigation.WorkoutImportRoute(uri))
+        viewModelScope.launch {
+            navigation.switchTab(TabRoutes.DIARY)
         }
     }
 

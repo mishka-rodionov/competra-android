@@ -12,6 +12,7 @@ import com.competra.local.entities.diary.TrainingBlockEntity
 import com.competra.domain.models.diary.BikeDetails
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.azimuth.AzimuthLegResult
+import com.competra.domain.models.diary.WorkoutLap
 import com.competra.domain.models.diary.azimuth.AzimuthMode
 import com.competra.domain.models.diary.azimuth.CoursePoint
 import com.competra.domain.models.diary.azimuth.TrainingCourse
@@ -36,6 +37,7 @@ import com.competra.local.entities.diary.PlannedSessionEntity
 import java.time.LocalDate
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.local.entities.diary.AzimuthLegResultEntity
+import com.competra.local.entities.diary.WorkoutLapEntity
 import com.competra.local.entities.diary.BikeDetailsEntity
 import com.competra.local.entities.diary.TrainingCourseEntity
 import com.competra.local.entities.diary.RunDetailsEntity
@@ -130,7 +132,33 @@ fun WorkoutWithDetailsEntity.toDomain(): WorkoutWithDetails = WorkoutWithDetails
     runDetails = runDetails?.toDomain(),
     bikeDetails = bikeDetails?.toDomain(),
     skiDetails = skiDetails?.toDomain(),
-    azimuthLegs = azimuthLegs.sortedBy { it.legIndex }.map { it.toDomain() }
+    azimuthLegs = azimuthLegs.sortedBy { it.legIndex }.map { it.toDomain() },
+    laps = laps.sortedBy { it.lapIndex }.map { it.toDomain() }
+)
+
+fun WorkoutLap.toEntity(workoutId: Long): WorkoutLapEntity = WorkoutLapEntity(
+    workoutId = workoutId,
+    lapIndex = lapIndex,
+    stepIndex = stepIndex,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds,
+    distanceMeters = distanceMeters,
+    avgHeartRate = avgHeartRate,
+    avgPaceSecPerKm = avgPaceSecPerKm,
+    targetShare = targetShare,
+    isManual = isManual
+)
+
+fun WorkoutLapEntity.toDomain(): WorkoutLap = WorkoutLap(
+    lapIndex = lapIndex,
+    stepIndex = stepIndex,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds,
+    distanceMeters = distanceMeters,
+    avgHeartRate = avgHeartRate,
+    avgPaceSecPerKm = avgPaceSecPerKm,
+    targetShare = targetShare,
+    isManual = isManual
 )
 
 fun AzimuthLegResult.toEntity(workoutId: Long): AzimuthLegResultEntity = AzimuthLegResultEntity(

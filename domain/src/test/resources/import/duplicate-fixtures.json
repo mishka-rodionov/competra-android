@@ -1,0 +1,295 @@
+{
+ "cases": [
+  {
+   "name": "начало +2 мин, длительность +8 % — дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 1000,
+     "source": "APP",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416920000,
+    "durationSeconds": 1080,
+    "elapsedSeconds": 1100
+   },
+   "duplicateId": 1
+  },
+  {
+   "name": "начало ровно +3 мин — дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416980000,
+    "durationSeconds": 1000,
+    "elapsedSeconds": 1000
+   },
+   "duplicateId": 1
+  },
+  {
+   "name": "начало +3 мин 1 с — не дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416981000,
+    "durationSeconds": 1000,
+    "elapsedSeconds": 1000
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "длительность ровно −10 % — дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "CYCLING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 3600,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "CYCLING",
+    "startedAt": 1781416740000,
+    "durationSeconds": 3240,
+    "elapsedSeconds": 3300
+   },
+   "duplicateId": 1
+  },
+  {
+   "name": "длительность +10,1 % — не дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "CYCLING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 3600,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "CYCLING",
+    "startedAt": 1781416800000,
+    "durationSeconds": 3964,
+    "elapsedSeconds": 3964
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "другой вид спорта — не дубль",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "SKIING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 3600,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416800000,
+    "durationSeconds": 3600,
+    "elapsedSeconds": 3600
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "удалённая и идущая — не дубли",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416800000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": true
+    },
+    {
+     "id": 2,
+     "sportType": "RUNNING",
+     "status": "IN_PROGRESS",
+     "startedAt": 1781416800000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416800000,
+    "durationSeconds": 1000,
+    "elapsedSeconds": 1000
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "тренировка-старт: часы включены за 8 мин до старта — дубль и для бега",
+   "existing": [
+    {
+     "id": 5,
+     "sportType": "ORIENTEERING",
+     "status": "COMPLETED",
+     "startedAt": 1781431200000,
+     "durationSeconds": 2400,
+     "source": "COMPETITION",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781430720000,
+    "durationSeconds": 3300,
+    "elapsedSeconds": 3300
+   },
+   "duplicateId": 5
+  },
+  {
+   "name": "тренировка-старт: велосипед — не дубль",
+   "existing": [
+    {
+     "id": 5,
+     "sportType": "ORIENTEERING",
+     "status": "COMPLETED",
+     "startedAt": 1781431200000,
+     "durationSeconds": 2400,
+     "source": "COMPETITION",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "CYCLING",
+    "startedAt": 1781430720000,
+    "durationSeconds": 3300,
+    "elapsedSeconds": 3300
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "тренировка-старт: разминка закончилась ровно за 30 мин до старта — дубль (граница включена)",
+   "existing": [
+    {
+     "id": 5,
+     "sportType": "ORIENTEERING",
+     "status": "COMPLETED",
+     "startedAt": 1781431200000,
+     "durationSeconds": 2400,
+     "source": "COMPETITION",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "ORIENTEERING",
+    "startedAt": 1781427600000,
+    "durationSeconds": 1800,
+    "elapsedSeconds": 1800
+   },
+   "duplicateId": 5
+  },
+  {
+   "name": "тренировка-старт: разминка закончилась за 31 мин до старта — не дубль",
+   "existing": [
+    {
+     "id": 5,
+     "sportType": "ORIENTEERING",
+     "status": "COMPLETED",
+     "startedAt": 1781431200000,
+     "durationSeconds": 2400,
+     "source": "COMPETITION",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "ORIENTEERING",
+    "startedAt": 1781427540000,
+    "durationSeconds": 1800,
+    "elapsedSeconds": 1800
+   },
+   "duplicateId": null
+  },
+  {
+   "name": "тренировка-старт: заминка через 30 мин после финиша — дубль",
+   "existing": [
+    {
+     "id": 5,
+     "sportType": "ORIENTEERING",
+     "status": "COMPLETED",
+     "startedAt": 1781431200000,
+     "durationSeconds": 2400,
+     "source": "COMPETITION",
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "ORIENTEERING",
+    "startedAt": 1781435400000,
+    "durationSeconds": 600,
+    "elapsedSeconds": 600
+   },
+   "duplicateId": 5
+  },
+  {
+   "name": "два кандидата — ближайший по началу",
+   "existing": [
+    {
+     "id": 1,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416680000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": false
+    },
+    {
+     "id": 2,
+     "sportType": "RUNNING",
+     "status": "COMPLETED",
+     "startedAt": 1781416860000,
+     "durationSeconds": 1000,
+     "source": null,
+     "isDeleted": false
+    }
+   ],
+   "imported": {
+    "sportType": "RUNNING",
+    "startedAt": 1781416800000,
+    "durationSeconds": 1000,
+    "elapsedSeconds": 1000
+   },
+   "duplicateId": 2
+  }
+ ]
+}

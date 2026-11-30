@@ -11,6 +11,7 @@ import com.competra.local.entities.diary.BikeDetailsEntity
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
+import com.competra.local.entities.diary.WorkoutLapEntity
 import com.competra.local.entities.diary.WorkoutHeartRateRow
 import com.competra.local.entities.diary.WorkoutWithDetailsEntity
 
@@ -49,6 +50,12 @@ interface WorkoutDao {
 
     @Query("DELETE FROM azimuth_leg_results WHERE workoutId = :workoutId")
     suspend fun deleteAzimuthLegs(workoutId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLaps(laps: List<WorkoutLapEntity>)
+
+    @Query("DELETE FROM workout_laps WHERE workoutId = :workoutId")
+    suspend fun deleteLaps(workoutId: Long)
 
     @Transaction
     @Query("SELECT * FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC")

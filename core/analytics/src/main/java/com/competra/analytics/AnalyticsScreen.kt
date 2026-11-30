@@ -66,6 +66,8 @@ enum class AnalyticsScreen(val screenName: String) {
     DiarySeason("diary_season"),
     DiaryBlockEditor("diary_block_editor"),
     DiaryWorkoutEditor("diary_workout_editor"),
+    /** Импорт тренировки из файла FIT / GPX / TCX: выбор файла и экран проверки (этап 4а). */
+    DiaryImport("diary_import"),
     /** Редактор плановой тренировки (план и факт, этап 2 `training-plan.md`). */
     DiaryPlannedSessionEditor("diary_planned_session_editor"),
     DiaryWorkoutDetail("diary_workout_detail"),
@@ -156,6 +158,7 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("PushPreferencesRoute") -> ProfilePushPreferences
                 route.contains("GuidesRoute") -> ProfileGuides
 
+                route.contains("WorkoutImportRoute") -> DiaryImport
                 route.contains("PlannedSessionEditorRoute") -> DiaryPlannedSessionEditor
                 route.contains("WorkoutEditorRoute") -> DiaryWorkoutEditor
                 route.contains("WorkoutDetailRoute") -> DiaryWorkoutDetail

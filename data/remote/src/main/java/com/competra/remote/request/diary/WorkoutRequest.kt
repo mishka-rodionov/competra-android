@@ -62,6 +62,9 @@ data class WorkoutRequest(
     /** APP / MANUAL / FILE; COMPETITION ставит только сервер, null — не менять. */
     @SerializedName("source")
     val source: String? = null,
+    /** Круги — заменяют сохранённые на сервере целиком (телефон шлёт всегда, пустой список — кругов нет). */
+    @SerializedName("laps")
+    val laps: List<WorkoutLapDto>? = null,
     @SerializedName("runDetails")
     val runDetails: RunDetailsRequest? = null,
     @SerializedName("bikeDetails")

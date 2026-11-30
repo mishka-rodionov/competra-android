@@ -705,3 +705,23 @@ val MIGRATION_68_69_SQL: List<String> = listOf(
     "CREATE INDEX IF NOT EXISTS idx_plan_templates_unsynced ON plan_templates (isSynced)",
     "CREATE INDEX IF NOT EXISTS idx_plan_templates_remote ON plan_templates (remoteId)"
 )
+
+/**
+ * Миграция 69 → 70: круги тренировки (`docs/specs/training-plan-stages-3-4.md`, этап 4а, таблица `workout_laps`) —
+ * приходят из импортированных файлов FIT / TCX, в этапе 4б — из шагов структуры.
+ */
+val MIGRATION_69_70 = object : Migration(69, 70) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_69_70_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_69_70] по порядку. */
+val MIGRATION_69_70_SQL: List<String> = listOf(
+    "CREATE TABLE IF NOT EXISTS workout_laps (" +
+        "workoutId INTEGER NOT NULL, lapIndex INTEGER NOT NULL, stepIndex INTEGER, startOffsetSeconds INTEGER NOT NULL, " +
+        "endOffsetSeconds INTEGER NOT NULL, distanceMeters INTEGER, avgHeartRate INTEGER, avgPaceSecPerKm INTEGER, " +
+        "targetShare INTEGER, isManual INTEGER NOT NULL, PRIMARY KEY(workoutId, lapIndex), " +
+        "FOREIGN KEY(workoutId) REFERENCES workouts(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+    "CREATE INDEX IF NOT EXISTS index_workout_laps_workoutId ON workout_laps (workoutId)"
+)

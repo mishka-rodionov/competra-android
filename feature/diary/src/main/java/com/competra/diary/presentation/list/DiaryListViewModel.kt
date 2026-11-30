@@ -110,6 +110,9 @@ class DiaryListViewModel(
             DiaryListAction.OpenCreateWorkout -> viewModelScope.launch {
                 navigation.navigate(DiaryNavigation.WorkoutEditorRoute())
             }
+            DiaryListAction.OpenImport -> viewModelScope.launch {
+                navigation.navigate(DiaryNavigation.WorkoutImportRoute())
+            }
             is DiaryListAction.OpenWorkoutDetails -> viewModelScope.launch {
                 navigation.navigate(DiaryNavigation.WorkoutDetailRoute(action.workoutId))
             }

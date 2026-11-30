@@ -42,6 +42,7 @@ import com.competra.local.entities.diary.PlannedSessionEntity
 import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
+import com.competra.local.entities.diary.WorkoutLapEntity
 import com.competra.local.entities.user.UserEntity
 import com.competra.local.dao.sensors.PairedSensorDao
 import com.competra.local.entities.sensors.PairedSensorEntity
@@ -63,7 +64,8 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v60: «Регистрация на финише» — флаг соревнования, isStatusManual/readAt результата, очередь unassigned_chip_reads.
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
 // v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
-private const val DB_VERSION = 69
+// v70: круги тренировки workout_laps (импорт FIT / GPX / TCX, этап 4а).
+private const val DB_VERSION = 70
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -92,7 +94,8 @@ private const val DB_VERSION = 69
         PlannedSessionEntity::class,
         SeasonEntity::class,
         TrainingBlockEntity::class,
-        PlanTemplateEntity::class
+        PlanTemplateEntity::class,
+        WorkoutLapEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false

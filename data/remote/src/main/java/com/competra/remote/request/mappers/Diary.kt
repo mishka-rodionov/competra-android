@@ -4,6 +4,8 @@ import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.models.diary.WorkoutLap
+import com.competra.remote.request.diary.WorkoutLapDto
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.typeName
 import com.competra.domain.models.diary.value
@@ -43,9 +45,22 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     rpe = workout.rpe,
     // COMPETITION сервер не примет от клиента и сохранит сам.
     source = workout.source?.takeIf { it != WorkoutSource.COMPETITION }?.name,
+    laps = laps.map { it.toDto() },
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
     skiDetails = skiDetails?.let { SkiDetailsRequest(style = it.style.name) }
+)
+
+fun WorkoutLap.toDto(): WorkoutLapDto = WorkoutLapDto(
+    lapIndex = lapIndex,
+    stepIndex = stepIndex,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds,
+    distanceMeters = distanceMeters,
+    avgHeartRate = avgHeartRate,
+    avgPaceSecPerKm = avgPaceSecPerKm,
+    targetShare = targetShare,
+    isManual = isManual
 )
 
 fun AzimuthLegResult.toDto(): AzimuthLegResultDto = AzimuthLegResultDto(

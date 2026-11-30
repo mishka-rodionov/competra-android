@@ -26,6 +26,8 @@ import com.competra.domain.models.diary.azimuth.TrainingCourse
 import com.competra.domain.models.diary.azimuth.TrainingCourseSource
 import com.competra.domain.models.orienteering.DistanceMap
 import com.competra.remote.request.diary.AzimuthLegResultDto
+import com.competra.remote.request.diary.WorkoutLapDto
+import com.competra.domain.models.diary.WorkoutLap
 import com.competra.remote.response.diary.TrainingCourseResponse
 import com.competra.remote.response.diary.WorkoutResponse
 
@@ -76,9 +78,22 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         SkiStyle.entries.firstOrNull { it.name == details.style }?.let { SkiDetails(workoutId = 0, style = it) }
     },
     azimuthLegs = azimuthLegs.orEmpty().sortedBy { it.legIndex }.map { it.toDomain() },
+    laps = laps.orEmpty().sortedBy { it.lapIndex }.map { it.toDomain() },
     // Локальные trainingCourseId и plannedSessionId по серверным проставляет синк.
     trainingCourseRemoteId = trainingCourseId,
     plannedSessionRemoteId = plannedSessionId
+)
+
+fun WorkoutLapDto.toDomain(): WorkoutLap = WorkoutLap(
+    lapIndex = lapIndex,
+    stepIndex = stepIndex,
+    startOffsetSeconds = startOffsetSeconds,
+    endOffsetSeconds = endOffsetSeconds,
+    distanceMeters = distanceMeters,
+    avgHeartRate = avgHeartRate,
+    avgPaceSecPerKm = avgPaceSecPerKm,
+    targetShare = targetShare?.coerceIn(0, 100),
+    isManual = isManual
 )
 
 fun AzimuthLegResultDto.toDomain(): AzimuthLegResult = AzimuthLegResult(

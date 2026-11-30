@@ -29,11 +29,13 @@ class WorkoutLocalRepositoryImpl(
         workoutDao.deleteBikeDetails(workoutId)
         workoutDao.deleteSkiDetails(workoutId)
         workoutDao.deleteAzimuthLegs(workoutId)
+        workoutDao.deleteLaps(workoutId)
 
         runDetails?.copy(workoutId = workoutId)?.toEntity()?.let { workoutDao.insertRunDetails(it) }
         bikeDetails?.copy(workoutId = workoutId)?.toEntity()?.let { workoutDao.insertBikeDetails(it) }
         skiDetails?.copy(workoutId = workoutId)?.toEntity()?.let { workoutDao.insertSkiDetails(it) }
         if (azimuthLegs.isNotEmpty()) workoutDao.insertAzimuthLegs(azimuthLegs.map { it.toEntity(workoutId) })
+        if (laps.isNotEmpty()) workoutDao.insertLaps(laps.map { it.toEntity(workoutId) })
 
         return workoutId
     }

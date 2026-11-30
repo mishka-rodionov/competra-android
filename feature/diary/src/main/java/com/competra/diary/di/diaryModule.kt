@@ -18,6 +18,7 @@ import com.competra.diary.presentation.azimuth.AzimuthSessionViewModel
 import com.competra.diary.presentation.azimuth.AzimuthSetupViewModel
 import com.competra.diary.presentation.detail.WorkoutDetailViewModel
 import com.competra.diary.presentation.editor.WorkoutEditorViewModel
+import com.competra.diary.presentation.fileimport.WorkoutImportViewModel
 import com.competra.diary.presentation.list.DiaryListViewModel
 import com.competra.diary.presentation.picker.WorkoutTypePickerViewModel
 import com.competra.diary.presentation.sensors.SensorsViewModel
@@ -42,6 +43,7 @@ val diaryModule = module {
     viewModelOf(::BlockEditorViewModel)
     viewModelOf(::WorkoutTypePickerViewModel)
     viewModelOf(::WorkoutEditorViewModel)
+    viewModelOf(::WorkoutImportViewModel)
     viewModelOf(::WorkoutDetailViewModel)
     viewModelOf(::LiveTrackingViewModel)
     viewModelOf(::WorkoutTrackViewModel)

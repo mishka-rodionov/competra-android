@@ -74,6 +74,13 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data class WorkoutDetailRoute(val workoutId: Long) : DiaryNavigation()
 
+    /**
+     * Импорт тренировки из файла FIT / GPX / TCX (этап 4а): [uri] — файл из «Открыть с помощью Competra» /
+     * «Поделиться» (`content://…`); null — выбрать файл на экране.
+     */
+    @Serializable
+    data class WorkoutImportRoute(val uri: String? = null) : DiaryNavigation()
+
     /** «Какая тренировка?» — плитки видов спорта перед стартом записи. */
     @Serializable
     data object WorkoutTypePickerRoute : DiaryNavigation()

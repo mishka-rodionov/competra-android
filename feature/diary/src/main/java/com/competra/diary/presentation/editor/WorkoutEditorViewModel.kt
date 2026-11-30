@@ -197,7 +197,9 @@ class WorkoutEditorViewModel(
                 skiDetails = if (s.sportType == SportType.SKIING) {
                     SkiDetails(workoutId = workout.id, style = s.skiStyle)
                 } else null,
-                azimuthLegs = existingWithDetails?.azimuthLegs.orEmpty()
+                azimuthLegs = existingWithDetails?.azimuthLegs.orEmpty(),
+                // Круги из импортированного файла в форме не редактируются — правка их сохраняет.
+                laps = existingWithDetails?.laps.orEmpty()
             )
 
             val result: Result<Long> = if (s.workoutId == null) {

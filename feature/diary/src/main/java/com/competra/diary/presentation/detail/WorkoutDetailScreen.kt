@@ -53,6 +53,8 @@ import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.resources.R
+import com.competra.diary.presentation.common.LapsTable
+import com.competra.domain.models.diary.WorkoutSource
 import com.competra.utils.DateTimeFormat
 import org.koin.androidx.compose.koinViewModel
 
@@ -99,6 +101,11 @@ fun WorkoutDetailScreen(
                 if (state.heartRateSamples.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
                     HeartRateSection(state, onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) })
+                }
+
+                if (workout.laps.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    LapsTable(laps = workout.laps, sportType = workout.workout.sportType, modifier = Modifier.fillMaxWidth())
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
@@ -213,6 +220,7 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     w.notes?.takeIf { it.isNotBlank() }?.let { notes ->
         DetailRow(label = "Заметка", value = notes)
     }
+    if (w.source == WorkoutSource.FILE) DetailRow(label = "Источник", value = "Импорт из файла")
 }
 
 /**

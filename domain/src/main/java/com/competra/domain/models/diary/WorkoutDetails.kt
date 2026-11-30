@@ -29,6 +29,7 @@ data class SkiDetails(
  *   уходит серверный id, в Room хранится локальный ([Workout.trainingCourseId]).
  * @property plannedSessionRemoteId Серверный id плановой тренировки — так же, как [trainingCourseRemoteId]
  *   (в Room — локальный [Workout.plannedSessionId]).
+ * @property laps Круги тренировки ([WorkoutLap]) по порядку; пусто — кругов нет.
  */
 data class WorkoutWithDetails(
     val workout: Workout,
@@ -37,5 +38,6 @@ data class WorkoutWithDetails(
     val skiDetails: SkiDetails? = null,
     val azimuthLegs: List<AzimuthLegResult> = emptyList(),
     val trainingCourseRemoteId: Long? = null,
-    val plannedSessionRemoteId: Long? = null
+    val plannedSessionRemoteId: Long? = null,
+    val laps: List<WorkoutLap> = emptyList()
 )

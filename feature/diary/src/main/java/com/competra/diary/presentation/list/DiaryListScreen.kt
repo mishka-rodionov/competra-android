@@ -44,6 +44,11 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -201,20 +206,40 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = "Начать тренировку", fontSize = 16.sp)
             }
-            OutlinedButton(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                onClick = { onAction(DiaryListAction.OpenCreateWorkout) },
-                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Добавить вручную", fontSize = 16.sp)
+            // «Добавить вручную» → «Ввести вручную» или «Импорт из файла» (FIT / GPX / TCX с часов).
+            var addMenuOpen by remember { mutableStateOf(false) }
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    onClick = { addMenuOpen = true },
+                    shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
+                ) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Добавить вручную", fontSize = 16.sp)
+                }
+                DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Ввести вручную") },
+                        onClick = {
+                            addMenuOpen = false
+                            onAction(DiaryListAction.OpenCreateWorkout)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Импорт из файла") },
+                        onClick = {
+                            addMenuOpen = false
+                            onAction(DiaryListAction.OpenImport)
+                        }
+                    )
+                }
             }
         }
 

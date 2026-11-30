@@ -512,15 +512,15 @@ sealed class AnalyticsEvent(
         mapOf("sport_type" to sportType.name.lowercase(), "workout_type" to workoutType.name.lowercase()),
     )
 
-    /** Как тренировка привязана к плану. */
-    enum class DiaryPlanLinkSource { STARTED_FROM_PLAN, SAVE_PROMPT, DETAIL }
+    /** Как тренировка привязана к плану; IMPORT — вопрос «Это тренировка по плану?» на экране проверки импорта файла. */
+    enum class DiaryPlanLinkSource { STARTED_FROM_PLAN, SAVE_PROMPT, DETAIL, IMPORT }
 
     /** Тренировка привязана к плановой. */
     class DiaryWorkoutLinkedToPlan(source: DiaryPlanLinkSource) :
         AnalyticsEvent("diary_workout_linked_to_plan", mapOf("source" to source.name.lowercase()))
 
-    /** Где поставлен RPE: шторка после live-тренировки или поле в редакторе / карточке. */
-    enum class DiaryRpeSource { AFTER_SAVE, EDITOR }
+    /** Где поставлен RPE: шторка после live-тренировки, поле в редакторе / карточке или экран проверки импорта файла. */
+    enum class DiaryRpeSource { AFTER_SAVE, EDITOR, IMPORT }
 
     /** Поставлен RPE (субъективная оценка 1–10, не данные о здоровье). */
     class DiaryWorkoutRpeSet(rpe: Int, source: DiaryRpeSource) :
@@ -531,6 +531,34 @@ sealed class AnalyticsEvent(
      * Сама оценка уходит обычным [DiaryWorkoutRpeSet] с `source = after_save`.
      */
     data object DiaryRaceWorkoutRpePrompted : AnalyticsEvent("diary_race_workout_rpe_prompted")
+
+    /** Формат импортированного файла тренировки (этап 4а). */
+    enum class DiaryImportFormat { FIT, GPX, TCX }
+
+    /** Производитель или сервис из файла тренировки; OTHER — указан, но незнакомый. */
+    enum class DiaryImportSourceApp { GARMIN, POLAR, SUUNTO, COROS, WAHOO, STRAVA, OTHER }
+
+    /**
+     * Сохранена тренировка из файла FIT / GPX / TCX (этап 4а): новая или заменой трека и пульса у дубля. Трек, пульс
+     * и время в параметры не передаются.
+     *
+     * @param sourceApp Производитель из файла; `null` — в файле не указан (параметр не передаётся).
+     * @param isDuplicateReplace «Заменить трек и пульс из файла» у найденного дубля.
+     */
+    class DiaryWorkoutImported(
+        format: DiaryImportFormat,
+        sourceApp: DiaryImportSourceApp?,
+        isDuplicateReplace: Boolean,
+        hasHeartRate: Boolean,
+    ) : AnalyticsEvent(
+        "diary_workout_imported",
+        buildMap {
+            put("format", format.name.lowercase())
+            sourceApp?.let { put("source_app", it.name.lowercase()) }
+            put("is_duplicate_replace", isDuplicateReplace)
+            put("has_heart_rate", hasHeartRate)
+        },
+    )
 
     /** Длина истории тренировок при открытии «Формы»: < 42 дней, 42–180, > 180. */
     enum class DiaryFormHistory(val value: String) { SHORT("<42"), MEDIUM("42-180"), LONG(">180") }

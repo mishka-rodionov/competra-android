@@ -26,6 +26,9 @@ sealed class DiaryListAction : BaseAction {
     /** Открыть форму создания новой тренировки. */
     data object OpenCreateWorkout : DiaryListAction()
 
+    /** «Добавить вручную» → «Импорт из файла» (FIT / GPX / TCX). */
+    data object OpenImport : DiaryListAction()
+
     /** Открыть карточку тренировки. */
     data class OpenWorkoutDetails(val workoutId: Long) : DiaryListAction()
 

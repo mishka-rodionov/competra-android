@@ -126,6 +126,8 @@ class MainActivity : ComponentActivity() {
         observeWorkoutTrackingCommands()
         observeCompetitionTrackingCommands()
         handlePushIntent(intent)
+        // После поворота экрана тот же интент приходит снова — файл уже открыт.
+        if (savedInstanceState == null) handleWorkoutFileIntent(intent)
     }
 
     /**
@@ -222,6 +224,25 @@ class MainActivity : ComponentActivity() {
         }
         tag?.let(viewModel::onNewTagDetected)
         handlePushIntent(intent)
+        handleWorkoutFileIntent(intent)
+    }
+
+    /**
+     * «Открыть с помощью Competra» / «Поделиться» для файла тренировки FIT / GPX / TCX: файл открывается в
+     * «Дневнике» на экране импорта. Право на чтение `content://` даёт сам интент, пока жива активити.
+     */
+    private fun handleWorkoutFileIntent(intent: Intent) {
+        val uri = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            else -> null
+        } ?: return
+        viewModel.onWorkoutFileOpened(uri.toString())
     }
 
     /** Извлекает extras, положенные [com.competra.app.fcm.CompetraMessagingService] при тапе на push. */
