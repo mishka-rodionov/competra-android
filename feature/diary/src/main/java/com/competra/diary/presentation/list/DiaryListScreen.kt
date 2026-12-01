@@ -68,6 +68,9 @@ import com.competra.diary.data.list.DiaryListAction
 import com.competra.diary.data.list.DiaryListState
 import com.competra.diary.data.list.DiaryViewMode
 import com.competra.diary.data.list.AfterWorkoutPrompt
+import androidx.compose.material3.TextButton
+import com.competra.diary.presentation.common.needsDeviceRpe
+import com.competra.diary.presentation.common.deviceSourceShortLabel
 import com.competra.diary.data.list.WeekPlanSummary
 import com.competra.diary.presentation.plan.PlanPromptDialog
 import com.competra.diary.presentation.plan.PlannedSessionCard
@@ -131,7 +134,11 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
         is AfterWorkoutPrompt.Rpe -> RpeSheet(
             onSelect = { viewModel.onAction(DiaryListAction.SetAfterWorkoutRpe(it)) },
             onSkip = { viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe) },
-            title = prompt.raceTitle?.let { "Как тяжело было на старте «$it»?" } ?: "Как тяжело было?"
+            title = prompt.device?.let { device ->
+                if (device.total > 1) "Новые тренировки с часов: ${device.index} из ${device.total}" else "Новая тренировка с часов"
+            } ?: prompt.raceTitle?.let { "Как тяжело было на старте «$it»?" } ?: "Как тяжело было?",
+            subtitle = prompt.device?.let { "${it.summary}\nКак тяжело было?" },
+            onLater = prompt.device?.let { { viewModel.onAction(DiaryListAction.PostponeDeviceWorkouts) } }
         )
         is AfterWorkoutPrompt.Plan -> PlanPromptDialog(
             candidates = prompt.candidates,
@@ -181,6 +188,32 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                     contentDescription = "Мой пульсометр",
                     tint = MaterialTheme.colorScheme.primary
                 )
+            }
+            IconButton(onClick = { onAction(DiaryListAction.OpenDeviceConnections) }) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_watch_24px),
+                    contentDescription = "Часы и сервисы",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        if (state.showDeviceHint) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.SIZE_HALF.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Row(modifier = Modifier.padding(Dimens.SIZE_HALF.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Тренировки с часов можно получать автоматически",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { onAction(DiaryListAction.OpenDeviceConnections) }) { Text("Подключить") }
+                    TextButton(onClick = { onAction(DiaryListAction.DismissDeviceHint) }) { Text("Скрыть") }
+                }
             }
         }
 
@@ -457,6 +490,20 @@ internal fun WorkoutCard(
                             text = "  •  по плану",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    workout.deviceSourceShortLabel()?.let { app ->
+                        Text(
+                            text = "  •  $app",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (workout.needsDeviceRpe) {
+                        Text(
+                            text = "  •  без RPE",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                     }
                 }

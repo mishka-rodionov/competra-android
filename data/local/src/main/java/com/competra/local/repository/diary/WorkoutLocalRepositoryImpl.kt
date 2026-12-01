@@ -4,7 +4,10 @@ import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.repository.diary.WorkoutLocalRepository
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.local.dao.diary.DeviceSyncDao
 import com.competra.local.dao.diary.WorkoutDao
+import com.competra.local.entities.diary.DismissedDeviceRecordEntity
 import com.competra.local.mappers.toDomain
 import com.competra.local.mappers.toEntity
 
@@ -16,7 +19,8 @@ import com.competra.local.mappers.toEntity
  * syncError=null. Если false — это запись из WorkoutSyncWorker или server→local pull.
  */
 class WorkoutLocalRepositoryImpl(
-    private val workoutDao: WorkoutDao
+    private val workoutDao: WorkoutDao,
+    private val deviceSyncDao: DeviceSyncDao
 ) : WorkoutLocalRepository {
 
     private fun WorkoutWithDetails.applyUnsynced(): WorkoutWithDetails =
@@ -36,6 +40,8 @@ class WorkoutLocalRepositoryImpl(
         skiDetails?.copy(workoutId = workoutId)?.toEntity()?.let { workoutDao.insertSkiDetails(it) }
         if (azimuthLegs.isNotEmpty()) workoutDao.insertAzimuthLegs(azimuthLegs.map { it.toEntity(workoutId) })
         if (laps.isNotEmpty()) workoutDao.insertLaps(laps.map { it.toEntity(workoutId) })
+        // Пустой список — связи не трогаем: редактор и старые пути их не знают (`WorkoutWithDetails.sourceLinks`).
+        if (sourceLinks.isNotEmpty()) deviceSyncDao.replaceLinks(workoutId, sourceLinks.map { it.toEntity(workoutId) })
 
         return workoutId
     }
@@ -105,7 +111,18 @@ class WorkoutLocalRepositoryImpl(
     override suspend fun getWorkoutsMarkedForDeletion(): List<WorkoutWithDetails> =
         workoutDao.getMarkedForDeletion().map { it.toDomain() }
 
+    /**
+     * Удаляет тренировку и её связи. Записи с часов удалённой тренировки остаются надгробиями — следующее чтение Health
+     * Connect их не импортирует (`watch-sync.md`, раздел 3); черновики-дубли этой тренировки убираются.
+     */
     override suspend fun purgeWorkoutLocally(id: Long) {
+        val now = System.currentTimeMillis()
+        val dismissed = deviceSyncDao.getLinks(id)
+            .filter { WorkoutSource.fromName(it.source)?.isDevice == true }
+            .map { DismissedDeviceRecordEntity(source = it.source, externalId = it.externalId, dismissedAt = now) }
+        if (dismissed.isNotEmpty()) deviceSyncDao.insertDismissed(dismissed)
+        deviceSyncDao.deleteLinks(id)
+        deviceSyncDao.deleteDraftsFor(id)
         workoutDao.deleteWorkout(id)
     }
 }

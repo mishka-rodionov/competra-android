@@ -21,6 +21,9 @@ import com.competra.app.service.CompetitionTrackingService
 import com.competra.core.tracking.LiveTrackFlushWorker
 import com.competra.core.tracking.di.liveTrackingModule
 import com.competra.core.sensors.di.sensorsModule
+import com.competra.healthconnect.HealthConnectConfig
+import com.competra.healthconnect.di.healthConnectModule
+import org.koin.dsl.module
 import com.competra.remote.di.liveTrackDataModule
 import com.competra.data.navigation.di.navigationModule
 import com.competra.eventdetails.di.eventDetailsModule
@@ -79,7 +82,8 @@ class CompetraApp : Application(), Configuration.Provider {
             // core modules
             modules(
                 retrofitModule, databaseModule, navigationModule, resourceModule, nfcModule,
-                localModule, syncModule, liveTrackingModule, sensorsModule
+                localModule, syncModule, liveTrackingModule, sensorsModule, healthConnectModule,
+                module { single { HealthConnectConfig(isEnabled = BuildConfig.HEALTH_CONNECT_ENABLED) } }
             )
 
             // data modules

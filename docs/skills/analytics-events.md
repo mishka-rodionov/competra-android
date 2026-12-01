@@ -44,7 +44,7 @@
 | `diary_sensor_removed` | Пульсометр удалён (`sensor_type`) | `SensorsViewModel.kt` |
 | `diary_sensor_disconnected` | Один раз в конце тренировки, если связь с датчиком рвалась (`disconnects_count`) | `WorkoutTrackingService.kt` |
 | `diary_workout_type_selected` | «Какая тренировка?»: выбрана плитка, для ориентирования — вариант в шторке (`sport_type`: running / cycling / skiing / orienteering; `training_kind`: regular / azimuth) | `WorkoutTypePickerViewModel.kt` |
-| `diary_workout_saved` | Сохранена тренировка: редактор и завершение live-трекинга (`sport_type`: running / cycling / skiing / orienteering / strength, `status`, `is_new`, `has_heart_rate`) | `WorkoutEditorViewModel.kt`, `WorkoutTrackingService.kt`, web `WorkoutEditorPage.tsx` |
+| `diary_workout_saved` | Сохранена тренировка: редактор и завершение live-трекинга (`sport_type`: running / cycling / skiing / orienteering / strength / walking_hiking / other, `status`, `is_new`, `has_heart_rate`) | `WorkoutEditorViewModel.kt`, `WorkoutTrackingService.kt`, web `WorkoutEditorPage.tsx` |
 | `diary_planned_session_saved` | Сохранена плановая тренировка (`sport_type`, `workout_type`: easy / long / tempo / intervals / technique / strength / recovery / race / other, `is_new`, `has_target_intensity`, `source`: calendar_day / editor); текст задания не передаётся | `PlannedSessionEditorViewModel.kt`, web `PlannedSessionEditorPage.tsx` |
 | `diary_planned_session_started` | «Начать» на карточке плановой (`sport_type`, `workout_type`) | `DiaryListViewModel.kt` |
 | `diary_workout_linked_to_plan` | Тренировка привязана к плановой (`source`: started_from_plan — сохранена live-тренировка, начатая с плана, или «Записать»; save_prompt — «Да» на вопрос после сохранения; detail — «Привязать к плану» в карточке; import — «Это тренировка по плану?» на экране проверки импорта файла) | `WorkoutTrackingService.kt`, `WorkoutEditorViewModel.kt`, `DiaryListViewModel.kt`, `WorkoutDetailViewModel.kt`, `WorkoutImportViewModel.kt`, web `WorkoutEditorPage.tsx`, `WorkoutDetailPage.tsx`, `DiaryImportPage.tsx` |
@@ -62,6 +62,11 @@
 | `diary_azimuth_course_created` | Тренировка азимута: сохранена тренировочная дистанция (`source`: competition_distance / manual / web_import / iof_import; `points_count`; `has_map`) | `AzimuthCourseEditorViewModel.kt`, `TrainOnDistanceLauncher.kt` |
 | `diary_azimuth_started` | Тренировка азимута: нажато «Начать» (`mode`: blind / corridor / coach; `corridor_m`; `legs_count`; `cue_channel`: sound / vibration / voice) | `AzimuthSetupViewModel.kt` |
 | `diary_azimuth_finished` | Тренировка азимута сохранена — вручную или после финиша (`mode`, `legs_total`, `legs_completed`, `legs_skipped`, `has_poor_gps`). Координаты, промахи и отклонения не передаются | `WorkoutTrackingService.kt` |
+| `diary_device_connected` | «Часы и сервисы»: канал подключён (`provider`: health_connect / polar). Экраны — `diary_device_connections`, `diary_device_consent` | `HealthConnectSyncRunner.kt` |
+| `diary_device_disconnected` | Канал отключён (`provider`; `by`: user / provider — отозван у производителя) | `HealthConnectSyncRunner.kt` |
+| `diary_device_sync_finished` | Синхронизация канала принесла новые тренировки (`provider`; `workouts_count`: 1 / 2-5 / >5; `source_app`: garmin / polar / samsung / other). Содержимое тренировок не передаётся | `HealthConnectSyncRunner.kt` |
+| `diary_device_sync_failed` | Синхронизация канала не прошла — один раз на смену причины (`provider`; `reason`: no_permission / route_consent / token_revoked / network / parse_error) | `HealthConnectSyncRunner.kt` |
+| `diary_device_workouts_merged` | «Объединить» тренировку телефона с тренировкой с часов (`provider`) | `WorkoutDetailViewModel.kt` |
 | `profile_heart_rate_saved` | В профиле сохранены изменённые ЧСС макс / покоя (`has_max_heart_rate`, `has_resting_heart_rate`); значения пульса не передаются | `ProfileEditorViewModel.kt`, web `ProfileEditorPage.tsx` |
 
 ### Анти-паттерны

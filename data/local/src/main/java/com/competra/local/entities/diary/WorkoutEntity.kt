@@ -37,10 +37,12 @@ data class WorkoutEntity(
     val plannedSessionId: Long? = null,
     val workoutType: String? = null,
     val rpe: Int? = null,
-    // Источник (этап 3в): APP / MANUAL / FILE / COMPETITION, внешний id и соревнование тренировки-старта
+    // Источник (этап 3в, watch-sync И1): APP / MANUAL / FILE / COMPETITION / HEALTH_CONNECT / POLAR, внешний id и соревнование тренировки-старта
     val source: String? = null,
     val externalId: String? = null,
     val sourceCompetitionId: String? = null,
+    // Кто записал тренировку у источника (watch-sync.md): «Garmin Connect», «Polar Flow»
+    val sourceApp: String? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

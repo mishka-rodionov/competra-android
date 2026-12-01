@@ -439,7 +439,7 @@ sealed class AnalyticsEvent(
 
     // region Diary (тренировочный дневник)
 
-    enum class DiarySportType { RUNNING, CYCLING, SKIING, ORIENTEERING, STRENGTH }
+    enum class DiarySportType { RUNNING, CYCLING, SKIING, ORIENTEERING, STRENGTH, WALKING_HIKING, OTHER }
     enum class DiaryWorkoutStatus { PLANNED, COMPLETED }
     enum class DiaryTrainingKind { REGULAR, AZIMUTH }
 
@@ -559,6 +559,68 @@ sealed class AnalyticsEvent(
             put("has_heart_rate", hasHeartRate)
         },
     )
+
+    // ====== «Часы и сервисы» (спека watch-sync.md, раздел 11) ======
+
+    /** Канал получения тренировок с часов. */
+    enum class DiaryDeviceProvider { HEALTH_CONNECT, POLAR }
+
+    /** Кто отключил канал: спортсмен или производитель (отозвал доступ). */
+    enum class DiaryDeviceDisconnectedBy { USER, PROVIDER }
+
+    /** Сколько новых тренировок принесла синхронизация: 1 / 2–5 / > 5. */
+    enum class DiaryDeviceWorkoutsCount(val value: String) {
+        ONE("1"), FEW("2-5"), MANY(">5");
+
+        companion object {
+            /** Корзина по числу тренировок (≥ 1). */
+            fun of(count: Int): DiaryDeviceWorkoutsCount = when {
+                count <= 1 -> ONE
+                count <= 5 -> FEW
+                else -> MANY
+            }
+        }
+    }
+
+    /** Приложение-источник тренировок с часов. */
+    enum class DiaryDeviceSourceApp { GARMIN, POLAR, SAMSUNG, OTHER }
+
+    /** Почему синхронизация канала не прошла. */
+    enum class DiaryDeviceSyncFailReason { NO_PERMISSION, ROUTE_CONSENT, TOKEN_REVOKED, NETWORK, PARSE_ERROR }
+
+    /** Канал подключён. */
+    class DiaryDeviceConnected(provider: DiaryDeviceProvider) :
+        AnalyticsEvent("diary_device_connected", mapOf("provider" to provider.name.lowercase()))
+
+    /** Канал отключён. */
+    class DiaryDeviceDisconnected(provider: DiaryDeviceProvider, by: DiaryDeviceDisconnectedBy) : AnalyticsEvent(
+        "diary_device_disconnected",
+        mapOf("provider" to provider.name.lowercase(), "by" to by.name.lowercase()),
+    )
+
+    /** Синхронизация канала прошла и принесла новые тренировки. Значения пульса, координаты и содержимое не передаются. */
+    class DiaryDeviceSyncFinished(
+        provider: DiaryDeviceProvider,
+        workoutsCount: DiaryDeviceWorkoutsCount,
+        sourceApp: DiaryDeviceSourceApp,
+    ) : AnalyticsEvent(
+        "diary_device_sync_finished",
+        mapOf(
+            "provider" to provider.name.lowercase(),
+            "workouts_count" to workoutsCount.value,
+            "source_app" to sourceApp.name.lowercase(),
+        ),
+    )
+
+    /** Синхронизация канала не прошла (один раз на смену причины, не на каждую фоновую попытку). */
+    class DiaryDeviceSyncFailed(provider: DiaryDeviceProvider, reason: DiaryDeviceSyncFailReason) : AnalyticsEvent(
+        "diary_device_sync_failed",
+        mapOf("provider" to provider.name.lowercase(), "reason" to reason.name.lowercase()),
+    )
+
+    /** «Объединить» в карточке тренировки телефона с тренировкой с часов. */
+    class DiaryDeviceWorkoutsMerged(provider: DiaryDeviceProvider) :
+        AnalyticsEvent("diary_device_workouts_merged", mapOf("provider" to provider.name.lowercase()))
 
     /** Длина истории тренировок при открытии «Формы»: < 42 дней, 42–180, > 180. */
     enum class DiaryFormHistory(val value: String) { SHORT("<42"), MEDIUM("42-180"), LONG(">180") }

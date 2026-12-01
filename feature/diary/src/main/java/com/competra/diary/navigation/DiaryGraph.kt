@@ -19,6 +19,8 @@ import com.competra.diary.presentation.list.DiaryListScreen
 import com.competra.diary.presentation.picker.WorkoutTypePickerScreen
 import com.competra.diary.presentation.plan.PlannedSessionEditorScreen
 import com.competra.diary.presentation.sensors.SensorsScreen
+import com.competra.diary.presentation.devices.DeviceConnectionsScreen
+import com.competra.diary.presentation.devices.DeviceConsentScreen
 import com.competra.diary.presentation.stats.StatsScreen
 import com.competra.diary.presentation.track.WorkoutTrackScreen
 import com.competra.diary.presentation.tracking.LiveTrackingScreen
@@ -71,6 +73,8 @@ fun NavGraphBuilder.diaryGraph() {
     }
 
     composable<DiaryNavigation.SensorsRoute> { SensorsScreen() }
+    composable<DiaryNavigation.DeviceConnectionsRoute> { DeviceConnectionsScreen() }
+    composable<DiaryNavigation.DeviceConsentRoute> { DeviceConsentScreen() }
 
     composable<DiaryNavigation.StatsRoute> { StatsScreen() }
     composable<DiaryNavigation.FormRoute> { FormScreen() }

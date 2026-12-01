@@ -57,9 +57,20 @@ android {
     // под стор-специфику (HMS/RuStore SDK и т.п. добавляются отдельными задачами).
     flavorDimensions += "store"
     productFlavors {
-        create("gplay") { dimension = "store" }
-        create("rustore") { dimension = "store" }
-        create("huawei") { dimension = "store" }
+        // HEALTH_CONNECT_ENABLED — Health Connect в «Часы и сервисы» (watch-sync.md, раздел 5.1): на телефонах Huawei
+        // без сервисов Google его нет, блок скрыт, разрешения убраны из манифеста (src/huawei/AndroidManifest.xml).
+        create("gplay") {
+            dimension = "store"
+            buildConfigField("boolean", "HEALTH_CONNECT_ENABLED", "true")
+        }
+        create("rustore") {
+            dimension = "store"
+            buildConfigField("boolean", "HEALTH_CONNECT_ENABLED", "true")
+        }
+        create("huawei") {
+            dimension = "store"
+            buildConfigField("boolean", "HEALTH_CONNECT_ENABLED", "false")
+        }
     }
 
     signingConfigs {
@@ -151,6 +162,7 @@ dependencies {
     implementation(project(":core:analytics"))
     implementation(project(":core:tracking"))
     implementation(project(":core:sensors"))
+    implementation(project(":data:healthconnect"))
 
     implementation(libs.kotlinx.serialization.json)
 

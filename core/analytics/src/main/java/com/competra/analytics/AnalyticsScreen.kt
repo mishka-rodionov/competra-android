@@ -77,6 +77,8 @@ enum class AnalyticsScreen(val screenName: String) {
     DiaryWorkoutTrack("diary_workout_track"),
     /** «Мой пульсометр» — поиск и сохранение BLE-пульсометра. */
     DiarySensors("diary_sensors"),
+    DiaryDeviceConnections("diary_device_connections"),
+    DiaryDeviceConsent("diary_device_consent"),
     /** Тренировка азимута: выбор дистанции. */
     DiaryAzimuthCourses("diary_azimuth_courses"),
     /** Тренировка азимута: расстановка точек на карте. */
@@ -166,6 +168,8 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("LiveTrackingRoute") -> DiaryLiveTracking
                 route.contains("WorkoutTrackRoute") -> DiaryWorkoutTrack
                 route.contains("SensorsRoute") -> DiarySensors
+                route.contains("DeviceConnectionsRoute") -> DiaryDeviceConnections
+                route.contains("DeviceConsentRoute") -> DiaryDeviceConsent
                 route.contains("AzimuthCoursesRoute") -> DiaryAzimuthCourses
                 route.contains("AzimuthCourseEditorRoute") -> DiaryAzimuthCourseEditor
                 route.contains("AzimuthSetupRoute") -> DiaryAzimuthSetup

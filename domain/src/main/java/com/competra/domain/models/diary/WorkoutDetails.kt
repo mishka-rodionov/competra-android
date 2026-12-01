@@ -30,6 +30,8 @@ data class SkiDetails(
  * @property plannedSessionRemoteId Серверный id плановой тренировки — так же, как [trainingCourseRemoteId]
  *   (в Room — локальный [Workout.plannedSessionId]).
  * @property laps Круги тренировки ([WorkoutLap]) по порядку; пусто — кругов нет.
+ * @property sourceLinks Внешние id тренировки у источников (Health Connect, тренировка-старт). Пусто при сохранении —
+ *   связи в Room не трогаются (редактор их не знает); меняются только явно (`WorkoutLocalRepository.replaceSourceLinks`).
  */
 data class WorkoutWithDetails(
     val workout: Workout,
@@ -39,5 +41,6 @@ data class WorkoutWithDetails(
     val azimuthLegs: List<AzimuthLegResult> = emptyList(),
     val trainingCourseRemoteId: Long? = null,
     val plannedSessionRemoteId: Long? = null,
-    val laps: List<WorkoutLap> = emptyList()
+    val laps: List<WorkoutLap> = emptyList(),
+    val sourceLinks: List<WorkoutSourceLink> = emptyList()
 )

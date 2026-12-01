@@ -6,6 +6,7 @@ import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.ProfileNavigation
+import com.competra.data.navigation.DiaryNavigation
 import com.competra.domain.exception.NetworkException
 import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.onboarding.OnboardingSource
@@ -60,6 +61,9 @@ class ProfileViewModel(
             ProfileAction.ToPushPreferences -> toPushPreferences()
             ProfileAction.ToAboutApp -> toAboutApp()
             ProfileAction.ToGuides -> toGuides()
+            ProfileAction.ToDeviceConnections -> viewModelScope.launch {
+                navigation.navigate(DiaryNavigation.DeviceConnectionsRoute)
+            }
             ProfileAction.OpenDeleteAccountConfirm -> updateState { copy(showDeleteAccountConfirm = true) }
             ProfileAction.CloseDeleteAccountConfirm -> updateState { copy(showDeleteAccountConfirm = false) }
             ProfileAction.DeleteAccount -> deleteAccount()

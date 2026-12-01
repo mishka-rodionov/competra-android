@@ -2,6 +2,7 @@ package com.competra.remote.response.diary
 
 import com.competra.remote.request.diary.AzimuthLegResultDto
 import com.competra.remote.request.diary.WorkoutLapDto
+import com.competra.remote.request.diary.WorkoutSourceLinkDto
 import com.google.gson.annotations.SerializedName
 
 data class WorkoutResponse(
@@ -57,6 +58,12 @@ data class WorkoutResponse(
     val externalId: String? = null,
     @SerializedName("sourceCompetitionId")
     val sourceCompetitionId: String? = null,
+    /** Кто записал тренировку у источника. */
+    @SerializedName("sourceApp")
+    val sourceApp: String? = null,
+    /** Все внешние id тренировки (`workout_source_links`). */
+    @SerializedName("sourceLinks")
+    val sourceLinks: List<WorkoutSourceLinkDto>? = null,
     /** Круги тренировки по порядку. */
     @SerializedName("laps")
     val laps: List<WorkoutLapDto>? = null,

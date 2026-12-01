@@ -254,6 +254,8 @@ fun SportType.toAnalytics(): AnalyticsEvent.DiarySportType = when (this) {
     SportType.SKIING -> AnalyticsEvent.DiarySportType.SKIING
     SportType.ORIENTEERING -> AnalyticsEvent.DiarySportType.ORIENTEERING
     SportType.STRENGTH -> AnalyticsEvent.DiarySportType.STRENGTH
+    SportType.WALKING_HIKING -> AnalyticsEvent.DiarySportType.WALKING_HIKING
+    SportType.OTHER -> AnalyticsEvent.DiarySportType.OTHER
 }
 
 internal fun WorkoutStatus.toAnalytics(): AnalyticsEvent.DiaryWorkoutStatus = when (this) {

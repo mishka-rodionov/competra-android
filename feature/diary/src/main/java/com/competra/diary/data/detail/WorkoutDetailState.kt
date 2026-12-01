@@ -1,5 +1,6 @@
 package com.competra.diary.data.detail
 
+import com.competra.domain.models.diary.DeviceWorkoutDraft
 import com.competra.domain.diary.HeartRateZones
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.WorkoutWithDetails
@@ -17,6 +18,10 @@ import com.competra.ui.BaseState
  * @property isRpeSheetVisible Показана шторка «Как тяжело было?».
  * @property sessionRpe Нагрузка sRPE; null — нет RPE или длительности.
  * @property trimp TRIMP по пульсу и текущим зонам; null — нет пульса или зон.
+ * @property duplicateDraft Такая же тренировка с часов ждёт решения: «Объединить» / «Это разные» (`watch-sync.md`, раздел 6).
+ * @property mergeDialog Открыт выбор, чей трек и пульс оставить при объединении.
+ * @property routeConsentExternalId Маршрут тренировки с часов ждёт согласия: «Есть маршрут — Загрузить».
+ * @property isLoadingRoute Маршрут дописывается после согласия.
  */
 data class WorkoutDetailState(
     val workout: WorkoutWithDetails? = null,
@@ -28,5 +33,20 @@ data class WorkoutDetailState(
     val linkCandidates: List<PlannedSession>? = null,
     val isRpeSheetVisible: Boolean = false,
     val sessionRpe: Int? = null,
-    val trimp: Int? = null
+    val trimp: Int? = null,
+    val duplicateDraft: DeviceWorkoutDraft? = null,
+    val mergeDialog: MergeChoice? = null,
+    val routeConsentExternalId: String? = null,
+    val isLoadingRoute: Boolean = false
 ) : BaseState
+
+/**
+ * Выбор при «Объединить»: брать с часов трек ([deviceTrack]) и пульс ([deviceHeartRate]); по умолчанию — где больше точек.
+ * [phoneTrackPoints] / [phoneHeartRate] — что есть у тренировки телефона, для подписей.
+ */
+data class MergeChoice(
+    val deviceTrack: Boolean,
+    val deviceHeartRate: Boolean,
+    val phoneTrackPoints: Int,
+    val phoneHeartRate: Boolean
+)

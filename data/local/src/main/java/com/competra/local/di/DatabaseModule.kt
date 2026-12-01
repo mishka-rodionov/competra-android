@@ -17,6 +17,7 @@ import com.competra.local.dao.livetrack.MyStartDao
 import com.competra.local.database.DatabaseHelper
 import com.competra.local.dao.sensors.PairedSensorDao
 import org.koin.core.module.dsl.singleOf
+import com.competra.local.dao.diary.DeviceSyncDao
 import org.koin.dsl.module
 
 val databaseModule = module {
@@ -36,4 +37,5 @@ val databaseModule = module {
     single<PlannedSessionDao> { get<DatabaseHelper>().db.plannedSessionDao() }
     single<SeasonDao> { get<DatabaseHelper>().db.seasonDao() }
     single<PlanTemplateDao> { get<DatabaseHelper>().db.planTemplateDao() }
+    single<DeviceSyncDao> { get<DatabaseHelper>().db.deviceSyncDao() }
 }

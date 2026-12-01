@@ -20,5 +20,8 @@ data class WorkoutWithDetailsEntity(
     val azimuthLegs: List<AzimuthLegResultEntity> = emptyList(),
 
     @Relation(parentColumn = "id", entityColumn = "workoutId")
-    val laps: List<WorkoutLapEntity> = emptyList()
+    val laps: List<WorkoutLapEntity> = emptyList(),
+
+    @Relation(parentColumn = "id", entityColumn = "workoutId")
+    val sourceLinks: List<WorkoutSourceLinkEntity> = emptyList()
 )

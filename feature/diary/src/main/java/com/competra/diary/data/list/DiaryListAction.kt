@@ -14,6 +14,15 @@ sealed class DiaryListAction : BaseAction {
     /** Открыть «Мой пульсометр». */
     data object OpenSensors : DiaryListAction()
 
+    /** «Часы и сервисы» (`watch-sync.md`, раздел 4). */
+    data object OpenDeviceConnections : DiaryListAction()
+
+    /** «Позже» в шторке новых тренировок с часов — до следующих новых не появится. */
+    data object PostponeDeviceWorkouts : DiaryListAction()
+
+    /** Скрыть подсказку «Тренировки с часов можно получать автоматически». */
+    data object DismissDeviceHint : DiaryListAction()
+
     /** Открыть «Статистику». */
     data object OpenStats : DiaryListAction()
 

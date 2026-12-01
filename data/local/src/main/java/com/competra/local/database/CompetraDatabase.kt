@@ -43,6 +43,10 @@ import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
 import com.competra.local.entities.diary.WorkoutLapEntity
+import com.competra.local.entities.diary.WorkoutSourceLinkEntity
+import com.competra.local.entities.diary.DismissedDeviceRecordEntity
+import com.competra.local.entities.diary.DeviceWorkoutDraftEntity
+import com.competra.local.dao.diary.DeviceSyncDao
 import com.competra.local.entities.user.UserEntity
 import com.competra.local.dao.sensors.PairedSensorDao
 import com.competra.local.entities.sensors.PairedSensorEntity
@@ -65,7 +69,7 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
 // v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
 // v70: круги тренировки workout_laps (импорт FIT / GPX / TCX, этап 4а).
-private const val DB_VERSION = 70
+private const val DB_VERSION = 71
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -95,7 +99,10 @@ private const val DB_VERSION = 70
         SeasonEntity::class,
         TrainingBlockEntity::class,
         PlanTemplateEntity::class,
-        WorkoutLapEntity::class
+        WorkoutLapEntity::class,
+        WorkoutSourceLinkEntity::class,
+        DismissedDeviceRecordEntity::class,
+        DeviceWorkoutDraftEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -124,4 +131,6 @@ abstract class CompetraDatabase : RoomDatabase() {
     abstract fun seasonDao(): SeasonDao
 
     abstract fun planTemplateDao(): PlanTemplateDao
+
+    abstract fun deviceSyncDao(): DeviceSyncDao
 }

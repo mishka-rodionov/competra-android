@@ -27,6 +27,8 @@ import com.competra.diary.presentation.track.WorkoutTrackViewModel
 import com.competra.diary.presentation.tracking.LiveTrackingViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
+import com.competra.diary.presentation.devices.DeviceConnectionsViewModel
+import com.competra.diary.presentation.devices.DeviceConsentViewModel
 import org.koin.dsl.module
 
 val diaryModule = module {
@@ -48,6 +50,8 @@ val diaryModule = module {
     viewModelOf(::LiveTrackingViewModel)
     viewModelOf(::WorkoutTrackViewModel)
     viewModelOf(::SensorsViewModel)
+    viewModelOf(::DeviceConnectionsViewModel)
+    viewModelOf(::DeviceConsentViewModel)
 
     factoryOf(::TrainingCourseInteractor)
     factoryOf(::AzimuthMapStorage)

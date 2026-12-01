@@ -74,6 +74,8 @@ import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.PendingTabNavigationRepository
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.diary.navigation.diaryGraph
+import com.competra.diary.presentation.devices.DeviceConnectionsScreen
+import com.competra.diary.presentation.devices.DeviceConsentScreen
 import com.competra.eventdetails.navigation.eventDetailsGraph
 import com.competra.events.navigation.eventsGraph
 import com.competra.onboarding.presentation.OnboardingScreen
@@ -405,7 +407,12 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
                             modifier = Modifier.fillMaxSize()
                         ) {
                             when (tab) {
-                                BottomNavItem.Profile -> profileNavigation()
+                                BottomNavItem.Profile -> {
+                                    profileNavigation()
+                                    // «Часы и сервисы» из профиля (watch-sync.md, раздел 4) — экраны дневника в этой вкладке.
+                                    composable<DiaryNavigation.DeviceConnectionsRoute> { DeviceConnectionsScreen() }
+                                    composable<DiaryNavigation.DeviceConsentRoute> { DeviceConsentScreen() }
+                                }
                                 BottomNavItem.CompetitionList -> eventsGraph()
                                 BottomNavItem.CompetitionConstructor -> centerGraph(windowSizeClass, navController)
                                 BottomNavItem.Diary -> {

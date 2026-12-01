@@ -57,6 +57,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import com.competra.core.sync.HealthConnectSyncRunner
+import com.competra.diary.data.list.DevicePromptInfo
+import com.competra.diary.presentation.common.deviceSourceShortLabel
+import com.competra.diary.presentation.common.formatWorkoutDuration
+import com.competra.diary.presentation.common.label
+import com.competra.domain.models.diary.HealthConnectAvailability
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.repository.diary.HealthConnectSource
+import com.competra.domain.repository.diary.HealthConnectStateRepository
+import com.competra.utils.DateTimeFormat
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
@@ -72,8 +83,17 @@ class DiaryListViewModel(
     private val templateInteractor: PlanTemplateInteractor,
     private val viewPreferences: DiaryViewPreferences,
     private val navigation: Navigation,
-    private val analytics: AnalyticsTracker
+    private val analytics: AnalyticsTracker,
+    private val healthConnectRunner: HealthConnectSyncRunner,
+    private val healthConnectState: HealthConnectStateRepository,
+    private val healthConnectSource: HealthConnectSource
 ) : BaseViewModel<DiaryListState>(DiaryListState(viewMode = viewPreferences.viewMode)) {
+
+    /** Когда «Дневник» последний раз сам синхронизировал Health Connect (не чаще [HEALTH_CONNECT_SYNC_INTERVAL_MS]). */
+    private var lastHealthConnectSyncAt = 0L
+
+    /** Сколько тренировок в текущей порции шторки «новые тренировки с часов». */
+    private var deviceTotal = 0
 
     init {
         loadWorkouts()
@@ -131,6 +151,12 @@ class DiaryListViewModel(
                 navigation.navigate(DiaryNavigation.WorkoutTypePickerRoute)
             }
             DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
+            DiaryListAction.OpenDeviceConnections -> viewModelScope.launch { navigation.navigate(DiaryNavigation.DeviceConnectionsRoute) }
+            DiaryListAction.PostponeDeviceWorkouts -> updateState { copy(afterWorkout = null, deviceQueue = emptyList()) }
+            DiaryListAction.DismissDeviceHint -> {
+                updateState { copy(showDeviceHint = false) }
+                viewModelScope.launch { healthConnectState.dismissHint() }
+            }
             DiaryListAction.OpenStats -> viewModelScope.launch { navigation.navigate(DiaryNavigation.StatsRoute) }
             DiaryListAction.OpenForm -> viewModelScope.launch { navigation.navigate(DiaryNavigation.FormRoute) }
             DiaryListAction.OpenSeason -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SeasonRoute) }
@@ -189,13 +215,15 @@ class DiaryListViewModel(
                     }
                     loadWorkouts()
                     // Тренировку-старт сервер уже привязал к плановой «Старт».
-                    if (prompt.raceTitle == null) askPlanAfterWorkout(prompt.workoutId)
+                    if (prompt.raceTitle == null && !askPlanAfterWorkout(prompt.workoutId)) nextDevicePrompt()
                 }
             }
             DiaryListAction.SkipAfterWorkoutRpe -> {
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
                 updateState { copy(afterWorkout = null) }
-                if (prompt.raceTitle == null) viewModelScope.launch(Dispatchers.IO) { askPlanAfterWorkout(prompt.workoutId) }
+                if (prompt.raceTitle == null) viewModelScope.launch(Dispatchers.IO) {
+                    if (!askPlanAfterWorkout(prompt.workoutId)) nextDevicePrompt()
+                }
             }
             is DiaryListAction.LinkAfterWorkout -> {
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Plan ?: return
@@ -205,9 +233,13 @@ class DiaryListViewModel(
                         analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))
                     }
                     loadWorkouts()
+                    nextDevicePrompt()
                 }
             }
-            DiaryListAction.DismissAfterWorkoutPlan -> updateState { copy(afterWorkout = null) }
+            DiaryListAction.DismissAfterWorkoutPlan -> {
+                updateState { copy(afterWorkout = null) }
+                viewModelScope.launch(Dispatchers.IO) { nextDevicePrompt() }
+            }
             is DiaryListAction.ConfirmSkip -> {
                 val session = stateValue.skipping ?: return
                 updateState { copy(skipping = null) }
@@ -292,13 +324,78 @@ class DiaryListViewModel(
         }
     }
 
-    /** Вопрос «Это тренировка по плану «…»?», если у тренировки нет плана и на её день есть плановые того же вида. */
-    private suspend fun askPlanAfterWorkout(workoutId: Long) {
-        val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return
+    /**
+     * Вопрос «Это тренировка по плану «…»?», если у тренировки нет плана и на её день есть плановые того же вида.
+     * `true` — вопрос показан.
+     */
+    private suspend fun askPlanAfterWorkout(workoutId: Long): Boolean {
+        val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return false
         val sessions = planInteractor.getActive()
         val workouts = interactor.getWorkoutsLight().getOrNull().orEmpty()
         val candidates = planPromptCandidates(workout, sessions, workouts, ZoneId.systemDefault())
         if (candidates.isNotEmpty()) updateState { copy(afterWorkout = AfterWorkoutPrompt.Plan(workoutId, candidates)) }
+        return candidates.isNotEmpty()
+    }
+
+    /**
+     * Шторка «2 новые тренировки с часов» (`watch-sync.md`, раздел 4, решение 5): один раз на порцию новых тренировок
+     * без RPE — по каждой RPE и «Это тренировка по плану?». «Позже» — до следующих новых.
+     */
+    private suspend fun promptDeviceWorkouts(workouts: List<Workout>) {
+        if (stateValue.afterWorkout != null || stateValue.deviceQueue.isNotEmpty()) return
+        val ids = healthConnectState.newWorkoutIds()
+        if (ids.isEmpty()) return
+        healthConnectState.clearNewWorkoutIds()
+        val queue = workouts.filter { it.id in ids && it.rpe == null }.sortedBy { it.startedAt ?: 0L }.map { it.id }
+        if (queue.isEmpty()) return
+        deviceTotal = queue.size
+        updateState { copy(deviceQueue = queue) }
+        nextDevicePrompt()
+    }
+
+    /** Следующая тренировка шторки; тренировки, которым RPE уже поставили (например, в вебе), пропускаются. */
+    private suspend fun nextDevicePrompt() {
+        while (true) {
+            val queue = stateValue.deviceQueue
+            val next = queue.firstOrNull() ?: return
+            updateState { copy(deviceQueue = queue.drop(1)) }
+            val workout = interactor.getWorkoutById(next).getOrNull()?.workout ?: continue
+            if (workout.rpe != null || workout.isDeleted) continue
+            val info = DevicePromptInfo(
+                index = deviceTotal - queue.size + 1,
+                total = deviceTotal,
+                summary = listOfNotNull(
+                    workout.sportType.label(),
+                    workout.deviceSourceShortLabel(),
+                    workout.startedAt?.let { DateTimeFormat.transformLongToDisplayDate(it) },
+                    workout.durationSeconds?.let { formatWorkoutDuration(it) }
+                ).joinToString(" · ")
+            )
+            updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(next, device = info)) }
+            return
+        }
+    }
+
+    /**
+     * Синхронизация Health Connect при открытии «Дневника» (раздел 5.3) — не чаще раза в несколько минут; новые
+     * тренировки сразу появляются в списке и в шторке.
+     */
+    private suspend fun syncHealthConnectIfDue() {
+        val now = System.currentTimeMillis()
+        if (now - lastHealthConnectSyncAt < HEALTH_CONNECT_SYNC_INTERVAL_MS) return
+        lastHealthConnectSyncAt = now
+        val hc = healthConnectState.get()
+        if (!hc.isConnected) return
+        val report = runCatching { healthConnectRunner.sync() }.getOrNull() ?: return
+        if (report.createdIds.isNotEmpty() || report.updatedCount > 0) loadWorkouts()
+    }
+
+    /** Подсказка подключить часы: Health Connect есть, но не подключён, а файлами импортировано ≥ 3 тренировок. */
+    private suspend fun deviceHintVisible(workouts: List<Workout>): Boolean {
+        if (healthConnectState.observeHintDismissed().first()) return false
+        if (healthConnectState.get().isConnected) return false
+        if (workouts.count { it.source == WorkoutSource.FILE } < DEVICE_HINT_MIN_FILE_IMPORTS) return false
+        return healthConnectSource.availability() == HealthConnectAvailability.AVAILABLE
     }
 
     /** Пересчёт всего, что зависит от плана: дни, «Запланировано», недели. */
@@ -459,6 +556,9 @@ class DiaryListViewModel(
                         )
                     }
                     promptRaceRpe(rest, today, zone)
+                    promptDeviceWorkouts(rest)
+                    updateState { copy(showDeviceHint = deviceHintVisible(rest)) }
+                    syncHealthConnectIfDue()
                 }
                 .onFailure { updateState { copy(isLoading = false) } }
         }
@@ -473,5 +573,11 @@ class DiaryListViewModel(
     private companion object {
         /** Шторка RPE — только у тренировок-стартов не старше двух недель. */
         const val RACE_PROMPT_DAYS = 14L
+
+        /** «Дневник» сам синхронизирует Health Connect не чаще раза в 5 минут (возвраты на экран — частые). */
+        const val HEALTH_CONNECT_SYNC_INTERVAL_MS = 5 * 60_000L
+
+        /** Подсказка подключить часы — после стольких импортов файлами. */
+        const val DEVICE_HINT_MIN_FILE_IMPORTS = 3
     }
 }

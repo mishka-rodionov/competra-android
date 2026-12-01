@@ -44,6 +44,8 @@ import com.competra.local.entities.diary.RunDetailsEntity
 import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
 import com.competra.local.entities.diary.WorkoutWithDetailsEntity
+import com.competra.local.entities.diary.WorkoutSourceLinkEntity
+import com.competra.domain.models.diary.WorkoutSourceLink
 
 fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     id = id,
@@ -71,6 +73,7 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     source = source?.name,
     externalId = externalId,
     sourceCompetitionId = sourceCompetitionId,
+    sourceApp = sourceApp,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -108,6 +111,7 @@ fun WorkoutEntity.toDomain(): Workout = Workout(
     source = WorkoutSource.fromName(source),
     externalId = externalId,
     sourceCompetitionId = sourceCompetitionId,
+    sourceApp = sourceApp,
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -133,8 +137,16 @@ fun WorkoutWithDetailsEntity.toDomain(): WorkoutWithDetails = WorkoutWithDetails
     bikeDetails = bikeDetails?.toDomain(),
     skiDetails = skiDetails?.toDomain(),
     azimuthLegs = azimuthLegs.sortedBy { it.legIndex }.map { it.toDomain() },
-    laps = laps.sortedBy { it.lapIndex }.map { it.toDomain() }
+    laps = laps.sortedBy { it.lapIndex }.map { it.toDomain() },
+    sourceLinks = sourceLinks.mapNotNull { it.toDomain() }.sortedWith(compareBy({ it.source }, { it.externalId }))
 )
+
+/** Связь с незнакомым источником (новая версия сервера) пропускается. */
+fun WorkoutSourceLinkEntity.toDomain(): WorkoutSourceLink? =
+    WorkoutSource.fromName(source)?.let { WorkoutSourceLink(source = it, externalId = externalId) }
+
+fun WorkoutSourceLink.toEntity(workoutId: Long): WorkoutSourceLinkEntity =
+    WorkoutSourceLinkEntity(workoutId = workoutId, source = source.name, externalId = externalId)
 
 fun WorkoutLap.toEntity(workoutId: Long): WorkoutLapEntity = WorkoutLapEntity(
     workoutId = workoutId,

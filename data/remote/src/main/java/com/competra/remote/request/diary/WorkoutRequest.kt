@@ -59,9 +59,15 @@ data class WorkoutRequest(
     /** Субъективная тяжесть 1–10. */
     @SerializedName("rpe")
     val rpe: Int? = null,
-    /** APP / MANUAL / FILE; COMPETITION ставит только сервер, null — не менять. */
+    /** APP / MANUAL / FILE / HEALTH_CONNECT; COMPETITION и POLAR ставит только сервер, null — не менять. */
     @SerializedName("source")
     val source: String? = null,
+    /** Кто записал тренировку у источника («Polar Flow»); null — не менять. */
+    @SerializedName("sourceApp")
+    val sourceApp: String? = null,
+    /** Связи Health Connect — заменяют их на сервере целиком; null (поля нет) — не трогать. */
+    @SerializedName("sourceLinks")
+    val sourceLinks: List<WorkoutSourceLinkDto>? = null,
     /** Круги — заменяют сохранённые на сервере целиком (телефон шлёт всегда, пустой список — кругов нет). */
     @SerializedName("laps")
     val laps: List<WorkoutLapDto>? = null,

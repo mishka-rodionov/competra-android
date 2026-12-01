@@ -36,6 +36,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data:remote"))
     implementation(project(":data:local"))
+    // Аналитика синхронизации с часов (watch-sync.md, раздел 11) — и из фонового HealthConnectSyncWorker.
+    implementation(project(":core:analytics"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

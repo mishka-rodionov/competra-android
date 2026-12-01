@@ -47,6 +47,8 @@ import java.time.LocalDate
  * @property weekDialog Действия с неделей плана: меню, копирование, шаблоны (этап 3д).
  * @property templates Шаблоны недели.
  * @property afterWorkout Шторка RPE или вопрос о плане после только что сохранённой live-тренировки.
+ * @property deviceQueue Новые тренировки с часов без RPE, о которых ещё спросим в шторке (`watch-sync.md`, раздел 4).
+ * @property showDeviceHint Подсказка «Тренировки с часов можно получать автоматически».
  */
 data class DiaryListState(
     val workouts: List<Workout> = emptyList(),
@@ -72,7 +74,9 @@ data class DiaryListState(
     val skipping: PlannedSession? = null,
     val weekDialog: WeekDialog? = null,
     val templates: List<PlanTemplate> = emptyList(),
-    val afterWorkout: AfterWorkoutPrompt? = null
+    val afterWorkout: AfterWorkoutPrompt? = null,
+    val deviceQueue: List<Long> = emptyList(),
+    val showDeviceHint: Boolean = false
 ) : BaseState {
 
     /** Неделя выбранного дня. */
@@ -97,9 +101,9 @@ sealed interface AfterWorkoutPrompt {
 
     /**
      * Шторка «Как тяжело было?». [raceTitle] — у тренировки-старта, пришедшей с сервера: «Как тяжело было на
-     * старте «…»?».
+     * старте «…»?». [device] — новая тренировка с часов из шторки «2 новые тренировки с часов».
      */
-    data class Rpe(override val workoutId: Long, val raceTitle: String? = null) : AfterWorkoutPrompt
+    data class Rpe(override val workoutId: Long, val raceTitle: String? = null, val device: DevicePromptInfo? = null) : AfterWorkoutPrompt
 
     /** Вопрос «Это тренировка по плану «…»?» — одна или несколько плановых. */
     data class Plan(override val workoutId: Long, val candidates: List<PlannedSession>) : AfterWorkoutPrompt
@@ -121,3 +125,12 @@ sealed interface WeekDialog {
     /** Выбор шаблона для недели. */
     data class FillTemplate(override val monday: LocalDate, val mode: WeekCopyMode = WeekCopyMode.APPEND) : WeekDialog
 }
+
+/**
+ * Тренировка с часов в шторке новых тренировок: «Новая тренировка с часов (1 из 2)» и что это за тренировка.
+ *
+ * @property index Номер с 1.
+ * @property total Сколько новых в этой порции.
+ * @property summary «Бег · Polar · 28 нояб., 08:54 · 59 мин».
+ */
+data class DevicePromptInfo(val index: Int, val total: Int, val summary: String)

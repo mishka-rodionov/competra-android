@@ -57,6 +57,8 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:analytics"))
     implementation(project(":core:sensors"))
+    // Health Connect: контракты разрешений и маршрута для «Часы и сервисы» (watch-sync.md, И1).
+    implementation(project(":data:healthconnect"))
     // Фейр-плей азимутной тренировки: запрет, пока идёт онлайн-трекинг на соревновании.
     implementation(project(":core:tracking"))
     implementation(project(":utils"))

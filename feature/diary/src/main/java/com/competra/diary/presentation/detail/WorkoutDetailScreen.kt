@@ -54,8 +54,14 @@ import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.resources.R
 import com.competra.diary.presentation.common.LapsTable
+import com.competra.diary.presentation.common.sourceDetailText
 import com.competra.domain.models.diary.WorkoutSource
 import com.competra.utils.DateTimeFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.health.connect.client.contracts.ExerciseRouteRequestContract
+import com.competra.diary.data.detail.MergeChoice
+import com.competra.domain.diary.healthconnect.HealthConnectMapping
+import com.competra.domain.models.diary.DeviceWorkoutDraft
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -67,6 +73,10 @@ fun WorkoutDetailScreen(
 
     LaunchedEffect(workoutId) {
         viewModel.load(workoutId)
+    }
+    // Маршрут чужого приложения — по согласию на эту тренировку (watch-sync.md, раздел 5.2).
+    val routeLauncher = rememberLauncherForActivityResult(ExerciseRouteRequestContract()) { route ->
+        viewModel.onAction(WorkoutDetailAction.RouteConsentResult(granted = route != null))
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -93,6 +103,24 @@ fun WorkoutDetailScreen(
 
             state.workout?.let { workout ->
                 WorkoutDetailBody(workout)
+
+                state.duplicateDraft?.let { draft ->
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    DeviceDuplicateBanner(
+                        appName = draft.device.sourceApp?.let { HealthConnectMapping.shortAppName(it) } ?: "часов",
+                        onMerge = { viewModel.onAction(WorkoutDetailAction.MergeClick) },
+                        onSeparate = { viewModel.onAction(WorkoutDetailAction.KeepSeparateClick) }
+                    )
+                }
+                state.routeConsentExternalId?.let { externalId ->
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("Есть маршрут", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        TextButton(enabled = !state.isLoadingRoute, onClick = { routeLauncher.launch(externalId) }) {
+                            Text(if (state.isLoadingRoute) "Загрузка…" else "Загрузить")
+                        }
+                    }
+                }
 
                 if (workout.workout.status == WorkoutStatus.COMPLETED) {
                     PlanAndLoadSection(state, viewModel::onAction)
@@ -165,6 +193,18 @@ fun WorkoutDetailScreen(
         }
     }
 
+    val draft = state.duplicateDraft
+    val merge = state.mergeDialog
+    if (draft != null && merge != null) {
+        MergeDialog(
+            choice = merge,
+            draft = draft,
+            onChange = { viewModel.onAction(WorkoutDetailAction.ChangeMergeChoice(it)) },
+            onConfirm = { viewModel.onAction(WorkoutDetailAction.ConfirmMerge) },
+            onDismiss = { viewModel.onAction(WorkoutDetailAction.DismissMerge) }
+        )
+    }
+
     state.linkCandidates?.let { candidates ->
         LinkToPlanDialog(
             candidates = candidates,
@@ -220,7 +260,7 @@ private fun WorkoutDetailBody(workout: WorkoutWithDetails) {
     w.notes?.takeIf { it.isNotBlank() }?.let { notes ->
         DetailRow(label = "Заметка", value = notes)
     }
-    if (w.source == WorkoutSource.FILE) DetailRow(label = "Источник", value = "Импорт из файла")
+    w.sourceDetailText(workout.sourceLinks)?.let { DetailRow(label = "Источник", value = it) }
 }
 
 /**
@@ -312,3 +352,71 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
+
+/** «Есть такая же тренировка с часов (Garmin) — [Объединить] / [Это разные]» (спека `watch-sync.md`, раздел 6). */
+@Composable
+private fun DeviceDuplicateBanner(appName: String, onMerge: () -> Unit, onSeparate: () -> Unit) {
+    androidx.compose.material3.Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
+            Text("Есть такая же тренировка с часов ($appName)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Объедините — останется одна тренировка: трек и пульс можно взять с часов или с телефона.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Row {
+                TextButton(onClick = onMerge) { Text("Объединить") }
+                TextButton(onClick = onSeparate) { Text("Это разные") }
+            }
+        }
+    }
+}
+
+/** Выбор, чей трек и чей пульс оставить при объединении; по умолчанию — где больше точек. */
+@Composable
+private fun MergeDialog(choice: MergeChoice, draft: DeviceWorkoutDraft, onChange: (MergeChoice) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val device = draft.device
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Объединить тренировки") },
+        text = {
+            Column {
+                if (device.hasTrack || choice.phoneTrackPoints > 0) {
+                    Text("Трек", style = MaterialTheme.typography.titleSmall)
+                    MergeOption("С часов: ${device.trackPointsCount} точек", selected = choice.deviceTrack, enabled = device.hasTrack) {
+                        onChange(choice.copy(deviceTrack = true))
+                    }
+                    MergeOption("С телефона: ${choice.phoneTrackPoints} точек", selected = !choice.deviceTrack, enabled = choice.phoneTrackPoints > 0) {
+                        onChange(choice.copy(deviceTrack = false))
+                    }
+                }
+                if (device.hasHeartRate || choice.phoneHeartRate) {
+                    Text("Пульс", style = MaterialTheme.typography.titleSmall)
+                    MergeOption("С часов", selected = choice.deviceHeartRate, enabled = device.hasHeartRate) {
+                        onChange(choice.copy(deviceHeartRate = true))
+                    }
+                    MergeOption("С телефона", selected = !choice.deviceHeartRate, enabled = choice.phoneHeartRate) {
+                        onChange(choice.copy(deviceHeartRate = false))
+                    }
+                }
+                Text(
+                    "RPE, заметка и привязка к плану останутся.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Объединить") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+    )
+}
+
+@Composable
+private fun MergeOption(text: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.material3.RadioButton(selected = selected, onClick = onClick, enabled = enabled)
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}

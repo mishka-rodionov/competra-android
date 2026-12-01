@@ -100,6 +100,14 @@ sealed class DiaryNavigation : BaseNavigation {
     @Serializable
     data object SensorsRoute : DiaryNavigation()
 
+    /** «Часы и сервисы»: Health Connect, позже облака производителей (спека `watch-sync.md`, раздел 4). */
+    @Serializable
+    data object DeviceConnectionsRoute : DiaryNavigation()
+
+    /** Согласие на получение данных с часов (`watch-sync.md`, раздел 8) — перед первым подключением канала. */
+    @Serializable
+    data object DeviceConsentRoute : DiaryNavigation()
+
     /** Тренировка азимута: выбор тренировочной дистанции; [plannedSessionId] — начата с плановой. */
     @Serializable
     data class AzimuthCoursesRoute(val plannedSessionId: Long? = null) : DiaryNavigation()

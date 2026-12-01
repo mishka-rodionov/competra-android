@@ -35,6 +35,9 @@ sealed class ProfileAction {
     /** Переход на экран «Инструкции». */
     data object ToGuides: ProfileAction()
 
+    /** «Часы и сервисы» дневника (watch-sync.md, раздел 4). */
+    data object ToDeviceConnections: ProfileAction()
+
     /** Пользователь нажал «Удалить аккаунт» — открыть диалог подтверждения. */
     data object OpenDeleteAccountConfirm: ProfileAction()
 

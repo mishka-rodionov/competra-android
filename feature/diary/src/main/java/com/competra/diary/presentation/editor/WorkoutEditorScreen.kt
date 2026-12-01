@@ -277,7 +277,7 @@ private fun SportSpecificFields(state: WorkoutEditorState, onAction: (WorkoutEdi
                 singleLine = true
             )
         }
-        SportType.STRENGTH -> Unit
+        SportType.STRENGTH, SportType.WALKING_HIKING, SportType.OTHER -> Unit
         SportType.SKIING -> Row(modifier = Modifier.fillMaxWidth()) {
             FilterChip(
                 selected = state.skiStyle == SkiStyle.CLASSIC,

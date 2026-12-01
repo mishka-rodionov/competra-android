@@ -20,6 +20,9 @@ import com.competra.remote.datasource.diary.WorkoutRemoteDataSource
 import com.competra.remote.extension.singleRemoteDataSourceOf
 import com.competra.remote.repository.diary.WorkoutRemoteRepositoryImpl
 import org.koin.core.module.dsl.singleOf
+import com.competra.remote.datasource.diary.DeviceConnectionRemoteDataSource
+import com.competra.remote.repository.diary.DeviceConnectionRemoteRepositoryImpl
+import com.competra.domain.repository.diary.DeviceConnectionRemoteRepository
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -36,4 +39,6 @@ val diaryDataModule = module {
     singleOf(::SeasonRemoteRepositoryImpl) bind SeasonRemoteRepository::class
     singleRemoteDataSourceOf(PlanTemplateRemoteDataSource::class.java)
     singleOf(::PlanTemplateRemoteRepositoryImpl) bind PlanTemplateRemoteRepository::class
+    singleRemoteDataSourceOf(DeviceConnectionRemoteDataSource::class.java)
+    singleOf(::DeviceConnectionRemoteRepositoryImpl) bind DeviceConnectionRemoteRepository::class
 }

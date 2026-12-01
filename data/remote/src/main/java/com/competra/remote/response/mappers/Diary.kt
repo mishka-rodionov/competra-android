@@ -2,6 +2,7 @@ package com.competra.remote.response.mappers
 
 import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.models.diary.WorkoutSourceLink
 import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.RaceResult
 import com.competra.remote.response.diary.RaceResultResponse
@@ -68,6 +69,7 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         source = WorkoutSource.fromName(source),
         externalId = externalId,
         sourceCompetitionId = sourceCompetitionId,
+        sourceApp = sourceApp,
         isSynced = true,
         isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
@@ -79,6 +81,10 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
     },
     azimuthLegs = azimuthLegs.orEmpty().sortedBy { it.legIndex }.map { it.toDomain() },
     laps = laps.orEmpty().sortedBy { it.lapIndex }.map { it.toDomain() },
+    // Связи с незнакомым источником пропускаются.
+    sourceLinks = sourceLinks.orEmpty().mapNotNull { link ->
+        WorkoutSource.fromName(link.source)?.let { WorkoutSourceLink(source = it, externalId = link.externalId) }
+    },
     // Локальные trainingCourseId и plannedSessionId по серверным проставляет синк.
     trainingCourseRemoteId = trainingCourseId,
     plannedSessionRemoteId = plannedSessionId

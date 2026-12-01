@@ -14,11 +14,15 @@ enum class RacePriority {
 }
 
 /**
- * Откуда тренировка в дневнике: записана телефоном, введена вручную, импортирована из файла или создана
- * сервером из результатов соревнования ([COMPETITION] ставит только сервер).
+ * Откуда тренировка в дневнике: записана телефоном, введена вручную, импортирована из файла, создана сервером из
+ * результатов соревнования ([COMPETITION] ставит только сервер), получена с часов через Health Connect
+ * ([HEALTH_CONNECT], спека `watch-sync.md`, этап И1) или из облака Polar ([POLAR], этап И2, ставит сервер).
  */
 enum class WorkoutSource {
-    APP, MANUAL, FILE, COMPETITION;
+    APP, MANUAL, FILE, COMPETITION, HEALTH_CONNECT, POLAR;
+
+    /** Тренировка пришла с часов — через Health Connect или облако производителя. */
+    val isDevice: Boolean get() = this == HEALTH_CONNECT || this == POLAR
 
     companion object {
         /** Источник по имени из API или Room; незнакомое — `null`. */

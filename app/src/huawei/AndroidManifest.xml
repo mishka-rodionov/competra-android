@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Флейвор huawei: на телефонах без сервисов Google нет Health Connect (docs/specs/watch-sync.md, раздел 5.1) — разрешения
+  и экран объяснения из основного манифеста убираются, блок на «Часы и сервисы» скрыт (HEALTH_CONNECT_ENABLED = false).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_STEPS_CADENCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_CYCLING_PEDALING_CADENCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_POWER" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" tools:node="remove" />
+
+    <application>
+        <activity
+            android:name="com.competra.app.presentation.healthconnect.HealthPermissionsRationaleActivity"
+            tools:node="remove" />
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            tools:node="remove" />
+    </application>
+</manifest>

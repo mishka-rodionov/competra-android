@@ -23,6 +23,18 @@ import com.competra.ui.BaseAction
 import com.competra.ui.viewmodel.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import com.competra.core.sync.HealthConnectSyncRunner
+import com.competra.diary.data.detail.MergeChoice
+import com.competra.domain.diary.TrackCodec
+import com.competra.domain.diary.fileimport.DeviceWorkoutMerge
+import com.competra.domain.diary.fileimport.mergeConfirmed
+import com.competra.domain.diary.fileimport.toNewWorkout
+import com.competra.domain.models.diary.WorkoutSource
+import com.competra.domain.repository.diary.DeviceWorkoutLocalRepository
+import com.competra.domain.repository.diary.HealthConnectStateRepository
 
 /** ViewModel карточки одной тренировки. */
 class WorkoutDetailViewModel(
@@ -30,11 +42,17 @@ class WorkoutDetailViewModel(
     private val planInteractor: PlannedSessionInteractor,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val deviceWorkouts: DeviceWorkoutLocalRepository,
+    private val healthConnectState: HealthConnectStateRepository,
+    private val healthConnectRunner: HealthConnectSyncRunner
 ) : BaseViewModel<WorkoutDetailState>(WorkoutDetailState()) {
+
+    private var observedWorkoutId: Long? = null
 
     /** Загружает тренировку и считает разбор пульса по текущим зонам профиля. */
     fun load(workoutId: Long) {
+        observeDeviceState(workoutId)
         viewModelScope.launch(Dispatchers.IO) {
             val workout = interactor.getWorkoutById(workoutId).getOrNull()
             val samples = workout?.workout?.let { HeartRateCodec.decode(it.startedAt ?: 0L, it.hrEncoded) }.orEmpty()
@@ -51,6 +69,78 @@ class WorkoutDetailViewModel(
                     trimp = workout?.workout?.trimp(zones)
                 )
             }
+            updateRouteConsent(healthConnectState.observeRouteConsentPending().first())
+        }
+    }
+
+    /** Черновик-дубль с часов и маршрут, ждущий согласия (`watch-sync.md`, разделы 5.2 и 6). */
+    private fun observeDeviceState(workoutId: Long) {
+        if (observedWorkoutId == workoutId) return
+        observedWorkoutId = workoutId
+        deviceWorkouts.observeDrafts()
+            .onEach { drafts -> updateState { copy(duplicateDraft = drafts.firstOrNull { it.duplicateOfWorkoutId == workoutId }) } }
+            .launchIn(viewModelScope)
+        healthConnectState.observeRouteConsentPending()
+            .onEach { updateRouteConsent(it) }
+            .launchIn(viewModelScope)
+    }
+
+    private fun updateRouteConsent(pending: Set<String>) {
+        val links = stateValue.workout?.sourceLinks.orEmpty()
+        val id = links.firstOrNull { it.source == WorkoutSource.HEALTH_CONNECT && it.externalId in pending }?.externalId
+        updateState { copy(routeConsentExternalId = id.takeIf { workout?.workout?.trackEncoded == null }) }
+    }
+
+    private fun openMerge() {
+        val draft = stateValue.duplicateDraft ?: return
+        val existing = stateValue.workout ?: return
+        val phonePoints = existing.workout.trackEncoded?.let { TrackCodec.decode(existing.workout.startedAt ?: 0L, it).size } ?: 0
+        updateState {
+            copy(
+                mergeDialog = MergeChoice(
+                    deviceTrack = DeviceWorkoutMerge.deviceTrackHasMorePoints(draft.device, existing),
+                    deviceHeartRate = DeviceWorkoutMerge.deviceHeartRateHasMoreSamples(draft.device, existing),
+                    phoneTrackPoints = phonePoints,
+                    phoneHeartRate = existing.workout.hrEncoded != null
+                )
+            )
+        }
+    }
+
+    private fun confirmMerge() {
+        val draft = stateValue.duplicateDraft ?: return
+        val existing = stateValue.workout ?: return
+        val choice = stateValue.mergeDialog ?: return
+        updateState { copy(mergeDialog = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val merged = draft.device.mergeConfirmed(existing, takeDeviceTrack = choice.deviceTrack, takeDeviceHeartRate = choice.deviceHeartRate)
+            interactor.updateWorkout(merged).onSuccess {
+                deviceWorkouts.deleteDraft(draft.device.link)
+                analytics.trackEvent(AnalyticsEvent.DiaryDeviceWorkoutsMerged(AnalyticsEvent.DiaryDeviceProvider.HEALTH_CONNECT))
+            }
+            load(existing.workout.id)
+        }
+    }
+
+    private fun keepSeparate() {
+        val draft = stateValue.duplicateDraft ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            interactor.saveWorkout(draft.device.toNewWorkout()).onSuccess { saved ->
+                deviceWorkouts.deleteDraft(draft.device.link)
+                healthConnectState.addNewWorkoutIds(listOf(saved.workout.id))
+            }
+        }
+    }
+
+    private fun onRouteConsent(granted: Boolean) {
+        val externalId = stateValue.routeConsentExternalId ?: return
+        val workoutId = stateValue.workout?.workout?.id ?: return
+        if (!granted) return
+        updateState { copy(isLoadingRoute = true) }
+        viewModelScope.launch(Dispatchers.IO) {
+            healthConnectRunner.reloadRoute(externalId)
+            updateState { copy(isLoadingRoute = false) }
+            load(workoutId)
         }
     }
 
@@ -125,6 +215,12 @@ class WorkoutDetailViewModel(
                     load(workoutId)
                 }
             }
+            WorkoutDetailAction.MergeClick -> openMerge()
+            is WorkoutDetailAction.ChangeMergeChoice -> updateState { copy(mergeDialog = action.choice) }
+            WorkoutDetailAction.ConfirmMerge -> confirmMerge()
+            WorkoutDetailAction.DismissMerge -> updateState { copy(mergeDialog = null) }
+            WorkoutDetailAction.KeepSeparateClick -> keepSeparate()
+            is WorkoutDetailAction.RouteConsentResult -> onRouteConsent(action.granted)
             WorkoutDetailAction.ViewTrackClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.WorkoutTrackRoute(workoutId)) }

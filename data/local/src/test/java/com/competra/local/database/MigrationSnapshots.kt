@@ -47,6 +47,12 @@ internal object MigrationSnapshots {
         execute(connection, MIGRATION_68_69_SQL)
     }
 
+    /** Версия 70: снимок 69 + [MIGRATION_69_70_SQL]. */
+    fun createV70(connection: Connection) {
+        createV69(connection)
+        execute(connection, MIGRATION_69_70_SQL)
+    }
+
     fun execute(connection: Connection, sql: List<String>) = connection.createStatement().use { st -> sql.forEach { st.execute(it) } }
 
     fun <T> query(connection: Connection, sql: String, row: (ResultSet) -> T): List<T> =

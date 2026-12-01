@@ -359,6 +359,7 @@ private fun Workout.originText(): String = when (source) {
     WorkoutSource.MANUAL -> "введена вручную"
     WorkoutSource.FILE -> "импортирована из файла"
     WorkoutSource.COMPETITION -> "старт из результатов соревнования"
+    WorkoutSource.HEALTH_CONNECT, WorkoutSource.POLAR -> sourceApp?.let { "получена из $it" } ?: "получена с часов"
     null -> "в дневнике"
 }
 

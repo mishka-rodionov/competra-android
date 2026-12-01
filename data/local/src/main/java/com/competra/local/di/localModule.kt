@@ -29,6 +29,8 @@ import com.competra.local.repository.user.UserRepositoryImpl
 import com.competra.domain.repository.sensors.PairedSensorRepository
 import com.competra.local.repository.sensors.PairedSensorRepositoryImpl
 import org.koin.core.module.dsl.singleOf
+import com.competra.domain.repository.diary.DeviceWorkoutLocalRepository
+import com.competra.local.repository.diary.DeviceWorkoutLocalRepositoryImpl
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -47,4 +49,5 @@ val localModule = module {
     singleOf(::PlannedSessionLocalRepositoryImpl) bind PlannedSessionLocalRepository::class
     singleOf(::SeasonLocalRepositoryImpl) bind SeasonLocalRepository::class
     singleOf(::PlanTemplateLocalRepositoryImpl) bind PlanTemplateLocalRepository::class
+    single<DeviceWorkoutLocalRepository> { DeviceWorkoutLocalRepositoryImpl(get()) }
 }

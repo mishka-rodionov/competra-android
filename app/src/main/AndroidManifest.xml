@@ -33,6 +33,22 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!--
+      Health Connect (docs/specs/watch-sync.md, раздел 5.2): чтение тренировок с часов в «Дневник». Тот же список —
+      HealthConnectPermissions (:data:healthconnect) и декларация в Play Console. Во флейворе huawei убраны
+      (src/huawei/AndroidManifest.xml).
+    -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
+    <uses-permission android:name="android.permission.health.READ_STEPS_CADENCE" />
+    <uses-permission android:name="android.permission.health.READ_CYCLING_PEDALING_CADENCE" />
+    <uses-permission android:name="android.permission.health.READ_POWER" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+
     <uses-feature
         android:name="android.hardware.nfc"
         android:required="false" />
@@ -46,6 +62,8 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Health Connect на Android 9–13 — отдельное приложение (watch-sync.md, раздел 5.1). -->
+        <package android:name="com.google.android.apps.healthdata" />
     </queries>
 
     <application
@@ -180,6 +198,30 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_provider_paths" />
         </provider>
+
+        <!--
+          Объяснение, зачем Competra данные Health Connect (watch-sync.md, раздел 5.2): Health Connect открывает его из
+          своего экрана разрешений — на Android 13 и ниже по ACTION_SHOW_PERMISSIONS_RATIONALE, на 14+ — через алиас
+          VIEW_PERMISSION_USAGE.
+        -->
+        <activity
+            android:name=".presentation.healthconnect.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Competra">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".presentation.healthconnect.HealthPermissionsRationaleActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

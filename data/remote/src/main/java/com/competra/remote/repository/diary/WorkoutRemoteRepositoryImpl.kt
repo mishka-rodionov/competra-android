@@ -24,8 +24,13 @@ class WorkoutRemoteRepositoryImpl(
                         id = local.workout.id,
                         trainingCourseId = local.workout.trainingCourseId,
                         // Сервер обнуляет чужую или удалённую плановую — тогда и локально ссылки нет.
-                        plannedSessionId = local.workout.plannedSessionId.takeIf { server.plannedSessionId != null }
+                        plannedSessionId = local.workout.plannedSessionId.takeIf { server.plannedSessionId != null },
+                        // Сервер, не знающий источника (eSport до watch-sync И1), вернёт его пустым — не теряем свой.
+                        source = serverDomain.workout.source ?: local.workout.source,
+                        sourceApp = serverDomain.workout.sourceApp ?: local.workout.sourceApp,
+                        externalId = serverDomain.workout.externalId ?: local.workout.externalId
                     ),
+                    sourceLinks = serverDomain.sourceLinks.ifEmpty { local.sourceLinks },
                     runDetails = serverDomain.runDetails?.copy(workoutId = local.workout.id),
                     bikeDetails = serverDomain.bikeDetails?.copy(workoutId = local.workout.id),
                     skiDetails = serverDomain.skiDetails?.copy(workoutId = local.workout.id)

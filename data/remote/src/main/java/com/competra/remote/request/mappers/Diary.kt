@@ -6,6 +6,7 @@ import com.competra.domain.models.diary.TrainingKind
 import com.competra.domain.models.diary.WorkoutWithDetails
 import com.competra.domain.models.diary.WorkoutLap
 import com.competra.remote.request.diary.WorkoutLapDto
+import com.competra.remote.request.diary.WorkoutSourceLinkDto
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.typeName
 import com.competra.domain.models.diary.value
@@ -43,8 +44,13 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     plannedSessionId = plannedSessionRemoteId,
     workoutType = workout.workoutType?.name,
     rpe = workout.rpe,
-    // COMPETITION сервер не примет от клиента и сохранит сам.
-    source = workout.source?.takeIf { it != WorkoutSource.COMPETITION }?.name,
+    // COMPETITION и POLAR сервер не примет от клиента и сохранит сам.
+    source = workout.source?.takeIf { it != WorkoutSource.COMPETITION && it != WorkoutSource.POLAR }?.name,
+    sourceApp = workout.sourceApp,
+    // Только связи Health Connect; нет их — поле не шлём, чтобы не стереть связи, известные серверу.
+    sourceLinks = sourceLinks.filter { it.source == WorkoutSource.HEALTH_CONNECT }
+        .takeIf { it.isNotEmpty() }
+        ?.map { WorkoutSourceLinkDto(source = it.source.name, externalId = it.externalId) },
     laps = laps.map { it.toDto() },
     runDetails = runDetails?.let { RunDetailsRequest(cadenceSpm = it.cadenceSpm) },
     bikeDetails = bikeDetails?.let { BikeDetailsRequest(cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },

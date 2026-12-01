@@ -716,6 +716,33 @@ val MIGRATION_69_70 = object : Migration(69, 70) {
     }
 }
 
+/**
+ * 70 → 71: синхронизация тренировок с часов (спека `watch-sync.md`, этап И1) — кто записал тренировку
+ * (`workouts.sourceApp`), внешние id тренировок (`workout_source_links`, без внешнего ключа — см.
+ * `WorkoutSourceLinkEntity`), надгробия удалённых записей с часов и черновики дублей тренировок телефона. Внешние id
+ * тренировок-стартов переносятся в связи.
+ */
+val MIGRATION_70_71 = object : Migration(70, 71) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_70_71_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_70_71] по порядку. */
+val MIGRATION_70_71_SQL: List<String> = listOf(
+    "ALTER TABLE workouts ADD COLUMN sourceApp TEXT",
+    "CREATE TABLE IF NOT EXISTS workout_source_links (workoutId INTEGER NOT NULL, source TEXT NOT NULL, " +
+        "externalId TEXT NOT NULL, PRIMARY KEY(source, externalId))",
+    "CREATE INDEX IF NOT EXISTS index_workout_source_links_workoutId ON workout_source_links (workoutId)",
+    "INSERT OR IGNORE INTO workout_source_links (workoutId, source, externalId) " +
+        "SELECT id, source, externalId FROM workouts WHERE source IS NOT NULL AND externalId IS NOT NULL",
+    "CREATE TABLE IF NOT EXISTS dismissed_device_records (source TEXT NOT NULL, externalId TEXT NOT NULL, " +
+        "dismissedAt INTEGER NOT NULL, PRIMARY KEY(source, externalId))",
+    "CREATE TABLE IF NOT EXISTS device_workout_drafts (source TEXT NOT NULL, externalId TEXT NOT NULL, " +
+        "duplicateOfWorkoutId INTEGER NOT NULL, createdAt INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(source, externalId))",
+    "CREATE INDEX IF NOT EXISTS index_device_workout_drafts_duplicateOfWorkoutId ON device_workout_drafts (duplicateOfWorkoutId)"
+)
+
 /** Команды миграции [MIGRATION_69_70] по порядку. */
 val MIGRATION_69_70_SQL: List<String> = listOf(
     "CREATE TABLE IF NOT EXISTS workout_laps (" +

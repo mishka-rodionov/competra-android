@@ -191,10 +191,17 @@ internal fun RpePicker(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modif
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun RpeSheet(onSelect: (Int) -> Unit, onSkip: () -> Unit, title: String = "Как тяжело было?") {
-    ModalBottomSheet(onDismissRequest = onSkip, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+internal fun RpeSheet(
+    onSelect: (Int) -> Unit,
+    onSkip: () -> Unit,
+    title: String = "Как тяжело было?",
+    subtitle: String? = null,
+    onLater: (() -> Unit)? = null
+) {
+    ModalBottomSheet(onDismissRequest = onLater ?: onSkip, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth()) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             Text(
                 "Оценка 1–10 даёт нагрузку тренировки — и без пульсометра.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -219,6 +226,9 @@ internal fun RpeSheet(onSelect: (Int) -> Unit, onSkip: () -> Unit, title: String
             )
             Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
             OutlinedButton(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onSkip) { Text("Пропустить") }
+            onLater?.let { later ->
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = later) { Text("Позже") }
+            }
             Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
         }
     }

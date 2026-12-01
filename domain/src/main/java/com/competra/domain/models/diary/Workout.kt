@@ -31,7 +31,9 @@ import com.competra.domain.models.diary.azimuth.AzimuthMode
  * @property workoutType Тип тренировки; `null` — не указан.
  * @property rpe Субъективная тяжесть 1–10; `null` — не поставлена (тогда нагрузка sRPE не считается).
  * @property source Откуда тренировка; `null` — записана до этапа 3в.
- * @property externalId Внешний id: у тренировки-старта — id участника соревнования.
+ * @property externalId Внешний id основного источника: у тренировки-старта — id участника соревнования, у тренировки
+ *   из Health Connect — id записи. Все внешние id — [WorkoutWithDetails.sourceLinks].
+ * @property sourceApp Кто записал тренировку у источника: «Garmin Connect», «Polar Flow», «Samsung Health».
  * @property sourceCompetitionId Соревнование тренировки-старта — для ссылки «Результаты соревнования».
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
@@ -64,6 +66,7 @@ data class Workout(
     val rpe: Int? = null,
     val source: WorkoutSource? = null,
     val externalId: String? = null,
+    val sourceApp: String? = null,
     val sourceCompetitionId: String? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

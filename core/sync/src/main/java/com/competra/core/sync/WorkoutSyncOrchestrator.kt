@@ -2,6 +2,7 @@ package com.competra.core.sync
 
 import android.util.Log
 import com.competra.domain.models.diary.WorkoutWithDetails
+import com.competra.domain.repository.diary.DeviceWorkoutLocalRepository
 import com.competra.domain.repository.diary.PlannedSessionLocalRepository
 import com.competra.domain.repository.diary.TrainingCourseLocalRepository
 import com.competra.domain.repository.diary.WorkoutLocalRepository
@@ -32,7 +33,8 @@ class WorkoutSyncOrchestrator(
     private val plannedSessionSync: PlannedSessionSyncOrchestrator,
     private val plannedSessionLocalRepository: PlannedSessionLocalRepository,
     private val seasonSync: SeasonSyncOrchestrator,
-    private val templateSync: PlanTemplateSyncOrchestrator
+    private val templateSync: PlanTemplateSyncOrchestrator,
+    private val deviceWorkouts: DeviceWorkoutLocalRepository
 ) {
 
     suspend fun syncAll() {
@@ -100,6 +102,8 @@ class WorkoutSyncOrchestrator(
                     val existingLocal = localByRemoteId[remote.workout.remoteId]
                     if (remote.workout.isDeleted) {
                         if (existingLocal != null) localRepository.purgeWorkoutLocally(existingLocal.workout.id)
+                        // Тренировка с часов, удалённая в вебе или на другом телефоне, не вернётся из Health Connect.
+                        deviceWorkouts.rememberDismissed(remote.sourceLinks.filter { it.source.isDevice })
                         return@forEach
                     }
                     // Удаление на телефоне ещё не выгружено — его отправит syncDeletes.
@@ -109,7 +113,7 @@ class WorkoutSyncOrchestrator(
                     if (existingLocal != null && !existingLocal.workout.isSynced) return@forEach
                     if (existingLocal != null) {
                         localRepository.updateWorkout(
-                            remote.withLocalId(existingLocal.workout.id),
+                            remote.withLocalId(existingLocal.workout.id).keepingSourceOf(existingLocal),
                             markUnsynced = false
                         )
                     } else {
@@ -164,6 +168,18 @@ class WorkoutSyncOrchestrator(
         val localId = plannedSessionLocalRepository.getByRemoteId(remoteId)?.id
         return copy(workout = workout.copy(plannedSessionId = localId))
     }
+
+    /**
+     * Источник, приложение-источник и внешний id, которых сервер не вернул (eSport до watch-sync И1 их не знает), берутся
+     * из локальной записи — иначе тренировка с часов теряла бы подпись и связь с записью Health Connect.
+     */
+    private fun WorkoutWithDetails.keepingSourceOf(local: WorkoutWithDetails): WorkoutWithDetails = copy(
+        workout = workout.copy(
+            source = workout.source ?: local.workout.source,
+            sourceApp = workout.sourceApp ?: local.workout.sourceApp,
+            externalId = workout.externalId ?: local.workout.externalId
+        )
+    )
 
     private fun WorkoutWithDetails.withLocalId(localId: Long): WorkoutWithDetails = copy(
         workout = workout.copy(id = localId),
