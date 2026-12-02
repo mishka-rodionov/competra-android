@@ -22,6 +22,11 @@ import com.competra.ui.BaseState
  * @property isBluetoothOff Поиск не начался: Bluetooth выключен — показать кнопку «Включить».
  * @property isConsentDialogVisible Показ согласия на хранение пульса при первом сохранении.
  * @property isRemoveDialogVisible Подтверждение удаления пульсометра.
+ * @property liveState Состояние связи с сохранённым пульсометром, пока экран открыт; `null` — связи нет
+ *   (идёт поиск или тестовое подключение).
+ * @property liveBpm Живой пульс с сохранённого пульсометра; `null` — пульса пока нет.
+ * @property liveBattery Батарея сохранённого пульсометра, прочитанная сейчас.
+ * @property isLiveFromWorkout Пульс берётся у идущей тренировки (она уже держит связь с датчиком).
  */
 data class SensorsState(
     val savedSensor: PairedSensor? = null,
@@ -37,7 +42,11 @@ data class SensorsState(
     val error: String? = null,
     val isBluetoothOff: Boolean = false,
     val isConsentDialogVisible: Boolean = false,
-    val isRemoveDialogVisible: Boolean = false
+    val isRemoveDialogVisible: Boolean = false,
+    val liveState: SensorState? = null,
+    val liveBpm: Int? = null,
+    val liveBattery: Int? = null,
+    val isLiveFromWorkout: Boolean = false
 ) : BaseState {
 
     /** Тестовое подключение установлено — можно сохранять. */

@@ -7,6 +7,12 @@ import com.competra.ui.BaseAction
 sealed class SensorsAction : BaseAction {
     data object BackClick : SensorsAction()
 
+    /** Экран стал видимым — подключиться к сохранённому пульсометру и показывать живой пульс. */
+    data object ScreenStarted : SensorsAction()
+
+    /** Экран скрыт — отключиться от пульсометра. */
+    data object ScreenStopped : SensorsAction()
+
     /** «Найти пульсометр» / «Заменить» — разрешения Bluetooth уже выданы экраном. */
     data object SearchClick : SensorsAction()
 

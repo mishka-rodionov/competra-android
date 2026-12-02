@@ -42,6 +42,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.competra.core.sensors.BluetoothPermissions
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.sensors.SensorsAction
@@ -55,8 +56,9 @@ import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * «Мой пульсометр»: сохранённый датчик (имя, производитель, батарея, «Удалить»), поиск по Heart
- * Rate Service, тестовое подключение с живым пульсом и сохранение. Один пульсометр на пользователя.
+ * «Мой пульсометр»: сохранённый датчик (имя, производитель, батарея, живой пульс, «Удалить»), поиск
+ * по Heart Rate Service, тестовое подключение с живым пульсом и сохранение. Один пульсометр на
+ * пользователя.
  */
 @Composable
 fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
@@ -68,6 +70,11 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
     }
     val enableBluetoothLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         viewModel.onAction(SensorsAction.BluetoothEnabled)
+    }
+
+    LifecycleStartEffect(Unit) {
+        viewModel.onAction(SensorsAction.ScreenStarted)
+        onStopOrDispose { viewModel.onAction(SensorsAction.ScreenStopped) }
     }
 
     val onSearch = {
@@ -100,7 +107,7 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            state.savedSensor?.let { SavedSensorCard(it, onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }) }
+            state.savedSensor?.let { SavedSensorCard(it, state, onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }) }
 
             Button(
                 modifier = Modifier
@@ -170,31 +177,57 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun SavedSensorCard(sensor: PairedSensor, onRemove: () -> Unit) {
+private fun SavedSensorCard(sensor: PairedSensor, state: SensorsState, onRemove: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error
-            )
-            Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = sensor.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                val details = listOfNotNull(sensor.manufacturer, sensor.batteryPercent?.let { "батарея $it %" })
-                if (details.isNotEmpty()) {
-                    Text(
-                        text = details.joinToString(" • "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+                Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = sensor.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    val battery = state.liveBattery ?: sensor.batteryPercent
+                    val details = listOfNotNull(sensor.manufacturer, battery?.let { "батарея $it %" })
+                    if (details.isNotEmpty()) {
+                        Text(
+                            text = details.joinToString(" • "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
+                TextButton(onClick = onRemove) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
             }
-            TextButton(onClick = onRemove) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
+            LiveHeartRate(state)
         }
+    }
+}
+
+/** Живой пульс сохранённого пульсометра или состояние связи; во время поиска и теста — ничего. */
+@Composable
+private fun LiveHeartRate(state: SensorsState) {
+    val liveState = state.liveState ?: return
+    val bpm = state.liveBpm
+    if (liveState is SensorState.Connected && bpm != null) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(text = "$bpm", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+            Text(text = " уд/мин", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 6.dp))
+        }
+    } else {
+        Text(text = sensorStateText(liveState, bpm = null), style = MaterialTheme.typography.bodyMedium)
+    }
+    if (state.isLiveFromWorkout) {
+        Text(
+            text = "Идёт тренировка — пульс с её подключения",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
