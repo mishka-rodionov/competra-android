@@ -69,7 +69,7 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
 // v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
 // v70: круги тренировки workout_laps (импорт FIT / GPX / TCX, этап 4а).
-private const val DB_VERSION = 71
+private const val DB_VERSION = 72
 
 /**
  * Основной класс базы данных приложения (Room).

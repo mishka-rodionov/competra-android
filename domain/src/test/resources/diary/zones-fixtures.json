@@ -1,0 +1,1499 @@
+{
+  "_comment": "Общие с web примеры ручных зон и сравнения с целью блока (training-plan-stages-3-4.md, этап 4е, раздел 13.3). Ожидаемые значения посчитаны вручную. Копия — competra-web-ts/scripts/diary-zones-fixtures.json; меняются вместе. Зоны пульса заданы границами zoneBounds (зона i — пульс в [bounds[i-1], bounds[i]), ниже bounds[0] — индекс 0). hrEncoded — формат HeartRateCodec «смещение_с:пульс;…»: отсчёт длится до следующего, но не больше 5 с, последний — 1 с. manualZoneSeconds — пять секунд Z1..Z5. secondsByZone — шесть значений: индекс 0 — ниже Z1. Полосы: лёгкая = Z1 + Z2, средняя = Z3, тяжёлая = Z4 + Z5; проценты полос округляются половиной вверх, отклонение — по округлённым процентам: ≤ 5 п. п. GREEN, ≤ 10 YELLOW, больше ORANGE. Покрытие — по длительности тренировок с данными по зонам: меньше 50 % — insufficient.",
+  "defaults": {
+    "durationToleranceSeconds": 60,
+    "tempoZ2Percent": 30,
+    "intervalsZ1Percent": 15,
+    "intervalsZ2Percent": 15,
+    "greenMaxDeviation": 5,
+    "yellowMaxDeviation": 10,
+    "minCoveragePercent": 50,
+    "hintHardExcess": 10
+  },
+  "zoneBounds": [
+    100,
+    120,
+    140,
+    160,
+    180,
+    200
+  ],
+  "presets": [
+    {
+      "name": "лёгкая, 60 мин — всё в Z2",
+      "preset": "EASY",
+      "durationSeconds": 3600,
+      "expectedMinutes": [
+        0,
+        60,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "длительная, 90 мин — всё в Z2",
+      "preset": "LONG",
+      "durationSeconds": 5400,
+      "expectedMinutes": [
+        0,
+        90,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "восстановление, 30 мин — всё в Z1",
+      "preset": "RECOVERY",
+      "durationSeconds": 1800,
+      "expectedMinutes": [
+        30,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "темповая, 60 мин — 18 Z2 / 42 Z3",
+      "preset": "TEMPO",
+      "durationSeconds": 3600,
+      "expectedMinutes": [
+        0,
+        18,
+        42,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "темповая, 45:30 → 46 мин, 30 % = 13,8 → 14",
+      "preset": "TEMPO",
+      "durationSeconds": 2730,
+      "expectedMinutes": [
+        0,
+        14,
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "интервалы, 60 мин — 9 Z1 / 9 Z2 / 42 Z4",
+      "preset": "INTERVALS",
+      "durationSeconds": 3600,
+      "expectedMinutes": [
+        9,
+        9,
+        0,
+        42,
+        0
+      ]
+    },
+    {
+      "name": "интервалы, 50 мин — 15 % = 7,5 → 8",
+      "preset": "INTERVALS",
+      "durationSeconds": 3000,
+      "expectedMinutes": [
+        8,
+        8,
+        0,
+        34,
+        0
+      ]
+    },
+    {
+      "name": "89 с → 1 минута",
+      "preset": "EASY",
+      "durationSeconds": 89,
+      "expectedMinutes": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "29 с → 0 минут — заготовки нет",
+      "preset": "EASY",
+      "durationSeconds": 29,
+      "expectedMinutes": null
+    },
+    {
+      "name": "нет длительности — заготовки нет",
+      "preset": "TEMPO",
+      "durationSeconds": null,
+      "expectedMinutes": null
+    }
+  ],
+  "presetForType": [
+    {
+      "type": "EASY",
+      "preset": "EASY"
+    },
+    {
+      "type": "LONG",
+      "preset": "LONG"
+    },
+    {
+      "type": "RECOVERY",
+      "preset": "RECOVERY"
+    },
+    {
+      "type": "TEMPO",
+      "preset": "TEMPO"
+    },
+    {
+      "type": "INTERVALS",
+      "preset": "INTERVALS"
+    },
+    {
+      "type": "TECHNIQUE",
+      "preset": null
+    },
+    {
+      "type": "STRENGTH",
+      "preset": null
+    },
+    {
+      "type": "RACE",
+      "preset": null
+    },
+    {
+      "type": "OTHER",
+      "preset": null
+    },
+    {
+      "type": null,
+      "preset": null
+    }
+  ],
+  "validation": [
+    {
+      "name": "40 мин из 40",
+      "seconds": [
+        0,
+        1800,
+        600,
+        0,
+        0
+      ],
+      "durationSeconds": 2400,
+      "expectedError": null
+    },
+    {
+      "name": "ровно длительность + 1 мин — можно",
+      "seconds": [
+        0,
+        1800,
+        660,
+        0,
+        0
+      ],
+      "durationSeconds": 2400,
+      "expectedError": null
+    },
+    {
+      "name": "на секунду больше — ошибка",
+      "seconds": [
+        0,
+        1800,
+        661,
+        0,
+        0
+      ],
+      "durationSeconds": 2400,
+      "expectedError": "Сумма по зонам больше длительности тренировки"
+    },
+    {
+      "name": "отрицательное значение",
+      "seconds": [
+        0,
+        -60,
+        600,
+        0,
+        0
+      ],
+      "durationSeconds": 2400,
+      "expectedError": "Время в зоне не может быть отрицательным"
+    },
+    {
+      "name": "нет длительности — сумма не проверяется",
+      "seconds": [
+        0,
+        99999,
+        0,
+        0,
+        0
+      ],
+      "durationSeconds": null,
+      "expectedError": null
+    }
+  ],
+  "codec": [
+    {
+      "json": "[0,1800,600,0,0]",
+      "expected": [
+        0,
+        1800,
+        600,
+        0,
+        0
+      ]
+    },
+    {
+      "json": " [0, 1800,600,0,0] ",
+      "expected": [
+        0,
+        1800,
+        600,
+        0,
+        0
+      ]
+    },
+    {
+      "json": "[0,0,0,0,0]",
+      "expected": null
+    },
+    {
+      "json": "[0,1800,600]",
+      "expected": null
+    },
+    {
+      "json": "[0,1800,600,0,0,0]",
+      "expected": null
+    },
+    {
+      "json": "[0,a,600,0,0]",
+      "expected": null
+    },
+    {
+      "json": "[0,-1,600,0,0]",
+      "expected": null
+    },
+    {
+      "json": null,
+      "expected": null
+    }
+  ],
+  "workoutZoneTime": [
+    {
+      "name": "пульс главнее ручных",
+      "zones": true,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 3600,
+        "hrEncoded": "0:130;5:130;10:170",
+        "manualZoneSeconds": [
+          0,
+          0,
+          0,
+          3000,
+          0
+        ]
+      },
+      "expected": {
+        "source": "HEART_RATE",
+        "secondsByZone": [
+          0,
+          0,
+          10,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "пульс есть, зон в профиле нет — ручные всё равно не учитываются",
+      "zones": false,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 3600,
+        "hrEncoded": "0:130;5:130;10:170",
+        "manualZoneSeconds": [
+          0,
+          0,
+          0,
+          3000,
+          0
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "только ручные",
+      "zones": true,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 2400,
+        "hrEncoded": null,
+        "manualZoneSeconds": [
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "source": "MANUAL",
+        "secondsByZone": [
+          0,
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "только ручные, зон в профиле нет",
+      "zones": false,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 2400,
+        "hrEncoded": null,
+        "manualZoneSeconds": [
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "source": "MANUAL",
+        "secondsByZone": [
+          0,
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "битый пульс — как без пульса",
+      "zones": true,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 2400,
+        "hrEncoded": "abc",
+        "manualZoneSeconds": [
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "source": "MANUAL",
+        "secondsByZone": [
+          0,
+          0,
+          1800,
+          600,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "ручные — все нули",
+      "zones": true,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 2400,
+        "hrEncoded": null,
+        "manualZoneSeconds": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "ни пульса, ни ручных",
+      "zones": true,
+      "workout": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "startedAt": 1795503600000,
+        "durationSeconds": 2400,
+        "hrEncoded": null,
+        "manualZoneSeconds": null
+      },
+      "expected": null
+    }
+  ],
+  "totals": [
+    {
+      "name": "по 4 из 5 тренировок: 3 по пульсу, 1 вручную; удалённая и идущая не считаются",
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3600,
+          "hrEncoded": "0:130;5:130;10:170",
+          "manualZoneSeconds": null
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3600,
+          "hrEncoded": "0:130;5:130;10:170",
+          "manualZoneSeconds": null
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 2400,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            1800,
+            600,
+            0,
+            0
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1800,
+          "hrEncoded": null,
+          "manualZoneSeconds": null
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3000,
+          "hrEncoded": "0:130;5:130;10:170",
+          "manualZoneSeconds": [
+            0,
+            0,
+            0,
+            3000,
+            0
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": true,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1200,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            1200,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "status": "IN_PROGRESS",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1200,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            1200,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "secondsByZone": [
+          0,
+          0,
+          1830,
+          600,
+          3,
+          0
+        ],
+        "workoutsCount": 5,
+        "byHeartRate": 3,
+        "manual": 1,
+        "durationSeconds": 14400,
+        "coveredDurationSeconds": 12600
+      }
+    },
+    {
+      "name": "без зон в профиле — только ручные",
+      "zones": false,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3600,
+          "hrEncoded": "0:130;5:130;10:170",
+          "manualZoneSeconds": null
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 2400,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            1800,
+            600,
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "secondsByZone": [
+          0,
+          0,
+          1800,
+          600,
+          0,
+          0
+        ],
+        "workoutsCount": 2,
+        "byHeartRate": 0,
+        "manual": 1,
+        "durationSeconds": 6000,
+        "coveredDurationSeconds": 2400
+      }
+    },
+    {
+      "name": "пусто",
+      "zones": true,
+      "workouts": [],
+      "expected": {
+        "secondsByZone": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workoutsCount": 0,
+        "byHeartRate": 0,
+        "manual": 0,
+        "durationSeconds": 0,
+        "coveredDurationSeconds": 0
+      }
+    }
+  ],
+  "targetBands": [
+    {
+      "name": "80/20",
+      "share": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "expected": [
+        80,
+        5,
+        15
+      ]
+    },
+    {
+      "name": "Пирамида",
+      "share": [
+        55,
+        30,
+        10,
+        4,
+        1
+      ],
+      "expected": [
+        85,
+        10,
+        5
+      ]
+    },
+    {
+      "name": "не задана",
+      "share": null,
+      "expected": null
+    },
+    {
+      "name": "не пять долей",
+      "share": [
+        50,
+        50
+      ],
+      "expected": null
+    }
+  ],
+  "bandPercents": [
+    {
+      "secondsByZone": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": null
+    },
+    {
+      "secondsByZone": [
+        100,
+        30,
+        30,
+        40,
+        0,
+        0
+      ],
+      "expected": [
+        60,
+        40,
+        0
+      ]
+    },
+    {
+      "secondsByZone": [
+        0,
+        0,
+        125,
+        0,
+        875,
+        0
+      ],
+      "expected": [
+        13,
+        0,
+        88
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "80/20 → 72 / 8 / 20 (пример спеки «цель 80 % → 72 %»)",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 6000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            1200,
+            3120,
+            480,
+            1000,
+            200
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 72,
+            "deviation": 8,
+            "level": "YELLOW"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 8,
+            "deviation": 3,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 20,
+            "deviation": 5,
+            "level": "GREEN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Пирамида → 75 / 15 / 10, ровно 10 п. п. — жёлтый",
+      "targetZoneShare": [
+        55,
+        30,
+        10,
+        4,
+        1
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 4000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            3000,
+            600,
+            300,
+            100
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          85,
+          10,
+          5
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 85,
+            "fact": 75,
+            "deviation": 10,
+            "level": "YELLOW"
+          },
+          {
+            "band": "MODERATE",
+            "target": 10,
+            "fact": 15,
+            "deviation": 5,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 5,
+            "fact": 10,
+            "deviation": 5,
+            "level": "GREEN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "отклонения 11 / 6 / 5 — оранжевый, жёлтый, зелёный",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            690,
+            110,
+            200,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 69,
+            "deviation": 11,
+            "level": "ORANGE"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 11,
+            "deviation": 6,
+            "level": "YELLOW"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 20,
+            "deviation": 5,
+            "level": "GREEN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "всё мимо — оранжевый",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            1200,
+            1800,
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 40,
+            "deviation": 40,
+            "level": "ORANGE"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 60,
+            "deviation": 55,
+            "level": "ORANGE"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 0,
+            "deviation": 15,
+            "level": "ORANGE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "округление половины вверх: 12,5 → 13, 87,5 → 88",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            125,
+            0,
+            875,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 13,
+            "deviation": 67,
+            "level": "ORANGE"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 0,
+            "deviation": 5,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 88,
+            "deviation": 73,
+            "level": "ORANGE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "время ниже Z1 в доли не входит",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 20,
+          "hrEncoded": "0:90;5:90;10:130;15:170",
+          "manualZoneSeconds": null
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 83,
+            "deviation": 3,
+            "level": "GREEN"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 0,
+            "deviation": 5,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 17,
+            "deviation": 2,
+            "level": "GREEN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "пульс главнее ручных в сравнении",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 11,
+          "hrEncoded": "0:130;5:130;10:170",
+          "manualZoneSeconds": [
+            0,
+            0,
+            0,
+            3000,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 91,
+            "deviation": 11,
+            "level": "ORANGE"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 0,
+            "deviation": 5,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 9,
+            "deviation": 6,
+            "level": "YELLOW"
+          }
+        ]
+      }
+    },
+    {
+      "name": "покрытие ровно 50 % — сравнение есть",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            800,
+            0,
+            200,
+            0
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": null
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": false,
+        "bands": [
+          {
+            "band": "EASY",
+            "target": 80,
+            "fact": 80,
+            "deviation": 0,
+            "level": "GREEN"
+          },
+          {
+            "band": "MODERATE",
+            "target": 5,
+            "fact": 0,
+            "deviation": 5,
+            "level": "GREEN"
+          },
+          {
+            "band": "HARD",
+            "target": 15,
+            "fact": 20,
+            "deviation": 5,
+            "level": "GREEN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "покрытие 47,6 % — «мало данных по зонам: по 1 из 2 тренировок»",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            800,
+            0,
+            200,
+            0
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1100,
+          "hrEncoded": null,
+          "manualZoneSeconds": null
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": true,
+        "bands": [],
+        "coveredWorkouts": 1,
+        "workoutsCount": 2
+      }
+    },
+    {
+      "name": "всё время ниже Z1 — мало данных",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 10,
+          "hrEncoded": "0:90;5:90",
+          "manualZoneSeconds": null
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": true,
+        "bands": [],
+        "coveredWorkouts": 1,
+        "workoutsCount": 1
+      }
+    },
+    {
+      "name": "тренировки без длительности — мало данных",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": null,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            800,
+            0,
+            200,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "targetBands": [
+          80,
+          5,
+          15
+        ],
+        "insufficient": true,
+        "bands": [],
+        "coveredWorkouts": 1,
+        "workoutsCount": 1
+      }
+    },
+    {
+      "name": "цель не задана — сравнения нет",
+      "targetZoneShare": null,
+      "zones": true,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            800,
+            0,
+            200,
+            0
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "нет тренировок — сравнения нет",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "zones": true,
+      "workouts": [],
+      "expected": null
+    }
+  ],
+  "hint": [
+    {
+      "name": "превышение 10 и 11 п. п. — нет (нужно больше 10 обе недели)",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "previous": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            750,
+            0,
+            250,
+            0
+          ]
+        }
+      ],
+      "current": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            740,
+            0,
+            260,
+            0
+          ]
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "26 % и 30 % при цели 15 % — подсказка",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "previous": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            740,
+            0,
+            260,
+            0
+          ]
+        }
+      ],
+      "current": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            700,
+            0,
+            300,
+            0
+          ]
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "прошлая неделя — мало данных",
+      "targetZoneShare": [
+        45,
+        35,
+        5,
+        10,
+        5
+      ],
+      "previous": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            700,
+            0,
+            300,
+            0
+          ]
+        },
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 3000,
+          "hrEncoded": null,
+          "manualZoneSeconds": null
+        }
+      ],
+      "current": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            700,
+            0,
+            300,
+            0
+          ]
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "цели нет",
+      "targetZoneShare": null,
+      "previous": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            700,
+            0,
+            300,
+            0
+          ]
+        }
+      ],
+      "current": [
+        {
+          "status": "COMPLETED",
+          "isDeleted": false,
+          "startedAt": 1795503600000,
+          "durationSeconds": 1000,
+          "hrEncoded": null,
+          "manualZoneSeconds": [
+            0,
+            700,
+            0,
+            300,
+            0
+          ]
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

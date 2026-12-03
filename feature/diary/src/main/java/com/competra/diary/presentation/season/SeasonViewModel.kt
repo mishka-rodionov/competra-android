@@ -21,6 +21,13 @@ import com.competra.domain.diary.season.defaultSeason
 import com.competra.domain.diary.season.mondayOf
 import com.competra.domain.diary.season.overlappingBlockIds
 import com.competra.domain.diary.season.seasonWeeks
+import com.competra.domain.diary.HeartRateZones
+import com.competra.domain.diary.stats.LocalDateRange
+import com.competra.domain.diary.stats.weekOf
+import com.competra.domain.diary.zones.blockZoneComparison
+import com.competra.domain.diary.zones.weekZoneComparison
+import com.competra.domain.repository.user.UserRepository
+import com.competra.diary.presentation.common.currentHeartRateZones
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Season
 import com.competra.domain.models.diary.TrainingBlock
@@ -45,16 +52,24 @@ class SeasonViewModel(
     private val workoutInteractor: WorkoutInteractor,
     private val templateInteractor: PlanTemplateInteractor,
     private val navigation: Navigation,
-    private val analytics: AnalyticsTracker
+    private val analytics: AnalyticsTracker,
+    private val userRepository: UserRepository
 ) : BaseViewModel<SeasonState>(SeasonState()) {
 
     private var workouts: List<Workout> = emptyList()
+
+    /** Зоны пульса профиля — для сравнения распределения с целью блока (этап 4е). */
+    private var heartRateZones: HeartRateZones? = null
+
+    /** Пульс тренировок выбранного сезона (id → `hrEncoded`), по id сезона: лёгкий список пульса не содержит. */
+    private var heartRates: Pair<Long, Map<Long, String>>? = null
     private var plan: List<PlannedSession> = emptyList()
     private var allBlocks: List<TrainingBlock> = emptyList()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             workouts = workoutInteractor.getWorkoutsLight().getOrNull().orEmpty()
+            heartRateZones = userRepository.currentHeartRateZones()
             combine(seasonInteractor.observeSeasons(), seasonInteractor.observeBlocks(), planInteractor.observeActive()) { s, b, p ->
                 Triple(s, b, p)
             }.onEach { (seasons, blocks, sessions) ->
@@ -138,7 +153,7 @@ class SeasonViewModel(
         }
     }
 
-    private fun recompute() {
+    private suspend fun recompute() {
         val season = stateValue.selectedSeason
         if (season == null) {
             updateState { copy(isLoading = false, weeks = emptyList(), blocks = emptyList()) }
@@ -152,10 +167,22 @@ class SeasonViewModel(
             b.seasonId == season.id || (b.seasonId == null && !b.endDate.isBefore(season.startDate) && !b.startDate.isAfter(season.endDate))
         }
         val weeks = seasonWeeks(season, workouts, plan, blocks, form, zone, illnessSkips())
+        // Распределение по зонам против цели блока (этап 4е): пульс сезона подставляется в лёгкий список.
+        val rates = heartRates?.takeIf { it.first == season.id }?.second ?: workoutInteractor.getHeartRates(
+            LocalDateRange(season.startDate, season.endDate).startMillis(zone),
+            LocalDateRange(season.startDate, season.endDate).endMillisExclusive(zone)
+        ).getOrNull().orEmpty().also { heartRates = season.id to it }
+        val withHeartRate = workouts.map { w -> rates[w.id]?.let { w.copy(hrEncoded = it) } ?: w }
+        val blockZones = blocks.mapNotNull { b -> blockZoneComparison(b, withHeartRate, heartRateZones, today, zone)?.let { b.id to it } }.toMap()
+        val weekZones = weeks.filter { !it.monday.isAfter(today) }.mapNotNull { w ->
+            weekZoneComparison(weekOf(w.monday), blocks, withHeartRate, heartRateZones, zone)?.let { w.monday to it }
+        }.toMap()
         updateState {
             copy(
                 isLoading = false,
                 weeks = weeks,
+                blockZones = blockZones,
+                weekZones = weekZones,
                 blocks = blocks.sortedBy { it.startDate },
                 overlapping = overlappingBlockIds(allBlocks),
                 today = today

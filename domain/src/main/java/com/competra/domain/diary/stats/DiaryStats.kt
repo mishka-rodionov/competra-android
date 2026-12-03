@@ -2,7 +2,7 @@ package com.competra.domain.diary.stats
 
 import com.competra.domain.diary.HeartRateCodec
 import com.competra.domain.diary.HeartRateZones
-import com.competra.domain.diary.timeInZonesSec
+import com.competra.domain.diary.zones.zoneTimeTotals
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutStatus
@@ -70,10 +70,11 @@ fun totalsBySport(workouts: Iterable<Workout>): Map<SportType, SportTotals> {
  * @property distanceMeters Суммарная дистанция, м.
  * @property elevationGainMeters Суммарный набор высоты, м.
  * @property bySport Итоги по видам спорта (в порядке [SportType], только виды с тренировками).
- * @property timeInZonesSec Время в зонах за период, с: индекс 0 — ниже первой зоны, 1..5 — зоны;
- *   `null` — зон нет в профиле.
+ * @property timeInZonesSec Время в зонах за период, с: индекс 0 — ниже первой зоны, 1..5 — зоны; по пульсу и
+ *   вручную (этап 4е). `null` — зон нет в профиле и ручных зон в периоде нет.
  * @property workoutsWithHeartRate Сколько тренировок периода с пульсом — подпись покрытия
- *   «по 3 из 5 тренировок с пульсом».
+ *   «по 7 из 9 тренировок: 5 по пульсу, 2 вручную».
+ * @property workoutsWithManualZones Сколько тренировок периода с ручными зонами (и без пульса — пульс главнее).
  */
 data class DiaryPeriodSummary(
     val workoutsCount: Int,
@@ -82,7 +83,8 @@ data class DiaryPeriodSummary(
     val elevationGainMeters: Long,
     val bySport: Map<SportType, SportTotals>,
     val timeInZonesSec: List<Long>?,
-    val workoutsWithHeartRate: Int
+    val workoutsWithHeartRate: Int,
+    val workoutsWithManualZones: Int = 0
 ) {
     /** Те же суммы одним итогом. */
     val totals: SportTotals get() = SportTotals(workoutsCount, durationSeconds, distanceMeters, elevationGainMeters)
@@ -91,22 +93,16 @@ data class DiaryPeriodSummary(
 /**
  * Итог по тренировкам [workouts] (обычно уже отобранным по периоду — [workoutsIn]). В расчёт идут только
  * выполненные, не удалённые, со `startedAt`. Время в зонах — по **текущим** зонам [zones] из `hrEncoded`
- * каждой тренировки (агрегаты не хранятся: зоны в профиле могут поменяться). Тренировки без пульса
- * в объём входят, в распределение по зонам — нет.
+ * каждой тренировки (агрегаты не хранятся: зоны в профиле могут поменяться) плюс ручные зоны тренировок без
+ * пульса (этап 4е, [zoneTimeTotals]). Тренировки без пульса и ручных зон в объём входят, в распределение по
+ * зонам — нет.
  */
 fun summarize(workouts: List<Workout>, zones: HeartRateZones?): DiaryPeriodSummary {
     val counted = workouts.filter { it.isCountedInStats() }
     val totals = totalsOf(counted)
-    val samplesByWorkout = counted.mapNotNull { w ->
-        HeartRateCodec.decode(w.startedAt!!, w.hrEncoded).takeIf { it.isNotEmpty() }
-    }
-    val timeInZones = zones?.let { z ->
-        val sum = LongArray(HeartRateZones.ZONE_COUNT + 1)
-        samplesByWorkout.forEach { samples ->
-            timeInZonesSec(samples, z).forEachIndexed { i, sec -> sum[i] += sec }
-        }
-        sum.toList()
-    }
+    val withHeartRate = counted.count { w -> HeartRateCodec.decode(w.startedAt!!, w.hrEncoded).isNotEmpty() }
+    val zoneTime = zoneTimeTotals(counted, zones)
+    val timeInZones = zoneTime.secondsByZone.takeIf { zones != null || zoneTime.manual > 0 }
     return DiaryPeriodSummary(
         workoutsCount = totals.workoutsCount,
         durationSeconds = totals.durationSeconds,
@@ -114,7 +110,8 @@ fun summarize(workouts: List<Workout>, zones: HeartRateZones?): DiaryPeriodSumma
         elevationGainMeters = totals.elevationGainMeters,
         bySport = totalsBySport(counted),
         timeInZonesSec = timeInZones,
-        workoutsWithHeartRate = samplesByWorkout.size
+        workoutsWithHeartRate = withHeartRate,
+        workoutsWithManualZones = zoneTime.manual
     )
 }
 

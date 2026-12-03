@@ -1,5 +1,14 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.data.interactors.SeasonInteractor
+import com.competra.diary.presentation.common.currentHeartRateZones
+import com.competra.domain.diary.HeartRateZones
+import com.competra.domain.diary.season.contains
+import com.competra.domain.diary.zones.weekZoneComparison
+import com.competra.domain.models.diary.TrainingBlock
+import com.competra.domain.repository.user.UserRepository
+import kotlinx.coroutines.Job
+import com.competra.diary.presentation.plan.ManualZonesPromptInfo
 import com.competra.diary.data.interactors.PlanTemplateInteractor
 import com.competra.diary.data.list.WeekDialog
 import com.competra.domain.diary.plan.WeekCopyMode
@@ -86,8 +95,20 @@ class DiaryListViewModel(
     private val analytics: AnalyticsTracker,
     private val healthConnectRunner: HealthConnectSyncRunner,
     private val healthConnectState: HealthConnectStateRepository,
-    private val healthConnectSource: HealthConnectSource
+    private val healthConnectSource: HealthConnectSource,
+    private val seasonInteractor: SeasonInteractor,
+    private val userRepository: UserRepository
 ) : BaseViewModel<DiaryListState>(DiaryListState(viewMode = viewPreferences.viewMode)) {
+
+    /** Блоки плана — цель распределения по зонам для итога недели (этап 4е). */
+    private var blocks: List<TrainingBlock> = emptyList()
+
+    /** Зоны пульса профиля; читаются один раз при первом расчёте недели. */
+    private var heartRateZones: HeartRateZones? = null
+    private var heartRateZonesLoaded = false
+
+    /** Незаконченный расчёт распределения недели — отменяется при выборе другой. */
+    private var weekZonesJob: Job? = null
 
     /** Когда «Дневник» последний раз сам синхронизировал Health Connect (не чаще [HEALTH_CONNECT_SYNC_INTERVAL_MS]). */
     private var lastHealthConnectSyncAt = 0L
@@ -117,6 +138,12 @@ class DiaryListViewModel(
         refreshRaceResults()
         templateInteractor.observeActive()
             .onEach { templates -> updateState { copy(templates = templates) } }
+            .launchIn(viewModelScope)
+        seasonInteractor.observeBlocks()
+            .onEach { list ->
+                blocks = list
+                recomputeWeekZones()
+            }
             .launchIn(viewModelScope)
         if (stateValue.viewMode == DiaryViewMode.CALENDAR) {
             // Открыли «Дневник» сразу в календаре (выбор запомнен) — экран календаря тоже засчитывается.
@@ -210,6 +237,8 @@ class DiaryListViewModel(
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
                 updateState { copy(afterWorkout = null) }
                 viewModelScope.launch(Dispatchers.IO) {
+                    // Время по зонам вручную из шторки (этап 4е) — только у тренировки без пульса.
+                    action.manualZoneSeconds?.takeIf { prompt.zones != null }?.let { interactor.setManualZones(prompt.workoutId, it) }
                     interactor.setRpe(prompt.workoutId, action.rpe).onSuccess {
                         analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE))
                     }
@@ -218,11 +247,15 @@ class DiaryListViewModel(
                     if (prompt.raceTitle == null && !askPlanAfterWorkout(prompt.workoutId)) nextDevicePrompt()
                 }
             }
-            DiaryListAction.SkipAfterWorkoutRpe -> {
+            is DiaryListAction.SkipAfterWorkoutRpe -> {
                 val prompt = stateValue.afterWorkout as? AfterWorkoutPrompt.Rpe ?: return
                 updateState { copy(afterWorkout = null) }
-                if (prompt.raceTitle == null) viewModelScope.launch(Dispatchers.IO) {
-                    if (!askPlanAfterWorkout(prompt.workoutId)) nextDevicePrompt()
+                viewModelScope.launch(Dispatchers.IO) {
+                    action.manualZoneSeconds?.takeIf { prompt.zones != null }?.let {
+                        interactor.setManualZones(prompt.workoutId, it)
+                        loadWorkouts()
+                    }
+                    if (prompt.raceTitle == null && !askPlanAfterWorkout(prompt.workoutId)) nextDevicePrompt()
                 }
             }
             is DiaryListAction.LinkAfterWorkout -> {
@@ -284,6 +317,33 @@ class DiaryListViewModel(
                 selectedWeekPlan = weekPlan(plannedSessions, workouts, weekOf(date))
             )
         }
+        recomputeWeekZones()
+    }
+
+    /**
+     * Полосы «цель | факт» недели выбранного дня (этап 4е) — если неделя внутри блока с целью по зонам. Лёгкий список без
+     * пульса, поэтому пульс недели читается отдельно: у тренировки с пульсом ручные зоны не учитываются.
+     */
+    private fun recomputeWeekZones() {
+        weekZonesJob?.cancel()
+        weekZonesJob = viewModelScope.launch(Dispatchers.IO) {
+            val s = stateValue
+            val zone = ZoneId.systemDefault()
+            val week = s.selectedWeek
+            val block = blocks.firstOrNull { !it.isDeleted && week.start in it }
+            if (block?.targetZoneShare == null) {
+                updateState { copy(selectedWeekZones = null) }
+                return@launch
+            }
+            if (!heartRateZonesLoaded) {
+                heartRateZones = userRepository.currentHeartRateZones()
+                heartRateZonesLoaded = true
+            }
+            val rates = interactor.getHeartRates(week.startMillis(zone), week.endMillisExclusive(zone)).getOrNull().orEmpty()
+            val weekWorkouts = workoutsIn(s.workouts, week, zone).map { w -> rates[w.id]?.let { w.copy(hrEncoded = it) } ?: w }
+            val comparison = weekZoneComparison(week, blocks, weekWorkouts, heartRateZones, zone)
+            updateState { copy(selectedWeekZones = comparison.takeIf { selectedWeek == week }) }
+        }
     }
 
     /** «Начать» — запись трека или азимут с привязкой к плану; «Записать» — ручной ввод по плану. */
@@ -311,6 +371,22 @@ class DiaryListViewModel(
         }
     }
 
+    /**
+     * Блок «Время по зонам» в шторке RPE (этап 4е) — только у тренировки без пульса: лёгкий список пульса не знает, поэтому
+     * тренировка читается целиком, и шторка дополняется, если она ещё открыта для этой тренировки.
+     */
+    private fun attachManualZones(workoutId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return@launch
+            if (workout.hrEncoded != null) return@launch
+            val info = ManualZonesPromptInfo(workout.durationSeconds, workout.workoutType)
+            updateState {
+                val prompt = afterWorkout as? AfterWorkoutPrompt.Rpe
+                if (prompt?.workoutId == workoutId) copy(afterWorkout = prompt.copy(zones = info)) else this
+            }
+        }
+    }
+
     /** Live-тренировка сохранена: без RPE — шторка «Как тяжело было?», иначе сразу вопрос о плане. */
     private fun onWorkoutCompleted(workoutId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -318,6 +394,7 @@ class DiaryListViewModel(
             val workout = interactor.getWorkoutById(workoutId).getOrNull()?.workout ?: return@launch
             if (workout.rpe == null) {
                 updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(workoutId)) }
+                attachManualZones(workoutId)
             } else {
                 askPlanAfterWorkout(workoutId)
             }
@@ -372,6 +449,7 @@ class DiaryListViewModel(
                 ).joinToString(" · ")
             )
             updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(next, device = info)) }
+            attachManualZones(next)
             return
         }
     }
@@ -508,6 +586,7 @@ class DiaryListViewModel(
             ?: stateValue.raceResults.values.firstOrNull { it.competitionId == race.sourceCompetitionId }?.competitionTitle
             ?: "соревнования"
         updateState { copy(afterWorkout = AfterWorkoutPrompt.Rpe(race.id, raceTitle = title)) }
+        attachManualZones(race.id)
         analytics.trackEvent(AnalyticsEvent.DiaryRaceWorkoutRpePrompted)
     }
 
@@ -555,6 +634,7 @@ class DiaryListViewModel(
                             isLoading = false
                         )
                     }
+                    recomputeWeekZones()
                     promptRaceRpe(rest, today, zone)
                     promptDeviceWorkouts(rest)
                     updateState { copy(showDeviceHint = deviceHintVisible(rest)) }

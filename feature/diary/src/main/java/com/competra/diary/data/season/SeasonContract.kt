@@ -5,6 +5,7 @@ import com.competra.domain.diary.season.SeasonWeek
 import com.competra.domain.models.diary.Season
 import com.competra.domain.models.diary.TrainingBlock
 import com.competra.ui.BaseAction
+import com.competra.domain.diary.zones.ZoneTargetComparison
 import com.competra.ui.BaseState
 import java.time.LocalDate
 
@@ -32,6 +33,8 @@ data class SeasonDraft(
  * @property overlapping Id пересекающихся блоков — предупреждение.
  * @property selectedWeek Нажатая неделя графика.
  * @property draft Открытый диалог сезона.
+ * @property blockZones Распределение по зонам блока против его цели (этап 4е), по id блока; нет — цели или данных нет.
+ * @property weekZones То же для недель внутри блока, по понедельнику.
  */
 data class SeasonState(
     val isLoading: Boolean = true,
@@ -44,7 +47,9 @@ data class SeasonState(
     val selectedWeek: SeasonWeek? = null,
     val draft: SeasonDraft? = null,
     val templates: List<PlanTemplate> = emptyList(),
-    val isDeleteDialogVisible: Boolean = false
+    val isDeleteDialogVisible: Boolean = false,
+    val blockZones: Map<Long, ZoneTargetComparison> = emptyMap(),
+    val weekZones: Map<LocalDate, ZoneTargetComparison> = emptyMap()
 ) : BaseState {
     val selectedSeason: Season? get() = seasons.firstOrNull { it.id == selectedSeasonId }
 }

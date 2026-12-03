@@ -65,6 +65,9 @@ data class WorkoutResponse(
     @SerializedName("sourceLinks")
     val sourceLinks: List<WorkoutSourceLinkDto>? = null,
     /** Круги тренировки по порядку. */
+    /** Время по зонам вручную (этап 4е): пять секунд Z1..Z5; null — не введены. */
+    @SerializedName("manualZoneSeconds")
+    val manualZoneSeconds: List<Int>? = null,
     @SerializedName("laps")
     val laps: List<WorkoutLapDto>? = null,
     /** Надгробие удалённой на сервере тренировки (`GET ?includeDeleted=true`, ответ upsert). */

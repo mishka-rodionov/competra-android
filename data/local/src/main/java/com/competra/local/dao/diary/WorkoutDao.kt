@@ -71,7 +71,7 @@ interface WorkoutDao {
         SELECT id, remoteId, sportType, status, scheduledDate, startedAt, durationSeconds, distanceMeters,
             elevationGainMeters, notes, NULL AS trackEncoded, NULL AS hrEncoded, avgHeartRate, maxHeartRate,
             trainingKind, trainingCourseId, azimuthMode, corridorHalfWidthMeters, medianGpsAccuracyMeters,
-            plannedSessionId, workoutType, rpe, source, externalId, sourceCompetitionId, sourceApp,
+            plannedSessionId, workoutType, rpe, source, externalId, sourceCompetitionId, sourceApp, manualZoneSeconds,
             isSynced, lastModified, isDeleted, serverUpdatedAt, syncError
         FROM workouts WHERE isDeleted = 0 ORDER BY COALESCE(startedAt, scheduledDate) DESC
         """
@@ -122,6 +122,10 @@ interface WorkoutDao {
     /** Ставит RPE и помечает тренировку к выгрузке. */
     @Query("UPDATE workouts SET rpe = :rpe, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id")
     suspend fun setRpe(id: Long, rpe: Int?, now: Long)
+
+    /** Ставит ручные зоны (JSON, null — снять) и помечает тренировку к выгрузке — шторка RPE после сохранения (этап 4е). */
+    @Query("UPDATE workouts SET manualZoneSeconds = :json, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id")
+    suspend fun setManualZones(id: Long, json: String?, now: Long)
 
     /** Привязка к плану с переносом ссылки: у другой тренировки с этой плановой ссылка обнуляется. */
     @Transaction

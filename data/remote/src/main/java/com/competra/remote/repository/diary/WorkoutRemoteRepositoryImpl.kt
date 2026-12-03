@@ -28,6 +28,8 @@ class WorkoutRemoteRepositoryImpl(
                         // Сервер, не знающий источника (eSport до watch-sync И1), вернёт его пустым — не теряем свой.
                         source = serverDomain.workout.source ?: local.workout.source,
                         sourceApp = serverDomain.workout.sourceApp ?: local.workout.sourceApp,
+                        // eSport до этапа 4е поля не знает и вернёт null — свои ручные зоны не теряем.
+                        manualZoneSeconds = serverDomain.workout.manualZoneSeconds ?: local.workout.manualZoneSeconds,
                         externalId = serverDomain.workout.externalId ?: local.workout.externalId
                     ),
                     sourceLinks = serverDomain.sourceLinks.ifEmpty { local.sourceLinks },

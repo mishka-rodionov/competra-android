@@ -1,6 +1,6 @@
 # Цвет выполнения плана
 
-Спека и решения: [docs/specs/training-plan-stages-3-4.md](../../specs/training-plan-stages-3-4.md), этап 4д (разделы 13.2, 13.5–13.7). Связанные фичи: [diary-planned-sessions](../diary-planned-sessions/README.md) (плановые, привязка факта, итог недели), [diary-season-and-form](../diary-season-and-form/README.md) («Пропущу…» с причиной, старты в плане), [diary-calendar](../diary-calendar/README.md) (календарь и список по неделям).
+Спека и решения: [docs/specs/training-plan-stages-3-4.md](../../specs/training-plan-stages-3-4.md), этап 4д (разделы 13.2, 13.5–13.7). Связанные фичи: [diary-manual-zones](../diary-manual-zones/README.md) (та же шкала у сравнения распределения по зонам с целью блока), [diary-planned-sessions](../diary-planned-sessions/README.md) (плановые, привязка факта, итог недели), [diary-season-and-form](../diary-season-and-form/README.md) («Пропущу…» с причиной, старты в плане), [diary-calendar](../diary-calendar/README.md) (календарь и список по неделям).
 
 ## Зачем
 
@@ -74,7 +74,7 @@ API, Room и eSport не меняются — всё считается на к�
 
 - В «Статистике» строка плана за период остаётся без цвета.
 - На карточке тренировки («План → факт») процент выполнения не показывается — только на карточке плановой.
-- Сравнение распределения по зонам с целью блока окрашивается этапом 4е.
+- Сравнение распределения по зонам с целью блока окрашивается этапом 4е — [diary-manual-zones](../diary-manual-zones/README.md).
 
 ## История
 

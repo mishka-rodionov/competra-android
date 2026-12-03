@@ -6,6 +6,7 @@ import com.competra.domain.models.diary.WorkoutStatus
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.ui.BaseState
+import com.competra.diary.presentation.common.EMPTY_MANUAL_ZONE_INPUTS
 
 /**
  * Состояние формы создания/редактирования тренировки.
@@ -18,6 +19,9 @@ import com.competra.ui.BaseState
  * @property plannedSessionId Плановая, по которой записана тренировка (локальный id).
  * @property plannedSessionTitle Название этой плановой — «По плану: …» в шапке формы.
  * @property planPrompt Плановые для вопроса «Это тренировка по плану «…»?» после сохранения; пусто — вопроса нет.
+ * @property manualZoneInputs Минуты Z1..Z5 блока «Время по зонам» (этап 4е), сырой ввод; пустое поле — 0.
+ * @property hasHeartRate У тренировки есть пульс — зоны считаются по нему, блок ручных зон не показывается.
+ * @property manualZonesError Ошибка проверки ручных зон («Сумма по зонам больше длительности тренировки»).
  */
 data class WorkoutEditorState(
     val workoutId: Long? = null,
@@ -39,6 +43,9 @@ data class WorkoutEditorState(
     val plannedSessionId: Long? = null,
     val plannedSessionTitle: String? = null,
     val planPrompt: List<PlannedSession> = emptyList(),
+    val manualZoneInputs: List<String> = EMPTY_MANUAL_ZONE_INPUTS,
+    val hasHeartRate: Boolean = false,
+    val manualZonesError: String? = null,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false
 ) : BaseState

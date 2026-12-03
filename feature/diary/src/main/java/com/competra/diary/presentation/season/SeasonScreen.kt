@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.season
 
+import com.competra.diary.presentation.common.ZoneTargetBars
 import com.competra.domain.diary.plan.volumeSeconds
 import android.app.DatePickerDialog
 import androidx.compose.foundation.Canvas
@@ -154,7 +155,11 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        state.selectedWeek?.let { WeekDetails(it) }
+        state.selectedWeek?.let { week ->
+            WeekDetails(week)
+            // Распределение недели против цели блока (этап 4е).
+            state.weekZones[week.monday]?.let { ZoneTargetBars(it, modifier = Modifier.fillMaxWidth()) }
+        }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Блоки", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -210,6 +215,10 @@ private fun BlockCard(block: TrainingBlock, state: SeasonState, onClick: () -> U
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(progress.summaryText(block.phase), style = MaterialTheme.typography.bodySmall)
+                // Полосы «цель | факт» распределения по зонам (этап 4е).
+                state.blockZones[block.id]?.let { comparison ->
+                    ZoneTargetBars(comparison, modifier = Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp))
+                }
                 if (block.id in state.overlapping) {
                     Text("Пересекается с другим блоком", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }

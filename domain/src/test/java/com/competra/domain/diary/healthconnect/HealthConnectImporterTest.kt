@@ -104,6 +104,7 @@ class HealthConnectImporterTest {
         override suspend fun markWorkoutDeleted(id: Long) = Result.success(Unit)
         override suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType?) = Result.success(Unit)
         override suspend fun setRpe(workoutId: Long, rpe: Int?) = Result.success(Unit)
+        override suspend fun setManualZones(workoutId: Long, seconds: List<Int>?) = Result.success(Unit)
         override suspend fun getUnsyncedWorkouts() = stored.values.filter { !it.workout.isSynced }
         override suspend fun getWorkoutsMarkedForDeletion() = emptyList<WorkoutWithDetails>()
         override suspend fun purgeWorkoutLocally(id: Long) { stored.remove(id) }

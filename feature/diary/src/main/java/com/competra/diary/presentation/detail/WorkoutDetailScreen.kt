@@ -131,6 +131,20 @@ fun WorkoutDetailScreen(
                     HeartRateSection(state, onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) })
                 }
 
+                // Время по зонам, введённое вручную, — только без пульса: с пульсом зоны по нему (этап 4е).
+                val manualZones = workout.workout.manualZoneSeconds
+                if (state.heartRateSamples.isEmpty() && manualZones != null) {
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    Text(text = "Время по зонам", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Введено вручную",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                    TimeInZones(secondsByZone = listOf(0L) + manualZones.map { it.toLong() }, zones = null, modifier = Modifier.fillMaxWidth())
+                }
+
                 if (workout.laps.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
                     LapsTable(laps = workout.laps, sportType = workout.workout.sportType, modifier = Modifier.fillMaxWidth())
@@ -215,7 +229,7 @@ fun WorkoutDetailScreen(
 
     if (state.isRpeSheetVisible) {
         RpeSheet(
-            onSelect = { viewModel.onAction(WorkoutDetailAction.SetRpe(it)) },
+            onSelect = { rpe, _ -> viewModel.onAction(WorkoutDetailAction.SetRpe(rpe)) },
             onSkip = { viewModel.onAction(WorkoutDetailAction.DismissRpe) }
         )
     }

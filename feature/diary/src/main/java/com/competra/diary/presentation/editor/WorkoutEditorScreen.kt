@@ -37,6 +37,8 @@ import com.competra.diary.data.editor.WorkoutEditorState
 import com.competra.diary.presentation.common.label
 import com.competra.diary.presentation.plan.PlanPromptDialog
 import com.competra.diary.presentation.plan.RpePicker
+import com.competra.diary.presentation.common.ManualZonesInput
+import com.competra.diary.data.editor.totalDurationSeconds
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.SkiStyle
 import com.competra.domain.models.diary.SportType
@@ -214,6 +216,19 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
             Text(text = "Как тяжело было? (RPE)", style = MaterialTheme.typography.labelLarge)
             Spacer(modifier = Modifier.height(4.dp))
             RpePicker(selected = state.rpe, onSelect = { onAction(WorkoutEditorAction.SelectRpe(it)) })
+
+            // Время по зонам вручную — только без пульса: с пульсом зоны считаются по нему (этап 4е).
+            if (!state.hasHeartRate) {
+                Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                ManualZonesInput(
+                    inputs = state.manualZoneInputs,
+                    onChange = { onAction(WorkoutEditorAction.ChangeManualZones(it)) },
+                    durationSeconds = state.totalDurationSeconds(),
+                    workoutType = state.workoutType,
+                    error = state.manualZonesError,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))

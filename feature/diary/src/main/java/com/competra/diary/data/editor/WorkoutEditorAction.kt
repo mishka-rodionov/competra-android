@@ -27,6 +27,8 @@ sealed class WorkoutEditorAction : BaseAction {
 
     /** RPE 1–10; null — снять оценку. */
     data class SelectRpe(val rpe: Int?) : WorkoutEditorAction()
+    /** Минуты Z1..Z5 блока «Время по зонам» — после ввода или заготовки (этап 4е). */
+    data class ChangeManualZones(val inputs: List<String>) : WorkoutEditorAction()
     data object Save : WorkoutEditorAction()
 
     /** Ответ «Да» на вопрос «Это тренировка по плану «…»?» после сохранения — привязать к [plannedSessionId]. */

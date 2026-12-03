@@ -1,5 +1,6 @@
 package com.competra.remote.response.mappers
 
+import com.competra.domain.diary.zones.manualZonesOf
 import com.competra.domain.models.diary.SkipReason
 import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.WorkoutSourceLink
@@ -70,6 +71,7 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         externalId = externalId,
         sourceCompetitionId = sourceCompetitionId,
         sourceApp = sourceApp,
+        manualZoneSeconds = manualZonesOf(manualZoneSeconds),
         isSynced = true,
         isDeleted = isDeleted,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }

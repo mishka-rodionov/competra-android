@@ -110,9 +110,8 @@ class StatsViewModel(
             val all = workouts
             val allSessions = sessions
             val currentZones = zones
-            val heartRates = if (currentZones == null) emptyMap() else {
-                interactor.getHeartRates(period.range.startMillis(zone), period.range.endMillisExclusive(zone)).getOrNull().orEmpty()
-            }
+            // Пульс нужен и без зон в профиле: у тренировки с пульсом ручные зоны не учитываются (этап 4е).
+            val heartRates = interactor.getHeartRates(period.range.startMillis(zone), period.range.endMillisExclusive(zone)).getOrNull().orEmpty()
             val result = withContext(Dispatchers.Default) {
                 val inPeriod = workoutsIn(all, period.range, zone)
                 val available = (inPeriod.map { it.sportType } + listOfNotNull(sport)).distinct().sortedBy { it.ordinal }

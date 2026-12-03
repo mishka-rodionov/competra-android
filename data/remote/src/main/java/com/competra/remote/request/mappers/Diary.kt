@@ -1,5 +1,6 @@
 package com.competra.remote.request.mappers
 
+import com.competra.domain.diary.zones.manualZonesOf
 import com.competra.domain.models.diary.WorkoutSource
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.TrainingKind
@@ -47,6 +48,7 @@ fun WorkoutWithDetails.toRequest(): WorkoutRequest = WorkoutRequest(
     // COMPETITION и POLAR сервер не примет от клиента и сохранит сам.
     source = workout.source?.takeIf { it != WorkoutSource.COMPETITION && it != WorkoutSource.POLAR }?.name,
     sourceApp = workout.sourceApp,
+    manualZoneSeconds = manualZonesOf(workout.manualZoneSeconds),
     // Только связи Health Connect; нет их — поле не шлём, чтобы не стереть связи, известные серверу.
     sourceLinks = sourceLinks.filter { it.source == WorkoutSource.HEALTH_CONNECT }
         .takeIf { it.isNotEmpty() }

@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import androidx.compose.runtime.key
 import androidx.compose.foundation.combinedClickable
 import com.competra.diary.data.list.WeekDialog
 import com.competra.diary.presentation.plan.SkipDialog
@@ -135,15 +136,19 @@ fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel()) {
 
     // После live-тренировки: «Как тяжело было?», затем «Это тренировка по плану «…»?».
     when (val prompt = state.afterWorkout) {
-        is AfterWorkoutPrompt.Rpe -> RpeSheet(
-            onSelect = { viewModel.onAction(DiaryListAction.SetAfterWorkoutRpe(it)) },
-            onSkip = { viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe) },
-            title = prompt.device?.let { device ->
-                if (device.total > 1) "Новые тренировки с часов: ${device.index} из ${device.total}" else "Новая тренировка с часов"
-            } ?: prompt.raceTitle?.let { "Как тяжело было на старте «$it»?" } ?: "Как тяжело было?",
-            subtitle = prompt.device?.let { "${it.summary}\nКак тяжело было?" },
-            onLater = prompt.device?.let { { viewModel.onAction(DiaryListAction.PostponeDeviceWorkouts) } }
-        )
+        // Ключ — тренировка: поля зон шторки не переходят к следующей тренировке с часов.
+        is AfterWorkoutPrompt.Rpe -> key(prompt.workoutId) {
+            RpeSheet(
+                onSelect = { rpe, zones -> viewModel.onAction(DiaryListAction.SetAfterWorkoutRpe(rpe, zones)) },
+                onSkip = { zones -> viewModel.onAction(DiaryListAction.SkipAfterWorkoutRpe(zones)) },
+                title = prompt.device?.let { device ->
+                    if (device.total > 1) "Новые тренировки с часов: ${device.index} из ${device.total}" else "Новая тренировка с часов"
+                } ?: prompt.raceTitle?.let { "Как тяжело было на старте «$it»?" } ?: "Как тяжело было?",
+                subtitle = prompt.device?.let { "${it.summary}\nКак тяжело было?" },
+                onLater = prompt.device?.let { { viewModel.onAction(DiaryListAction.PostponeDeviceWorkouts) } },
+                zones = prompt.zones
+            )
+        }
         is AfterWorkoutPrompt.Plan -> PlanPromptDialog(
             candidates = prompt.candidates,
             onLink = { viewModel.onAction(DiaryListAction.LinkAfterWorkout(it)) },

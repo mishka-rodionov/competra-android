@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import com.competra.diary.presentation.common.ZoneTargetBars
 import com.competra.diary.data.list.WeekDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -198,6 +199,15 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                // Неделя внутри блока с целью по зонам: полосы «цель | факт» (этап 4е).
+                state.selectedWeekZones?.let { comparison ->
+                    Text(
+                        text = "Интенсивность против цели блока",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
+                    )
+                    ZoneTargetBars(comparison, modifier = Modifier.fillMaxWidth())
                 }
             }
         }

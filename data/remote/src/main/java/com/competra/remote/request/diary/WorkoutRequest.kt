@@ -69,6 +69,9 @@ data class WorkoutRequest(
     @SerializedName("sourceLinks")
     val sourceLinks: List<WorkoutSourceLinkDto>? = null,
     /** Круги — заменяют сохранённые на сервере целиком (телефон шлёт всегда, пустой список — кругов нет). */
+    /** Время по зонам вручную (этап 4е): пять секунд Z1..Z5; null — не введены (сервер сохранит null). */
+    @SerializedName("manualZoneSeconds")
+    val manualZoneSeconds: List<Int>? = null,
     @SerializedName("laps")
     val laps: List<WorkoutLapDto>? = null,
     @SerializedName("runDetails")

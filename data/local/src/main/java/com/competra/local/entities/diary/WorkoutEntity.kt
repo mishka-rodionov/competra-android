@@ -43,6 +43,8 @@ data class WorkoutEntity(
     val sourceCompetitionId: String? = null,
     // Кто записал тренировку у источника (watch-sync.md): «Garmin Connect», «Polar Flow»
     val sourceApp: String? = null,
+    // Время по зонам вручную (этап 4е): JSON из пяти секунд Z1..Z5 `[0,1800,600,0,0]`; null — не введены
+    val manualZoneSeconds: String? = null,
     // Поля синхронизации
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),

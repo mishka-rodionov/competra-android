@@ -45,6 +45,8 @@ import com.competra.local.entities.diary.SkiDetailsEntity
 import com.competra.local.entities.diary.WorkoutEntity
 import com.competra.local.entities.diary.WorkoutWithDetailsEntity
 import com.competra.local.entities.diary.WorkoutSourceLinkEntity
+import com.competra.domain.diary.zones.decodeManualZones
+import com.competra.domain.diary.zones.encodeManualZones
 import com.competra.domain.models.diary.WorkoutSourceLink
 
 fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
@@ -74,6 +76,7 @@ fun Workout.toEntity(): WorkoutEntity = WorkoutEntity(
     externalId = externalId,
     sourceCompetitionId = sourceCompetitionId,
     sourceApp = sourceApp,
+    manualZoneSeconds = encodeManualZones(manualZoneSeconds),
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,
@@ -112,6 +115,7 @@ fun WorkoutEntity.toDomain(): Workout = Workout(
     externalId = externalId,
     sourceCompetitionId = sourceCompetitionId,
     sourceApp = sourceApp,
+    manualZoneSeconds = decodeManualZones(manualZoneSeconds),
     isSynced = isSynced,
     lastModified = lastModified,
     isDeleted = isDeleted,

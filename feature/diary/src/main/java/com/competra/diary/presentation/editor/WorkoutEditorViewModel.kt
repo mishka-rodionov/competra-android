@@ -10,6 +10,9 @@ import com.competra.diary.data.editor.totalDurationSeconds
 import com.competra.diary.data.interactors.WorkoutInteractor
 import com.competra.diary.data.interactors.PlannedSessionInteractor
 import com.competra.diary.presentation.common.titleText
+import com.competra.diary.presentation.common.manualZoneInputsOf
+import com.competra.diary.presentation.common.manualZoneSecondsOf
+import com.competra.domain.diary.zones.validateManualZones
 import com.competra.domain.diary.plan.planPromptCandidates
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.diary.presentation.common.hasRunDetails
@@ -98,7 +101,9 @@ class WorkoutEditorViewModel(
                         workoutType = details.workout.workoutType,
                         rpe = details.workout.rpe,
                         plannedSessionId = details.workout.plannedSessionId,
-                        plannedSessionTitle = plan?.titleText()
+                        plannedSessionTitle = plan?.titleText(),
+                        manualZoneInputs = manualZoneInputsOf(details.workout.manualZoneSeconds),
+                        hasHeartRate = details.workout.hrEncoded != null
                     )
                 }
             }
@@ -122,6 +127,7 @@ class WorkoutEditorViewModel(
             is WorkoutEditorAction.SelectSkiStyle -> updateState { copy(skiStyle = action.style) }
             is WorkoutEditorAction.SelectWorkoutType -> updateState { copy(workoutType = action.workoutType) }
             is WorkoutEditorAction.SelectRpe -> updateState { copy(rpe = action.rpe) }
+            is WorkoutEditorAction.ChangeManualZones -> updateState { copy(manualZoneInputs = action.inputs, manualZonesError = null) }
             WorkoutEditorAction.Save -> save()
             is WorkoutEditorAction.LinkToPlan -> {
                 val workoutId = savedWorkoutId ?: return
@@ -144,6 +150,14 @@ class WorkoutEditorViewModel(
     private fun save() {
         val s = stateValue
         val isNew = s.workoutId == null
+        // Ручные зоны — только у тренировки без пульса; проверка суммы против длительности (этап 4е).
+        val manualZones = if (s.hasHeartRate) null else manualZoneSecondsOf(s.manualZoneInputs)
+        manualZones?.let { seconds ->
+            validateManualZones(seconds, s.totalDurationSeconds())?.let { error ->
+                updateState { copy(manualZonesError = error) }
+                return
+            }
+        }
         updateState { copy(isSaving = true) }
         viewModelScope.launch(Dispatchers.IO) {
             // Редактор правит только поля формы: серверный id, трек и пульс берутся из сохранённой
@@ -180,7 +194,9 @@ class WorkoutEditorViewModel(
                 // Источник и связь с соревнованием от формы не зависят: новая — «вручную», правка их сохраняет.
                 source = existing?.source ?: WorkoutSource.MANUAL,
                 externalId = existing?.externalId,
-                sourceCompetitionId = existing?.sourceCompetitionId
+                sourceCompetitionId = existing?.sourceCompetitionId,
+                // С пульсом блока нет: сохранённые ручные зоны остаются (не учитываются, пока есть пульс).
+                manualZoneSeconds = if (s.hasHeartRate) existing?.manualZoneSeconds else manualZones
             )
             val workoutWithDetails = WorkoutWithDetails(
                 workout = workout,

@@ -68,6 +68,23 @@ class DiaryStatsTest {
     }
 
     @Test
+    fun `manual zones join time in zones even without profile zones, heart rate wins`() {
+        val start = at("2026-11-02T07:00", moscow)
+        val manual = completed(1, start, 2400).copy(manualZoneSeconds = listOf(0, 1800, 600, 0, 0))
+        val withHr = completed(2, start, 600).copy(hrEncoded = "0:130;5:130", manualZoneSeconds = listOf(0, 0, 0, 600, 0))
+        val withoutZones = summarize(listOf(manual, withHr), zones = null)
+        assertEquals(listOf(0L, 0L, 1800L, 600L, 0L, 0L), withoutZones.timeInZonesSec)
+        assertEquals(1, withoutZones.workoutsWithManualZones)
+        assertEquals(1, withoutZones.workoutsWithHeartRate)
+
+        val zones = com.competra.domain.diary.HeartRateZones(200, null, false, listOf(100, 120, 140, 160, 180, 200))
+        val withZones = summarize(listOf(manual, withHr), zones)
+        // Пульс 130 — Z2, 5 + 1 с; ручные зоны тренировки с пульсом не учитываются.
+        assertEquals(listOf(0L, 0L, 1806L, 600L, 0L, 0L), withZones.timeInZonesSec)
+        assertEquals(1, withZones.workoutsWithManualZones)
+    }
+
+    @Test
     fun `buckets of a month sum up to the month`() {
         val workouts = listOf(
             completed(1, at("2026-11-01T09:00", moscow), 1000, 3000),

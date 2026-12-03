@@ -1,5 +1,7 @@
 package com.competra.diary.data.list
 
+import com.competra.domain.diary.zones.ZoneTargetComparison
+import com.competra.diary.presentation.plan.ManualZonesPromptInfo
 import com.competra.domain.models.diary.PlanTemplate
 import com.competra.domain.diary.plan.WeekCopyMode
 import com.competra.domain.diary.form.FormDay
@@ -40,6 +42,8 @@ import java.time.LocalDate
  * @property upcomingPlanned Плановые на сегодня и позже, ещё не выполненные — группа «Запланировано».
  * @property weekPlans План и факт, нагрузка недели — по понедельнику недели (заголовки списка).
  * @property selectedWeekPlan То же для недели выбранного в календаре дня.
+ * @property selectedWeekZones Распределение по зонам недели выбранного дня против цели блока (этап 4е); `null` — неделя
+ *   вне блока, у блока нет цели или тренировок нет.
  * @property raceResults Результаты пользователя на соревнованиях Competra по id соревнования — строка результата
  *   на карточке плановой «Старт», пока тренировка-старт не пришла синком.
  * @property formToday Форма на сегодня (CTL / ATL / TSB, этап 3б) — карточка «Форма 412 · свежесть −12 %».
@@ -69,6 +73,7 @@ data class DiaryListState(
     val upcomingPlanned: List<PlannedSession> = emptyList(),
     val weekPlans: Map<LocalDate, WeekPlanSummary> = emptyMap(),
     val selectedWeekPlan: WeekPlanSummary = WeekPlanSummary.EMPTY,
+    val selectedWeekZones: ZoneTargetComparison? = null,
     val raceResults: Map<String, RaceResult> = emptyMap(),
     val formToday: FormDay? = null,
     val skipping: PlannedSession? = null,
@@ -101,9 +106,15 @@ sealed interface AfterWorkoutPrompt {
 
     /**
      * Шторка «Как тяжело было?». [raceTitle] — у тренировки-старта, пришедшей с сервера: «Как тяжело было на
-     * старте «…»?». [device] — новая тренировка с часов из шторки «2 новые тренировки с часов».
+     * старте «…»?». [device] — новая тренировка с часов из шторки «2 новые тренировки с часов». [zones] — у тренировки без
+     * пульса: блок «Время по зонам» (этап 4е); `null` — пульс есть (или ещё не проверено).
      */
-    data class Rpe(override val workoutId: Long, val raceTitle: String? = null, val device: DevicePromptInfo? = null) : AfterWorkoutPrompt
+    data class Rpe(
+        override val workoutId: Long,
+        val raceTitle: String? = null,
+        val device: DevicePromptInfo? = null,
+        val zones: ManualZonesPromptInfo? = null
+    ) : AfterWorkoutPrompt
 
     /** Вопрос «Это тренировка по плану «…»?» — одна или несколько плановых. */
     data class Plan(override val workoutId: Long, val candidates: List<PlannedSession>) : AfterWorkoutPrompt

@@ -50,6 +50,12 @@ interface WorkoutLocalRepository {
     /** Ставит RPE (1–10, `null` — снять); тренировка уйдёт на сервер следующим синком. */
     suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit>
 
+    /**
+     * Ставит время по зонам вручную ([seconds] — пять секунд Z1..Z5, `null` или все нули — снять, этап 4е); тренировка
+     * уйдёт на сервер следующим синком.
+     */
+    suspend fun setManualZones(workoutId: Long, seconds: List<Int>?): Result<Unit>
+
     // ====== Запросы для WorkoutSyncWorker ======
 
     suspend fun getUnsyncedWorkouts(): List<WorkoutWithDetails>

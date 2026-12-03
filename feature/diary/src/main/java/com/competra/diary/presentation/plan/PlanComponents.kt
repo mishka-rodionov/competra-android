@@ -58,6 +58,12 @@ import com.competra.diary.presentation.common.color
 import com.competra.diary.presentation.common.factText
 import com.competra.diary.presentation.common.label
 import com.competra.diary.presentation.common.rpeLabel
+import com.competra.diary.presentation.common.EMPTY_MANUAL_ZONE_INPUTS
+import com.competra.diary.presentation.common.ManualZonesInput
+import com.competra.diary.presentation.common.manualZoneSecondsOf
+import com.competra.domain.diary.zones.validateManualZones
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.competra.diary.presentation.common.targetsText
 import com.competra.diary.presentation.common.titleText
 import com.competra.domain.diary.plan.PlannedSessionStatus
@@ -220,20 +226,34 @@ internal fun RpePicker(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modif
 }
 
 /**
- * Шторка «Как тяжело было?» после live-тренировки: крупные кнопки 1–10 с подписями и крупная
- * «Пропустить» (оценку можно поставить позже в карточке тренировки).
+ * Шторка «Как тяжело было?» — RPE 1–10. [zones] — у тренировки без пульса: необязательный блок «Время по зонам» (этап
+ * 4е) под кнопкой «Указать время по зонам»; введённые зоны уходят вместе с оценкой ([onSelect]) или при «Пропустить»
+ * ([onSkip]), если сумма не больше длительности.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RpeSheet(
-    onSelect: (Int) -> Unit,
-    onSkip: () -> Unit,
+    onSelect: (rpe: Int, manualZoneSeconds: List<Int>?) -> Unit,
+    onSkip: (manualZoneSeconds: List<Int>?) -> Unit,
     title: String = "Как тяжело было?",
     subtitle: String? = null,
-    onLater: (() -> Unit)? = null
+    onLater: (() -> Unit)? = null,
+    zones: ManualZonesPromptInfo? = null
 ) {
-    ModalBottomSheet(onDismissRequest = onLater ?: onSkip, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth()) {
+    var zonesOpen by remember { mutableStateOf(false) }
+    var zoneInputs by remember { mutableStateOf(EMPTY_MANUAL_ZONE_INPUTS) }
+    var zonesError by remember { mutableStateOf<String?>(null) }
+
+    /** Введённые зоны после проверки: `Result.failure` — ошибка показана, шторка не закрывается. */
+    fun checkedZones(): Result<List<Int>?> {
+        val seconds = manualZoneSecondsOf(zoneInputs).takeIf { zones != null } ?: return Result.success(null)
+        val error = validateManualZones(seconds, zones?.durationSeconds)
+        zonesError = error
+        return if (error == null) Result.success(seconds) else Result.failure(IllegalArgumentException(error))
+    }
+
+    ModalBottomSheet(onDismissRequest = onLater ?: { onSkip(null) }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             Text(
@@ -246,7 +266,7 @@ internal fun RpeSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                     row.forEach { value ->
                         FilledTonalButton(
-                            onClick = { onSelect(value) },
+                            onClick = { checkedZones().onSuccess { onSelect(value, it) } },
                             modifier = Modifier.weight(1f).height(56.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) { Text("$value", style = MaterialTheme.typography.titleMedium) }
@@ -258,8 +278,26 @@ internal fun RpeSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            zones?.let { info ->
+                Spacer(Modifier.height(Dimens.SIZE_HALF.dp))
+                if (!zonesOpen) {
+                    TextButton(onClick = { zonesOpen = true }) { Text("Указать время по зонам") }
+                } else {
+                    ManualZonesInput(
+                        inputs = zoneInputs,
+                        onChange = { zoneInputs = it; zonesError = null },
+                        durationSeconds = info.durationSeconds,
+                        workoutType = info.workoutType,
+                        error = zonesError,
+                        modifier = Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp)
+                    )
+                }
+            }
             Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
-            OutlinedButton(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onSkip) { Text("Пропустить") }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                onClick = { checkedZones().onSuccess { onSkip(it) } }
+            ) { Text(if (manualZoneSecondsOf(zoneInputs) != null && zones != null) "Сохранить без оценки" else "Пропустить") }
             onLater?.let { later ->
                 TextButton(modifier = Modifier.fillMaxWidth(), onClick = later) { Text("Позже") }
             }
@@ -267,6 +305,9 @@ internal fun RpeSheet(
         }
     }
 }
+
+/** Блок ручных зон в шторке RPE — у тренировки без пульса: длительность для проверки и заготовок, тип — первая заготовка. */
+data class ManualZonesPromptInfo(val durationSeconds: Int?, val workoutType: WorkoutType?)
 
 /**
  * Вопрос после сохранения тренировки без плана: одна плановая того же вида на этот день —

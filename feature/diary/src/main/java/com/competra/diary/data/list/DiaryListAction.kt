@@ -86,11 +86,11 @@ sealed class DiaryListAction : BaseAction {
     /** Кнопка на карточке плановой: «Начать» или «Записать». */
     data class PlannedSessionButton(val session: PlannedSession, val action: PlanCardAction) : DiaryListAction()
 
-    /** Шторка после тренировки: поставлен RPE. */
-    data class SetAfterWorkoutRpe(val rpe: Int) : DiaryListAction()
+    /** Шторка после тренировки: поставлен RPE; [manualZoneSeconds] — время по зонам, если введено (этап 4е). */
+    data class SetAfterWorkoutRpe(val rpe: Int, val manualZoneSeconds: List<Int>? = null) : DiaryListAction()
 
-    /** Шторка после тренировки: «Пропустить». */
-    data object SkipAfterWorkoutRpe : DiaryListAction()
+    /** Шторка после тренировки: «Пропустить» (или «Сохранить без оценки» — с [manualZoneSeconds]). */
+    data class SkipAfterWorkoutRpe(val manualZoneSeconds: List<Int>? = null) : DiaryListAction()
 
     /** Вопрос о плане после тренировки: «Да» / выбор из списка. */
     data class LinkAfterWorkout(val session: PlannedSession) : DiaryListAction()

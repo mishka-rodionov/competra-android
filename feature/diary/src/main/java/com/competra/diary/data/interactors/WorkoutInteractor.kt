@@ -45,6 +45,10 @@ class WorkoutInteractor(
     suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit> =
         localRepository.setRpe(workoutId, rpe).onSuccess { enqueueSync() }
 
+    /** Ставит время по зонам вручную (пять секунд Z1..Z5, null — снять) — шторка RPE после сохранения (этап 4е). */
+    suspend fun setManualZones(workoutId: Long, seconds: List<Int>?): Result<Unit> =
+        localRepository.setManualZones(workoutId, seconds).onSuccess { enqueueSync() }
+
     suspend fun deleteWorkout(id: Long): Result<Unit> =
         localRepository.markWorkoutDeleted(id).onSuccess { enqueueSync() }
 

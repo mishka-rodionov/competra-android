@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.stats
 
+import com.competra.diary.presentation.common.zoneCoverageText
 import com.competra.domain.models.diary.SkipReason
 import com.competra.diary.presentation.common.label
 import androidx.compose.foundation.background
@@ -253,8 +254,10 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
         Section(title = "Время в зонах") {
             val zones = state.zones
             val timeInZones = summary.timeInZonesSec
+            val manualCount = summary.workoutsWithManualZones
+            val heartRateCount = if (zones != null) summary.workoutsWithHeartRate else 0
             when {
-                zones == null || timeInZones == null -> {
+                timeInZones == null -> {
                     Text(
                         text = "Задайте ЧСС макс в профиле, чтобы видеть время в пульсовых зонах.",
                         style = MaterialTheme.typography.bodySmall,
@@ -262,19 +265,23 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                     )
                     TextButton(onClick = { onAction(StatsAction.ConfigureZonesClick) }) { Text("Настроить зоны") }
                 }
-                summary.workoutsWithHeartRate == 0 -> Text(
-                    text = "В этом периоде нет тренировок с пульсом",
+                heartRateCount + manualCount == 0 -> Text(
+                    text = "В этом периоде нет тренировок с пульсом или временем по зонам",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 else -> {
                     TimeInZones(secondsByZone = timeInZones, zones = zones, modifier = Modifier.fillMaxWidth())
+                    // Покрытие с ручными зонами: «по 7 из 9 тренировок: 5 по пульсу, 2 вручную» (этап 4е).
                     Text(
-                        text = "по ${summary.workoutsWithHeartRate} из ${summary.workoutsCount} тренировок с пульсом",
+                        text = zoneCoverageText(summary.workoutsCount, heartRateCount, manualCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
                     )
+                    if (zones == null) {
+                        TextButton(onClick = { onAction(StatsAction.ConfigureZonesClick) }) { Text("Настроить зоны пульса") }
+                    }
                 }
             }
         }

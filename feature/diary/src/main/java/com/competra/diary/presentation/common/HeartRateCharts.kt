@@ -87,21 +87,24 @@ fun HeartRateChart(samples: List<HeartRateSample>, zones: HeartRateZones?, modif
 
 /** Время в пяти зонах: горизонтальные полосы с минутами и процентами. [secondsByZone] — индекс 0 ниже зон, 1..5. */
 @Composable
-fun TimeInZones(secondsByZone: List<Long>, zones: HeartRateZones, modifier: Modifier = Modifier) {
+fun TimeInZones(secondsByZone: List<Long>, zones: HeartRateZones?, modifier: Modifier = Modifier) {
     val total = secondsByZone.sum().coerceAtLeast(1L)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (zone in HeartRateZones.ZONE_COUNT downTo 0) {
             val seconds = secondsByZone.getOrElse(zone) { 0L }
             if (zone == 0 && seconds == 0L) continue
             val fraction = seconds.toFloat() / total
-            val range = when (zone) {
-                0 -> "< ${zones.bounds[0]}"
-                HeartRateZones.ZONE_COUNT -> "${zones.bounds[zone - 1]}+"
-                else -> "${zones.bounds[zone - 1]}–${zones.bounds[zone] - 1}"
+            // Без зон в профиле (только ручные зоны, этап 4е) — без диапазона пульса.
+            val range = zones?.let {
+                when (zone) {
+                    0 -> "< ${it.bounds[0]}"
+                    HeartRateZones.ZONE_COUNT -> "${it.bounds[zone - 1]}+"
+                    else -> "${it.bounds[zone - 1]}–${it.bounds[zone] - 1}"
+                }
             }
             Column {
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text("${heartRateZoneLabel(zone)} · $range", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    Text(listOfNotNull(heartRateZoneLabel(zone), range).joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                     Text(
                         "${formatMinutes(seconds)} · ${(fraction * 100).roundToInt()} %",
                         style = MaterialTheme.typography.bodySmall

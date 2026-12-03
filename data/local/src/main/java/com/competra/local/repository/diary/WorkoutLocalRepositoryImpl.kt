@@ -1,5 +1,6 @@
 package com.competra.local.repository.diary
 
+import com.competra.domain.diary.zones.encodeManualZones
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.WorkoutWithDetails
@@ -100,6 +101,10 @@ class WorkoutLocalRepositoryImpl(
 
     override suspend fun setRpe(workoutId: Long, rpe: Int?): Result<Unit> = runCatching {
         workoutDao.setRpe(workoutId, rpe?.takeIf { it in 1..10 }, System.currentTimeMillis())
+    }
+
+    override suspend fun setManualZones(workoutId: Long, seconds: List<Int>?): Result<Unit> = runCatching {
+        workoutDao.setManualZones(workoutId, encodeManualZones(seconds), System.currentTimeMillis())
     }
 
     override suspend fun getAllIncludingDeleted(): List<WorkoutWithDetails> =

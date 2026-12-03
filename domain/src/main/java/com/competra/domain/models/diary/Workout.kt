@@ -35,6 +35,9 @@ import com.competra.domain.models.diary.azimuth.AzimuthMode
  *   из Health Connect — id записи. Все внешние id — [WorkoutWithDetails.sourceLinks].
  * @property sourceApp Кто записал тренировку у источника: «Garmin Connect», «Polar Flow», «Samsung Health».
  * @property sourceCompetitionId Соревнование тренировки-старта — для ссылки «Результаты соревнования».
+ * @property manualZoneSeconds Время по зонам, введённое вручную (этап 4е): пять секунд Z1..Z5; `null` — не введены.
+ *   Учитывается только без пульса: есть [hrEncoded] — зоны по пульсу, ручные хранятся, но не считаются
+ *   ([com.competra.domain.diary.zones.zoneTimeOf]).
  * @property isSynced Флаг синхронизации с сервером.
  * @property lastModified Время последнего локального изменения.
  * @property isDeleted Флаг пометки на удаление (soft-delete).
@@ -68,6 +71,7 @@ data class Workout(
     val externalId: String? = null,
     val sourceApp: String? = null,
     val sourceCompetitionId: String? = null,
+    val manualZoneSeconds: List<Int>? = null,
     val isSynced: Boolean = false,
     val lastModified: Long = System.currentTimeMillis(),
     val isDeleted: Boolean = false,

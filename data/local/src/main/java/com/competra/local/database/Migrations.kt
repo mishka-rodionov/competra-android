@@ -743,6 +743,21 @@ val MIGRATION_70_71_SQL: List<String> = listOf(
     "CREATE INDEX IF NOT EXISTS index_device_workout_drafts_duplicateOfWorkoutId ON device_workout_drafts (duplicateOfWorkoutId)"
 )
 
+/**
+ * 71 → 72: время по зонам вручную у тренировки без пульса (спека `training-plan-stages-3-4.md`, этап 4е, раздел 13.5) —
+ * `workouts.manualZoneSeconds`, JSON из пяти секунд Z1..Z5; у существующих тренировок — NULL («не введены»).
+ */
+val MIGRATION_71_72 = object : Migration(71, 72) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_71_72_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_71_72] по порядку. */
+val MIGRATION_71_72_SQL: List<String> = listOf(
+    "ALTER TABLE workouts ADD COLUMN manualZoneSeconds TEXT"
+)
+
 /** Команды миграции [MIGRATION_69_70] по порядку. */
 val MIGRATION_69_70_SQL: List<String> = listOf(
     "CREATE TABLE IF NOT EXISTS workout_laps (" +
