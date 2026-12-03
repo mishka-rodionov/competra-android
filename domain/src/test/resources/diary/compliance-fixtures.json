@@ -1,0 +1,947 @@
+{
+  "_comment": "Общие с web примеры цвета выполнения плана (training-plan-stages-3-4.md, этап 4д, раздел 13.2). Ожидаемые значения посчитаны вручную. Копия — competra-web-ts/scripts/diary-compliance-fixtures.json; меняются вместе. Пороги включительно: 80–120 % — GREEN, 50–150 % — YELLOW, дальше — ORANGE; уровень — по проценту с округлением половины вверх. expected = null — плановая не окрашивается. ratio сверяется с точностью 1e-9.",
+  "thresholds": {
+    "greenMin": 80,
+    "greenMax": 120,
+    "yellowMin": 50,
+    "yellowMax": 150
+  },
+  "sessions": [
+    {
+      "name": "ровно 80 % — зелёный",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 2880,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 0.8,
+        "percent": 80
+      }
+    },
+    {
+      "name": "ровно 120 % — зелёный",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 4320,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 1.2,
+        "percent": 120
+      }
+    },
+    {
+      "name": "ровно 50 % — жёлтый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1800,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 0.5,
+        "percent": 50
+      }
+    },
+    {
+      "name": "ровно 150 % — жёлтый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 5400,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 1.5,
+        "percent": 150
+      }
+    },
+    {
+      "name": "79 % — жёлтый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 2844,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 0.79,
+        "percent": 79
+      }
+    },
+    {
+      "name": "79,5 % округляется до 80 % — зелёный (цвет по показанному проценту)",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 2862,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 0.795,
+        "percent": 80
+      }
+    },
+    {
+      "name": "120,5 % округляется до 121 % — жёлтый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 4338,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 1.205,
+        "percent": 121
+      }
+    },
+    {
+      "name": "49 % — оранжевый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1764,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "ORANGE",
+        "ratio": 0.49,
+        "percent": 49
+      }
+    },
+    {
+      "name": "49,5 % округляется до 50 % — жёлтый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1782,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 0.495,
+        "percent": 50
+      }
+    },
+    {
+      "name": "151 % — оранжевый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 5436,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "ORANGE",
+        "ratio": 1.51,
+        "percent": 151
+      }
+    },
+    {
+      "name": "пример спеки: 98 % — зелёный",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 3528,
+        "distanceMeters": 9800
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 0.98,
+        "percent": 98
+      }
+    },
+    {
+      "name": "цели нет — нейтральный, без процента",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 3600,
+        "distanceMeters": 10000
+      },
+      "expected": {
+        "level": "NEUTRAL",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "цель только по дистанции: 9,8 из 10 км — 98 %",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": 10000,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1200,
+        "distanceMeters": 9800
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 0.98,
+        "percent": 98
+      }
+    },
+    {
+      "name": "цель только по дистанции: 16 из 10 км — оранжевый",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": 10000,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 5000,
+        "distanceMeters": 16000
+      },
+      "expected": {
+        "level": "ORANGE",
+        "ratio": 1.6,
+        "percent": 160
+      }
+    },
+    {
+      "name": "цель только по дистанции, у тренировки дистанции нет — нейтральный",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": 10000,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 3600,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "NEUTRAL",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "заданы и длительность, и дистанция — считается по длительности",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": 10000,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1800,
+        "distanceMeters": 10000
+      },
+      "expected": {
+        "level": "YELLOW",
+        "ratio": 0.5,
+        "percent": 50
+      }
+    },
+    {
+      "name": "цель по длительности, у тренировки длительности нет — нейтральный",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": null,
+        "distanceMeters": 10000
+      },
+      "expected": {
+        "level": "NEUTRAL",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "выполнена с причиной пропуска в истории — считается как выполненная",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": "ILLNESS"
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 3600,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 1.0,
+        "percent": 100
+      }
+    },
+    {
+      "name": "выполнена заранее (день впереди) — окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-27",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 3000,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "GREEN",
+        "ratio": 0.8333333333333334,
+        "percent": 83
+      }
+    },
+    {
+      "name": "пропущена без причины — красный контур",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": null,
+      "expected": {
+        "level": "MISSED",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "пропущена с причиной — серый контур",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": "ILLNESS"
+      },
+      "linked": null,
+      "expected": {
+        "level": "SKIPPED",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "«Пропущу» на будущий день — серый контур",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-27",
+        "workoutType": "EASY",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": null,
+        "skipReason": "WORK"
+      },
+      "linked": null,
+      "expected": {
+        "level": "SKIPPED",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "привязанная тренировка удалена — пропущена",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": true,
+        "durationSeconds": 3600,
+        "distanceMeters": null
+      },
+      "expected": {
+        "level": "MISSED",
+        "ratio": null,
+        "percent": null
+      }
+    },
+    {
+      "name": "сегодня, тренировки нет — не окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-25",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": null,
+      "expected": null
+    },
+    {
+      "name": "сегодня, тренировка ещё идёт — не окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-25",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "IN_PROGRESS",
+        "isDeleted": false,
+        "durationSeconds": 600,
+        "distanceMeters": null
+      },
+      "expected": null
+    },
+    {
+      "name": "впереди — не окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-27",
+        "workoutType": "EASY",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": null,
+      "expected": null
+    },
+    {
+      "name": "старт RACE выполнен — не окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "RACE",
+        "targetDurationSeconds": 3600,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": {
+        "status": "COMPLETED",
+        "isDeleted": false,
+        "durationSeconds": 1000,
+        "distanceMeters": null
+      },
+      "expected": null
+    },
+    {
+      "name": "старт RACE пропущен — не окрашивается",
+      "today": "2026-11-25",
+      "session": {
+        "plannedDate": "2026-11-24",
+        "workoutType": "RACE",
+        "targetDurationSeconds": null,
+        "targetDistanceMeters": null,
+        "skipReason": null
+      },
+      "linked": null,
+      "expected": null
+    }
+  ],
+  "weeks": [
+    {
+      "name": "неделя из спеки: план 6 ч, сделано 4 ч 40 мин (78 %), 4 из 5; удалённые плановая и тренировка не считаются; 23:30 воскресенья — прошлая неделя",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-11-25",
+          "sportType": "RUNNING",
+          "workoutType": "INTERVALS",
+          "targetDurationSeconds": 4500,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 3,
+          "plannedDate": "2026-11-27",
+          "sportType": "CYCLING",
+          "workoutType": "LONG",
+          "targetDurationSeconds": 6300,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 4,
+          "plannedDate": "2026-11-28",
+          "sportType": "ORIENTEERING",
+          "workoutType": "TECHNIQUE",
+          "targetDurationSeconds": 5400,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 5,
+          "plannedDate": "2026-11-29",
+          "sportType": "STRENGTH",
+          "workoutType": "STRENGTH",
+          "targetDurationSeconds": 1800,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 6,
+          "plannedDate": "2026-11-26",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3000,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": true
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": 9800,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795620600000,
+          "durationSeconds": 4620,
+          "distanceMeters": null,
+          "rpe": 7,
+          "plannedSessionId": 2,
+          "isDeleted": false
+        },
+        {
+          "id": 103,
+          "sportType": "CYCLING",
+          "status": "COMPLETED",
+          "startedAt": 1795762800000,
+          "durationSeconds": 5400,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 3,
+          "isDeleted": false
+        },
+        {
+          "id": 104,
+          "sportType": "ORIENTEERING",
+          "status": "COMPLETED",
+          "startedAt": 1795897800000,
+          "durationSeconds": 3300,
+          "distanceMeters": null,
+          "rpe": 5,
+          "plannedSessionId": 4,
+          "isDeleted": false
+        },
+        {
+          "id": 105,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795379400000,
+          "durationSeconds": 1800,
+          "distanceMeters": null,
+          "rpe": 4,
+          "plannedSessionId": null,
+          "isDeleted": false
+        },
+        {
+          "id": 107,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795942800000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": 9,
+          "plannedSessionId": 5,
+          "isDeleted": true
+        }
+      ],
+      "expected": {
+        "percent": 78,
+        "level": "YELLOW"
+      }
+    },
+    {
+      "name": "тренировка сверх плана входит в «сделано»",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": 10000,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795406400000,
+          "durationSeconds": 3480,
+          "distanceMeters": null,
+          "rpe": 3,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 106,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1795665600000,
+          "durationSeconds": 1200,
+          "distanceMeters": null,
+          "rpe": 2,
+          "plannedSessionId": null,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "percent": 130,
+        "level": "YELLOW"
+      }
+    },
+    {
+      "name": "план без длительностей — процента нет",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-23",
+        "end": "2026-11-29"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-11-23",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": null,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [],
+      "expected": {
+        "percent": null,
+        "level": null
+      }
+    },
+    {
+      "name": "ровно 120 % за неделю — зелёный",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-12-01",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-12-03",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1796108400000,
+          "durationSeconds": 4320,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1796281200000,
+          "durationSeconds": 4320,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 2,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "percent": 120,
+        "level": "GREEN"
+      }
+    },
+    {
+      "name": "одна из двух сделана, 40 % — оранжевый",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-12-01",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        },
+        {
+          "id": 2,
+          "plannedDate": "2026-12-03",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 5400,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1796108400000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "percent": 40,
+        "level": "ORANGE"
+      }
+    },
+    {
+      "name": "сверх плана 160 % — оранжевый",
+      "timeZone": "Europe/Moscow",
+      "range": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "sessions": [
+        {
+          "id": 1,
+          "plannedDate": "2026-12-01",
+          "sportType": "RUNNING",
+          "workoutType": "EASY",
+          "targetDurationSeconds": 3600,
+          "targetDistanceMeters": null,
+          "sortOrder": 0,
+          "isDeleted": false
+        }
+      ],
+      "workouts": [
+        {
+          "id": 101,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1796108400000,
+          "durationSeconds": 3600,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": 1,
+          "isDeleted": false
+        },
+        {
+          "id": 102,
+          "sportType": "RUNNING",
+          "status": "COMPLETED",
+          "startedAt": 1796367600000,
+          "durationSeconds": 2160,
+          "distanceMeters": null,
+          "rpe": null,
+          "plannedSessionId": null,
+          "isDeleted": false
+        }
+      ],
+      "expected": {
+        "percent": 160,
+        "level": "ORANGE"
+      }
+    }
+  ]
+}

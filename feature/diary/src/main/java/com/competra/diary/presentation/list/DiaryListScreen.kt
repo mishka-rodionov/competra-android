@@ -57,6 +57,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import com.competra.diary.presentation.common.summaryAnnotated
+import com.competra.domain.diary.plan.complianceOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -409,7 +413,8 @@ internal fun LazyListScope.plannedItems(sessions: List<PlannedSession>, state: D
             linked = linked,
             onClick = { onAction(DiaryListAction.OpenPlannedSession(session)) },
             onAction = { onAction(DiaryListAction.PlannedSessionButton(session, it)) },
-            resultLine = linked?.raceResultLine() ?: session.sourceCompetitionId?.let { state.raceResults[it]?.resultLine }
+            resultLine = linked?.raceResultLine() ?: session.sourceCompetitionId?.let { state.raceResults[it]?.resultLine },
+            compliance = complianceOf(session, linked, state.today)
         )
     }
 }
@@ -426,16 +431,29 @@ private fun LazyListScope.workoutItems(workouts: List<Workout>, onAction: (Diary
 
 @Composable
 private fun WeekHeader(week: DiaryWeekGroup, plan: WeekPlanSummary?, currentYear: Int, onLongPress: () -> Unit) {
-    val lines = listOfNotNull(week.totals.summaryText(), plan?.progress?.summaryText(), plan?.load?.summaryText(plan.loadChange))
+    // План недели — с процентом цветом шкалы выполнения (этап 4д).
+    val lines = listOfNotNull(
+        AnnotatedString(week.totals.summaryText()),
+        plan?.progress?.summaryAnnotated(),
+        plan?.load?.summaryText(plan.loadChange)?.let { AnnotatedString(it) }
+    )
     // Долгое нажатие на заголовок недели — «Копировать неделю…» и шаблоны (этап 3д).
     Box(modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress)) {
-        GroupHeader(title = week.range.shortTitle(currentYear), subtitle = lines.joinToString("\n"))
+        GroupHeader(
+            title = week.range.shortTitle(currentYear),
+            subtitle = buildAnnotatedString {
+                lines.forEachIndexed { index, line ->
+                    if (index > 0) append("\n")
+                    append(line)
+                }
+            }
+        )
     }
 }
 
 /** Закреплённый заголовок группы списка: фон экрана, чтобы карточки под ним не просвечивали. */
 @Composable
-private fun GroupHeader(title: String, subtitle: String?) {
+private fun GroupHeader(title: String, subtitle: AnnotatedString?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -54,6 +54,15 @@ import com.competra.domain.diary.stats.monthGrid
 import com.competra.diary.presentation.common.summaryText
 import com.competra.diary.presentation.plan.PlannedMark
 import com.competra.domain.diary.plan.PlannedSessionStatus
+import com.competra.domain.diary.plan.PlanCompliance
+import com.competra.domain.diary.plan.complianceOf
+import com.competra.diary.presentation.common.fillColor
+import com.competra.diary.presentation.common.percentText
+import com.competra.diary.presentation.common.summaryAnnotated
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import com.competra.domain.diary.plan.plannedSessionStatus
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
@@ -69,6 +78,9 @@ private val FIRST_MONTH: YearMonth = YearMonth.of(2000, 1)
 
 /** Сколько месяцев в пейджере: 2000–2100. */
 private const val MONTHS_COUNT = 101 * 12
+
+/** Ширина полоски выполнения плана под числом дня. */
+private val COMPLIANCE_STRIP_WIDTH = 22.dp
 
 /** Меток тренировок в ячейке, дальше — «+2». */
 private const val MAX_MARKS = 3
@@ -175,10 +187,11 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                         Text("Неделя…")
                     }
                 }
+                // План недели — с процентом цветом шкалы выполнения (этап 4д).
                 listOfNotNull(
-                    state.selectedWeekTotals.summaryText(),
-                    state.selectedWeekPlan.progress.summaryText(),
-                    state.selectedWeekPlan.load.summaryText(state.selectedWeekPlan.loadChange)
+                    AnnotatedString(state.selectedWeekTotals.summaryText()),
+                    state.selectedWeekPlan.progress.summaryAnnotated(),
+                    state.selectedWeekPlan.load.summaryText(state.selectedWeekPlan.loadChange)?.let { AnnotatedString(it) }
                 ).forEach { line ->
                     Text(
                         text = line,
@@ -254,6 +267,10 @@ private fun MonthGrid(month: YearMonth, state: DiaryListState, onDayClick: (Loca
                             .map { it to plannedSessionStatus(it, state.linkedWorkouts[it.id], state.today) }
                             .filter { it.second != PlannedSessionStatus.DONE },
                         hasStart = state.startsByDay[date].orEmpty().isNotEmpty(),
+                        // Выполнение плановых дня с долей (этап 4д) — полоска под числом.
+                        compliance = state.plannedByDay[date].orEmpty()
+                            .mapNotNull { complianceOf(it, state.linkedWorkouts[it.id], state.today) }
+                            .filter { it.percent != null },
                         onClick = { onDayClick(date) },
                         modifier = Modifier.weight(1f)
                     )
@@ -263,7 +280,11 @@ private fun MonthGrid(month: YearMonth, state: DiaryListState, onDayClick: (Loca
     }
 }
 
-/** Ячейка дня: число, до трёх меток тренировок («+2» дальше), флажок старта в углу. */
+/**
+ * Ячейка дня: число, под ним полоска выполнения плана (по отрезку на каждую выполненную плановую с долей, цветом
+ * шкалы этапа 4д; проценты — в карточках дня и в подписи для TalkBack), до трёх меток тренировок («+2» дальше),
+ * флажок старта в углу.
+ */
 @Composable
 private fun DayCell(
     date: LocalDate,
@@ -273,6 +294,7 @@ private fun DayCell(
     workouts: List<Workout>,
     planned: List<Pair<PlannedSession, PlannedSessionStatus>>,
     hasStart: Boolean,
+    compliance: List<PlanCompliance>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -292,6 +314,27 @@ private fun DayCell(
                 .align(Alignment.TopCenter)
                 .padding(top = 4.dp)
         )
+        if (compliance.isNotEmpty()) {
+            val description = "План: " + compliance.joinToString(", ") { it.percentText().orEmpty() }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 26.dp)
+                    .width(COMPLIANCE_STRIP_WIDTH)
+                    .height(3.dp)
+                    .semantics { contentDescription = description },
+                horizontalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                compliance.forEach { item ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(item.fillColor() ?: MaterialTheme.colorScheme.outline, RoundedCornerShape(1.5.dp))
+                    )
+                }
+            }
+        }
         if (hasStart) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_flag_24px),

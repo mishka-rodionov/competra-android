@@ -132,12 +132,21 @@ fun Map<SkipReason, Int>.skipsText(): String =
  * «План: выполнено 4 из 5». `null` — плановых нет.
  */
 fun PlanProgress.summaryText(): String? {
+    val parts = summaryParts() ?: return null
+    return parts.before + parts.percent?.let { " ($it)" }.orEmpty() + parts.after
+}
+
+/** Части [summaryText] — общие с окрашенной строкой [summaryAnnotated] (этап 4д). */
+internal fun PlanProgress.summaryParts(): PlanSummaryParts? {
     if (isEmpty) return null
     val skips = skippedByReason.takeIf { it.isNotEmpty() }?.let { " (${it.skipsText()})" }.orEmpty()
     val done = "$doneCount из $plannedCount$skips"
-    if (plannedDurationSeconds <= 0) return "План: выполнено $done"
-    val percentText = percent?.let { " ($it %)" }.orEmpty()
-    return "План ${formatTotalDuration(plannedDurationSeconds)} · сделано ${formatTotalDuration(doneDurationSeconds)}$percentText · $done"
+    if (plannedDurationSeconds <= 0) return PlanSummaryParts("План: выполнено $done", null, "")
+    return PlanSummaryParts(
+        before = "План ${formatTotalDuration(plannedDurationSeconds)} · сделано ${formatTotalDuration(doneDurationSeconds)}",
+        percent = percent?.let { "$it %" },
+        after = " · $done"
+    )
 }
 
 /**

@@ -41,7 +41,15 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import com.competra.designsystem.colors.planComplianceColors
+import com.competra.diary.presentation.common.fillColor
+import com.competra.diary.presentation.common.percentText
+import com.competra.domain.diary.plan.PlanCompliance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,13 +65,18 @@ import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutType
 
-/** Серый контур пропущенной плановой — в календаре и на карточке. */
-private val MISSED_COLOR = Color(0xFF9E9E9E)
-
-/** Метка плановой: кружок-контур цвета вида спорта, пропущенная — серым контуром. */
+/**
+ * Метка плановой: кружок-контур цвета вида спорта; пропущенная без причины — красным контуром, с причиной — серым
+ * (этап 4д, цвета — `PlanComplianceColors`). Старт `RACE` не окрашивается: пропущенный — серым, как раньше.
+ */
 @Composable
 internal fun PlannedMark(session: PlannedSession, status: PlannedSessionStatus, modifier: Modifier = Modifier, size: Dp = 12.dp) {
-    val color = if (status == PlannedSessionStatus.MISSED || status == PlannedSessionStatus.SKIPPED) MISSED_COLOR else session.sportType.color()
+    val colors = planComplianceColors()
+    val color = when {
+        status == PlannedSessionStatus.SKIPPED -> colors.skipped
+        status == PlannedSessionStatus.MISSED -> if (session.workoutType == WorkoutType.RACE) colors.skipped else colors.missed
+        else -> session.sportType.color()
+    }
     Box(modifier = modifier.size(size).border(width = 2.dp, color = color, shape = CircleShape))
 }
 
@@ -92,6 +105,9 @@ internal fun planCardAction(session: PlannedSession, status: PlannedSessionStatu
 /**
  * Карточка плановой тренировки: тип и задание, цели, статус; выполненная — с фактом рядом с планом
  * («План 60 мин · Z2 → 58 мин · 9,8 км»). Нажатие — план (или выполненная тренировка).
+ *
+ * [compliance] — выполнение плана (этап 4д): у выполненной с долей — полоса слева цветом шкалы и «98 %» в строке
+ * статуса тем же цветом.
  */
 @Composable
 internal fun PlannedSessionCard(
@@ -101,15 +117,23 @@ internal fun PlannedSessionCard(
     onClick: () -> Unit,
     onAction: (PlanCardAction) -> Unit,
     modifier: Modifier = Modifier,
-    resultLine: String? = null
+    resultLine: String? = null,
+    compliance: PlanCompliance? = null
 ) {
+    val stripe = compliance?.fillColor()
     Card(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
-        Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .drawBehind { stripe?.let { drawRect(color = it, size = Size(COMPLIANCE_STRIPE_WIDTH.toPx(), size.height)) } }
+                .padding(Dimens.SIZE_BASE.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             PlannedMark(session, status, modifier = Modifier.padding(end = Dimens.SIZE_BASE.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -117,8 +141,15 @@ internal fun PlannedSessionCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
+                val percent = compliance?.percentText()
                 Text(
-                    text = "${session.sportType.label()}  •  ${session.statusText(status, LocalDate.now())}",
+                    text = buildAnnotatedString {
+                        append("${session.sportType.label()}  •  ${session.statusText(status, LocalDate.now())}")
+                        if (percent != null && stripe != null) {
+                            append("  •  ")
+                            withStyle(SpanStyle(color = stripe, fontWeight = FontWeight.Bold)) { append(percent) }
+                        }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = when (status) {
                         PlannedSessionStatus.DONE -> MaterialTheme.colorScheme.primary
@@ -152,6 +183,9 @@ internal fun PlannedSessionCard(
         }
     }
 }
+
+/** Ширина полосы выполнения слева на карточке плановой. */
+private val COMPLIANCE_STRIPE_WIDTH: Dp = 4.dp
 
 @Composable
 private fun PlanLine(text: String, maxLines: Int = 1) {
