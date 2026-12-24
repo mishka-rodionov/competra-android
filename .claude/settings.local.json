@@ -1,15 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find /h/android_project/eSport/feature/center/src/main/java -type f -name *.kt)",
-      "Bash(find /h/android_project/eSport -path */build -prune -o -type f -name *.kt -print)",
       "Bash(xargs grep:*)",
       "Bash(./gradlew compileKotlin)",
       "Bash(chmod +x /Users/rodionov/projects/competra/competra-server/eSport/gradlew)",
       "Bash(grep -E \"\\\\.\\(kt\\)$\")",
-      "Bash(git commit:*)",
       "Bash(grep -E \"\\\\.kt$\")",
-      "Bash(rtk git:*)",
       "Bash(rtk grep:*)",
       "Bash(./gradlew :feature:events:compileDebugKotlin :feature:profile:compileDebugKotlin :app:compileDebugKotlin)",
       "Bash(bash gradlew:*)",
