@@ -3,6 +3,8 @@ package com.competra.center.data.creator
 import android.net.Uri
 import com.competra.domain.models.CropRect
 import com.competra.domain.models.orienteering.ByChoiceMode
+import com.competra.domain.models.orienteering.CompetitionDiscipline
+import com.competra.domain.models.orienteering.MispunchPolicy
 import com.competra.domain.models.orienteering.TeamScoring
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.ParticipantGroup
@@ -52,6 +54,14 @@ sealed class OrienteeringCreatorAction : BaseAction {
     data class UpdateTeamScoring(val teamScoring: TeamScoring?): OrienteeringCreatorAction()
     /** Включить/выключить режим «Регистрация на финише». */
     data class UpdateFinishRegistration(val enabled: Boolean): OrienteeringCreatorAction()
+    /** Сменить дисциплину; «Лабиринт» включает пресет (старт по станции, переиспользование чипов, штраф 30 с). */
+    data class UpdateDiscipline(val discipline: CompetitionDiscipline): OrienteeringCreatorAction()
+    /** Включить/выключить «Переиспользовать чипы». */
+    data class UpdateChipReuse(val enabled: Boolean): OrienteeringCreatorAction()
+    /** Политика ошибки отметки. */
+    data class UpdateMispunchPolicy(val policy: MispunchPolicy): OrienteeringCreatorAction()
+    /** Штраф за ошибку в секундах. */
+    data class UpdateMispunchPenalty(val seconds: Int?): OrienteeringCreatorAction()
     
     // Действия для регистрации
     data class UpdateRegistrationStartDate(val date: Long) : OrienteeringCreatorAction()

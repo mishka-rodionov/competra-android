@@ -91,6 +91,24 @@ fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController:
 
     composable<CenterNavigation.StationToolsRoute> { StationToolsScreen() }
 
+    composable<CenterNavigation.ChipIssueRoute> { backStackEntry ->
+        val route: CenterNavigation.ChipIssueRoute = backStackEntry.toRoute()
+        com.competra.center.presentation.chip_issue.ChipIssueScreen(competitionId = route.competitionId)
+    }
+
+    composable<CenterNavigation.CompetitionRunsRoute> { backStackEntry ->
+        val route: CenterNavigation.CompetitionRunsRoute = backStackEntry.toRoute()
+        com.competra.center.presentation.runs.CompetitionRunsScreen(
+            competitionId = route.competitionId,
+            fromWizard = route.fromWizard
+        )
+    }
+
+    composable<CenterNavigation.IssuedChipsRoute> { backStackEntry ->
+        val route: CenterNavigation.IssuedChipsRoute = backStackEntry.toRoute()
+        com.competra.center.presentation.chip_issue.IssuedChipsScreen(competitionId = route.competitionId)
+    }
+
     composable<CenterNavigation.ParticipantSplitsRoute> { backStackEntry ->
         val route: CenterNavigation.ParticipantSplitsRoute = backStackEntry.toRoute()
         ParticipantSplitsScreen(

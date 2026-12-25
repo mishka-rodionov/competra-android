@@ -4,6 +4,9 @@ import com.competra.center.data.interactors.OrienteeringCompetitionInteractor
 import com.competra.center.presentation.draw.DrawViewModel
 import com.competra.center.presentation.event_control.orienteering.OrienteeringEventControlViewModel
 import com.competra.center.presentation.get_chip.GetOrienteeringChipViewModel
+import com.competra.center.presentation.chip_issue.ChipIssueViewModel
+import com.competra.center.presentation.chip_issue.IssuedChipsViewModel
+import com.competra.center.presentation.runs.CompetitionRunsViewModel
 import com.competra.center.presentation.group_splits.GroupSplitsTableViewModel
 import com.competra.center.presentation.race_graph.RaceGraphViewModel
 import com.competra.center.presentation.score_graph.ScoreGraphViewModel
@@ -28,6 +31,9 @@ val centerModule = module {
     viewModelOf(::DrawViewModel)
     viewModelOf(::OrienteeringCompetitionResultsViewModel)
     viewModelOf(::GetOrienteeringChipViewModel)
+    viewModelOf(::ChipIssueViewModel)
+    viewModelOf(::IssuedChipsViewModel)
+    viewModelOf(::CompetitionRunsViewModel)
     viewModelOf(::ParticipantSplitsViewModel)
     viewModelOf(::GroupSplitsTableViewModel)
     viewModelOf(::RaceGraphViewModel)

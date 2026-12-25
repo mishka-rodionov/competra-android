@@ -25,6 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.competra.center.data.read_card.OrientReadCardAction
 import com.competra.center.data.read_card.finishPunch
+import com.competra.center.data.read_card.isUnassignedQueueEnabled
+import com.competra.domain.models.orienteering.CompetitionRun
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.competra.center.presentation.common.GroupsWithoutDistanceBanner
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
@@ -78,6 +82,14 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            if (state.runs.isNotEmpty()) {
+                RunSelectorRow(
+                    runs = state.runs,
+                    activeRunId = state.activeRunId,
+                    onSelect = { runId -> viewModel.onAction(OrientReadCardAction.SelectRun(runId)) },
+                    modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 4.dp)
+                )
+            }
             GroupsWithoutDistanceBanner(
                 titles = state.groupsWithoutDistance,
                 message = "Чипы участников этих групп не будут посчитаны, пока дистанция не назначена.",
@@ -89,7 +101,13 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp)
                 )
             }
-            if (state.isFinishRegistration && state.unassignedReads.isNotEmpty()) {
+            if (state.isChipNotCleared) {
+                ScanNoticeBanner(
+                    notice = "Чип не был очищен — отметки предыдущего участника отброшены",
+                    modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp)
+                )
+            }
+            if (state.isUnassignedQueueEnabled && state.unassignedReads.isNotEmpty()) {
                 UnassignedReadsBanner(
                     count = state.unassignedReads.size,
                     onOpen = { viewModel.onAction(OrientReadCardAction.ShowUnassignedReads) },
@@ -222,6 +240,35 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
                 participant = participant,
                 onUnlink = { delete -> viewModel.onAction(OrientReadCardAction.UnlinkChip(delete)) },
                 onDismiss = { viewModel.onAction(OrientReadCardAction.DismissUnlinkChip) }
+            )
+        }
+    }
+}
+
+/**
+ * Переключатель захода лабиринта: в какой заход идёт считывание. Выбор организатора перекрывает
+ * автоматический (заход привязки чипа или первый заход без результата).
+ */
+@Composable
+private fun RunSelectorRow(
+    runs: List<CompetitionRun>,
+    activeRunId: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(text = "Заход:", style = MaterialTheme.typography.labelLarge)
+        runs.forEach { run ->
+            FilterChip(
+                selected = run.id == activeRunId,
+                onClick = { onSelect(run.id) },
+                label = { Text(if (run.counted) run.title else "${run.title} (вне зачёта)") }
             )
         }
     }
@@ -421,7 +468,8 @@ private fun ReadCardContent(
 
         // Причина статуса результата (в первую очередь — почему DSQ): без неё нулевое время
         // и дисквалификация выглядят необъяснимым сбоем, а не следствием конкретной причины.
-        if (result?.status == ResultStatus.DSQ && !statusMessage.isNullOrEmpty()) {
+        // Штраф за ошибки (лабиринт): «Ошибок: 2, штраф +1:00» — тоже причина, почему время больше.
+        if ((result?.status == ResultStatus.DSQ || (result?.penaltyTime ?: 0L) > 0L) && !statusMessage.isNullOrEmpty()) {
             item {
                 DsqReasonBanner(statusMessage)
             }
@@ -648,6 +696,19 @@ internal fun RaceSummaryCard(
                     value = DateTimeFormat.transformLongToTime(result.finishTime),
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.End
+                )
+            }
+
+            if (!isByChoice && result.penaltyTime > 0 && result.totalTime != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Штраф: +${result.penaltyTime.toRaceTime()}. С учётом штрафа: " +
+                        (result.totalTime!! + result.penaltyTime).toRaceTime(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 

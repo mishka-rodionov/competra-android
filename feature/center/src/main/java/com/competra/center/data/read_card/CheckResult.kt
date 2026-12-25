@@ -8,5 +8,9 @@ data class CheckResult(
     val message: String? = null,
     val validSplits: List<SplitTime> = emptyList(),
     val totalScore: Int? = null,
-    val scorePenalty: Int = 0
+    val scorePenalty: Int = 0,
+    /** Ошибок в отметке при политике «штраф» ([com.competra.domain.models.orienteering.MispunchPolicy.PENALTY]). */
+    val mispunches: Int = 0,
+    /** Штраф за ошибки, секунд — идёт в [com.competra.domain.models.orienteering.OrienteeringResult.penaltyTime]. */
+    val penaltySeconds: Long = 0
 )

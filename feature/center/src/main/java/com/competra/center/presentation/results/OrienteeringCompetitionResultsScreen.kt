@@ -1,5 +1,7 @@
 package com.competra.center.presentation.results
 
+import com.competra.ui.components.RunStandingsContent
+import com.competra.ui.components.RunTabs
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
@@ -272,6 +274,17 @@ fun OrienteeringCompetitionResultsScreen(
                 }
             }
 
+            val runStandings = state.runStandings
+            if (state.runs.isNotEmpty()) {
+                RunTabs(
+                    runs = state.runs,
+                    selectedRunId = state.selectedRunId,
+                    onSelect = {
+                        viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.SelectRun(it))
+                    },
+                    modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp)
+                )
+            }
             val teamStandings = state.teamStandings
             if (teamStandings != null) {
                 ResultsModeToggle(
@@ -282,7 +295,9 @@ fun OrienteeringCompetitionResultsScreen(
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp)
                 )
             }
-            if (teamStandings != null && state.showTeamStandings) {
+            if (runStandings != null && state.selectedRunId == null) {
+                RunStandingsContent(standings = runStandings, modifier = Modifier.weight(1f))
+            } else if (teamStandings != null && state.showTeamStandings) {
                 TeamStandingsContent(standings = teamStandings, modifier = Modifier.weight(1f))
             } else LazyColumn(
                 modifier = Modifier
@@ -525,12 +540,23 @@ fun ResultParticipantCard(
                     )
                 }
             } else {
-                Text(
-                    text = result.result?.totalTime?.toRaceTime() ?: "",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = result.result?.totalTime?.toRaceTime() ?: "",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    // Штраф за ошибки отметки (лабиринт): время показано без него, в итог он входит.
+                    val penalty = result.result?.penaltyTime ?: 0L
+                    if (penalty > 0 && result.result?.status == ResultStatus.FINISHED) {
+                        Text(
+                            text = "штраф +${penalty.toRaceTime()}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
             }
 
             if (result.result?.isEditable == true) {

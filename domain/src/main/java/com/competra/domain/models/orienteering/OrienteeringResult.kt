@@ -23,6 +23,9 @@ import com.competra.domain.models.ResultStatus
  * @property isStatusManual Статус выставлен организатором вручную («Снят» / «Засчитать») — автоматический
  *                           пересчёт его не перетирает (только в режиме «Регистрация на финише»).
  * @property readAt Время считывания чипа на финише (мс); `null` — неизвестно.
+ * @property runId Заход ([CompetitionRun]); `null` — соревнование без заходов. У участника один результат на заход.
+ * @property chipNumber Каким чипом бежали (режим переиспользования чипов — у участника нет «своего» чипа).
+ * @property chipClearTime Время очистки чипа на момент считывания — для истории и разбора.
  */
 data class OrienteeringResult(
     val id: Long = 0,
@@ -42,6 +45,9 @@ data class OrienteeringResult(
     val isEdited: Boolean = false,
     val isStatusManual: Boolean = false,
     val readAt: Long? = null,
+    val runId: String? = null,
+    val chipNumber: Long? = null,
+    val chipClearTime: Long? = null,
     val isSynced: Boolean = false,
     val remoteId: String? = null,
     val isDeleted: Boolean = false,

@@ -1,5 +1,8 @@
 package com.competra.center.presentation.orientiring_competition_create
 
+import com.competra.domain.models.orienteering.CompetitionDiscipline
+import com.competra.domain.models.orienteering.MispunchPolicy
+
 import android.app.DatePickerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -335,6 +338,8 @@ private fun CommonCompetitionFieldContent(
 
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
+            DisciplineSelector(state = state, userAction = onAction)
+            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             OrienteeringCompetitionDirection(state = state, userAction = onAction)
             FieldDescription("Тип ориентирования: в заданном направлении или по выбору. Можно изменить для отдельной дистанции")
             if (state.competitionDirection == OrienteeringDirection.BY_CHOICE) {
@@ -346,6 +351,10 @@ private fun CommonCompetitionFieldContent(
             FieldDescription("Оборудование, которым участники отмечаются на КП")
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             FinishRegistrationSwitch(state = state, userAction = onAction)
+            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+            ChipReuseSwitch(state = state, userAction = onAction)
+            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+            MispunchPolicySelector(state = state, userAction = onAction)
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             if (state.isFinishRegistration) {
                 FieldDescription("Старт — по стартовой станции: время старта каждого фиксирует отметка на ней")
@@ -552,6 +561,101 @@ private fun ByChoiceModeSelector(
                     "Нужно взять не меньше заданного числа КП, места — по времени. Минимум и обязательные КП задаются у дистанции"
             }
         )
+    }
+}
+
+/**
+ * Дисциплина: «Классика» или «Лабиринт». Лабиринт — пресет: заходы, старт по станции,
+ * переиспользование чипов и штраф 30 с за ошибку; любой пункт пресета можно поменять.
+ */
+@Composable
+private fun DisciplineSelector(
+    state: OrienteeringCreatorState,
+    userAction: (OrienteeringCreatorAction) -> Unit
+) {
+    Column {
+        ExposedDropdownMenuOutlined(
+            label = "Дисциплина",
+            items = CompetitionDiscipline.entries,
+            selectedItem = state.discipline,
+            onItemSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateDiscipline(it)) },
+            itemToString = {
+                when (it) {
+                    CompetitionDiscipline.CLASSIC -> "Классика"
+                    CompetitionDiscipline.LABYRINTH -> "Спортивный лабиринт"
+                }
+            }
+        )
+        FieldDescription(
+            when (state.discipline) {
+                CompetitionDiscipline.CLASSIC -> "Один старт на участника, дистанция задаётся у группы"
+                CompetitionDiscipline.LABYRINTH ->
+                    "Несколько заходов, итог — сумма времени. Включены старт по станции, переиспользование " +
+                        "чипов и штраф за ошибку. Дистанции групп по заходам — на шаге «Заходы»"
+            }
+        )
+    }
+}
+
+/**
+ * «Переиспользовать чипы»: чип выдаётся на старте и возвращается после считывания на финише —
+ * чипов нужно столько, сколько людей одновременно на дистанции (chip-reuse.md).
+ */
+@Composable
+private fun ChipReuseSwitch(
+    state: OrienteeringCreatorState,
+    userAction: (OrienteeringCreatorAction) -> Unit
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = "Переиспользовать чипы", style = MaterialTheme.typography.bodyLarge)
+            FieldDescription("Чип выдаётся на старте и возвращается после считывания — хватит небольшого набора чипов")
+        }
+        Switch(
+            checked = state.chipReuse,
+            onCheckedChange = { userAction(OrienteeringCreatorAction.UpdateChipReuse(it)) }
+        )
+    }
+}
+
+/**
+ * Ошибка отметки — пропущенный КП или КП не по порядку на дистанции в заданном направлении:
+ * снять участника или начислить штраф за каждую ошибку.
+ */
+@Composable
+private fun MispunchPolicySelector(
+    state: OrienteeringCreatorState,
+    userAction: (OrienteeringCreatorAction) -> Unit
+) {
+    Column {
+        ExposedDropdownMenuOutlined(
+            label = "Ошибка отметки",
+            items = MispunchPolicy.entries,
+            selectedItem = state.mispunchPolicy,
+            onItemSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateMispunchPolicy(it)) },
+            itemToString = {
+                when (it) {
+                    MispunchPolicy.DISQUALIFY -> "Снятие (DSQ)"
+                    MispunchPolicy.PENALTY -> "Штраф по времени"
+                }
+            }
+        )
+        if (state.mispunchPolicy == MispunchPolicy.PENALTY) {
+            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+            DSTextInput(
+                modifier = Modifier.fillMaxWidth(),
+                text = state.mispunchPenaltySeconds?.toString().orEmpty(),
+                label = { Text("Штраф за ошибку, секунд") },
+                onValueChanged = { value ->
+                    userAction(OrienteeringCreatorAction.UpdateMispunchPenalty(value.filter { it.isDigit() }.take(4).toIntOrNull()))
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+            FieldDescription("Ошибка — пропущенный КП или КП не по порядку. Лишние и повторные отметки не штрафуются")
+        } else {
+            FieldDescription("Пропущенный КП или КП не по порядку снимает участника")
+        }
     }
 }
 

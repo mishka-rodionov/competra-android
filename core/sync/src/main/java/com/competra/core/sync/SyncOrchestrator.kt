@@ -5,6 +5,9 @@ import com.competra.domain.exception.ConflictException
 import com.competra.domain.models.orienteering.NO_DISTANCE_ID
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionLocalRepository
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
+import com.competra.domain.repository.orienteering.CompetitionRunLocalRepository
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.ChipReleaseReason
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -16,9 +19,11 @@ import java.io.IOException
  *  1. Competitions
  *  2. Distances     (требуют, чтобы соревнование уже было на сервере)
  *  3. Groups        (требуют соревнование на сервере и distance.remoteId)
- *  4. Participants  (требуют соревнование на сервере и group.remoteId)
- *  5. Results       (требуют участника + соревнование + группу)
- *  6. Deletes       (обратный порядок: results → participants → groups → distances → competitions)
+ *  4. Runs          (заходы лабиринта и сетка целиком — требуют remoteId групп и дистанций сетки)
+ *  5. Participants  (требуют соревнование на сервере и group.remoteId)
+ *  6. Results       (требуют участника + соревнование + группу; результат захода — выгруженные заходы)
+ *  7. ChipAssignments (привязки чипов — требуют соревнование на сервере; ответ сервера — разбор конфликтов)
+ *  8. Deletes       (обратный порядок: results → participants → groups → distances → competitions)
  *
  * Идентификатор соревнования — единый клиентский UUID (competitionId), он одинаков локально и
  * на сервере, поэтому перевод local↔remote для соревнования больше не нужен. Готовность дочерних
@@ -31,7 +36,8 @@ import java.io.IOException
 class SyncOrchestrator(
     private val localRepository: OrienteeringCompetitionLocalRepository,
     private val remoteRepository: OrienteeringCompetitionRemoteRepository,
-    private val conflictResolver: ConflictResolver
+    private val conflictResolver: ConflictResolver,
+    private val runRepository: CompetitionRunLocalRepository
 ) {
 
     enum class Outcome { AllDone, Partial }
@@ -44,8 +50,10 @@ class SyncOrchestrator(
         transientFailure = transientFailure or syncCompetitions()
         transientFailure = transientFailure or syncDistances()
         transientFailure = transientFailure or syncGroups()
+        transientFailure = transientFailure or syncRuns()
         transientFailure = transientFailure or syncParticipants()
         transientFailure = transientFailure or syncResults()
+        transientFailure = transientFailure or syncChipAssignments()
         transientFailure = transientFailure or syncDeletes()
 
         if (transientFailure) {
@@ -63,6 +71,8 @@ class SyncOrchestrator(
         hasRemainingUnsynced = hasRemainingUnsynced or localRepository.getGroupsMarkedForDeletion().isNotEmpty()
         hasRemainingUnsynced = hasRemainingUnsynced or localRepository.getParticipantsMarkedForDeletion().isNotEmpty()
         hasRemainingUnsynced = hasRemainingUnsynced or localRepository.getResultsMarkedForDeletion().isNotEmpty()
+        hasRemainingUnsynced = hasRemainingUnsynced or runRepository.getCompetitionIdsWithUnsyncedRuns().isNotEmpty()
+        hasRemainingUnsynced = hasRemainingUnsynced or runRepository.getUnsyncedAssignments().isNotEmpty()
 
         if (hasRemainingUnsynced) Outcome.Partial else Outcome.AllDone
     }
@@ -373,9 +383,12 @@ class SyncOrchestrator(
         val unsynced = localRepository.getUnsyncedResults()
         if (unsynced.isEmpty()) return false
 
+        val competitionsWithUnsyncedRuns = runRepository.getCompetitionIdsWithUnsyncedRuns().toSet()
         val ready = unsynced.filter { r ->
             isCompetitionSynced(r.competitionId) &&
-                getGroupRemoteId(r.groupId) != null
+                getGroupRemoteId(r.groupId) != null &&
+                // Результат захода ждёт выгрузки заходов: сервер берёт дистанцию захода из сетки.
+                (r.runId == null || r.competitionId !in competitionsWithUnsyncedRuns)
         }
         if (ready.isEmpty()) return false
 
@@ -401,7 +414,7 @@ class SyncOrchestrator(
                     // Результат могли изменить, пока шла отправка (правка отметок, повторное
                     // считывание) — тогда не затираем правку отправленным снимком, а оставляем его
                     // неотправленным с текущими данными (см. syncParticipants).
-                    val current = localRepository.getResultByParticipant(result.participantId).getOrNull()
+                    val current = localRepository.getResultByParticipantAndRun(result.participantId, result.runId).getOrNull()
                         ?.takeIf { it.id == result.id }
                     val changedDuringUpload = current != null && current.lastModified != result.lastModified
                     localRepository.updateResults(
@@ -427,6 +440,72 @@ class SyncOrchestrator(
             )
         }
         return transient
+    }
+
+    /**
+     * Заходы и сетка соревнования уходят одним набором (`save/runs`). Клетки сетки ссылаются на локальные
+     * группы и дистанции — переводим их в серверные; пока хоть одна из них не выгружена, ждём.
+     */
+    private suspend fun syncRuns(): Boolean {
+        var transient = false
+        for (competitionId in runRepository.getCompetitionIdsWithUnsyncedRuns()) {
+            if (!isCompetitionSynced(competitionId)) continue
+            val local = runRepository.getRuns(competitionId)
+            val groups = localRepository.getResultByGroups(competitionId).getOrNull().orEmpty().map { it.group }
+                .associateBy { it.groupId }
+            val remoteGrid = local.grid.mapNotNull { cell ->
+                val group = groups[cell.groupId]
+                // Удалённая группа уходит из сетки, а не блокирует выгрузку.
+                if (group == null || group.isDeleted) return@mapNotNull cell to null
+                val remoteGroup = group.remoteId ?: return@mapNotNull null
+                val remoteDistance = getDistanceRemoteId(cell.distanceId) ?: return@mapNotNull null
+                cell to cell.copy(groupId = remoteGroup, distanceId = remoteDistance)
+            }
+            if (remoteGrid.size != local.grid.size) continue
+            val payload = CompetitionRuns(runs = local.runs, grid = remoteGrid.mapNotNull { it.second })
+            transient = transient or handleResult(
+                result = remoteRepository.saveRuns(competitionId, payload),
+                entityDescription = "runs for competition $competitionId",
+                onSuccess = { _ ->
+                    // Пока шла отправка, организатор мог снова поправить сетку — тогда не отмечаем выгруженным.
+                    if (runRepository.getRuns(competitionId) == local) {
+                        runRepository.markRunsSynced(competitionId, System.currentTimeMillis())
+                    }
+                },
+                onConflict = { },
+                onPermanentError = { msg -> Log.w(TAG, "Runs for $competitionId rejected: $msg") }
+            )
+        }
+        return transient
+    }
+
+    /**
+     * Привязки чипов уходят пакетом; сервер возвращает все привязки затронутых соревнований после разбора
+     * конфликтов (один чип у двух активных привязок — побеждает более поздняя выдача) — принимаем их.
+     * У освобождённой при считывании привязки серверный id результата появляется только после выгрузки
+     * результата — подставляем его здесь.
+     */
+    private suspend fun syncChipAssignments(): Boolean {
+        val unsynced = runRepository.getUnsyncedAssignments().filter { isCompetitionSynced(it.competitionId) }
+        if (unsynced.isEmpty()) return false
+        val withResultIds = unsynced.map { assignment ->
+            if (assignment.releaseReason != ChipReleaseReason.READ || assignment.resultId != null) return@map assignment
+            val result = localRepository.getResultByParticipantAndRun(assignment.participantId, assignment.runId).getOrNull()
+            assignment.copy(resultId = result?.remoteId)
+        }
+        return handleResult(
+            result = remoteRepository.saveChipAssignments(withResultIds),
+            entityDescription = "chip assignments batch",
+            onSuccess = { server ->
+                // Изменённые во время отправки локальные привязки не перетираем — уйдут следующим проходом.
+                val current = unsynced.map { it.competitionId }.distinct()
+                    .flatMap { runRepository.getAssignments(it) }.associateBy { it.id }
+                val accepted = unsynced.filter { snapshot -> current[snapshot.id] == snapshot }.map { it.id }.toSet()
+                runRepository.mergeAssignmentsFromServer(server, accepted)
+            },
+            onConflict = { },
+            onPermanentError = { msg -> Log.w(TAG, "Chip assignments rejected: $msg") }
+        )
     }
 
     /**

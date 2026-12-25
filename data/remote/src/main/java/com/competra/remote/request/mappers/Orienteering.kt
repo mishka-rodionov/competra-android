@@ -42,6 +42,11 @@ fun OrienteeringCompetition.toRequest(): OrienteeringCompetitionRequest {
             )
         } ?: TeamScoringRequest(enabled = false),
         isFinishRegistration = isFinishRegistration,
+        discipline = discipline.name,
+        runsAggregation = runsAggregation.name,
+        mispunchPolicy = mispunchPolicy.name,
+        mispunchPenaltySeconds = mispunchPenaltySeconds,
+        chipReuse = chipReuse,
         drawMode = drawSettings?.mode?.name,
         drawCorridors = drawSettings?.corridors,
         drawGap = drawSettings?.gap,
@@ -141,6 +146,9 @@ fun OrienteeringResult.toRequest(): OrienteeringResultRequest {
         isEdited = isEdited,
         isStatusManual = isStatusManual,
         readAt = readAt,
+        runId = runId,
+        chipNumber = chipNumber,
+        chipClearTime = chipClearTime,
         serverUpdatedAt = serverUpdatedAt
     )
 }

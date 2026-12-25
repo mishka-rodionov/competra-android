@@ -26,6 +26,10 @@ import com.competra.domain.models.Competition
  * @property teamScoring Настройки командного зачёта; `null` — зачёта нет
  * @property isFinishRegistration Режим «Регистрация на финише»: участники заводятся организатором при
  * считывании незнакомого чипа на финише; старт — только по стартовой станции
+ * @property discipline Дисциплина: классика или спортивный лабиринт (docs/specs/labyrinth.md)
+ * @property runsAggregation Как складывается итог по заходам (только сумма)
+ * @property mispunchPolicy Ошибка в отметке — снятие или штраф ([mispunchPenaltySeconds] секунд за каждую)
+ * @property chipReuse Переиспользование чипов: чип выдаётся на время забега (docs/specs/chip-reuse.md)
  * @property isDrawConducted Проведена ли жеребьёвка
  * @property drawSettings Режим и параметры проведённой жеребьёвки; `null` — не проводилась
  * или проведена до появления этого поля (тогда правила дозаявки выводятся из протокола)
@@ -45,6 +49,11 @@ data class OrienteeringCompetition(
     val byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
     val teamScoring: TeamScoring? = null,
     val isFinishRegistration: Boolean = false,
+    val discipline: CompetitionDiscipline = CompetitionDiscipline.DEFAULT,
+    val runsAggregation: RunsAggregation = RunsAggregation.DEFAULT,
+    val mispunchPolicy: MispunchPolicy = MispunchPolicy.DEFAULT,
+    val mispunchPenaltySeconds: Int? = null,
+    val chipReuse: Boolean = false,
     val isDrawConducted: Boolean = false,
     val drawSettings: DrawSettings? = null,
     val serverUpdatedAt: Long? = null

@@ -26,6 +26,9 @@ import com.competra.domain.models.orienteering.DrawMode
 import com.competra.domain.models.orienteering.DrawSettings
 import com.competra.remote.response.orienteering.OrienteeringParticipantResponse
 import com.competra.remote.response.orienteering.OrienteeringResultResponse
+import com.competra.domain.models.orienteering.CompetitionDiscipline
+import com.competra.domain.models.orienteering.MispunchPolicy
+import com.competra.domain.models.orienteering.RunsAggregation
 import com.competra.remote.response.orienteering.ParticipantGroupResponse
 
 /**
@@ -57,6 +60,11 @@ fun OrienteeringCompetitionResponse.toDomain(): OrienteeringCompetition {
         byChoiceMode = competitionByChoiceMode,
         teamScoring = teamScoring?.toDomain(),
         isFinishRegistration = isFinishRegistration ?: false,
+        discipline = CompetitionDiscipline.fromString(discipline),
+        runsAggregation = RunsAggregation.fromString(runsAggregation),
+        mispunchPolicy = MispunchPolicy.fromString(mispunchPolicy),
+        mispunchPenaltySeconds = mispunchPenaltySeconds,
+        chipReuse = chipReuse ?: false,
         // Флаг жеребьёвки на сервере не хранится — восстанавливаем его по сохранённому режиму,
         // иначе синхронизация сбрасывала бы его.
         isDrawConducted = drawSettings != null,
@@ -189,6 +197,9 @@ fun OrienteeringResultResponse.toDomain(): OrienteeringResult {
         isEdited = isEdited,
         isStatusManual = isStatusManual ?: false,
         readAt = readAt,
+        runId = runId,
+        chipNumber = chipNumber,
+        chipClearTime = chipClearTime,
         isSynced = true,
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
     )

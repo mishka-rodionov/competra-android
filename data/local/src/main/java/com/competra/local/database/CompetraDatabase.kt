@@ -25,6 +25,10 @@ import com.competra.local.dao.orienteering.OrienteeringResultDao
 import com.competra.local.dao.orienteering.DistanceDao
 import com.competra.local.dao.orienteering.UnassignedChipReadDao
 import com.competra.local.entities.orienteering.UnassignedChipReadEntity
+import com.competra.local.entities.orienteering.CompetitionRunEntity
+import com.competra.local.entities.orienteering.RunGroupDistanceEntity
+import com.competra.local.entities.orienteering.ChipAssignmentEntity
+import com.competra.local.dao.orienteering.CompetitionRunDao
 import com.competra.local.dao.diary.WorkoutDao
 import com.competra.local.entities.orienteering.DistanceEntity
 import com.competra.local.entities.orienteering.OrganizerEntity
@@ -69,7 +73,8 @@ import com.competra.local.entities.sensors.PairedSensorEntity
 // v63: пульсометр в дневнике — пульс тренировки (hrEncoded + агрегаты), paired_sensors, ЧСС макс/покоя пользователя.
 // v64: тренировка азимута — training_courses, azimuth_leg_results, поля азимутной тренировки у workouts.
 // v70: круги тренировки workout_laps (импорт FIT / GPX / TCX, этап 4а).
-private const val DB_VERSION = 72
+// v73: спортивный лабиринт и переиспользование чипов (competition_runs, run_group_distances, chip_assignments).
+private const val DB_VERSION = 73
 
 /**
  * Основной класс базы данных приложения (Room).
@@ -102,7 +107,10 @@ private const val DB_VERSION = 72
         WorkoutLapEntity::class,
         WorkoutSourceLinkEntity::class,
         DismissedDeviceRecordEntity::class,
-        DeviceWorkoutDraftEntity::class
+        DeviceWorkoutDraftEntity::class,
+        CompetitionRunEntity::class,
+        RunGroupDistanceEntity::class,
+        ChipAssignmentEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -133,4 +141,6 @@ abstract class CompetraDatabase : RoomDatabase() {
     abstract fun planTemplateDao(): PlanTemplateDao
 
     abstract fun deviceSyncDao(): DeviceSyncDao
+
+    abstract fun competitionRunDao(): CompetitionRunDao
 }

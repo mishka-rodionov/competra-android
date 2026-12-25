@@ -13,6 +13,10 @@ sealed class OrientEventControlAction: BaseAction {
     data object OpenStartGrid: OrientEventControlAction()
     data object OpenResults: OrientEventControlAction()
     data object OpenGetOrienteeringChip: OrientEventControlAction()
+    /** «Выданные чипы» — активные привязки в режиме переиспользования чипов. */
+    data object OpenIssuedChips: OrientEventControlAction()
+    /** Редактор заходов лабиринта и сетки «группа × заход → дистанция». */
+    data object OpenRuns: OrientEventControlAction()
     /** Заявки спортсменов на привязку вручную внесённых результатов к их профилям. */
     data object OpenLinkRequests: OrientEventControlAction()
 

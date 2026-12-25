@@ -32,6 +32,16 @@ object StandardGroups {
         "Open"
     )
 
+    /**
+     * Группы, которые предлагает пресет «Лабиринт» (labyrinth.md): детские М/Ж 8–18 и элита МЭ/ЖЭ.
+     */
+    val LABYRINTH_TITLES: List<String> = listOf(
+        "М8", "Ж8", "М10", "Ж10", "М12", "Ж12", "М14", "Ж14", "М16", "Ж16", "М18", "Ж18",
+        "МЭ", "ЖЭ"
+    )
+
+    private val ELITE_REGEX = Regex("""^\s*(М|M|Ж|W|F)\s*(Э|E)\s*$""", RegexOption.IGNORE_CASE)
+
     /** Возраст основной группы: «М21»/«Ж21» — без ограничения по возрасту. */
     private const val ELITE_AGE = 21
 
@@ -45,6 +55,10 @@ object StandardGroups {
      * @return null, если название не похоже на обозначение группы (например, «Open», «Новички»).
      */
     fun parseTitle(title: String): GroupTitleInfo? {
+        ELITE_REGEX.find(title)?.let { elite ->
+            val gender = if (elite.groupValues[1].uppercase() in setOf("М", "M")) Gender.MALE else Gender.FEMALE
+            return GroupTitleInfo(gender, minAge = null, maxAge = null)
+        }
         val match = TITLE_REGEX.find(title) ?: return null
         val gender = when (match.groupValues[1].uppercase()) {
             "М", "M" -> Gender.MALE

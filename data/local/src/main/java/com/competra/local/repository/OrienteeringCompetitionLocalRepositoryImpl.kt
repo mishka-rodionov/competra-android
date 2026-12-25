@@ -415,6 +415,18 @@ class OrienteeringCompetitionLocalRepositoryImpl(
         }
     }
 
+    override suspend fun getResultByParticipantAndRun(participantId: String, runId: String?): Result<OrienteeringResult?> =
+        runCatching { orienteeringResultDao.getResultForParticipantRun(participantId, runId)?.toDomain() }
+
+    override suspend fun getResultsByParticipant(participantId: String): Result<List<OrienteeringResult>> =
+        runCatching { orienteeringResultDao.getResultsForParticipant(participantId).map { it.toDomain() } }
+
+    override suspend fun getResultsByCompetition(competitionId: String): Result<List<OrienteeringResult>> =
+        runCatching { orienteeringResultDao.getResultsForCompetitionDirect(competitionId).map { it.toDomain() } }
+
+    override suspend fun getResultsByChipNumber(competitionId: String, chipNumber: Long): Result<List<OrienteeringResult>> =
+        runCatching { orienteeringResultDao.getResultsByChipNumber(competitionId, chipNumber).map { it.toDomain() } }
+
     override suspend fun getResultForGroup(
         competitionId: String,
         groupId: Long

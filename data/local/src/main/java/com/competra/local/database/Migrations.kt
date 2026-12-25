@@ -767,3 +767,40 @@ val MIGRATION_69_70_SQL: List<String> = listOf(
         "FOREIGN KEY(workoutId) REFERENCES workouts(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
     "CREATE INDEX IF NOT EXISTS index_workout_laps_workoutId ON workout_laps (workoutId)"
 )
+
+/**
+ * 72 → 73: спортивный лабиринт и переиспользование чипов (`docs/specs/labyrinth.md`, `docs/specs/chip-reuse.md`) —
+ * дисциплина, итог по заходам, политика ошибок и `chipReuse` у соревнования; заход, чип и время очистки чипа у
+ * результата; таблицы заходов, сетки «группа × заход → дистанция» и привязок чипов.
+ */
+val MIGRATION_72_73 = object : Migration(72, 73) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_72_73_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Команды миграции [MIGRATION_72_73] по порядку. */
+val MIGRATION_72_73_SQL: List<String> = listOf(
+    "ALTER TABLE orienteering_competitions ADD COLUMN discipline TEXT NOT NULL DEFAULT 'CLASSIC'",
+    "ALTER TABLE orienteering_competitions ADD COLUMN runsAggregation TEXT NOT NULL DEFAULT 'SUM'",
+    "ALTER TABLE orienteering_competitions ADD COLUMN mispunchPolicy TEXT NOT NULL DEFAULT 'DISQUALIFY'",
+    "ALTER TABLE orienteering_competitions ADD COLUMN mispunchPenaltySeconds INTEGER",
+    "ALTER TABLE orienteering_competitions ADD COLUMN chipReuse INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE orienteering_results ADD COLUMN runId TEXT",
+    "ALTER TABLE orienteering_results ADD COLUMN chipNumber INTEGER",
+    "ALTER TABLE orienteering_results ADD COLUMN chipClearTime INTEGER",
+    "CREATE TABLE IF NOT EXISTS competition_runs (id TEXT NOT NULL, competitionId TEXT NOT NULL, orderIndex INTEGER NOT NULL, " +
+        "title TEXT NOT NULL, counted INTEGER NOT NULL DEFAULT 1, isDeleted INTEGER NOT NULL DEFAULT 0, " +
+        "isSynced INTEGER NOT NULL DEFAULT 0, serverUpdatedAt INTEGER, PRIMARY KEY(id), " +
+        "FOREIGN KEY(competitionId) REFERENCES orienteering_competitions(competitionId) ON UPDATE NO ACTION ON DELETE CASCADE)",
+    "CREATE INDEX IF NOT EXISTS index_competition_runs_competitionId ON competition_runs (competitionId)",
+    "CREATE TABLE IF NOT EXISTS run_group_distances (runId TEXT NOT NULL, groupId INTEGER NOT NULL, distanceId INTEGER NOT NULL, " +
+        "competitionId TEXT NOT NULL, PRIMARY KEY(runId, groupId), " +
+        "FOREIGN KEY(runId) REFERENCES competition_runs(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+    "CREATE INDEX IF NOT EXISTS index_run_group_distances_competitionId ON run_group_distances (competitionId)",
+    "CREATE TABLE IF NOT EXISTS chip_assignments (id TEXT NOT NULL, competitionId TEXT NOT NULL, chipNumber INTEGER NOT NULL, " +
+        "participantId TEXT NOT NULL, runId TEXT, issuedAt INTEGER NOT NULL, issuedWhere TEXT NOT NULL, releasedAt INTEGER, " +
+        "releaseReason TEXT, resultId TEXT, isSynced INTEGER NOT NULL DEFAULT 0, serverUpdatedAt INTEGER, PRIMARY KEY(id), " +
+        "FOREIGN KEY(competitionId) REFERENCES orienteering_competitions(competitionId) ON UPDATE NO ACTION ON DELETE CASCADE)",
+    "CREATE INDEX IF NOT EXISTS index_chip_assignments_competitionId_chipNumber ON chip_assignments (competitionId, chipNumber)"
+)

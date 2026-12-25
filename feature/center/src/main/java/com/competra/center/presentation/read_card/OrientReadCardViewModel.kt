@@ -51,6 +51,19 @@ import kotlinx.coroutines.flow.first
 import java.util.UUID
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
+import com.competra.domain.models.orienteering.ChipAssignment
+import com.competra.domain.models.orienteering.ChipIssuedWhere
+import com.competra.domain.models.orienteering.ChipReleaseReason
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.MispunchPolicy
+import com.competra.domain.models.orienteering.activeForChip
+import com.competra.domain.models.orienteering.forwardMispunches
+import com.competra.domain.models.orienteering.mispunchPenaltySeconds
+import com.competra.domain.models.orienteering.mispunchSummary
+import com.competra.domain.models.orienteering.punchesForAssignment
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class OrientReadCardViewModel(
     private val sportiduinoHelper: SportiduinoHelper,
@@ -70,6 +83,21 @@ class OrientReadCardViewModel(
      * «Отвязать чип». Отметки в state могут быть уже поправлены организатором — здесь нет.
      */
     private var currentRead: UnassignedChipRead? = null
+
+    /** Заходы и сетка соревнования (docs/specs/labyrinth.md); пусто — без заходов. */
+    private var runs: CompetitionRuns = CompetitionRuns()
+
+    /**
+     * Заход, в который считается результат участника на экране. Держим в поле, а не только в state:
+     * updateState применяется асинхронно, а заход нужен сразу при подсчёте.
+     */
+    private var activeRunId: String? = null
+
+    /** Режим переиспользования чипов (docs/specs/chip-reuse.md). */
+    private var chipReuse: Boolean = false
+
+    private var mispunchPolicy: MispunchPolicy = MispunchPolicy.DEFAULT
+    private var mispunchPenalty: Int? = null
 
     override fun onAction(action: BaseAction) {
         if (action !is OrientReadCardAction) return
@@ -124,7 +152,19 @@ class OrientReadCardViewModel(
                 updateState { copy(isLeaveConfirmShown = false) }
                 viewModelScope.launch(Dispatchers.Main) { navigation.back() }
             }
-            OrientReadCardAction.ShowUnassignedReads -> updateState { copy(isUnassignedListShown = true) }
+            OrientReadCardAction.ShowUnassignedReads -> {
+                updateState { copy(isUnassignedListShown = true) }
+                val cid = competitionId
+                if (chipReuse && cid != null) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        orienteeringCompetitionInteractor.refreshChipAssignments(cid)
+                        resolveQueuedReads(cid)
+                    }
+                }
+            }
+            is OrientReadCardAction.SelectRun -> {
+                viewModelScope.launch(Dispatchers.IO) { switchRun(action.runId) }
+            }
             OrientReadCardAction.HideUnassignedReads -> updateState { copy(isUnassignedListShown = false) }
             is OrientReadCardAction.OpenAssignRead -> {
                 val read = stateValue.unassignedReads.firstOrNull { it.chipNumber == action.chipNumber } ?: return
@@ -207,7 +247,7 @@ class OrientReadCardViewModel(
                 splits = rawSplits,
                 isEdited = true,
                 readAt = stateValue.participantResult?.readAt
-            )
+            ).withRunAndChip()
         } else {
             val checkResult = computeCheckResult(participant.groupId, startTime, expected, rawSplits)
             val lastValidPunch = checkResult.validSplits.lastOrNull() ?: rawSplits.last()
@@ -226,31 +266,39 @@ class OrientReadCardViewModel(
                 totalTime = totalTime,
                 rank = -1,
                 status = effectiveStatus,
-                penaltyTime = 0,
+                penaltyTime = checkResult.penaltySeconds,
                 totalScore = checkResult.totalScore,
                 scorePenalty = checkResult.scorePenalty,
                 splits = checkResult.validSplits,
                 isEdited = true,
                 readAt = stateValue.participantResult?.readAt
-            )
+            ).withRunAndChip()
         }
         updateState { copy(participantResult = newResult, editingSplitIndex = null) }
-        val existing = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
+        val existing = resultInActiveRun(participant.id)
         if (existing != null) {
             orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
         } else {
             orienteeringCompetitionInteractor.saveParticipantResult(newResult)
         }
+        releaseChipOnSave(participant.id)
         refreshGroupRank(participant)
     }
 
     private suspend fun refreshGroupRank(participant: OrienteeringParticipant) {
         val cid = competitionId ?: return
-        val updatedResult = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
+        val updatedResult = resultInActiveRun(participant.id)
         val groupRank = updatedResult?.rank?.takeIf { it > 0 }
-        val groupsData = orienteeringCompetitionInteractor.getResultsByGroups(cid).getOrNull()
-        val groupParticipants = groupsData?.firstOrNull { it.group.groupId == participant.groupId }?.participants
-        val totalFinished = groupParticipants?.count { it.result?.status == ResultStatus.FINISHED } ?: 0
+        val runId = activeRunId
+        val totalFinished = if (runId != null) {
+            // Лабиринт: финишировавшие в группе в этом заходе.
+            localRepository.getResultForGroup(cid, participant.groupId).getOrNull().orEmpty()
+                .count { it.runId == runId && !it.isDeleted && it.status == ResultStatus.FINISHED }
+        } else {
+            val groupsData = orienteeringCompetitionInteractor.getResultsByGroups(cid).getOrNull()
+            val groupParticipants = groupsData?.firstOrNull { it.group.groupId == participant.groupId }?.participants
+            groupParticipants?.count { it.result?.status == ResultStatus.FINISHED } ?: 0
+        }
         updateState { copy(groupRank = groupRank, groupTotalFinished = totalFinished) }
     }
 
@@ -263,6 +311,13 @@ class OrientReadCardViewModel(
                 }
                 val direction = competition?.direction
                 val startTimeMode = competition?.startTimeMode
+                runs = orienteeringCompetitionInteractor.getRuns(id)
+                chipReuse = competition?.chipReuse == true
+                mispunchPolicy = competition?.mispunchPolicy ?: MispunchPolicy.DEFAULT
+                mispunchPenalty = competition?.mispunchPenaltySeconds
+                val orderedRuns = runs.ordered
+                val reuse = chipReuse
+                updateState { copy(runs = orderedRuns, chipReuse = reuse) }
                 updateState {
                     copy(
                         competitionControlTimeMinutes = competition?.controlTimeMinutes,
@@ -294,7 +349,7 @@ class OrientReadCardViewModel(
                         it.competitionDirection == direction && it.byChoiceMode == byChoiceMode &&
                             it.isFinishRegistration == isFinishRegistration
                     }
-                    if (isFinishRegistration) {
+                    if (isFinishRegistration || chipReuse) {
                         viewModelScope.launch {
                             unassignedChipReadRepository.observe(id).collect { reads ->
                                 val matches = matchingGroupTitles(id, reads)
@@ -303,9 +358,16 @@ class OrientReadCardViewModel(
                         }
                         loadParticipantHistory(id)
                     }
+                    if (chipReuse) {
+                        // Выдача могла быть на другом телефоне — подтягиваем привязки и разбираем очередь.
+                        viewModelScope.launch(Dispatchers.IO) {
+                            if (orienteeringCompetitionInteractor.refreshChipAssignments(id)) resolveQueuedReads(id)
+                        }
+                    }
                 }
                 // В режиме «Регистрация на финише» группа без дистанции — норма: считается по времени.
-                if (competition?.isFinishRegistration != true) loadGroupsWithoutDistance(id)
+                // У соревнования с заходами дистанции — в сетке заходов, а не у групп.
+                if (competition?.isFinishRegistration != true && !runs.hasRuns) loadGroupsWithoutDistance(id)
             }
             sportiduinoHelper.subscribeToReadCard { chipData ->
                 handleChipData(chipData)
@@ -330,39 +392,17 @@ class OrientReadCardViewModel(
             is ReadChipData.RawResult -> {
                 competitionId?.let {
                     viewModelScope.launch(Dispatchers.IO) {
+                        if (chipReuse) {
+                            handleReuseRead(competitionId, chipData, readAt)
+                            return@launch
+                        }
                         orienteeringCompetitionInteractor.getParticipantByChipNumber(
                             competitionId = competitionId,
                             chipNumber = chipData.chipNumber
                         ).onSuccess { participant ->
                             analytics.trackEvent(AnalyticsEvent.NfcChipReadSuccess)
-                            if (getDistance(participant.groupId) == null && !stateValue.isFinishRegistration) {
-                                updateState {
-                                    copy(
-                                        scanNotice = "Группе ${participant.groupName} (${participant.lastName} " +
-                                            "${participant.firstName}) не назначена дистанция — результат не посчитан. " +
-                                            "Назначьте дистанцию и прочитайте чип ещё раз"
-                                    )
-                                }
-                                return@onSuccess
-                            }
-                            val notice = if (chipData.splits.isEmpty()) {
-                                "На чипе №${chipData.chipNumber} (${participant.lastName} ${participant.firstName}) нет отметок"
-                            } else {
-                                null
-                            }
-                            updateState { copy(scanNotice = notice) }
-                            currentRead = UnassignedChipRead(
-                                competitionId = competitionId,
-                                chipNumber = chipData.chipNumber,
-                                readAt = readAt,
-                                clearTime = chipData.clearTime,
-                                splits = chipData.splits
-                            )
-                            computeParticipantResult(
-                                participant = participant,
-                                rawResult = chipData,
-                                readAt = readAt
-                            )
+                            selectRunFor(participant, assignmentRunId = null)
+                            processParticipantRead(competitionId, participant, chipData, readAt)
                         }.onFailure {
                             if (stateValue.isFinishRegistration && !stateValue.isCompetitionFinished) {
                                 analytics.trackEvent(AnalyticsEvent.NfcChipReadSuccess)
@@ -383,6 +423,48 @@ class OrientReadCardViewModel(
                 updateState { copy(scanNotice = "Приложена мастер-карта станции, а не чип участника") }
             }
         }
+    }
+
+
+    /**
+     * Показывает считывание чипа участника [participant] и считает его результат в заходе [activeRunId].
+     *
+     * @param chipData данные чипа; в режиме переиспользования — уже без отметок предыдущего участника.
+     */
+    private suspend fun processParticipantRead(
+        competitionId: String,
+        participant: OrienteeringParticipant,
+        chipData: ReadChipData.RawResult,
+        readAt: Long
+    ) {
+        if (getDistance(participant.groupId) == null && !stateValue.isFinishRegistration) {
+            updateState {
+                copy(
+                    scanNotice = "Группе ${participant.groupName} (${participant.lastName} " +
+                        "${participant.firstName}) не назначена дистанция${runSuffix()} — результат не посчитан. " +
+                        "Назначьте дистанцию и прочитайте чип ещё раз"
+                )
+            }
+            return
+        }
+        val notice = if (chipData.splits.isEmpty()) {
+            "На чипе №${chipData.chipNumber} (${participant.lastName} ${participant.firstName}) нет отметок"
+        } else {
+            null
+        }
+        updateState { copy(scanNotice = notice) }
+        currentRead = UnassignedChipRead(
+            competitionId = competitionId,
+            chipNumber = chipData.chipNumber,
+            readAt = readAt,
+            clearTime = chipData.clearTime,
+            splits = chipData.splits
+        )
+        computeParticipantResult(
+            participant = participant,
+            rawResult = chipData,
+            readAt = readAt
+        )
     }
 
     /** Группы с участниками, но без дистанции — см. [OrientReadCardState.groupsWithoutDistance]. */
@@ -414,6 +496,11 @@ class OrientReadCardViewModel(
         getDistance(groupId)?.startControlPoint ?: stateValue.defaultStartStationCode
 
     private suspend fun getDistance(groupId: Long): Distance? {
+        if (runs.hasRuns) {
+            // Лабиринт: дистанция группы в заходе — из сетки «группа × заход».
+            val distanceId = runs.distanceIdFor(activeRunId ?: return null, groupId) ?: return null
+            return orienteeringCompetitionInteractor.getDistanceById(distanceId).getOrNull()
+        }
         val group = orienteeringCompetitionInteractor.getParticipantGroup(groupId).getOrNull()
             ?: return null
         return orienteeringCompetitionInteractor.getDistanceById(group.distanceId).getOrNull()
@@ -539,13 +626,13 @@ class OrientReadCardViewModel(
             totalTime = totalTime,
             rank = -1,
             status = effectiveStatus,
-            penaltyTime = 0,
+            penaltyTime = result.penaltySeconds,
             totalScore = result.totalScore,
             scorePenalty = result.scorePenalty,
             // DSQ: сохраняем все отметки с дистанции (для разбора), но без сделанных до старта.
             splits = if (result.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else result.validSplits,
             readAt = readAt
-        )
+        ).withRunAndChip()
 
         // При старте по стартовой станции реальное время старта узнаётся только сейчас, из чипа —
         // сохраняем его в участника, чтобы протокол/список участников тоже показывали факт, а не 0L.
@@ -585,10 +672,11 @@ class OrientReadCardViewModel(
         if (replaceExisting) {
             // Смена группы: сохранённый результат относится к прежней группе — заменяем его сразу,
             // при любом статусе, иначе в прежней группе остался бы чужой результат.
-            val existing = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
+            val existing = resultInActiveRun(participant.id)
             if (existing != null) {
                 orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
                 orienteeringCompetitionInteractor.recalculateGroupRanks(existing.competitionId, existing.groupId)
+                releaseChipOnSave(participant.id)
                 updateState {
                     copy(
                         participant = resolvedParticipant,
@@ -638,11 +726,20 @@ class OrientReadCardViewModel(
             )
         }
 
-        val existing = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
+        saveOrAskToReplace(participant, newResult)
+    }
 
+    /**
+     * Сохраняет результат участника в заходе на экране; есть сохранённый (не «Зарегистрирован») —
+     * спрашивает «Заменить результат?». После сохранения чип освобождается (переиспользование чипов).
+     */
+    private suspend fun saveOrAskToReplace(participant: OrienteeringParticipant, newResult: OrienteeringResult) {
+        val existing = resultInActiveRun(participant.id)
+        val runId = activeRunId
         if (existing != null && existing.status == ResultStatus.REGISTERED) {
             // «Зарегистрирован» — результата ещё нет (например, чип отвязали): терять нечего.
             orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
+            releaseChipOnSave(participant.id)
             refreshGroupRank(participant)
         } else if (existing != null) {
             // Уже есть запись — эмитим конфликт для отображения диалога в MainActivity
@@ -653,11 +750,13 @@ class OrientReadCardViewModel(
                     newResult = newResult,
                     onApply = {
                         orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
+                        releaseChipOnSave(participant.id, runId)
                     }
                 )
             )
         } else {
             orienteeringCompetitionInteractor.saveParticipantResult(newResult)
+            releaseChipOnSave(participant.id)
             refreshGroupRank(participant)
         }
     }
@@ -691,7 +790,7 @@ class OrientReadCardViewModel(
                 splits = rawSplits,
                 isEdited = true,
                 readAt = stateValue.participantResult?.readAt
-            )
+            ).withRunAndChip()
         } else {
             val checkResult = computeCheckResult(participant.groupId, startTime, expected, rawSplits)
             val lastValidPunch = checkResult.validSplits.lastOrNull() ?: rawSplits.last()
@@ -709,13 +808,13 @@ class OrientReadCardViewModel(
                 totalTime = totalTime,
                 rank = -1,
                 status = effectiveStatus,
-                penaltyTime = 0,
+                penaltyTime = checkResult.penaltySeconds,
                 totalScore = checkResult.totalScore,
                 scorePenalty = checkResult.scorePenalty,
                 splits = if (checkResult.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else checkResult.validSplits,
                 isEdited = true,
                 readAt = stateValue.participantResult?.readAt,
-            )
+            ).withRunAndChip()
         }
         updateState { copy(participantResult = newResult, statusMessage = statusText) }
     }
@@ -730,25 +829,7 @@ class OrientReadCardViewModel(
         ) {
             orienteeringCompetitionInteractor.updateParticipantLocally(participant.copy(startTime = resultStartTime))
         }
-        val existing = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
-        if (existing != null && existing.status == ResultStatus.REGISTERED) {
-            orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
-            refreshGroupRank(participant)
-        } else if (existing != null) {
-            resultConflictRepository.emit(
-                ResultConflictEvent(
-                    participantName = "${participant.lastName} ${participant.firstName}",
-                    existingResult = existing,
-                    newResult = newResult,
-                    onApply = {
-                        orienteeringCompetitionInteractor.applyConflictResult(existing, newResult)
-                    }
-                )
-            )
-        } else {
-            orienteeringCompetitionInteractor.saveParticipantResult(newResult)
-            refreshGroupRank(participant)
-        }
+        saveOrAskToReplace(participant, newResult)
         updateState { copy(isPendingSave = false) }
     }
 
@@ -781,7 +862,7 @@ class OrientReadCardViewModel(
      */
     private suspend fun courseFormat(groupId: Long): CourseFormat {
         val cid = competitionId ?: return CourseFormat(stateValue.competitionDirection, stateValue.byChoiceMode)
-        val format = orienteeringCompetitionInteractor.groupFormat(cid, groupId)
+        val format = orienteeringCompetitionInteractor.groupFormat(cid, groupId, activeRunId)
         if (format.direction != stateValue.competitionDirection || format.byChoiceMode != stateValue.byChoiceMode) {
             updateState { copy(competitionDirection = format.direction, byChoiceMode = format.byChoiceMode) }
         }
@@ -800,7 +881,12 @@ class OrientReadCardViewModel(
         }
         val format = courseFormat(groupId)
         if (format.direction != OrienteeringDirection.BY_CHOICE) {
-            return checkControlPointOrderPro(expected, punchesAfterStart(actual, startTime))
+            val afterStart = punchesAfterStart(actual, startTime)
+            return if (mispunchPolicy == MispunchPolicy.PENALTY) {
+                checkWithMispunchPenalty(expected, afterStart)
+            } else {
+                checkControlPointOrderPro(expected, afterStart)
+            }
         }
         if (format.byChoiceMode == ByChoiceMode.MIN_CONTROLS) {
             return computeMinControlsResult(expected, actual, startTime, getDistance(groupId)?.minControlsCount)
@@ -808,6 +894,29 @@ class OrientReadCardViewModel(
         val group = orienteeringCompetitionInteractor.getParticipantGroup(groupId).getOrNull()
             ?: return CheckResult(ResultStatus.DSQ, "Группа участника не найдена")
         return computeByChoiceResult(expected, actual, startTime, group)
+    }
+
+    /**
+     * Заданное направление со штрафом за ошибки ([MispunchPolicy.PENALTY], docs/specs/labyrinth.md):
+     * КП, не взятый в правильном порядке, — ошибка (+[mispunchPenalty] секунд), статус FINISHED.
+     * Без отметки финиша время не посчитать — DSQ.
+     */
+    private fun checkWithMispunchPenalty(expected: List<ControlPoint>, actual: List<SplitTime>): CheckResult {
+        if (expected.isEmpty()) return CheckResult(ResultStatus.DSQ, "Для группы не заданы КП")
+        if (actual.isEmpty()) return CheckResult(ResultStatus.DSQ, "В чипе нет отметок")
+        val finishNumber = expected.lastOrNull { it.role == ControlPointRole.FINISH }?.number
+        val check = forwardMispunches(expected.map { it.number }, actual, finishNumber)
+        if (!check.hasFinish) {
+            return CheckResult(ResultStatus.DSQ, "Нет отметки финиша", validSplits = check.validSplits)
+        }
+        val penalty = mispunchPenaltySeconds(check.mispunches, mispunchPenalty)
+        return CheckResult(
+            status = ResultStatus.FINISHED,
+            message = mispunchSummary(check.mispunches, penalty).takeIf { check.mispunches > 0 },
+            validSplits = check.validSplits,
+            mispunches = check.mispunches,
+            penaltySeconds = penalty
+        )
     }
 
     fun checkControlPointOrderPro(
@@ -893,12 +1002,21 @@ class OrientReadCardViewModel(
     private suspend fun openAssign(read: UnassignedChipRead, source: AnalyticsEvent.FinishReadSource) {
         val cid = competitionId ?: return
         val groups = loadAssignGroups(cid)
-        val withResult = orienteeringCompetitionInteractor.getResultsByGroups(cid).getOrNull().orEmpty()
-            .flatMap { it.participants }
-            // «Зарегистрирован» — результата нет (например, чип отвязали), к такому можно привязать.
-            .filter { it.result != null && it.result?.status != ResultStatus.REGISTERED }
-            .map { it.participant.id }
-            .toSet()
+        val withResult = if (runs.hasRuns) {
+            // Лабиринт: «с результатом» — тот, у кого результаты во всех заходах его группы.
+            val participants = orienteeringCompetitionInteractor.getParticipants(cid).getOrNull().orEmpty()
+            participants.filter { p ->
+                val done = runIdsWithResult(p.id)
+                runs.runsOfGroup(p.groupId).all { it.id in done }
+            }.map { it.id }.toSet()
+        } else {
+            orienteeringCompetitionInteractor.getResultsByGroups(cid).getOrNull().orEmpty()
+                .flatMap { it.participants }
+                // «Зарегистрирован» — результата нет (например, чип отвязали), к такому можно привязать.
+                .filter { it.result != null && it.result?.status != ResultStatus.REGISTERED }
+                .map { it.participant.id }
+                .toSet()
+        }
         val candidates = orienteeringCompetitionInteractor.getParticipants(cid).getOrNull().orEmpty()
             .filter { !it.isDeleted && it.id !in withResult }
             .sortedWith(compareBy({ it.lastName }, { it.firstName }))
@@ -953,9 +1071,10 @@ class OrientReadCardViewModel(
             startNumber = (maxNumber + 1).toString(),
             // Время старта участник получит по отметке на стартовой станции.
             startTime = 0L,
-            chipNumber = read.chipNumber.toString(),
+            // Переиспользование чипов: «своего» чипа у участника нет — чип привязывается временно.
+            chipNumber = if (chipReuse) "" else read.chipNumber.toString(),
             comment = "",
-            isChipGiven = true,
+            isChipGiven = !chipReuse,
             isOutOfCompetition = action.isOutOfCompetition
         )
         val saved = orienteeringCompetitionInteractor.saveParticipant(participant)
@@ -970,13 +1089,23 @@ class OrientReadCardViewModel(
                 outOfCompetition = action.isOutOfCompetition
             )
         )
-        finishAssignment(saved, read, AnalyticsEvent.FinishReadTarget.NEW_PARTICIPANT)
+        if (chipReuse) issueChipAtFinish(saved, read)
+        finishAssignment(
+            saved, read, AnalyticsEvent.FinishReadTarget.NEW_PARTICIPANT,
+            assignmentRunId = if (chipReuse) activeRunId else null
+        )
     }
 
     /** Привязывает считывание к уже заведённому участнику (например, заявленному заранее без чипа). */
     private suspend fun assignReadToParticipant(participantId: String) {
         val read = stateValue.assigningRead ?: return
         val candidate = stateValue.assignCandidates.firstOrNull { it.id == participantId } ?: return
+        if (chipReuse) {
+            // Переиспользование чипов: участнику не пишем чип, а создаём временную привязку.
+            issueChipAtFinish(candidate, read)
+            finishAssignment(candidate, read, AnalyticsEvent.FinishReadTarget.EXISTING_PARTICIPANT, assignmentRunId = activeRunId)
+            return
+        }
         val updated = candidate.copy(chipNumber = read.chipNumber.toString(), isChipGiven = true)
         orienteeringCompetitionInteractor.updateParticipantLocally(updated).onSuccess {
             orienteeringCompetitionInteractor.syncParticipantWithServer(updated)
@@ -990,11 +1119,14 @@ class OrientReadCardViewModel(
     private suspend fun finishAssignment(
         participant: OrienteeringParticipant,
         read: UnassignedChipRead,
-        target: AnalyticsEvent.FinishReadTarget
+        target: AnalyticsEvent.FinishReadTarget,
+        assignmentRunId: String? = null,
+        trackAnalytics: Boolean = true
     ) {
         unassignedChipReadRepository.delete(read.competitionId, read.chipNumber)
         currentRead = read
-        analytics.trackEvent(AnalyticsEvent.FinishReadAssigned(target, stateValue.assignSource))
+        selectRunFor(participant, assignmentRunId)
+        if (trackAnalytics) analytics.trackEvent(AnalyticsEvent.FinishReadAssigned(target, stateValue.assignSource))
         updateState { copy(assigningRead = null, createdGroupId = null, scanNotice = null) }
         val rawResult = read.toRawResult()
         if (rawResult.splits.isEmpty()) {
@@ -1046,7 +1178,7 @@ class OrientReadCardViewModel(
         if (!groupChanged) {
             // Места группы пересчитаны при сохранении — показываем результат с новым местом / «ВК».
             if (outOfCompetitionChanged) {
-                orienteeringCompetitionInteractor.getResultByParticipantId(updated.id)?.let { result ->
+                resultInActiveRun(updated.id)?.let { result ->
                     updateState { copy(participantResult = result) }
                 }
             }
@@ -1056,6 +1188,11 @@ class OrientReadCardViewModel(
             ?: stateValue.rawSplits?.let { ReadChipData.RawResult(chipNumber = updated.chipNumber.toIntOrNull() ?: 0, clearTime = 0L, splits = it) }
             ?: return
         val readAt = currentRead?.readAt ?: stateValue.participantResult?.readAt
+        if (runs.hasRuns && runs.runsOfGroup(updated.groupId).none { it.id == activeRunId }) {
+            // Новая группа не бежит в этом заходе: старый результат удаляем, считаем в её заход.
+            resultInActiveRun(participant.id)?.let { orienteeringCompetitionInteractor.deleteResult(it) }
+            selectRunFor(updated, assignmentRunId = null)
+        }
         computeParticipantResult(participant = updated, rawResult = raw, readAt = readAt, replaceExisting = true)
     }
 
@@ -1067,7 +1204,7 @@ class OrientReadCardViewModel(
     private suspend fun unlinkChip(deleteParticipant: Boolean) {
         val cid = competitionId ?: return
         val participant = stateValue.participant ?: return
-        val chipNumber = participant.chipNumber.toIntOrNull()
+        val chipNumber = if (chipReuse) currentRead?.chipNumber else participant.chipNumber.toIntOrNull()
         val read = currentRead?.takeIf { it.chipNumber == chipNumber }
             ?: chipNumber?.let {
                 UnassignedChipRead(
@@ -1084,15 +1221,18 @@ class OrientReadCardViewModel(
                 return
             }
         } else {
-            orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)?.let {
+            resultInActiveRun(participant.id)?.let {
                 orienteeringCompetitionInteractor.clearParticipantResult(it)
             }
-            val unlinked = participant.copy(chipNumber = "", isChipGiven = false, startTime = 0L)
-            orienteeringCompetitionInteractor.updateParticipantLocally(unlinked).onFailure {
-                updateState { copy(scanNotice = "Не удалось отвязать чип — попробуйте ещё раз") }
-                return
+            if (!chipReuse) {
+                val unlinked = participant.copy(chipNumber = "", isChipGiven = false, startTime = 0L)
+                orienteeringCompetitionInteractor.updateParticipantLocally(unlinked).onFailure {
+                    updateState { copy(scanNotice = "Не удалось отвязать чип — попробуйте ещё раз") }
+                    return
+                }
             }
         }
+        if (chipReuse && chipNumber != null) releaseChipManually(cid, participant.id, chipNumber.toLong())
         analytics.trackEvent(AnalyticsEvent.FinishChipUnlinked(participantDeleted = deleteParticipant))
         currentRead = null
         updateState {
@@ -1168,12 +1308,13 @@ class OrientReadCardViewModel(
                 if (finished) AnalyticsEvent.ManualResultStatus.FINISHED else AnalyticsEvent.ManualResultStatus.DSQ
             )
         )
-        val existing = orienteeringCompetitionInteractor.getResultByParticipantId(participant.id)
+        val existing = resultInActiveRun(participant.id)
         if (existing != null) {
             orienteeringCompetitionInteractor.applyConflictResult(existing, updated)
         } else {
             orienteeringCompetitionInteractor.saveParticipantResult(updated)
         }
+        releaseChipOnSave(participant.id)
         updateState {
             copy(
                 participantResult = updated,
@@ -1182,6 +1323,220 @@ class OrientReadCardViewModel(
             )
         }
         refreshGroupRank(participant)
+    }
+
+    // --- Лабиринт: заходы ---
+
+    /** Результат участника в заходе на экране. */
+    private suspend fun resultInActiveRun(participantId: String): OrienteeringResult? =
+        orienteeringCompetitionInteractor.getResultByParticipantAndRun(participantId, activeRunId)
+
+    /** Заходы, в которых у участника уже есть результат (не «Зарегистрирован»). */
+    private suspend fun runIdsWithResult(participantId: String): Set<String> =
+        orienteeringCompetitionInteractor.getResultsByParticipant(participantId)
+            .filter { !it.isDeleted && it.status != ResultStatus.REGISTERED }
+            .mapNotNull { it.runId }
+            .toSet()
+
+    /** « в заходе «Заход 2»» — для сообщений; без заходов пусто. */
+    private fun runSuffix(): String = runs.run(activeRunId)?.let { " в заходе «${it.title}»" }.orEmpty()
+
+    /**
+     * Выбирает заход для результата участника: заход привязки чипа → выбранный организатором → первый
+     * заход группы без результата (docs/specs/labyrinth.md, «Выдача чипа и заход»). Без заходов — null.
+     */
+    private suspend fun selectRunFor(participant: OrienteeringParticipant, assignmentRunId: String?) {
+        if (!runs.hasRuns) {
+            activeRunId = null
+            return
+        }
+        val groupRunIds = runs.runsOfGroup(participant.groupId).map { it.id }
+        activeRunId = assignmentRunId?.takeIf { it in groupRunIds }
+            ?: stateValue.selectedRunId?.takeIf { it in groupRunIds }
+            ?: runs.nextRunFor(participant.groupId, runIdsWithResult(participant.id))?.id
+        val runId = activeRunId
+        updateState { copy(activeRunId = runId) }
+    }
+
+    /**
+     * Организатор выбрал заход: следующие считывания идут в него, а показанный результат пересчитывается
+     * в этот заход. Результат, уже сохранённый этим считыванием в прежний заход, удаляется.
+     */
+    private suspend fun switchRun(runId: String) {
+        if (runs.run(runId) == null || runId == activeRunId && stateValue.selectedRunId == runId) return
+        analytics.trackEvent(AnalyticsEvent.LabyrinthRunSwitched(AnalyticsEvent.RunSwitchSource.READ))
+        updateState { copy(selectedRunId = runId) }
+        val participant = stateValue.participant
+        val read = currentRead
+        if (participant == null || read == null || stateValue.isCompetitionFinished) {
+            activeRunId = runId
+            updateState { copy(activeRunId = runId) }
+            return
+        }
+        if (runs.runsOfGroup(participant.groupId).none { it.id == runId }) {
+            val title = runs.run(runId)?.title
+            updateState { copy(scanNotice = "Группа ${participant.groupName} не бежит в заходе «$title»") }
+            return
+        }
+        resultInActiveRun(participant.id)?.takeIf { it.readAt == read.readAt }?.let {
+            orienteeringCompetitionInteractor.deleteResult(it)
+        }
+        activeRunId = runId
+        updateState { copy(activeRunId = runId) }
+        computeParticipantResult(participant = participant, rawResult = read.toRawResult(), readAt = read.readAt)
+    }
+
+    /** Заход и чип считывания — в результат (заход — [activeRunId], чип — [currentRead]). */
+    private fun OrienteeringResult.withRunAndChip(): OrienteeringResult = copy(
+        runId = activeRunId,
+        chipNumber = currentRead?.chipNumber?.toLong() ?: chipNumber,
+        chipClearTime = currentRead?.clearTime?.takeIf { it > 0L } ?: chipClearTime
+    )
+
+    // --- Переиспользование чипов ---
+
+    /**
+     * Считывание в режиме переиспользования чипов (chip-reuse.md, «Считывание на финише»): участник —
+     * по активной привязке чипа (при необходимости подтянутой с сервера); отметки предыдущего участника
+     * отбрасываются; нет привязки и новых отметок — «Уже считан»; иначе — в очередь неразобранных.
+     */
+    private suspend fun handleReuseRead(cid: String, chip: ReadChipData.RawResult, readAt: Long) {
+        val chipNumber = chip.chipNumber.toLong()
+        var assignment = orienteeringCompetitionInteractor.getChipAssignments(cid).activeForChip(chipNumber)
+        if (assignment == null && orienteeringCompetitionInteractor.refreshChipAssignments(cid)) {
+            assignment = orienteeringCompetitionInteractor.getChipAssignments(cid).activeForChip(chipNumber)
+        }
+        val previous = orienteeringCompetitionInteractor.getResultsByChipNumber(cid, chipNumber)
+            .maxByOrNull { it.readAt ?: 0L }
+        val punches = punchesForAssignment(chip.splits, previous?.splits.orEmpty())
+        val participant = assignment?.let { a ->
+            orienteeringCompetitionInteractor.getParticipants(cid).getOrNull().orEmpty()
+                .firstOrNull { it.id == a.participantId && !it.isDeleted }
+        }
+        analytics.trackEvent(AnalyticsEvent.NfcChipReadSuccess)
+        if (punches.isReread && previous != null) {
+            showReread(cid, previous)
+            return
+        }
+        if (punches.notCleared) {
+            analytics.trackEvent(AnalyticsEvent.ChipNotClearedWarning(AnalyticsEvent.ChipCheckWhere.FINISH))
+        }
+        updateState { copy(isChipNotCleared = punches.notCleared) }
+        val filtered = chip.copy(splits = punches.splits)
+        if (participant == null) {
+            if (stateValue.isCompetitionFinished) {
+                updateState { copy(scanNotice = "Чип №${chip.chipNumber} не выдан ни одному участнику") }
+                return
+            }
+            queueUnknownRead(filtered, readAt)
+            return
+        }
+        selectRunFor(participant, assignment?.runId)
+        processParticipantRead(cid, participant, filtered, readAt)
+    }
+
+    /** «Уже считан»: показываем сохранённый результат этого чипа, новый не создаём. */
+    private suspend fun showReread(cid: String, previous: OrienteeringResult) {
+        analytics.trackEvent(AnalyticsEvent.ChipRereadDetected)
+        val participant = orienteeringCompetitionInteractor.getParticipants(cid).getOrNull().orEmpty()
+            .firstOrNull { it.id == previous.participantId }
+        activeRunId = previous.runId
+        val name = participant?.let { "${it.lastName} ${it.firstName.take(1)}." } ?: "участник"
+        val time = previous.totalTime?.let { formatSeconds(it + previous.penaltyTime) } ?: previous.status.name
+        val savedAt = previous.readAt?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) }
+        currentRead = null
+        updateState {
+            copy(
+                participant = participant,
+                participantResult = previous,
+                rawSplits = previous.splits,
+                isPendingSave = false,
+                statusMessage = null,
+                isChipNotCleared = false,
+                activeRunId = previous.runId,
+                scanNotice = "Уже считан: $name, $time" + (savedAt?.let { ", сохранён в $it" } ?: "")
+            )
+        }
+    }
+
+    /**
+     * Привязка чипа при разборе считывания на финише (`issued_where = FINISH`): создаётся в заходе
+     * участника и закрывается, когда результат сохранится.
+     */
+    private suspend fun issueChipAtFinish(participant: OrienteeringParticipant, read: UnassignedChipRead) {
+        selectRunFor(participant, assignmentRunId = null)
+        orienteeringCompetitionInteractor.saveChipAssignments(
+            listOf(
+                ChipAssignment(
+                    id = UUID.randomUUID().toString(),
+                    competitionId = read.competitionId,
+                    chipNumber = read.chipNumber.toLong(),
+                    participantId = participant.id,
+                    runId = activeRunId,
+                    issuedAt = read.readAt,
+                    issuedWhere = ChipIssuedWhere.FINISH
+                )
+            )
+        )
+        analytics.trackEvent(AnalyticsEvent.ChipIssued(AnalyticsEvent.ChipIssueWhere.FINISH, reassigned = false))
+    }
+
+    /**
+     * После сохранения результата чип возвращается в оборот: активная привязка участника (в заходе
+     * результата, иначе — привязка считанного чипа) закрывается с `READ`.
+     */
+    private suspend fun releaseChipOnSave(participantId: String, runId: String? = activeRunId) {
+        if (!chipReuse) return
+        val cid = competitionId ?: return
+        val assignments = orienteeringCompetitionInteractor.getChipAssignments(cid)
+        val own = assignments.filter { it.isActive && it.participantId == participantId }
+        val assignment = own.firstOrNull { it.runId == runId }
+            ?: currentRead?.let { read -> assignments.activeForChip(read.chipNumber.toLong()) }?.takeIf { it.participantId == participantId }
+            ?: return
+        val result = orienteeringCompetitionInteractor.getResultByParticipantAndRun(participantId, runId)
+        orienteeringCompetitionInteractor.saveChipAssignments(
+            listOf(assignment.released(System.currentTimeMillis(), ChipReleaseReason.READ, result?.remoteId))
+        )
+        analytics.trackEvent(AnalyticsEvent.ChipReleased(AnalyticsEvent.ChipReleaseReason.READ))
+    }
+
+    /** «Отвязать чип» в режиме переиспользования — активная привязка закрывается вручную. */
+    private suspend fun releaseChipManually(cid: String, participantId: String, chipNumber: Long) {
+        val assignment = orienteeringCompetitionInteractor.getChipAssignments(cid).activeForChip(chipNumber)
+            ?.takeIf { it.participantId == participantId } ?: return
+        orienteeringCompetitionInteractor.saveChipAssignments(
+            listOf(assignment.released(System.currentTimeMillis(), ChipReleaseReason.MANUAL))
+        )
+        analytics.trackEvent(AnalyticsEvent.ChipReleased(AnalyticsEvent.ChipReleaseReason.MANUAL))
+    }
+
+    /**
+     * Разбор очереди неразобранных считываний по привязкам (выдача на другом телефоне дошла позже
+     * считывания): считывание, у чипа которого есть активная привязка, выданная до считывания,
+     * считается автоматически. По одному за раз и только когда экран свободен — чтобы не подменить
+     * результат, который организатор сейчас разбирает.
+     */
+    private suspend fun resolveQueuedReads(cid: String) {
+        if (!chipReuse || stateValue.isPendingSave || stateValue.assigningRead != null) return
+        val reads = unassignedChipReadRepository.observe(cid).first().sortedBy { it.readAt }
+        if (reads.isEmpty()) return
+        val assignments = orienteeringCompetitionInteractor.getChipAssignments(cid)
+        val participants = orienteeringCompetitionInteractor.getParticipants(cid).getOrNull().orEmpty()
+        for (read in reads) {
+            val assignment = assignments
+                .filter { it.isActive && it.chipNumber == read.chipNumber.toLong() && it.issuedAt <= read.readAt }
+                .maxByOrNull { it.issuedAt } ?: continue
+            val participant = participants.firstOrNull { it.id == assignment.participantId && !it.isDeleted } ?: continue
+            updateState { copy(isUnassignedListShown = false) }
+            finishAssignment(
+                participant = participant,
+                read = read,
+                target = AnalyticsEvent.FinishReadTarget.EXISTING_PARTICIPANT,
+                assignmentRunId = assignment.runId,
+                trackAnalytics = false
+            )
+            return
+        }
     }
 
     /** Люди из прошлых соревнований — подсказки ФИО в карточке (сначала локально, затем с сервера). */
@@ -1382,4 +1737,12 @@ fun computeFinishOnlyResult(actual: List<SplitTime>, startTime: Long, finishStat
         status = ResultStatus.FINISHED,
         validSplits = afterStart.filter { it.timestamp <= finish.timestamp }
     )
+}
+
+/** Время «1:42» или «1:02:03» по секундам. */
+internal fun formatSeconds(seconds: Long): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val sec = seconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
 }

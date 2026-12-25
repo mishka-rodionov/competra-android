@@ -33,6 +33,9 @@ import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemote
 import com.competra.domain.sync.planServerMerge
 import com.competra.domain.models.orienteering.PastParticipation
 import com.competra.domain.sync.SyncTrigger
+import com.competra.domain.repository.orienteering.CompetitionRunLocalRepository
+import com.competra.domain.models.orienteering.ChipAssignment
+import com.competra.domain.models.orienteering.CompetitionRuns
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -43,11 +46,13 @@ import kotlinx.coroutines.flow.Flow
  * @param localRepository Репозиторий для работы с локальной базой данных
  * @param remoteRepository Репозиторий для работы с удалённым сервером
  * @param syncTrigger Триггер немедленной «бесшумной» синхронизации после локальной мутации
+ * @param runRepository Заходы лабиринта, сетка и привязки чипов (docs/specs/labyrinth.md, chip-reuse.md)
  */
 class OrienteeringCompetitionInteractor(
     private val localRepository: OrienteeringCompetitionLocalRepository,
     private val remoteRepository: OrienteeringCompetitionRemoteRepository,
     private val syncTrigger: SyncTrigger,
+    private val runRepository: CompetitionRunLocalRepository,
 ) {
 
     private fun touch() = syncTrigger.requestImmediateSync()
@@ -188,6 +193,104 @@ class OrienteeringCompetitionInteractor(
         return localRepository.getResultByParticipant(participantId).getOrNull()
     }
 
+    /** Результат участника в заходе ([runId] = null — соревнование без заходов). */
+    suspend fun getResultByParticipantAndRun(participantId: String, runId: String?): OrienteeringResult? =
+        localRepository.getResultByParticipantAndRun(participantId, runId).getOrNull()
+
+    /** Все результаты участника (у лабиринта — по одному на заход). */
+    suspend fun getResultsByParticipant(participantId: String): List<OrienteeringResult> =
+        localRepository.getResultsByParticipant(participantId).getOrNull().orEmpty()
+
+    /** Результаты соревнования, снятые чипом [chipNumber], по времени считывания (переиспользование чипов). */
+    suspend fun getResultsByChipNumber(competitionId: String, chipNumber: Long): List<OrienteeringResult> =
+        localRepository.getResultsByChipNumber(competitionId, chipNumber).getOrNull().orEmpty()
+
+    // --- Заходы лабиринта и привязки чипов ---
+
+    /** Заходы и сетка соревнования (локальные id групп и дистанций); пусто — без заходов. */
+    suspend fun getRuns(competitionId: String): CompetitionRuns = runRepository.getRuns(competitionId)
+
+    fun observeRuns(competitionId: String): Flow<CompetitionRuns> = runRepository.observeRuns(competitionId)
+
+    /**
+     * Сохраняет заходы и сетку соревнования и пересчитывает места по заходам (дистанция захода могла смениться).
+     *
+     * @param silent true — не запускать синхронизацию (шаги мастера создания).
+     */
+    suspend fun saveRuns(competitionId: String, runs: CompetitionRuns, silent: Boolean = false) {
+        runRepository.saveRuns(competitionId, runs)
+        if (runs.hasRuns) recalculateAllRunRanks(competitionId)
+        if (!silent) touch()
+    }
+
+    /** Все результаты соревнования из локальной БД (у лабиринта — по одному на участника и заход). */
+    suspend fun getCompetitionResults(competitionId: String): List<OrienteeringResult> =
+        localRepository.getResultsByCompetition(competitionId).getOrNull().orEmpty()
+
+    /** Заходы, в которых уже есть результаты, — такие заходы нельзя удалить в редакторе. */
+    suspend fun getRunIdsWithResults(competitionId: String): Set<String> =
+        localRepository.getResultsByCompetition(competitionId).getOrNull().orEmpty()
+            .filter { !it.isDeleted && it.runId != null }
+            .mapNotNull { it.runId }
+            .toSet()
+
+    /** Привязки чипов соревнования из локальной БД. */
+    suspend fun getChipAssignments(competitionId: String): List<ChipAssignment> = runRepository.getAssignments(competitionId)
+
+    fun observeChipAssignments(competitionId: String): Flow<List<ChipAssignment>> =
+        runRepository.observeAssignments(competitionId)
+
+    /** Сохраняет изменённые привязки (выдача, освобождение, перепривязка) и запускает синхронизацию. */
+    suspend fun saveChipAssignments(assignments: List<ChipAssignment>) {
+        if (assignments.isEmpty()) return
+        runRepository.saveAssignments(assignments)
+        touch()
+    }
+
+    /**
+     * Подтягивает привязки соревнования с сервера (выдача могла быть на другом телефоне).
+     *
+     * @return false — сервер недоступен.
+     */
+    suspend fun refreshChipAssignments(competitionId: String): Boolean {
+        val server = remoteRepository.getChipAssignments(competitionId).getOrNull() ?: return false
+        runRepository.mergeAssignmentsFromServer(server)
+        return true
+    }
+
+    /**
+     * Пересчитывает места во всех парах (группа, заход) соревнования с заходами — после смены сетки.
+     */
+    private suspend fun recalculateAllRunRanks(competitionId: String) {
+        val results = localRepository.getResultsByCompetition(competitionId).getOrNull().orEmpty()
+        results.filter { it.runId != null && !it.isDeleted }
+            .map { it.groupId to it.runId }
+            .distinct()
+            .forEach { (groupId, runId) -> rankGroupRun(competitionId, groupId, runId) }
+    }
+
+    /**
+     * Пересчитывает места в паре (группа, заход): места в лабиринте — по заходу; [runId] = null — как
+     * раньше, по всей группе.
+     */
+    private suspend fun rankGroupRun(
+        competitionId: String,
+        groupId: Long,
+        runId: String?,
+        extra: OrienteeringResult? = null
+    ): List<OrienteeringResult> {
+        val current = localRepository.getResultForGroup(competitionId, groupId).getOrNull().orEmpty()
+            .filter { it.runId == runId }
+        val all = (current + listOfNotNull(extra)).distinctBy { it.participantId }
+        if (all.isEmpty()) return emptyList()
+        val updated = all.withRecalculatedRanks(
+            format = groupFormat(competitionId, groupId, runId),
+            outOfCompetitionIds = outOfCompetitionIds(competitionId)
+        )
+        localRepository.updateResults(updated)
+        return updated
+    }
+
     /**
      * Применяет конфликтующий результат: перезаписывает локальную запись (сохраняя её ID)
      * и синхронизирует с сервером.
@@ -271,7 +374,7 @@ class OrienteeringCompetitionInteractor(
         if (competition?.isFinishRegistration != true) {
             return Result.failure(IllegalStateException("Удалять участников на финише можно только в режиме «Регистрация на финише»"))
         }
-        localRepository.getResultByParticipant(participant.id).getOrNull()?.let { result ->
+        localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty().forEach { result ->
             localRepository.updateResults(listOf(result.cleared().copy(isDeleted = true)))
             recalculateGroupRanks(result.competitionId, result.groupId)
         }
@@ -294,11 +397,18 @@ class OrienteeringCompetitionInteractor(
     suspend fun recalculateGroupRanks(competitionId: String, groupId: Long) {
         val results = localRepository.getResultForGroup(competitionId, groupId).getOrNull().orEmpty()
         if (results.isEmpty()) return
-        val updated = results.withRecalculatedRanks(
-            format = groupFormat(competitionId, groupId),
-            outOfCompetitionIds = outOfCompetitionIds(competitionId)
-        )
-        localRepository.updateResults(updated)
+        // Места считаются в каждом заходе отдельно; без заходов — одна «пара» с runId = null.
+        results.map { it.runId }.distinct().forEach { runId -> rankGroupRun(competitionId, groupId, runId) }
+        touch()
+    }
+
+    /**
+     * Удаляет результат (помечает на удаление — синхронизация удалит его на сервере) и пересчитывает
+     * места его пары (группа, заход). Нужен лабиринту: результат, записанный не в тот заход.
+     */
+    suspend fun deleteResult(result: OrienteeringResult) {
+        localRepository.updateResults(listOf(result.cleared().copy(isDeleted = true)))
+        rankGroupRun(result.competitionId, result.groupId, result.runId)
         touch()
     }
 
@@ -329,6 +439,11 @@ class OrienteeringCompetitionInteractor(
      * @return Result операции; failure, если текущий статус результата не допускает изменение.
      */
     suspend fun setParticipantDns(participant: OrienteeringParticipant, isDns: Boolean): Result<Unit> = runCatching {
+        val runs = runRepository.getRuns(participant.competitionId)
+        if (runs.hasRuns) {
+            setParticipantDnsInRuns(participant, isDns, runs)
+            return@runCatching
+        }
         val existing = localRepository.getResultByParticipant(participant.id).getOrNull()
         val updated = if (isDns) {
             check(existing?.status.canBeMarkedDns) { "У участника уже есть результат — отметить «Не стартовал» нельзя" }
@@ -359,6 +474,42 @@ class OrienteeringCompetitionInteractor(
             localRepository.updateResults(listOf(updated)).getOrThrow()
         }
         updateResultsAndRanks(updated)
+    }
+
+    /**
+     * «Не стартовал» в соревновании с заходами: ставится во всех заходах группы, где у участника ещё нет
+     * результата (или REGISTERED/DNF); снимается — во всех заходах с DNS.
+     */
+    private suspend fun setParticipantDnsInRuns(participant: OrienteeringParticipant, isDns: Boolean, runs: CompetitionRuns) {
+        val existingByRun = localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty()
+            .filterNot { it.isDeleted }.associateBy { it.runId }
+        val groupRuns = runs.runsOfGroup(participant.groupId)
+        if (isDns) {
+            val targets = groupRuns.filter { existingByRun[it.id]?.status.canBeMarkedDns }
+            check(targets.isNotEmpty()) { "У участника уже есть результаты — отметить «Не стартовал» нельзя" }
+            targets.forEach { run ->
+                val existing = existingByRun[run.id]
+                val updated = existing?.copy(status = ResultStatus.DNS, finishTime = null, totalTime = null, rank = null)
+                    ?: OrienteeringResult(
+                        competitionId = participant.competitionId,
+                        participantId = participant.id,
+                        groupId = participant.groupId,
+                        status = ResultStatus.DNS,
+                        runId = run.id
+                    )
+                if (existing == null) localRepository.saveParticipantResult(updated).getOrThrow()
+                else localRepository.updateResults(listOf(updated)).getOrThrow()
+                rankGroupRun(participant.competitionId, participant.groupId, run.id)
+            }
+        } else {
+            val dns = existingByRun.values.filter { it.status == ResultStatus.DNS }
+            check(dns.isNotEmpty()) { "Участник не отмечен как «Не стартовал»" }
+            val competitionStatus = localRepository.getCompetition(participant.competitionId).getOrNull()?.competition?.status
+            val isFinished = competitionStatus == CompetitionStatus.FINISHED || competitionStatus == CompetitionStatus.ARCHIVED
+            localRepository.updateResults(dns.map { it.copy(status = if (isFinished) ResultStatus.DNF else ResultStatus.REGISTERED) }).getOrThrow()
+            dns.forEach { rankGroupRun(participant.competitionId, participant.groupId, it.runId) }
+        }
+        touch()
     }
 
     /**
@@ -445,6 +596,11 @@ class OrienteeringCompetitionInteractor(
         val competition = localRepository.getCompetition(competitionId).getOrNull() ?: return
         val groups = localRepository.getResultByGroups(competitionId).getOrNull() ?: return
         val distances = localRepository.getDistances(competitionId).getOrNull().orEmpty()
+        val runs = runRepository.getRuns(competitionId)
+        if (runs.hasRuns) {
+            applyControlTimeToRunResults(competition, groups, runs)
+            return
+        }
 
         val updated = groups.flatMap { groupData ->
             val controlTimeMinutes = effectiveControlTimeMinutes(groupData.group, competition)
@@ -480,6 +636,42 @@ class OrienteeringCompetitionInteractor(
 
         if (updated.isNotEmpty()) {
             localRepository.updateResults(updated)
+        }
+    }
+
+    /**
+     * [applyControlTimeToStoredResults] для соревнования с заходами: КВ и места — в каждой паре
+     * (группа, заход), формат — по дистанции захода.
+     */
+    private suspend fun applyControlTimeToRunResults(
+        competition: OrienteeringCompetition,
+        groups: List<GroupWithParticipantsAndResults>,
+        runs: CompetitionRuns
+    ) {
+        val allResults = localRepository.getResultsByCompetition(competition.competitionId).getOrNull().orEmpty()
+            .filter { it.runId != null && !it.isDeleted }
+        groups.forEach { groupData ->
+            val controlTimeMinutes = effectiveControlTimeMinutes(groupData.group, competition)
+            allResults.filter { it.groupId == groupData.group.groupId }.groupBy { it.runId }.forEach { (runId, results) ->
+                if (runs.run(runId) == null) return@forEach
+                val format = groupFormat(competition.competitionId, groupData.group.groupId, runId)
+                val derived = results.map { result ->
+                    if (result.isStatusManual) return@map result
+                    val status = applyOvertimePolicy(
+                        status = result.status,
+                        totalTimeSeconds = result.totalTime,
+                        controlTimeMinutes = controlTimeMinutes,
+                        policy = competition.overtimePolicyFor(format)
+                    )
+                    if (status == result.status) result
+                    else result.copy(status = status, rank = if (status == ResultStatus.OVERTIME) null else result.rank)
+                }
+                val reranked = derived.withRecalculatedRanks(
+                    format,
+                    groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(mutableSetOf()) { it.participant.id }
+                )
+                if (reranked.sortedBy { it.id } != results.sortedBy { it.id }) localRepository.updateResults(reranked)
+            }
         }
     }
 
@@ -648,12 +840,20 @@ class OrienteeringCompetitionInteractor(
      * Эффективный формат группы — по её дистанции, иначе формат соревнования (см. [CourseFormat]).
      * Места и проверка отметок в группе считаются по нему.
      */
-    suspend fun groupFormat(competitionId: String, groupId: Long): CourseFormat {
+    suspend fun groupFormat(competitionId: String, groupId: Long, runId: String? = null): CourseFormat {
         val competition = localRepository.getCompetition(competitionId).getOrNull()
-        val group = localRepository.getParticipantGroup(groupId).getOrNull()
-        val distance = group?.distanceId?.takeIf { it != NO_DISTANCE_ID }
+        val distance = groupDistanceId(competitionId, groupId, runId)
             ?.let { localRepository.getDistanceById(it).getOrNull() }
         return distance.effectiveFormat(competition)
+    }
+
+    /**
+     * Дистанция группы: в заходе [runId] — из сетки «группа × заход», без заходов — дистанция группы.
+     * null — не назначена.
+     */
+    suspend fun groupDistanceId(competitionId: String, groupId: Long, runId: String?): Long? {
+        if (runId != null) return runRepository.getRuns(competitionId).distanceIdFor(runId, groupId)
+        return localRepository.getParticipantGroup(groupId).getOrNull()?.distanceId?.takeIf { it != NO_DISTANCE_ID }
     }
 
     /**
@@ -679,23 +879,8 @@ class OrienteeringCompetitionInteractor(
     suspend fun updateResultsAndRanks(
         newResults: OrienteeringResult
     ): List<OrienteeringResult> {
-        // Получаем текущие результаты
-        val currentResults = localRepository.getResultForGroup(
-            competitionId = newResults.competitionId,
-            groupId = newResults.groupId
-        ).getOrNull() ?: emptyList()
-
-        // Объединяем с новыми
-        val allResults = (currentResults + newResults).distinctBy { it.participantId }
-
-        // Пересчитываем места — по формату дистанции группы
-        val updatedResults = allResults.withRecalculatedRanks(
-            format = groupFormat(newResults.competitionId, newResults.groupId),
-            outOfCompetitionIds = outOfCompetitionIds(newResults.competitionId)
-        )
-
-        // Сохраняем обновленные результаты
-        localRepository.updateResults(updatedResults)
+        // Места — в паре (группа, заход): у лабиринта у участника по результату на заход.
+        val updatedResults = rankGroupRun(newResults.competitionId, newResults.groupId, newResults.runId, extra = newResults)
         touch()
 
         return updatedResults
@@ -796,16 +981,8 @@ class OrienteeringCompetitionInteractor(
         if (results.isEmpty()) return Result.success(Unit)
 
         return localRepository.saveResults(results).onSuccess {
-            val affectedGroups = results.map { it.competitionId to it.groupId }.distinct()
-            affectedGroups.forEach { (competitionId, groupId) ->
-                val currentResults = localRepository.getResultForGroup(competitionId, groupId).getOrNull() ?: emptyList()
-                localRepository.updateResults(
-                    currentResults.withRecalculatedRanks(
-                        format = groupFormat(competitionId, groupId),
-                        outOfCompetitionIds = outOfCompetitionIds(competitionId)
-                    )
-                )
-            }
+            val affectedGroups = results.map { Triple(it.competitionId, it.groupId, it.runId) }.distinct()
+            affectedGroups.forEach { (competitionId, groupId, runId) -> rankGroupRun(competitionId, groupId, runId) }
             touch()
         }
     }
@@ -871,7 +1048,27 @@ class OrienteeringCompetitionInteractor(
             )
         }
         localRepository.mergeParticipantGroupsFromServer(competitionId, fixedGroups)
+        fetchRunsFromServer(competitionId, remoteToLocalDistanceId)
         return true
+    }
+
+    /**
+     * Заходы и сетка с сервера: id групп и дистанций переводятся в локальные. Невыгруженные локальные
+     * правки заходов не перетираются. Клетки с неизвестной группой или дистанцией пропускаются.
+     */
+    private suspend fun fetchRunsFromServer(competitionId: String, remoteToLocalDistanceId: Map<Long, Long>) {
+        if (runRepository.hasUnsyncedRuns(competitionId)) return
+        val server = remoteRepository.getRuns(competitionId).getOrNull() ?: return
+        val remoteToLocalGroupId = localRepository.getCompetitionWithDetails(competitionId).getOrNull()
+            ?.groupsWithParticipants.orEmpty()
+            .mapNotNull { g -> g.group.remoteId?.let { it to g.group.groupId } }
+            .toMap()
+        val grid = server.grid.mapNotNull { cell ->
+            val group = remoteToLocalGroupId[cell.groupId] ?: return@mapNotNull null
+            val distance = remoteToLocalDistanceId[cell.distanceId] ?: return@mapNotNull null
+            cell.copy(groupId = group, distanceId = distance)
+        }
+        runRepository.saveRuns(competitionId, CompetitionRuns(server.runs, grid), markUnsynced = false)
     }
 
     /**
@@ -1067,9 +1264,20 @@ class OrienteeringCompetitionInteractor(
         val terminalStatuses = setOf(
             ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS, ResultStatus.DNF
         )
-        return participants.all { p ->
-            localRepository.getResultByParticipant(p.id).getOrNull()?.status in terminalStatuses
+        return participants.all { p -> isParticipantDone(p, terminalStatuses) }
+    }
+
+    /**
+     * У участника терминальный статус: без заходов — результата, с заходами — во всех заходах его группы.
+     */
+    private suspend fun isParticipantDone(participant: OrienteeringParticipant, terminalStatuses: Set<ResultStatus>): Boolean {
+        val runs = runRepository.getRuns(participant.competitionId)
+        if (!runs.hasRuns) {
+            return localRepository.getResultByParticipant(participant.id).getOrNull()?.status in terminalStatuses
         }
+        val byRun = localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty()
+            .filterNot { it.isDeleted }.associateBy { it.runId }
+        return runs.runsOfGroup(participant.groupId).all { byRun[it.id]?.status in terminalStatuses }
     }
 
     /**
@@ -1121,9 +1329,7 @@ class OrienteeringCompetitionInteractor(
         val terminalStatuses = setOf(
             ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS, ResultStatus.DNF
         )
-        val allDone = participants.all { p ->
-            localRepository.getResultByParticipant(p.id).getOrNull()?.status in terminalStatuses
-        }
+        val allDone = participants.all { p -> isParticipantDone(p, terminalStatuses) }
         if (!allDone) return false
 
         val competition = localRepository.getCompetition(competitionId).getOrNull() ?: return false
@@ -1149,6 +1355,31 @@ class OrienteeringCompetitionInteractor(
             ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS
         )
 
+        val runs = runRepository.getRuns(competitionId)
+        if (runs.hasRuns) {
+            participants.forEach { participant ->
+                val byRun = localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty()
+                    .filterNot { it.isDeleted }.associateBy { it.runId }
+                runs.runsOfGroup(participant.groupId).forEach { run ->
+                    val existing = byRun[run.id]
+                    when {
+                        existing == null -> localRepository.saveParticipantResult(
+                            OrienteeringResult(
+                                competitionId = competitionId,
+                                participantId = participant.id,
+                                groupId = participant.groupId,
+                                status = ResultStatus.DNF,
+                                runId = run.id
+                            )
+                        )
+                        existing.status !in terminalStatuses ->
+                            localRepository.updateResults(listOf(existing.copy(status = ResultStatus.DNF)))
+                    }
+                }
+            }
+            touch()
+            return
+        }
         participants.forEach { participant ->
             val existing = localRepository.getResultByParticipant(participant.id).getOrNull()
             when {

@@ -34,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.ui.components.TeamStandingsContent
+import com.competra.ui.components.RunStandingsContent
+import com.competra.ui.components.RunTabs
 import com.competra.ui.components.ResultsModeToggle
 import com.competra.designsystem.components.clickRipple
 import com.competra.domain.models.ResultStatus
@@ -78,7 +80,7 @@ fun EventResultsScreen(
                 CircularProgressIndicator()
             }
         }
-        state.groupsWithResults.isEmpty() -> {
+        state.groupsWithResults.isEmpty() && state.runStandings == null -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = "Результаты недоступны",
@@ -94,6 +96,15 @@ fun EventResultsScreen(
 
             Column(modifier = Modifier.fillMaxSize()) {
                 LinkBanner(link = state.link, onAction = viewModel::onAction)
+                if (state.runs.isNotEmpty()) {
+                    RunTabs(
+                        runs = state.runs,
+                        selectedRunId = state.selectedRunId,
+                        onSelect = { viewModel.onAction(EventResultsAction.SelectRun(it)) },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+                val runStandings = state.runStandings
                 val teamStandings = state.teamStandings
                 if (teamStandings != null) {
                     ResultsModeToggle(
@@ -102,7 +113,9 @@ fun EventResultsScreen(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
                 }
-                if (teamStandings != null && state.showTeamStandings) {
+                if (runStandings != null && state.selectedRunId == null) {
+                    RunStandingsContent(standings = runStandings, modifier = Modifier.weight(1f))
+                } else if (teamStandings != null && state.showTeamStandings) {
                     TeamStandingsContent(standings = teamStandings, modifier = Modifier.weight(1f))
                 } else {
                     ScrollableTabRow(

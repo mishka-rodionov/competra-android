@@ -16,7 +16,11 @@ import com.competra.domain.models.Coordinates
 import com.competra.domain.models.CropRect
 import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.ParticipantGroup
+import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.IofCourseXmlParser
+import com.competra.domain.models.orienteering.LABYRINTH_DEFAULT_PENALTY_SECONDS
+import com.competra.domain.models.orienteering.MispunchPolicy
+import com.competra.domain.models.orienteering.defaultLabyrinthRuns
 import com.competra.domain.models.orienteering.OrienteeringCompetition
 import com.competra.domain.models.orienteering.StandardGroups
 import com.competra.domain.models.orienteering.OrienteeringDirection
@@ -29,6 +33,8 @@ import com.competra.domain.models.orienteering.forTimeCourses
 import com.competra.center.data.creator.hasScoreCourses
 import com.competra.center.data.creator.groupsWithoutControlTime
 import com.competra.center.data.creator.isMixedFormat
+import com.competra.center.data.creator.isLabyrinth
+import com.competra.domain.models.orienteering.NO_DISTANCE_ID
 import com.competra.domain.models.orienteering.RegistrationEndMode
 import com.competra.domain.models.orienteering.StartTimeMode
 import com.competra.domain.models.user.User
@@ -285,6 +291,43 @@ class OrienteeringCreatorViewModel(
                 }
             }
 
+            is OrienteeringCreatorAction.UpdateDiscipline -> updateState {
+                // Пресет «Лабиринт» (labyrinth.md): участник стартует сам по станции, чипов мало —
+                // они переиспользуются, ошибка отметки стоит 30 с штрафа, а не снятия. Организатор
+                // может поменять любой пункт пресета. Обратно на «Классику» пресет не откатываем.
+                if (action.discipline == CompetitionDiscipline.LABYRINTH) {
+                    copy(
+                        discipline = CompetitionDiscipline.LABYRINTH,
+                        competitionDirection = OrienteeringDirection.FORWARD,
+                        startTimeMode = StartTimeMode.BY_START_STATION,
+                        punchingSystem = punchingSystem.takeIf { it.defaultStartStationCode != null }
+                            ?: PunchingSystem.SPORTIDUINO,
+                        chipReuse = true,
+                        mispunchPolicy = MispunchPolicy.PENALTY,
+                        mispunchPenaltySeconds = mispunchPenaltySeconds ?: LABYRINTH_DEFAULT_PENALTY_SECONDS
+                    ).withValidOvertimePolicy()
+                } else {
+                    copy(discipline = action.discipline)
+                }
+            }
+
+            is OrienteeringCreatorAction.UpdateChipReuse -> updateState { copy(chipReuse = action.enabled) }
+
+            is OrienteeringCreatorAction.UpdateMispunchPolicy -> updateState {
+                copy(
+                    mispunchPolicy = action.policy,
+                    mispunchPenaltySeconds = if (action.policy == MispunchPolicy.PENALTY) {
+                        mispunchPenaltySeconds ?: LABYRINTH_DEFAULT_PENALTY_SECONDS
+                    } else {
+                        mispunchPenaltySeconds
+                    }
+                )
+            }
+
+            is OrienteeringCreatorAction.UpdateMispunchPenalty -> updateState {
+                copy(mispunchPenaltySeconds = action.seconds?.coerceIn(0, 3600))
+            }
+
             is OrienteeringCreatorAction.UpdateStartTimeMode -> updateState {
                 // При переходе на "по стартовой станции" механическая/бумажная отметка (PENCIL/PUNCH)
                 // теряет смысл — стартовая станция требует электронной системы. Если организатор уже
@@ -391,6 +434,14 @@ class OrienteeringCreatorViewModel(
             return
         }
         viewModelScope.launch {
+            // Дистанция может быть назначена группам в заходах (сетка «группа × заход»).
+            val competitionId = stateValue.competitionId
+            val usedInRuns = competitionId != null &&
+                orienteeringCompetitionInteractor.getRuns(competitionId).grid.any { it.distanceId == distance.id }
+            if (usedInRuns) {
+                updateState { copy(message = "Дистанция назначена в заходах — сначала уберите её из сетки «Заходы»") }
+                return@launch
+            }
             orienteeringCompetitionInteractor.deleteDistance(distance, silent = true)
                 .onSuccess { updateState { copy(distances = distances.filterNot { it.id == distance.id }) } }
                 .onFailure { handleFailure(it) }
@@ -508,7 +559,9 @@ class OrienteeringCreatorViewModel(
                     gender = info?.gender,
                     minAge = info?.minAge,
                     maxAge = info?.maxAge,
-                    distanceId = StandardGroups.matchDistance(title, stateValue.distances)?.id ?: defaultDistanceId
+                    // В лабиринте дистанция задаётся по заходам (сетка «Заходы»), а не у группы.
+                    distanceId = if (stateValue.isLabyrinth) NO_DISTANCE_ID
+                        else StandardGroups.matchDistance(title, stateValue.distances)?.id ?: defaultDistanceId
                 )
             }
         updateState { copy(isShowStandardGroupsDialog = false) }
@@ -652,6 +705,10 @@ class OrienteeringCreatorViewModel(
                     byChoiceMode = comp.byChoiceMode,
                     teamScoring = comp.teamScoring,
                     isFinishRegistration = comp.isFinishRegistration,
+                    discipline = comp.discipline,
+                    chipReuse = comp.chipReuse,
+                    mispunchPolicy = comp.mispunchPolicy,
+                    mispunchPenaltySeconds = comp.mispunchPenaltySeconds,
                     isTest = comp.competition.isTest,
                     organizingClubId = comp.competition.organizingClubId,
                     loadedCompetition = comp,
@@ -859,6 +916,22 @@ class OrienteeringCreatorViewModel(
                     .getOrNull()?.groupsWithParticipants?.map { it.group }
             } ?: groups
 
+            // Лабиринт без заходов: сразу создаём два зачётных захода с быстрым заполнением
+            // «одна дистанция захода на все группы» — дальше организатор правит их на шаге «Заходы».
+            val isLabyrinth = competition.discipline == CompetitionDiscipline.LABYRINTH
+            var runs = orienteeringCompetitionInteractor.getRuns(competition.competitionId)
+            if (isLabyrinth && !runs.hasRuns) {
+                val distances = orienteeringCompetitionInteractor.getDistances(competition.competitionId)
+                    .getOrDefault(emptyList()).filterNot { it.isDeleted }
+                runs = defaultLabyrinthRuns(
+                    competitionId = competition.competitionId,
+                    groupIds = freshGroups.filterNot { it.isDeleted }.map { it.groupId },
+                    distanceIds = distances.map { it.id }
+                )
+                orienteeringCompetitionInteractor.saveRuns(competition.competitionId, runs)
+            }
+            val runsCount = runs.runs.size
+
             analytics.trackEvent(
                 AnalyticsEvent.CreateCompetitionStepCompleted(AnalyticsEvent.CreateCompetitionStep.GROUPS)
             )
@@ -872,6 +945,10 @@ class OrienteeringCreatorViewModel(
                             teamScoring = competition.teamScoring.analyticsValue(),
                             isFinishRegistration = competition.isFinishRegistration,
                             mixedFormat = stateValue.isMixedFormat,
+                            discipline = competition.discipline.name.lowercase(),
+                            runsCount = runsCount,
+                            chipReuse = competition.chipReuse,
+                            mispunchPolicy = competition.mispunchPolicy.name.lowercase(),
                         )
                     )
                     // Загружаем дистанции из локальной БД и помечаем их unsynced —
@@ -909,6 +986,11 @@ class OrienteeringCreatorViewModel(
                     launchSingleTop = true
                 }
                 navigation.navigate(destination)
+                // Лабиринт: после групп — шаг «Заходы» (заходы и сетка «группа × заход → дистанция»).
+                // «Центр» остаётся под ним в стеке, «Готово» просто возвращает туда.
+                if (isLabyrinth) {
+                    navigation.navigate(CenterNavigation.CompetitionRunsRoute(competition.competitionId, fromWizard = true))
+                }
             }
         }
     }

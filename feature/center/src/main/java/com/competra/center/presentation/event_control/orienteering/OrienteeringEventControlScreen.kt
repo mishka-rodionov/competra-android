@@ -44,6 +44,7 @@ import com.competra.domain.models.orienteering.OrienteeringCompetition
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.PunchingSystem
 import com.competra.domain.models.orienteering.ResultsStatus
+import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.StartTimeMode
 import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
@@ -90,6 +91,8 @@ private fun OrienteeringEventControlScreenContent(
     // (выдача чипов, старт), открываются сразу, без условия isDrawConducted.
     val isDrawConducted = state.isDrawConducted || isByStartStation
     val isFinishRegistration = state.competition?.isFinishRegistration == true
+    val isChipReuse = state.competition?.chipReuse == true
+    val isLabyrinth = state.competition?.discipline == CompetitionDiscipline.LABYRINTH
     val showStartSection = !state.isFinished && isDrawConducted &&
         (state.isCompetitionRunning || state.allChipsDistributed)
 
@@ -223,8 +226,24 @@ private fun OrienteeringEventControlScreenContent(
                 // записанный чип привязывается на финише (вкладка «Уже заявлен»). Старт не блокирует.
                 if (!state.isFinished && isDrawConducted) {
                     NavigationRow(
-                        text = "Выдача чипов",
+                        text = if (isChipReuse) "Выдача чипов на старте" else "Выдача чипов",
                         onClick = { onAction(OrientEventControlAction.OpenGetOrienteeringChip) }
+                    )
+                }
+
+                // 4а. Переиспользование чипов: сколько чипов сейчас на руках у участников.
+                if (isChipReuse && (state.issuedChipsCount > 0 || state.isCompetitionRunning)) {
+                    NavigationRow(
+                        text = "Выдано чипов: ${state.issuedChipsCount}",
+                        onClick = { onAction(OrientEventControlAction.OpenIssuedChips) }
+                    )
+                }
+
+                // 4б. Заходы лабиринта и дистанции групп по заходам.
+                if (isLabyrinth || state.runsCount > 0) {
+                    NavigationRow(
+                        text = if (state.runsCount > 0) "Заходы (${state.runsCount})" else "Заходы",
+                        onClick = { onAction(OrientEventControlAction.OpenRuns) }
                     )
                 }
 
@@ -351,6 +370,7 @@ private fun OrienteeringEventControlScreenContent(
             sheetContent = {
                 StopConfirmContent(
                     unassignedReadsCount = state.unassignedReadsCount,
+                    notReturnedChips = if (isChipReuse) state.issuedChipsCount else 0,
                     onConfirm = { onAction(OrientEventControlAction.StopCompetition) },
                     onReview = {
                         onAction(OrientEventControlAction.HideStopConfirmDialog)
@@ -416,6 +436,7 @@ private fun StartConfirmContent(
 @Composable
 private fun StopConfirmContent(
     unassignedReadsCount: Int = 0,
+    notReturnedChips: Int = 0,
     onConfirm: () -> Unit,
     onReview: () -> Unit = {},
     onCancel: () -> Unit
@@ -436,6 +457,15 @@ private fun StopConfirmContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (notReturnedChips > 0) {
+            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+            Text(
+                text = "${chipsWord(notReturnedChips)} не возвращены — проверьте «Выданные чипы».",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         if (unassignedReadsCount > 0) {
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             Text(
@@ -724,6 +754,19 @@ fun OrienteeringEventControlContent(userAction: (OrientEventControlAction) -> Un
 }
 
 /** Строка «Неразобранные считывания: N» — открывает экран считывания, где их разбирают. */
+/** «1 чип», «3 чипа», «5 чипов». */
+private fun chipsWord(n: Int): String {
+    val mod100 = n % 100
+    val mod10 = n % 10
+    val word = when {
+        mod100 in 11..14 -> "чипов"
+        mod10 == 1 -> "чип"
+        mod10 in 2..4 -> "чипа"
+        else -> "чипов"
+    }
+    return "$n $word"
+}
+
 @Composable
 private fun UnassignedReadsRow(count: Int, onClick: () -> Unit) {
     Card(

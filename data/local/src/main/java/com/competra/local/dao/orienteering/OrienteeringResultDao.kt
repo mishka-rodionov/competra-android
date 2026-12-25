@@ -70,7 +70,8 @@ interface OrienteeringResultDao {
     @Transaction
     suspend fun updateRanks(competitionId: String, participantRanks: Map<String, Int>) {
         val results = getResultsForCompetitionDirect(competitionId)
-        val resultsByParticipant = results.associateBy { it.participantId }
+        // Ранги по участнику — только у соревнований без заходов (у заходов места на заход, см. updateResults).
+        val resultsByParticipant = results.filter { it.runId == null }.associateBy { it.participantId }
 
         val updatedResults = participantRanks
             .mapNotNull { (participantId, rank) ->
@@ -107,8 +108,28 @@ interface OrienteeringResultDao {
      * @param participantId Идентификатор участника
      * @return Сущность результата или null, если результат не найден
      */
-    @Query("SELECT * FROM orienteering_results WHERE participantId = :participantId")
+    @Query("SELECT * FROM orienteering_results WHERE participantId = :participantId ORDER BY (runId IS NOT NULL), id LIMIT 1")
     suspend fun getResultForParticipant(participantId: String): OrienteeringResultEntity?
+
+    /**
+     * Результат участника в заходе ([runId] = null — соревнование без заходов).
+     */
+    @Query(
+        "SELECT * FROM orienteering_results WHERE participantId = :participantId " +
+            "AND ((:runId IS NULL AND runId IS NULL) OR runId = :runId) ORDER BY id DESC LIMIT 1"
+    )
+    suspend fun getResultForParticipantRun(participantId: String, runId: String?): OrienteeringResultEntity?
+
+    /** Все результаты участника (по одному на заход). */
+    @Query("SELECT * FROM orienteering_results WHERE participantId = :participantId")
+    suspend fun getResultsForParticipant(participantId: String): List<OrienteeringResultEntity>
+
+    /** Результаты соревнования, снятые чипом [chipNumber] (режим переиспользования чипов), по времени считывания. */
+    @Query(
+        "SELECT * FROM orienteering_results WHERE competitionId = :competitionId AND chipNumber = :chipNumber " +
+            "AND isDeleted = 0 ORDER BY readAt"
+    )
+    suspend fun getResultsByChipNumber(competitionId: String, chipNumber: Long): List<OrienteeringResultEntity>
 
     /**
      * Удаляет результат по его идентификатору.

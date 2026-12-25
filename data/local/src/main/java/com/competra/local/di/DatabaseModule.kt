@@ -9,6 +9,7 @@ import com.competra.local.dao.orienteering.DistanceDao
 import com.competra.local.dao.orienteering.OrienteeringParticipantDao
 import com.competra.local.dao.orienteering.OrienteeringResultDao
 import com.competra.local.dao.orienteering.UnassignedChipReadDao
+import com.competra.local.dao.orienteering.CompetitionRunDao
 import com.competra.local.dao.diary.TrainingCourseDao
 import com.competra.local.dao.diary.PlannedSessionDao
 import com.competra.local.dao.diary.WorkoutDao
@@ -38,4 +39,5 @@ val databaseModule = module {
     single<SeasonDao> { get<DatabaseHelper>().db.seasonDao() }
     single<PlanTemplateDao> { get<DatabaseHelper>().db.planTemplateDao() }
     single<DeviceSyncDao> { get<DatabaseHelper>().db.deviceSyncDao() }
+    single<CompetitionRunDao> { get<DatabaseHelper>().db.competitionRunDao() }
 }

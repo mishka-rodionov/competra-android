@@ -344,7 +344,8 @@ class ParticipantListViewModel(
             startTime = startTime,
             // После жеребьёвки у Sportiduino номер чипа равен стартовому номеру — иначе
             // дозаявленного не найти при считывании чипа.
-            chipNumber = if (isDrawConducted && !isByStartStation &&
+            // В режиме переиспользования чип выдаётся на старте временно — постоянного номера нет.
+            chipNumber = if (isDrawConducted && !isByStartStation && stateValue.competition?.chipReuse != true &&
                 stateValue.competition?.punchingSystem == PunchingSystem.SPORTIDUINO
             ) nextStartNumber.toString() else "",
             comment = "",

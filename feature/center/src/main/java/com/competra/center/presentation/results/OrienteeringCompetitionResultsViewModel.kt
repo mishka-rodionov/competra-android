@@ -1,5 +1,11 @@
 package com.competra.center.presentation.results
 
+import com.competra.domain.models.orienteering.OrienteeringCompetition
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.buildRunStandings
+import com.competra.domain.models.orienteering.forRun
+import com.competra.ui.components.runCellText
+import com.competra.ui.components.statusLabel
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import androidx.lifecycle.viewModelScope
@@ -65,6 +71,11 @@ class OrienteeringCompetitionResultsViewModel(
     val exportPdfEvent: SharedFlow<Pair<String, ByteArray>> = _exportPdfEvent
 
 
+    /** Соревнование с заходами: группы с участниками, все результаты и сетка — для переключения вкладок. */
+    private var runBaseGroups: List<GroupWithParticipantsAndResults> = emptyList()
+    private var runResults: List<OrienteeringResult> = emptyList()
+    private var competitionRuns = CompetitionRuns()
+
     init {
         loadResults()
     }
@@ -82,6 +93,11 @@ class OrienteeringCompetitionResultsViewModel(
         competitionId?.let { id ->
             viewModelScope.launch(Dispatchers.IO) {
                 val competition = orienteeringCompetitionInteractor.getCompetition(id)
+                val runs = orienteeringCompetitionInteractor.getRuns(id)
+                if (runs.hasRuns) {
+                    loadRunResults(id, competition, runs)
+                    return@launch
+                }
                 val results = orienteeringCompetitionInteractor.getResultsByGroupsAuto(id)
 
                 // Формат — у каждой группы свой (по её дистанции): от него зависят сортировка и вид строк.
@@ -112,8 +128,67 @@ class OrienteeringCompetitionResultsViewModel(
         }
     }
 
+    /**
+     * Соревнование с заходами (лабиринт): результаты по заходам и итог из локальной БД —
+     * у участника по результату на заход, итог вычисляется ([buildRunStandings]).
+     */
+    private suspend fun loadRunResults(id: String, competition: OrienteeringCompetition?, runs: CompetitionRuns) {
+        competitionRuns = runs
+        runBaseGroups = orienteeringCompetitionInteractor.getResultsByGroups(id).getOrNull().orEmpty()
+        runResults = orienteeringCompetitionInteractor.getCompetitionResults(id)
+        val standings = buildRunStandings(runs, runBaseGroups, runResults)
+        val ordered = runs.ordered
+        val selected = stateValue.selectedRunId?.takeIf { selectedId -> ordered.any { it.id == selectedId } }
+        val runGroups = runGroupsFor(selected ?: ordered.first().id)
+        val isCompetitionFinished = competition?.competition?.status in
+            listOf(CompetitionStatus.FINISHED, CompetitionStatus.ARCHIVED)
+        val isApproved = runResults.isNotEmpty() && runResults.filterNot { it.isDeleted }.all { !it.isEditable }
+        updateState {
+            copy(
+                runs = ordered,
+                selectedRunId = selected,
+                runStandings = standings,
+                groupsWithParticipantsAndResults = runGroups.first,
+                formats = runGroups.second,
+                // Командный зачёт по заходам в этой версии не считается.
+                teamStandings = null,
+                isApproved = isApproved,
+                isCompetitionFinished = isCompetitionFinished,
+                competitionTitle = competition?.competition?.title ?: "",
+                resultsStatus = competition?.competition?.resultsStatus ?: ResultsStatus.NOT_PUBLISHED,
+            )
+        }
+    }
+
+    /** Протокол захода: группы, бегущие [runId], с результатами этого захода и их форматы. */
+    private suspend fun runGroupsFor(runId: String): Pair<List<GroupWithParticipantsAndResults>, GroupFormats> {
+        val id = competitionId ?: return emptyList<GroupWithParticipantsAndResults>() to GroupFormats()
+        val groups = runBaseGroups
+            .filter { group -> competitionRuns.distanceIdFor(runId, group.group.groupId) != null }
+            .map { it.forRun(runId, competitionRuns, runResults) }
+        val formats = GroupFormats.of(
+            competition = orienteeringCompetitionInteractor.getCompetition(id),
+            groups = groups.map { it.group },
+            distances = orienteeringCompetitionInteractor.getDistances(id).getOrNull().orEmpty()
+        )
+        return groups.map { group ->
+            group.copy(participants = group.participants.sortedForResults(formats.of(group.group.groupId)))
+        } to formats
+    }
+
+    /** Переключение вкладки «Итог» / заход. */
+    private fun selectRun(runId: String?) {
+        updateState { copy(selectedRunId = runId) }
+        if (runId == null) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val (groups, formats) = runGroupsFor(runId)
+            updateState { copy(groupsWithParticipantsAndResults = groups, formats = formats) }
+        }
+    }
+
     override fun onAction(action: BaseAction) {
         when (action) {
+            is OrienteeringResultsAction.SelectRun -> selectRun(action.runId)
             is OrienteeringResultsAction.UpdateResult -> updateParticipantResult(action.participantWithResult, action.startTime, action.finishTime)
             is OrienteeringResultsAction.ApproveResults -> approveResults()
             is OrienteeringResultsAction.OpenSplits -> openSplits(action.participantId)
@@ -471,8 +546,12 @@ class OrienteeringCompetitionResultsViewModel(
             // надёжно из totalScore/scorePenalty (при обнулении баллов за сильное опоздание
             // totalScore=0, а scorePenalty может быть больше фактически заработанных баллов).
             val distancesByGroupId = loadDistancesByGroupId(groups)
-            val html = buildHtmlContent(title, groups, stateValue.formats, distancesByGroupId) +
-                stateValue.teamStandings?.let(::buildTeamStandingsHtml).orEmpty()
+            val html = if (competitionRuns.hasRuns) {
+                buildRunsHtml(title)
+            } else {
+                buildHtmlContent(title, groups, stateValue.formats, distancesByGroupId) +
+                    stateValue.teamStandings?.let(::buildTeamStandingsHtml).orEmpty()
+            }
             val bytes = html.toByteArray(Charsets.UTF_8)
             uploadRepository.uploadFile(bytes, "results.html", "competition_results")
                 .onSuccess { url ->
@@ -711,6 +790,52 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
     }
 
     /**
+     * HTML-протокол соревнования с заходами: «Итог» (место, время по заходам со штрафом, сумма),
+     * затем протокол каждого захода со сплитами — как у обычного соревнования.
+     */
+    private suspend fun buildRunsHtml(title: String): String {
+        val standings = buildRunStandings(competitionRuns, runBaseGroups, runResults)
+        val runsById = standings.runs.associateBy { it.id }
+        val sb = StringBuilder()
+        val totals = StringBuilder()
+        totals.appendLine("<h1>Итог</h1>")
+        standings.groups.filter { it.rows.isNotEmpty() }.forEach { group ->
+            totals.appendLine("<h2>${group.title}</h2>")
+            totals.append("<table class='rezult'>\n<tr><th>Место </th><th>Фамилия, Имя </th><th>Команда </th>")
+            group.runIds.forEach { totals.append("<th>${runsById[it]?.title.orEmpty()} </th>") }
+            totals.appendLine("<th>Итог </th></tr>")
+            group.rows.forEachIndexed { index, row ->
+                val rowAttr = if (index % 2 == 0) "style='background: #FFFFFF;'" else "class='yl'"
+                val place = row.rank?.toString() ?: if (row.isOutOfCompetition) "ВК" else ""
+                totals.append("<tr $rowAttr><td>$place</td><td class='cr'><nobr>${row.lastName} ${row.firstName}</td>")
+                totals.append("<td class='cr'><nobr>${row.commandName.orEmpty()}</td>")
+                row.runs.forEach { cell -> totals.append("<td><nobr>${runCellText(cell)}</td>") }
+                val total = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status)
+                totals.appendLine("<td><nobr><b>$total</b></td></tr>")
+            }
+            totals.appendLine("</table><br>")
+        }
+        competitionRuns.ordered.forEachIndexed { index, run ->
+            val (groups, formats) = runGroupsFor(run.id)
+            if (groups.isEmpty()) return@forEachIndexed
+            val distances = orienteeringCompetitionInteractor.getDistances(competitionId.orEmpty()).getOrNull().orEmpty()
+            val distancesByGroupId = groups.associate { g -> g.group.groupId to distances.firstOrNull { it.id == g.group.distanceId } }
+            var runHtml = buildHtmlContent("$title. ${run.title}", groups, formats, distancesByGroupId)
+            // Якоря групп у разных заходов не должны совпадать.
+            runHtml = runHtml.replace("<a name=\"", "<a name=\"${run.orderIndex}_").replace("href=\"#", "href=\"#${run.orderIndex}_")
+            if (index == 0) {
+                // Шапка (стили) — из протокола первого захода, «Итог» сразу после неё.
+                val cut = runHtml.indexOf("<h1>")
+                sb.append(runHtml.substring(0, cut)).append(totals).append(runHtml.substring(cut))
+            } else {
+                sb.append(runHtml.substring(runHtml.indexOf("<h1>").coerceAtLeast(0)))
+            }
+        }
+        if (sb.isEmpty()) return totals.toString()
+        return sb.toString()
+    }
+
+    /**
      * Раздел «Командный зачёт» HTML-протокола (стили — из [buildHtmlContent], дописывается после
      * личных результатов): общие зачёты, затем зачёт в каждой группе с участниками, вошедшими в зачёт.
      */
@@ -779,6 +904,9 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
 
         /** Переключатель «Личный / Командный». */
         data class ShowTeamStandings(val show: Boolean) : OrienteeringResultsAction()
+
+        /** Вкладка соревнования с заходами: заход или «Итог» (null). */
+        data class SelectRun(val runId: String?) : OrienteeringResultsAction()
 
         data object ExportPdf : OrienteeringResultsAction()
 

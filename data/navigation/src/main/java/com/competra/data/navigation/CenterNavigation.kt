@@ -50,6 +50,22 @@ sealed class CenterNavigation: BaseNavigation {
     @Serializable
     data class GetOrienteeringChipRoute(val competitionId: String): CenterNavigation()
 
+    /** Выдача чипов на старте в режиме переиспользования чипов (docs/specs/chip-reuse.md). */
+    @Serializable
+    data class ChipIssueRoute(val competitionId: String): CenterNavigation()
+
+    /** «Выданные чипы» — активные привязки чипов (переиспользование чипов). */
+    @Serializable
+    data class IssuedChipsRoute(val competitionId: String): CenterNavigation()
+
+    /**
+     * Заходы лабиринта и сетка «группа × заход → дистанция» (docs/specs/labyrinth.md).
+     *
+     * @param fromWizard шаг мастера создания (после групп): «Далее» завершает создание соревнования.
+     */
+    @Serializable
+    data class CompetitionRunsRoute(val competitionId: String, val fromWizard: Boolean = false): CenterNavigation()
+
     /**
      * «Станции и чипы» — работа с оборудованием Sportiduino вне соревнования: чтение/проверка,
      * очистка и запись чипов, настройка станций мастер-картами, всё на одном экране с вкладками.

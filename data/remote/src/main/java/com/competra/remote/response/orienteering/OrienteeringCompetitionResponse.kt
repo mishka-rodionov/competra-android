@@ -65,6 +65,22 @@ data class OrienteeringCompetitionResponse(
     @SerializedName("isFinishRegistration")
     val isFinishRegistration: Boolean? = null,
 
+    /** Дисциплина CLASSIC / LABYRINTH; null — сервер без лабиринта (классика). */
+    @SerializedName("discipline")
+    val discipline: String? = null,
+
+    @SerializedName("runsAggregation")
+    val runsAggregation: String? = null,
+
+    @SerializedName("mispunchPolicy")
+    val mispunchPolicy: String? = null,
+
+    @SerializedName("mispunchPenaltySeconds")
+    val mispunchPenaltySeconds: Int? = null,
+
+    @SerializedName("chipReuse")
+    val chipReuse: Boolean? = null,
+
     /** Режим проведённой жеребьёвки ([com.competra.domain.models.orienteering.DrawMode]); null — не проводилась. */
     @SerializedName("drawMode")
     val drawMode: String? = null,

@@ -1,6 +1,9 @@
 package com.competra.domain.repository.orienteering
 
 import com.competra.domain.models.orienteering.Distance
+import com.competra.domain.models.orienteering.ChipAssignment
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.RunStandings
 import com.competra.domain.models.orienteering.OrienteeringCompetition
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.orienteering.OrienteeringParticipant
@@ -69,4 +72,19 @@ interface OrienteeringCompetitionRemoteRepository {
     suspend fun deleteDistanceRemotely(remoteDistanceId: Long): Result<Unit>
     suspend fun deleteParticipantRemotely(participantId: String): Result<Unit>
     suspend fun deleteResultRemotely(resultId: String): Result<Unit>
+
+    /** Заходы и сетка соревнования; id групп и дистанций в сетке — серверные. */
+    suspend fun getRuns(competitionId: String): Result<CompetitionRuns>
+
+    /** Сохраняет заходы и сетку целиком (id групп и дистанций — серверные). */
+    suspend fun saveRuns(competitionId: String, runs: CompetitionRuns): Result<CompetitionRuns>
+
+    /** Публичные результаты по заходам и итог. */
+    suspend fun getStandings(competitionId: String): Result<RunStandings>
+
+    /** Привязки чипов соревнования. */
+    suspend fun getChipAssignments(competitionId: String): Result<List<ChipAssignment>>
+
+    /** Пакетная выгрузка привязок; ответ — все привязки затронутых соревнований после разбора конфликтов. */
+    suspend fun saveChipAssignments(assignments: List<ChipAssignment>): Result<List<ChipAssignment>>
 }

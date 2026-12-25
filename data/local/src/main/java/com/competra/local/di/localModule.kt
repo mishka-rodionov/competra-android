@@ -17,6 +17,8 @@ import com.competra.domain.repository.push.PushPreferencesRepository
 import com.competra.domain.repository.user.UserRepository
 import com.competra.local.repository.OrienteeringCompetitionLocalRepositoryImpl
 import com.competra.local.repository.UnassignedChipReadRepositoryImpl
+import com.competra.local.repository.CompetitionRunLocalRepositoryImpl
+import com.competra.domain.repository.orienteering.CompetitionRunLocalRepository
 import com.competra.domain.repository.orienteering.UnassignedChipReadRepository
 import com.competra.local.repository.auth.TokenRepositoryImpl
 import com.competra.local.repository.diary.TrainingCourseLocalRepositoryImpl
@@ -44,6 +46,7 @@ val localModule = module {
     singleOf(::LiveTrackLocalRepositoryImpl) bind LiveTrackLocalRepository::class
     singleOf(::MyStartsRepositoryImpl) bind MyStartsRepository::class
     singleOf(::UnassignedChipReadRepositoryImpl) bind UnassignedChipReadRepository::class
+    singleOf(::CompetitionRunLocalRepositoryImpl) bind CompetitionRunLocalRepository::class
     singleOf(::PairedSensorRepositoryImpl) bind PairedSensorRepository::class
     singleOf(::TrainingCourseLocalRepositoryImpl) bind TrainingCourseLocalRepository::class
     singleOf(::PlannedSessionLocalRepositoryImpl) bind PlannedSessionLocalRepository::class

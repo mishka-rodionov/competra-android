@@ -48,6 +48,10 @@ data class OrienteeringEventControlState(
     val groupsWithoutControlTime: List<String> = emptyList(),
     /** Неразобранные считывания незнакомых чипов (режим «Регистрация на финише»). */
     val unassignedReadsCount: Int = 0,
+    /** Активные привязки чипов (режим «Переиспользовать чипы»): сколько чипов сейчас у участников. */
+    val issuedChipsCount: Int = 0,
+    /** Количество заходов соревнования (лабиринт). */
+    val runsCount: Int = 0,
     val refresh: RemoteRefreshState = RemoteRefreshState()
 ) : BaseState {
 

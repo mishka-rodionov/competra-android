@@ -27,7 +27,7 @@
 | `create_competition_step_completed` | Пользователь закончил один из шагов мастера | `OrienteeringCreatorViewModel.kt` |
 | `create_competition_courses_imported` | В мастере импортированы дистанции из IOF XML (`courses_count`) | `OrienteeringCreatorViewModel.kt`, web `CreateCompetitionPage.tsx` |
 | `create_competition_standard_groups_added` | В мастере добавлены стандартные группы (`groups_count`) | `OrienteeringCreatorViewModel.kt`, web `CreateCompetitionPage.tsx` |
-| `create_competition_finished` | Мастер создания прошёл до конца (`format`: forward / marking / by_choice_score / by_choice_min_controls; `team_scoring`: none / groups / both; `is_finish_registration`; `mixed_format` — есть дистанция с форматом, отличным от формата соревнования) | `OrienteeringCreatorViewModel.kt` |
+| `create_competition_finished` | Мастер создания прошёл до конца (`format`: forward / marking / by_choice_score / by_choice_min_controls; `team_scoring`: none / groups / both; `is_finish_registration`; `mixed_format` — есть дистанция с форматом, отличным от формата соревнования; `discipline`: classic / labyrinth; `runs_count` — число заходов, 0 без заходов; `chip_reuse`; `mispunch_policy`: disqualify / penalty) | `OrienteeringCreatorViewModel.kt` |
 | `team_standings_opened` | Открыт командный зачёт в результатах (`competition_id`) | `OrienteeringCompetitionResultsViewModel.kt`, `EventResultsViewModel.kt` |
 | `participant_added` | Организатор добавил участника в диалоге «Новый участник» (`method`: manual / history — из подсказки по прошлым соревнованиям; `out_of_competition`: участник добавлен вне конкурса) | `ParticipantListViewModel.kt`, `OrientReadCardViewModel.kt`, web `ParticipantEditorDialog.tsx` |
 | `participant_out_of_competition_changed` | Организатор поставил или снял отметку «Вне конкурса» у существующего участника (`enabled`: true / false; `source`: participant_list / finish_read) | `ParticipantListViewModel.kt`, `OrientReadCardViewModel.kt`, web `ParticipantEditorDialog.tsx` |
@@ -37,6 +37,11 @@
 | `finish_read_assigned` | «Регистрация на финише»: считывание незнакомого чипа привязано к участнику (`target`: new_participant / existing_participant; `source`: on_read / queue) | `OrientReadCardViewModel.kt` |
 | `result_status_changed_manually` | «Регистрация на финише»: организатор вручную снял или засчитал результат (`status`: finished / dsq) | `OrientReadCardViewModel.kt` |
 | `finish_participant_edited` | «Регистрация на финише»: организатор исправил участника на экране считывания (`group_changed`: true / false) | `OrientReadCardViewModel.kt` |
+| `chip_issued` | «Переиспользовать чипы»: чип привязан к участнику (`where`: start — выдача на старте / finish — привязка при считывании / manual — перепривязка в «Выданных чипах»; `reassigned` — чип был у другого участника). Номер чипа и ФИО не передаём | `ChipIssueViewModel.kt`, `OrientReadCardViewModel.kt`, `IssuedChipsViewModel.kt` |
+| `chip_released` | Чип освобождён (`reason`: read — результат сохранён / manual — «Освободить» или «Отвязать») | `OrientReadCardViewModel.kt`, `IssuedChipsViewModel.kt` |
+| `chip_reread_detected` | Чип считан повторно — показан сохранённый результат, новый не создан | `OrientReadCardViewModel.kt` |
+| `chip_not_cleared_warning` | На чипе остались отметки предыдущего участника (`where`: start — подсказка при выдаче / finish — отметки отброшены при считывании) | `ChipIssueViewModel.kt`, `OrientReadCardViewModel.kt` |
+| `labyrinth_run_switched` | Организатор сменил заход вручную (`source`: read — на экране считывания / issue — на экране выдачи) | `OrientReadCardViewModel.kt`, `ChipIssueViewModel.kt` |
 | `finish_chip_unlinked` | «Регистрация на финише»: организатор отвязал чип — считывание вернулось в неразобранные (`participant_deleted`: true / false) | `OrientReadCardViewModel.kt` |
 | `diary_sensor_search_started` | «Мой пульсометр»: нажато «Найти пульсометр» / «Заменить» | `SensorsViewModel.kt` |
 | `diary_sensor_paired` | Пульсометр сохранён (`sensor_type`: heart_rate; `manufacturer`: polar / garmin / wahoo / coospo / magene / other; `is_replacement`) | `SensorsViewModel.kt` |

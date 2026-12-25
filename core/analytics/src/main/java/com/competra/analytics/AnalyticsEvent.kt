@@ -181,6 +181,10 @@ sealed class AnalyticsEvent(
         teamScoring: String,
         isFinishRegistration: Boolean,
         mixedFormat: Boolean,
+        discipline: String = "classic",
+        runsCount: Int = 0,
+        chipReuse: Boolean = false,
+        mispunchPolicy: String = "disqualify",
     ) : AnalyticsEvent(
         "create_competition_finished",
         mapOf(
@@ -190,6 +194,10 @@ sealed class AnalyticsEvent(
             "team_scoring" to teamScoring,
             "is_finish_registration" to isFinishRegistration,
             "mixed_format" to mixedFormat,
+            "discipline" to discipline,
+            "runs_count" to runsCount,
+            "chip_reuse" to chipReuse,
+            "mispunch_policy" to mispunchPolicy,
         ),
     )
 
@@ -303,6 +311,45 @@ sealed class AnalyticsEvent(
     /** Организатор отвязал чип от участника — считывание вернулось в неразобранные. */
     class FinishChipUnlinked(participantDeleted: Boolean) :
         AnalyticsEvent("finish_chip_unlinked", mapOf("participant_deleted" to participantDeleted))
+
+    // --- Переиспользование чипов и лабиринт (docs/specs/chip-reuse.md, labyrinth.md) ---
+
+    /** Где чип привязан к участнику. */
+    enum class ChipIssueWhere { START, FINISH, MANUAL }
+
+    /**
+     * Чип выдан участнику (режим переиспользования чипов). Номер чипа и ФИО не передаём.
+     *
+     * @param reassigned чип был у другого участника — его привязка закрыта.
+     */
+    class ChipIssued(where: ChipIssueWhere, reassigned: Boolean) : AnalyticsEvent(
+        "chip_issued",
+        mapOf("where" to where.name.lowercase(), "reassigned" to reassigned)
+    )
+
+    /** Почему чип освобождён. */
+    enum class ChipReleaseReason { READ, MANUAL }
+
+    /** Чип освобождён: результат сохранён или организатор нажал «Освободить». */
+    class ChipReleased(reason: ChipReleaseReason) :
+        AnalyticsEvent("chip_released", mapOf("reason" to reason.name.lowercase()))
+
+    /** Чип считан повторно: новых отметок нет, показан уже сохранённый результат. */
+    data object ChipRereadDetected : AnalyticsEvent("chip_reread_detected")
+
+    /** Где обнаружен неочищенный чип. */
+    enum class ChipCheckWhere { START, FINISH }
+
+    /** На чипе остались отметки предыдущего участника. */
+    class ChipNotClearedWarning(where: ChipCheckWhere) :
+        AnalyticsEvent("chip_not_cleared_warning", mapOf("where" to where.name.lowercase()))
+
+    /** Откуда переключили заход лабиринта. */
+    enum class RunSwitchSource { READ, ISSUE }
+
+    /** Организатор вручную переключил заход на экране считывания или выдачи чипов. */
+    class LabyrinthRunSwitched(source: RunSwitchSource) :
+        AnalyticsEvent("labyrinth_run_switched", mapOf("source" to source.name.lowercase()))
 
     /** Организатор добавил в группу сразу несколько людей из прошлых соревнований. */
     class ParticipantsBulkAdded(participantsCount: Int) :

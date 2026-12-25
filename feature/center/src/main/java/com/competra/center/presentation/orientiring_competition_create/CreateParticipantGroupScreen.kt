@@ -23,6 +23,8 @@ import com.competra.center.data.creator.OrienteeringCreatorState
 import com.competra.domain.models.Gender
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.orienteering.withoutDistance
+import com.competra.domain.models.orienteering.StandardGroups
+import com.competra.center.data.creator.isLabyrinth
 import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
@@ -62,6 +64,9 @@ fun CreateParticipantGroupScreen(
         StandardGroupsDialog(
             distances = state.distances,
             existingTitles = state.participantGroups.map { it.title },
+            titles = if (state.isLabyrinth) StandardGroups.LABYRINTH_TITLES else StandardGroups.TITLES,
+            preselectAll = state.isLabyrinth,
+            showDistance = !state.isLabyrinth,
             onDismiss = { viewModel.onAction(OrienteeringCreatorAction.HideStandardGroupsDialog) },
             onConfirm = { titles, distanceId ->
                 viewModel.onAction(OrienteeringCreatorAction.AddStandardGroups(titles, distanceId))
@@ -136,7 +141,9 @@ private fun CreateParticipantGroupContent(
                                     )
                                 }
                                 val distance = state.distances.firstOrNull { it.id == group.distanceId }
-                                if (distance != null) {
+                                if (state.isLabyrinth) {
+                                    // Дистанции лабиринта — по заходам, у группы их нет.
+                                } else if (distance != null) {
                                     Text(
                                         text = "Дистанция: ${distance.name ?: "без названия"}",
                                         style = MaterialTheme.typography.bodySmall
@@ -162,7 +169,15 @@ private fun CreateParticipantGroupContent(
 
             Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
-            GroupsWithoutDistanceBanner(titles = state.participantGroups.withoutDistance(state.distances).map { it.title })
+            if (state.isLabyrinth) {
+                Text(
+                    text = "Дистанции групп назначаются по заходам — на следующем шаге «Заходы».",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                GroupsWithoutDistanceBanner(titles = state.participantGroups.withoutDistance(state.distances).map { it.title })
+            }
             GroupsWithoutControlTimeBanner(
                 titles = state.groupsWithoutControlTime.map { it.title },
                 modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp),

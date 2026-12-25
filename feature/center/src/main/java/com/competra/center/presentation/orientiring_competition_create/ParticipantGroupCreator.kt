@@ -30,6 +30,7 @@ import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.orienteering.Distance
+import com.competra.center.data.creator.isLabyrinth
 import com.competra.domain.models.orienteering.isGroupControlTimeRequired
 import com.competra.domain.models.orienteering.effectiveFormat
 import com.competra.center.data.creator.defaultFormat
@@ -153,7 +154,8 @@ fun ParticipantGroupEditor(
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
 
-                // Выбор дистанции
+                // Выбор дистанции. В лабиринте дистанция задаётся по заходам (шаг «Заходы»).
+                if (!state.isLabyrinth) {
                 Text(
                     text = "Выберите дистанцию",
                     style = MaterialTheme.typography.labelLarge,
@@ -188,6 +190,17 @@ fun ParticipantGroupEditor(
                             )
                         }
                     }
+                }
+                } else {
+                    Text(
+                        text = "Дистанция",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    FieldDescription(
+                        "В лабиринте дистанция назначается по заходам: после «Завершить» откроется экран «Заходы», " +
+                            "где для каждого захода выбирается дистанция группы. Позже — «Управление» → «Заходы»."
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
@@ -328,7 +341,7 @@ fun ParticipantGroupEditor(
                                     gender = selectedGender,
                                     minAge = minAge.toIntOrNull(),
                                     maxAge = maxAge.toIntOrNull(),
-                                    distanceId = selectedDistanceId, // Сохраняем ID выбранной дистанции
+                                    distanceId = if (state.isLabyrinth) NO_DISTANCE_ID else selectedDistanceId,
                                     maxParticipants = maxParticipants.toIntOrNull(),
                                     timeLimitMinutes = timeLimitMinutes.toIntOrNull(),
                                     scorePenaltyPerMinute = if (isScoreO) scorePenaltyPerMinute.toIntOrNull() else null,

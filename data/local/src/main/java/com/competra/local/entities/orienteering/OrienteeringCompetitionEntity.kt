@@ -8,6 +8,9 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.competra.domain.models.Competition
 import com.competra.domain.models.orienteering.ByChoiceMode
+import com.competra.domain.models.orienteering.CompetitionDiscipline
+import com.competra.domain.models.orienteering.MispunchPolicy
+import com.competra.domain.models.orienteering.RunsAggregation
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.OvertimePolicy
 import com.competra.domain.models.orienteering.PunchingSystem
@@ -32,6 +35,11 @@ import com.competra.local.converters.CompetitionConverters
  * @property byChoiceMode Итог формата «по выбору»: по баллам или по минимуму КП
  * @property teamScoring Настройки командного зачёта; null — зачёта нет
  * @property isFinishRegistration Режим «Регистрация на финише»
+ * @property discipline Дисциплина (CLASSIC / LABYRINTH)
+ * @property runsAggregation Как складывается итог по заходам
+ * @property mispunchPolicy Ошибка в отметке — снятие или штраф
+ * @property mispunchPenaltySeconds Штраф за ошибку, секунд
+ * @property chipReuse Переиспользование чипов
  * @property drawMode Режим проведённой жеребьёвки; null — не проводилась
  * @property drawCorridors Коридоры жеребьёвки по дистанциям
  * @property drawGap Зазор жеребьёвки по дистанциям (в стартовых интервалах)
@@ -62,6 +70,15 @@ data class OrienteeringCompetitionEntity(
     val teamScoring: TeamScoring? = null,
     @ColumnInfo(defaultValue = "0")
     val isFinishRegistration: Boolean = false,
+    @ColumnInfo(defaultValue = "CLASSIC")
+    val discipline: CompetitionDiscipline = CompetitionDiscipline.DEFAULT,
+    @ColumnInfo(defaultValue = "SUM")
+    val runsAggregation: RunsAggregation = RunsAggregation.DEFAULT,
+    @ColumnInfo(defaultValue = "DISQUALIFY")
+    val mispunchPolicy: MispunchPolicy = MispunchPolicy.DEFAULT,
+    val mispunchPenaltySeconds: Int? = null,
+    @ColumnInfo(defaultValue = "0")
+    val chipReuse: Boolean = false,
     @ColumnInfo(defaultValue = "0")
     val isDrawConducted: Boolean = false,
     val drawMode: String? = null,

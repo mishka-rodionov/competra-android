@@ -114,6 +114,14 @@ data class OrienteeringCreatorState(
     val teamScoring: TeamScoring? = null,
     /** Режим «Регистрация на финише»; старт при нём — только по стартовой станции. */
     val isFinishRegistration: Boolean = false,
+    /** Дисциплина: «Классика» или «Лабиринт» (пресет: заходы, переиспользование чипов, штраф). */
+    val discipline: CompetitionDiscipline = CompetitionDiscipline.CLASSIC,
+    /** Переиспользовать чипы: чип выдаётся на старте и возвращается после считывания. */
+    val chipReuse: Boolean = false,
+    /** Что делать с ошибкой отметки (пропуск или КП не по порядку): снять или начислить штраф. */
+    val mispunchPolicy: MispunchPolicy = MispunchPolicy.DISQUALIFY,
+    /** Штраф в секундах за каждую ошибку при [MispunchPolicy.PENALTY]. */
+    val mispunchPenaltySeconds: Int? = null,
 
     val editGroupIndex: Int = -1,
     val isShowGroupCreateDialog: Boolean = false,
@@ -201,7 +209,12 @@ data class OrienteeringCreatorState(
             scoreOvertimePolicy = scoreOvertimePolicy,
             byChoiceMode = byChoiceMode,
             teamScoring = teamScoring,
-            isFinishRegistration = isFinishRegistration
+            isFinishRegistration = isFinishRegistration,
+            discipline = discipline,
+            runsAggregation = loadedCompetition?.runsAggregation ?: RunsAggregation.DEFAULT,
+            mispunchPolicy = mispunchPolicy,
+            mispunchPenaltySeconds = mispunchPenaltySeconds.takeIf { mispunchPolicy == MispunchPolicy.PENALTY },
+            chipReuse = chipReuse
         )
     }
 }
@@ -210,6 +223,10 @@ data class OrienteeringCreatorState(
 private fun defaultStartDate(): Long =
     java.time.LocalDate.now().plusDays(1).atTime(10, 0)
         .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+/** Выбрана дисциплина «Лабиринт»: дистанции задаются по заходам, а не у группы. */
+val OrienteeringCreatorState.isLabyrinth: Boolean
+    get() = discipline == CompetitionDiscipline.LABYRINTH
 
 /** Формат соревнования по умолчанию, выбранный в мастере. */
 val OrienteeringCreatorState.defaultFormat: CourseFormat

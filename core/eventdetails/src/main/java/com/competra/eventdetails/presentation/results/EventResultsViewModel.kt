@@ -1,5 +1,13 @@
 package com.competra.eventdetails.presentation.results
 
+import com.competra.domain.models.ParticipantGroup
+import com.competra.domain.models.orienteering.CompetitionRun
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.Distance
+import com.competra.domain.models.orienteering.OrienteeringCompetition
+import com.competra.domain.models.orienteering.OrienteeringParticipant
+import com.competra.domain.models.orienteering.OrienteeringResult
+import com.competra.domain.models.orienteering.RunStandings
 import androidx.lifecycle.viewModelScope
 import com.competra.domain.models.orienteering.GroupFormats
 import com.competra.domain.models.orienteering.remoteGroupFormats
@@ -43,6 +51,12 @@ data class EventResultsState(
     val showTeamStandings: Boolean = false,
     /** Привязка ручных результатов к аккаунту — только для авторизованного пользователя. */
     val link: ResultLinkState = ResultLinkState(),
+    /** Заходы (лабиринт) по порядку; пусто — соревнование без заходов. */
+    val runs: List<CompetitionRun> = emptyList(),
+    /** Выбранный заход; null при [runs] — вкладка «Итог». */
+    val selectedRunId: String? = null,
+    /** Итог и результаты по заходам с сервера; null — соревнование без заходов. */
+    val runStandings: RunStandings? = null,
 ) : BaseState
 
 /**
@@ -78,6 +92,8 @@ sealed interface EventResultsAction : BaseAction {
     data object CancelUnlink : EventResultsAction
     /** Переключатель «Личный / Командный». */
     data class ShowTeamStandings(val show: Boolean) : EventResultsAction
+    /** Вкладка соревнования с заходами: заход или «Итог» (null). */
+    data class SelectRun(val runId: String?) : EventResultsAction
 }
 
 class EventResultsViewModel(
@@ -90,6 +106,18 @@ class EventResultsViewModel(
 ) : BaseViewModel<EventResultsState>(EventResultsState()) {
 
     private var eventId: String? = null
+
+    /** Данные соревнования с заходами для переключения вкладок без повторной загрузки. */
+    private var runData: RunData? = null
+
+    private data class RunData(
+        val competition: OrienteeringCompetition?,
+        val runs: CompetitionRuns,
+        val groups: List<ParticipantGroup>,
+        val participants: List<OrienteeringParticipant>,
+        val results: List<OrienteeringResult>,
+        val distances: List<Distance>,
+    )
 
     override fun onAction(action: BaseAction) {
         when (action) {
@@ -104,6 +132,7 @@ class EventResultsViewModel(
             is EventResultsAction.AskUnlink -> updateLink { copy(unlinkParticipantId = action.participantId) }
             EventResultsAction.ConfirmUnlink -> unlink()
             EventResultsAction.CancelUnlink -> updateLink { copy(unlinkParticipantId = null) }
+            is EventResultsAction.SelectRun -> selectRun(action.runId)
             is EventResultsAction.ShowTeamStandings -> {
                 if (action.show && !stateValue.showTeamStandings) {
                     eventId?.let { analytics.trackEvent(AnalyticsEvent.TeamStandingsOpened(it)) }
@@ -210,6 +239,23 @@ class EventResultsViewModel(
             val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
             val resultsDeferred = async { remoteRepository.getResultsByCompetition(eventId).getOrNull() ?: emptyList() }
             val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
+            val runsDeferred = async { remoteRepository.getRuns(eventId).getOrNull() ?: CompetitionRuns() }
+
+            val runs = runsDeferred.await()
+            if (runs.hasRuns) {
+                loadRunResults(
+                    RunData(
+                        competition = competitionDeferred.await(),
+                        runs = runs,
+                        groups = groupsDeferred.await(),
+                        participants = participantsDeferred.await(),
+                        results = resultsDeferred.await(),
+                        distances = distancesDeferred.await(),
+                    ),
+                    standings = remoteRepository.getStandings(eventId).getOrNull()
+                )
+                return@launch
+            }
 
             val competition = competitionDeferred.await()
             val groups = groupsDeferred.await()
@@ -247,5 +293,58 @@ class EventResultsViewModel(
                 )
             }
         }
+    }
+
+    /**
+     * Соревнование с заходами: «Итог» — с сервера (`standings`), вкладка захода — результаты этого
+     * захода с дистанцией группы из сетки (сплиты и форматы как у обычного протокола).
+     */
+    private fun loadRunResults(data: RunData, standings: RunStandings?) {
+        runData = data
+        val ordered = data.runs.ordered
+        val selected = stateValue.selectedRunId?.takeIf { id -> ordered.any { it.id == id } }
+        val (groups, formats) = runGroups(data, selected ?: ordered.first().id)
+        updateState {
+            val refreshedSelection = selectedParticipant?.let { sel ->
+                groups.asSequence().flatMap { it.participants }.firstOrNull { it.participant.id == sel.participant.id }
+            }
+            copy(
+                isLoading = false,
+                runs = ordered,
+                selectedRunId = selected,
+                runStandings = standings ?: RunStandings(ordered, emptyList()),
+                groupsWithResults = groups,
+                formats = formats,
+                teamStandings = null,
+                selectedParticipant = refreshedSelection
+            )
+        }
+    }
+
+    /** Протокол захода [runId]: группы, которые его бегут, с дистанцией из сетки и результатами захода. */
+    private fun runGroups(data: RunData, runId: String): Pair<List<GroupWithParticipantsAndResults>, GroupFormats> {
+        val runGroups = data.groups.mapNotNull { group ->
+            val remoteId = group.remoteId ?: return@mapNotNull null
+            val distanceId = data.runs.distanceIdFor(runId, remoteId) ?: return@mapNotNull null
+            group.copy(distanceId = distanceId)
+        }
+        val formats = remoteGroupFormats(data.competition, runGroups, data.distances)
+        val resultsByParticipant = data.results.filter { it.runId == runId && !it.isDeleted }.associateBy { it.participantId }
+        val participantsByGroup = data.participants.groupBy { it.groupId }
+        val groups = runGroups.map { group ->
+            val participants = (participantsByGroup[group.remoteId] ?: emptyList()).map { participant ->
+                ParticipantWithResult(participant = participant, result = resultsByParticipant[participant.id])
+            }.sortedForResults(formats.of(group.remoteId ?: 0L))
+            GroupWithParticipantsAndResults(group = group, participants = participants)
+        }
+        return groups to formats
+    }
+
+    private fun selectRun(runId: String?) {
+        updateState { copy(selectedRunId = runId) }
+        val data = runData ?: return
+        if (runId == null) return
+        val (groups, formats) = runGroups(data, runId)
+        updateState { copy(groupsWithResults = groups, formats = formats) }
     }
 }

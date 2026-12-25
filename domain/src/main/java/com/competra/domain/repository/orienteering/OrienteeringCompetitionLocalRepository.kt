@@ -102,6 +102,18 @@ interface OrienteeringCompetitionLocalRepository {
     suspend fun getParticipantGroup(groupId: Long) : Result<ParticipantGroup>
     suspend fun saveParticipantResult(orienteeringResult: OrienteeringResult, markUnsynced: Boolean = true): Result<Any>
     suspend fun getResultByParticipant(participantId: String): Result<OrienteeringResult?>
+
+    /** Результат участника в заходе; [runId] = null — соревнование без заходов. */
+    suspend fun getResultByParticipantAndRun(participantId: String, runId: String?): Result<OrienteeringResult?>
+
+    /** Все результаты участника (у лабиринта — по одному на заход). */
+    suspend fun getResultsByParticipant(participantId: String): Result<List<OrienteeringResult>>
+
+    /** Все результаты соревнования. */
+    suspend fun getResultsByCompetition(competitionId: String): Result<List<OrienteeringResult>>
+
+    /** Результаты, снятые чипом [chipNumber] (переиспользование чипов), по времени считывания. */
+    suspend fun getResultsByChipNumber(competitionId: String, chipNumber: Long): Result<List<OrienteeringResult>>
     suspend fun getResultForGroup(competitionId: String, groupId: Long): Result<List<OrienteeringResult>>
     suspend fun updateResults(orienteeringResult: List<OrienteeringResult>, markUnsynced: Boolean = true): Result<Any>
 

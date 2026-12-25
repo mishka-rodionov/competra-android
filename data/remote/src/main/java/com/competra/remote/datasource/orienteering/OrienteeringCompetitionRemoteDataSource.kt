@@ -2,6 +2,11 @@ package com.competra.remote.datasource.orienteering
 
 import com.competra.remote.base.CommonModel
 import com.competra.remote.request.orienteering.DistanceRequest
+import com.competra.remote.request.orienteering.ChipAssignmentRequest
+import com.competra.remote.request.orienteering.SaveCompetitionRunsRequest
+import com.competra.remote.response.orienteering.ChipAssignmentResponse
+import com.competra.remote.response.orienteering.CompetitionRunsResponse
+import com.competra.remote.response.orienteering.RunStandingsResponse
 import com.competra.remote.request.orienteering.OrienteeringCompetitionRequest
 import com.competra.remote.request.orienteering.OrienteeringParticipantRequest
 import com.competra.remote.request.orienteering.OrienteeringResultRequest
@@ -87,4 +92,23 @@ interface OrienteeringCompetitionRemoteDataSource {
     @DELETE("event/orienteering/distances/{id}")
     suspend fun deleteDistance(@Path("id") id: Long): Result<CommonModel<Any>>
 
+    /** Заходы и сетка соревнования (публичный). */
+    @GET("event/orienteering/runs")
+    suspend fun getRuns(@Query("competitionId") competitionId: String): Result<CommonModel<CompetitionRunsResponse>>
+
+    /** Сохраняет заходы и сетку целиком. */
+    @POST("event/orienteering/save/runs")
+    suspend fun saveRuns(@Body request: SaveCompetitionRunsRequest): Result<CommonModel<CompetitionRunsResponse>>
+
+    /** Результаты по заходам и итог (публичный). */
+    @GET("event/orienteering/competitions/{id}/standings")
+    suspend fun getStandings(@Path("id") competitionId: String): Result<CommonModel<RunStandingsResponse>>
+
+    /** Привязки чипов соревнования (организатор). */
+    @GET("event/orienteering/chip-assignments")
+    suspend fun getChipAssignments(@Query("competitionId") competitionId: String): Result<CommonModel<List<ChipAssignmentResponse>>>
+
+    /** Пакетное сохранение привязок; ответ — все привязки затронутых соревнований после разбора конфликтов. */
+    @POST("event/orienteering/save/chip-assignments")
+    suspend fun saveChipAssignments(@Body requests: List<ChipAssignmentRequest>): Result<CommonModel<List<ChipAssignmentResponse>>>
 }

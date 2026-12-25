@@ -41,6 +41,12 @@ enum class AnalyticsScreen(val screenName: String) {
     RaceGraph("race_graph"),
     GetChip("get_chip"),
     NfcStationTools("nfc_station_tools"),
+    /** Выдача чипов на старте (переиспользование чипов). */
+    ChipIssue("chip_issue"),
+    /** «Выданные чипы» — активные привязки. */
+    IssuedChips("issued_chips"),
+    /** Заходы лабиринта и сетка «группа × заход» (шаг мастера и управление). */
+    CompetitionRuns("competition_runs"),
 
     // Profile
     ProfileHome("profile_home"),
@@ -149,6 +155,9 @@ enum class AnalyticsScreen(val screenName: String) {
                 route.contains("GroupRaceGraphRoute") -> RaceGraph
                 route.contains("GetOrienteeringChipRoute") -> GetChip
                 route.contains("StationToolsRoute") -> NfcStationTools
+                route.contains("ChipIssueRoute") -> ChipIssue
+                route.contains("IssuedChipsRoute") -> IssuedChips
+                route.contains("CompetitionRunsRoute") -> CompetitionRuns
 
                 route.contains("MainProfileRoute") -> ProfileHome
                 route.contains("ProfileEditorRoute") -> ProfileEditor

@@ -74,6 +74,8 @@ sealed class OrientReadCardAction : BaseAction {
         val groupId: Long,
         val isOutOfCompetition: Boolean = false,
     ) : OrientReadCardAction()
+    /** Выбрать заход лабиринта для считывания (перечитывает показанный результат в этот заход). */
+    data class SelectRun(val runId: String) : OrientReadCardAction()
     /** Открыть диалог «Отвязать чип». */
     data object ShowUnlinkChip : OrientReadCardAction()
     /** Закрыть диалог «Отвязать чип». */

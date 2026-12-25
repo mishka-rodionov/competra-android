@@ -1,5 +1,10 @@
 package com.competra.remote.repository.orienteering
 
+import com.competra.domain.models.orienteering.ChipAssignment
+import com.competra.domain.models.orienteering.CompetitionRuns
+import com.competra.domain.models.orienteering.RunStandings
+import com.competra.remote.response.mappers.toRequest
+
 import android.util.Log
 import com.competra.domain.models.orienteering.Distance
 import com.competra.domain.models.ParticipantGroup
@@ -203,4 +208,21 @@ data class OrienteeringCompetitionRemoteRepositoryImpl(
 
     override suspend fun deleteResultRemotely(resultId: String): Result<Unit> =
         orienteeringCompetitionRemoteDataSource.deleteResult(resultId).mapCatching { }
+
+    override suspend fun getRuns(competitionId: String): Result<CompetitionRuns> =
+        orienteeringCompetitionRemoteDataSource.getRuns(competitionId).mapCatching { it.result!!.toDomain() }
+
+    override suspend fun saveRuns(competitionId: String, runs: CompetitionRuns): Result<CompetitionRuns> =
+        orienteeringCompetitionRemoteDataSource.saveRuns(runs.toRequest(competitionId)).mapCatching { it.result!!.toDomain() }
+
+    override suspend fun getStandings(competitionId: String): Result<RunStandings> =
+        orienteeringCompetitionRemoteDataSource.getStandings(competitionId).mapCatching { it.result!!.toDomain() }
+
+    override suspend fun getChipAssignments(competitionId: String): Result<List<ChipAssignment>> =
+        orienteeringCompetitionRemoteDataSource.getChipAssignments(competitionId)
+            .mapCatching { it.result!!.filterNot { a -> a.isDeleted }.map { a -> a.toDomain() } }
+
+    override suspend fun saveChipAssignments(assignments: List<ChipAssignment>): Result<List<ChipAssignment>> =
+        orienteeringCompetitionRemoteDataSource.saveChipAssignments(assignments.map { it.toRequest() })
+            .mapCatching { it.result!!.filterNot { a -> a.isDeleted }.map { a -> a.toDomain() } }
 }

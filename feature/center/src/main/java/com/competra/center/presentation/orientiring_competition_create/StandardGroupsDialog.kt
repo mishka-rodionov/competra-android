@@ -38,6 +38,9 @@ import com.competra.domain.models.orienteering.StandardGroups
  *
  * @param distances дистанции соревнования; пустой список — группы создаются без дистанции.
  * @param existingTitles названия уже созданных групп — их нельзя отметить повторно.
+ * @param titles предлагаемые группы (у лабиринта — [StandardGroups.LABYRINTH_TITLES]).
+ * @param preselectAll отметить все предлагаемые группы сразу (пресет «Лабиринт»).
+ * @param showDistance показывать выбор дистанции по умолчанию (в лабиринте дистанции — по заходам).
  * @param onConfirm выбранные названия и id дистанции по умолчанию ([NO_DISTANCE_ID] — не назначена).
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -45,12 +48,15 @@ import com.competra.domain.models.orienteering.StandardGroups
 internal fun StandardGroupsDialog(
     distances: List<Distance>,
     existingTitles: List<String>,
+    titles: List<String> = StandardGroups.TITLES,
+    preselectAll: Boolean = false,
+    showDistance: Boolean = true,
     onDismiss: () -> Unit,
     onConfirm: (titles: List<String>, defaultDistanceId: Long) -> Unit
 ) {
     val existing = remember(existingTitles) { existingTitles.map { it.trim().lowercase() }.toSet() }
-    val available = remember(existing) { StandardGroups.TITLES.filterNot { it.lowercase() in existing } }
-    var selected by remember { mutableStateOf(setOf<String>()) }
+    val available = remember(existing, titles) { titles.filterNot { it.lowercase() in existing } }
+    var selected by remember { mutableStateOf(if (preselectAll) available.toSet() else setOf()) }
     var defaultDistance by remember { mutableStateOf(distances.firstOrNull()) }
     var isDistanceMenuExpanded by remember { mutableStateOf(false) }
 
@@ -77,6 +83,10 @@ internal fun StandardGroupsDialog(
                 FieldDescription("Пол и возраст заполнятся по названию: Ж14 — до 14 лет, М35 — 35 лет и старше, М21 — без ограничения")
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                if (!showDistance) {
+                    FieldDescription("Дистанции групп назначаются по заходам — на шаге «Заходы»")
+                    return@Column
+                }
                 if (distances.isEmpty()) {
                     FieldDescription("Дистанций пока нет — группы будут без дистанции")
                     return@Column
@@ -115,7 +125,7 @@ internal fun StandardGroupsDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(StandardGroups.TITLES.filter { it in selected }, defaultDistance?.id ?: NO_DISTANCE_ID) },
+                onClick = { onConfirm(titles.filter { it in selected }, defaultDistance?.id ?: NO_DISTANCE_ID) },
                 enabled = selected.isNotEmpty()
             ) {
                 Text("Добавить (${selected.size})")

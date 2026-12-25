@@ -3,6 +3,7 @@ package com.competra.center.data.read_card
 import com.competra.analytics.AnalyticsEvent
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.orienteering.ControlPoint
+import com.competra.domain.models.orienteering.CompetitionRun
 import com.competra.domain.models.orienteering.KnownParticipant
 import com.competra.domain.models.orienteering.UnassignedChipRead
 import com.competra.domain.models.orienteering.ByChoiceMode
@@ -126,7 +127,28 @@ data class OrientReadCardState(
      * закрыл бы экран, и организатор мог бы решить, что чип уже сохранён.
      */
     val isLeaveConfirmShown: Boolean = false,
+
+    // --- Лабиринт и переиспользование чипов (docs/specs/labyrinth.md, chip-reuse.md) ---
+
+    /** Заходы соревнования по порядку; пусто — без заходов. */
+    val runs: List<CompetitionRun> = emptyList(),
+    /** Заход, в который считается результат участника на экране. */
+    val activeRunId: String? = null,
+    /** Заход выбран организатором вручную (иначе — по привязке чипа или первый без результата). */
+    val selectedRunId: String? = null,
+    /** Режим переиспользования чипов: участник ищется по активной привязке чипа. */
+    val chipReuse: Boolean = false,
+    /** На чипе были отметки предыдущего участника — они отброшены. */
+    val isChipNotCleared: Boolean = false,
 ) : BaseState
+
+/** Очередь неразобранных считываний: «Регистрация на финише» или переиспользование чипов. */
+val OrientReadCardState.isUnassignedQueueEnabled: Boolean
+    get() = isFinishRegistration || chipReuse
+
+/** Заход на экране. */
+val OrientReadCardState.activeRun: CompetitionRun?
+    get() = runs.firstOrNull { it.id == activeRunId }
 
 /**
  * Отметка финишной станции после старта в сплитах текущего результата — по ней результат можно

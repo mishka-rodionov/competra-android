@@ -65,6 +65,26 @@ data class OrienteeringCompetitionRequest(
     @SerializedName("isFinishRegistration")
     val isFinishRegistration: Boolean? = null,
 
+    /** Дисциплина CLASSIC / LABYRINTH; null — сервер оставляет сохранённую. */
+    @SerializedName("discipline")
+    val discipline: String? = null,
+
+    /** Итог по заходам (SUM). */
+    @SerializedName("runsAggregation")
+    val runsAggregation: String? = null,
+
+    /** Ошибка в отметке: DISQUALIFY / PENALTY. */
+    @SerializedName("mispunchPolicy")
+    val mispunchPolicy: String? = null,
+
+    /** Штраф за ошибку, секунд (при PENALTY). */
+    @SerializedName("mispunchPenaltySeconds")
+    val mispunchPenaltySeconds: Int? = null,
+
+    /** Переиспользование чипов. */
+    @SerializedName("chipReuse")
+    val chipReuse: Boolean? = null,
+
     /** Режим проведённой жеребьёвки; null — сервер оставляет сохранённый. */
     @SerializedName("drawMode")
     val drawMode: String? = null,

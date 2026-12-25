@@ -30,6 +30,9 @@ import com.competra.local.converters.ResultConverters
  * @param isEdited Флаг того, что результат был изменен вручную
  * @param isStatusManual Статус выставлен организатором вручную
  * @param readAt Время считывания чипа на финише (мс)
+ * @param runId Заход лабиринта; null — соревнование без заходов
+ * @param chipNumber Каким чипом бежали
+ * @param chipClearTime Время очистки чипа на момент считывания
  */
 @Entity(
     tableName = "orienteering_results",
@@ -75,6 +78,9 @@ data class OrienteeringResultEntity(
     @ColumnInfo(defaultValue = "0")
     val isStatusManual: Boolean = false,
     val readAt: Long? = null,
+    val runId: String? = null,
+    val chipNumber: Long? = null,
+    val chipClearTime: Long? = null,
     val isSynced: Boolean = false,
     val remoteId: String? = null,
     @ColumnInfo(defaultValue = "0")

@@ -20,6 +20,12 @@ data class OrienteeringResultRequest(
     val isStatusManual: Boolean? = null,
     /** Время считывания чипа на финише (мс); null — сервер оставляет сохранённое. */
     val readAt: Long? = null,
+    /** Заход лабиринта; null — соревнование без заходов. */
+    val runId: String? = null,
+    /** Каким чипом бежали (переиспользование чипов). */
+    val chipNumber: Long? = null,
+    /** Время очистки чипа на момент считывания. */
+    val chipClearTime: Long? = null,
     val serverUpdatedAt: Long? = null
 )
 

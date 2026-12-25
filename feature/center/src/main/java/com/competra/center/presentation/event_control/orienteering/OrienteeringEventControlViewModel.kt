@@ -76,6 +76,18 @@ class OrienteeringEventControlViewModel(
                     updateState { copy(unassignedReadsCount = reads.size) }
                 }
             }
+            viewModelScope.launch {
+                orienteeringCompetitionInteractor.observeChipAssignments(id).collect { assignments ->
+                    val active = assignments.count { it.isActive }
+                    updateState { copy(issuedChipsCount = active) }
+                }
+            }
+            viewModelScope.launch {
+                orienteeringCompetitionInteractor.observeRuns(id).collect { runs ->
+                    val count = runs.runs.size
+                    updateState { copy(runsCount = count) }
+                }
+            }
         }
     }
 
@@ -121,7 +133,9 @@ class OrienteeringEventControlViewModel(
             orienteeringCompetitionInteractor.getCompetitionWithDetails(id).onSuccess { details ->
                 // В режиме «Регистрация на финише» чип привязывается к участнику при считывании
                 // на финише — заранее заявленные без чипа не должны блокировать «Открыть старт».
+                // В режиме переиспользования чип выдаётся на старте — заранее раздавать номера не нужно.
                 val allChipsDistributed = details.competition.isFinishRegistration ||
+                    details.competition.chipReuse ||
                     details.groupsWithParticipants.all { group ->
                         group.participants.all { it.isChipGiven }
                     }
@@ -140,10 +154,24 @@ class OrienteeringEventControlViewModel(
                 val isDrawConducted = competition.isDrawConducted
                 val distances = orienteeringCompetitionInteractor.getDistances(id).getOrNull().orEmpty()
                 // В режиме «Регистрация на финише» группа без дистанции — норма (результат по времени).
-                val groupsWithoutDistance = if (competition.isFinishRegistration) emptyList() else details.groupsWithParticipants
-                    .map { it.group }
-                    .withoutDistance(distances)
-                    .map { it.title }
+                val runs = orienteeringCompetitionInteractor.getRuns(id)
+                val groupsWithoutDistance = when {
+                    competition.isFinishRegistration -> emptyList()
+                    // Лабиринт: дистанция группы задаётся по заходам (сетка «группа × заход»).
+                    // Пустая клетка — группа в этом заходе не бежит; без дистанции — группа,
+                    // у которой нет ни одного захода или клетка ссылается на удалённую дистанцию.
+                    runs.hasRuns -> details.groupsWithParticipants
+                        .map { it.group }
+                        .filter { group ->
+                            val cells = runs.grid.filter { it.groupId == group.groupId }
+                            cells.isEmpty() || cells.any { cell -> distances.none { it.id == cell.distanceId } }
+                        }
+                        .map { it.title }
+                    else -> details.groupsWithParticipants
+                        .map { it.group }
+                        .withoutDistance(distances)
+                        .map { it.title }
+                }
                 val groupsWithoutControlTime = details.groupsWithParticipants
                     .map { it.group }
                     .withoutRequiredControlTime(distances, competition)
@@ -275,9 +303,23 @@ class OrienteeringEventControlViewModel(
             OrientEventControlAction.OpenGetOrienteeringChip -> {
                 viewModelScope.launch {
                     competitionId?.let {
-                        navigation.navigate(CenterNavigation.GetOrienteeringChipRoute(it))
+                        // В режиме переиспользования «Выдача чипов» — выдача на старте: временная
+                        // привязка чипа к участнику (и заходу), а не постоянный номер участника.
+                        if (stateValue.competition?.chipReuse == true) {
+                            navigation.navigate(CenterNavigation.ChipIssueRoute(it))
+                        } else {
+                            navigation.navigate(CenterNavigation.GetOrienteeringChipRoute(it))
+                        }
                     }
                 }
+            }
+
+            OrientEventControlAction.OpenIssuedChips -> competitionId?.let { id ->
+                viewModelScope.launch { navigation.navigate(CenterNavigation.IssuedChipsRoute(id)) }
+            }
+
+            OrientEventControlAction.OpenRuns -> competitionId?.let { id ->
+                viewModelScope.launch { navigation.navigate(CenterNavigation.CompetitionRunsRoute(id)) }
             }
 
             OrientEventControlAction.OpenLinkRequests -> competitionId?.let { id ->
