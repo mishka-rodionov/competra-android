@@ -61,6 +61,8 @@ import com.competra.domain.models.orienteering.forwardMispunches
 import com.competra.domain.models.orienteering.mispunchPenaltySeconds
 import com.competra.domain.models.orienteering.mispunchSummary
 import com.competra.domain.models.orienteering.punchesForAssignment
+import com.competra.resources.ResourceProvider
+import com.competra.ui.labels.labelRes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -73,6 +75,7 @@ class OrientReadCardViewModel(
     private val localRepository: OrienteeringCompetitionLocalRepository,
     private val navigation: Navigation,
     private val analytics: AnalyticsTracker,
+    private val resourceProvider: ResourceProvider,
 ) : BaseViewModel<OrientReadCardState>(OrientReadCardState()) {
 
     val competitionId: String? = navigation.getArguments<String>(EventsConstants.EVENT_ID.name)
@@ -1463,7 +1466,8 @@ class OrientReadCardViewModel(
             .firstOrNull { it.id == previous.participantId }
         activeRunId = previous.runId
         val name = participant?.let { "${it.lastName} ${it.firstName.take(1)}." } ?: "участник"
-        val time = previous.totalTime?.let { formatSeconds(it + previous.penaltyTime) } ?: previous.status.name
+        val time = previous.totalTime?.let { formatSeconds(it + previous.penaltyTime) }
+            ?: resourceProvider.getString(previous.status.labelRes())
         val savedAt = previous.readAt?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) }
         currentRead = null
         updateState {

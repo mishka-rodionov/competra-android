@@ -40,6 +40,7 @@ import com.competra.domain.models.KindOfSport
 import com.competra.domain.models.events.EventsFilter
 import com.competra.domain.models.orienteering.CompetitionStatus
 import com.competra.resources.R
+import com.competra.ui.labels.labelRes
 import com.competra.utils.DateTimeFormat
 import java.time.LocalDate
 import java.time.ZoneId
@@ -314,12 +315,6 @@ private fun CheckboxRow(
             modifier = Modifier.padding(start = 4.dp)
         )
     }
-}
-
-private fun KindOfSport.labelRes(): Int = when (this) {
-    KindOfSport.Orienteering -> R.string.filter_sport_orienteering
-    KindOfSport.CrossCountrySki -> R.string.filter_sport_cross_country_ski
-    KindOfSport.TrailRunning -> R.string.filter_sport_trail_running
 }
 
 private fun List<KindOfSport>.toggle(item: KindOfSport): List<KindOfSport> =

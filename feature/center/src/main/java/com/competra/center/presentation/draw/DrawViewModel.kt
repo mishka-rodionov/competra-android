@@ -41,10 +41,38 @@ class DrawViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            DrawAction.StartDrawOperation -> startDrawOperation()
-            DrawAction.StartGroupDrawOperation -> startGroupDrawOperation()
+            is DrawAction.Start -> requestDraw(action)
+            DrawAction.ConfirmRedraw -> {
+                val pending = stateValue.pendingRedraw ?: return
+                updateState { copy(pendingRedraw = null) }
+                runDraw(pending, isRedraw = true)
+            }
+            DrawAction.DismissRedraw -> updateState { copy(pendingRedraw = null) }
+        }
+    }
+
+    /**
+     * Первая жеребьёвка идёт сразу. Повторная перезапишет номера и время, которые участники уже могли
+     * увидеть, поэтому сначала спрашиваем. Признак берём из БД в момент нажатия: жеребьёвку могли
+     * провести и на этом же экране, и на другом устройстве.
+     */
+    private fun requestDraw(action: DrawAction.Start) {
+        val compId = competitionId ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            if (interactor.getCompetition(compId)?.isDrawConducted == true) {
+                updateState { copy(pendingRedraw = action) }
+            } else {
+                runDraw(action, isRedraw = false)
+            }
+        }
+    }
+
+    private fun runDraw(action: DrawAction.Start, isRedraw: Boolean) {
+        when (action) {
+            DrawAction.StartDrawOperation -> startDrawOperation(isRedraw)
+            DrawAction.StartGroupDrawOperation -> startGroupDrawOperation(isRedraw)
             is DrawAction.StartDistanceDrawOperation ->
-                startDistanceDrawOperation(corridors = action.corridors, gap = action.gap)
+                startDistanceDrawOperation(corridors = action.corridors, gap = action.gap, isRedraw = isRedraw)
         }
     }
 
@@ -53,7 +81,7 @@ class DrawViewModel(
      * Стартовые номера и времена назначаются глобально — каждый следующий участник
      * стартует на `startIntervalSeconds` позже предыдущего.
      */
-    private fun startDrawOperation() {
+    private fun startDrawOperation(isRedraw: Boolean) {
         val compId = competitionId ?: return
         viewModelScope.launch(Dispatchers.IO) {
             loadingRepository.emit(true)
@@ -76,6 +104,7 @@ class DrawViewModel(
                     AnalyticsEvent.ParticipantDrawn(
                         participantsCount = sortedParticipants.size,
                         mode = AnalyticsEvent.DrawMode.GENERAL,
+                        isRedraw = isRedraw,
                     )
                 )
                 updateState { copy(participants = sortedParticipants) }
@@ -91,7 +120,7 @@ class DrawViewModel(
      * поэтому участники из разных групп могут стартовать в одно и то же время.
      * Стартовые номера уникальны глобально.
      */
-    private fun startGroupDrawOperation() {
+    private fun startGroupDrawOperation(isRedraw: Boolean) {
         val compId = competitionId ?: return
         viewModelScope.launch(Dispatchers.IO) {
             loadingRepository.emit(true)
@@ -114,6 +143,7 @@ class DrawViewModel(
                     AnalyticsEvent.ParticipantDrawn(
                         participantsCount = sortedParticipants.size,
                         mode = AnalyticsEvent.DrawMode.GROUP,
+                        isRedraw = isRedraw,
                     )
                 )
                 updateState { copy(participants = sortedParticipants) }
@@ -130,7 +160,7 @@ class DrawViewModel(
      * минимум на [gap] интервалов и равномерно растянуты по всему расписанию.
      * Стартовые номера уникальны глобально.
      */
-    private fun startDistanceDrawOperation(corridors: Int, gap: Int) {
+    private fun startDistanceDrawOperation(corridors: Int, gap: Int, isRedraw: Boolean) {
         val compId = competitionId ?: return
         // Кнопка на экране уже неактивна — защищаемся и здесь: без дистанции участники группы
         // попали бы в общий «коридор» по groupId, и разведение стартов по дистанциям потеряло бы смысл.
@@ -166,6 +196,7 @@ class DrawViewModel(
                     AnalyticsEvent.ParticipantDrawn(
                         participantsCount = sortedParticipants.size,
                         mode = AnalyticsEvent.DrawMode.DISTANCE,
+                        isRedraw = isRedraw,
                         corridors = corridors,
                         gap = gap,
                     )

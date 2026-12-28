@@ -80,6 +80,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import com.competra.domain.models.orienteering.KnownParticipant
 import com.competra.domain.models.orienteering.ParticipantHistory
+import com.competra.resources.ResourceProvider
+import com.competra.ui.labels.errorText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -242,6 +244,10 @@ fun ParticipantListContent(
 //                            color = MaterialTheme.colorScheme.primary
 //                        )
 //                    }
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(pagerState.currentPage),
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             ) {
                 if (hasAllTab) {
@@ -1226,8 +1232,10 @@ fun ParticipantCard(
     isDeletionLocked: Boolean = false,
     resultStatus: ResultStatus? = null,
     onDnsToggle: (Boolean) -> Unit = {},
-    onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit,
+    /** null — без кнопки редактирования. */
+    onEditClick: (() -> Unit)? = null,
+    /** null — без кнопки удаления. */
+    onDeleteClick: (() -> Unit)? = null,
     /** null — без действия «Привязать к аккаунту». */
     onLinkClick: (() -> Unit)? = null
 ) {
@@ -1347,35 +1355,39 @@ fun ParticipantCard(
                 }
             }
 
-            IconButton(
-                onClick = onEditClick,
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
-                    .size(32.dp)
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.edit),
-                    contentDescription = "Edit participant",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            if (!isDeletionLocked) {
-                Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-
+            if (onEditClick != null) {
                 IconButton(
-                    onClick = onDeleteClick,
+                    onClick = onEditClick,
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
                         .size(32.dp)
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.delete),
-                        contentDescription = "Delete participant",
-                        tint = MaterialTheme.colorScheme.error,
+                        imageVector = ImageVector.vectorResource(R.drawable.edit),
+                        contentDescription = "Edit participant",
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
+                }
+            }
+
+            if (!isDeletionLocked) {
+                if (onDeleteClick != null) {
+                    Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+
+                    IconButton(
+                        onClick = onDeleteClick,
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), CircleShape)
+                            .size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.delete),
+                            contentDescription = "Delete participant",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             } else if (isDns || resultStatus.canBeMarkedDns) {
                 // Участник со стартом/финишем уже стартовал — для него отметка недоступна
@@ -1660,7 +1672,7 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
                     }
                 }
                 state.error?.let { Text(
-                    it,
+                    koinInject<ResourceProvider>().errorText(it),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 ) }

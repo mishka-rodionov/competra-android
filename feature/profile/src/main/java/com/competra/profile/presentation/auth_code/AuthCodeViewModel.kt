@@ -8,7 +8,7 @@ import com.competra.data.navigation.PendingRegistrationRepository
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.data.navigation.TabRoutes
 import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.profile.data.auth.AuthAction
 import com.competra.profile.data.auth.OtpState
@@ -72,8 +72,7 @@ class AuthCodeViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 

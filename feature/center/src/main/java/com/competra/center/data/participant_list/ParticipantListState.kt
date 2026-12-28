@@ -1,6 +1,7 @@
 package com.competra.center.data.participant_list
 
 import com.competra.center.data.draw.LateEntryPlacement
+import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.ResultStatus
 import com.competra.domain.models.orienteering.KnownParticipant
 import com.competra.domain.models.orienteering.OrienteeringCompetition
@@ -51,7 +52,7 @@ data class LinkToAccountState(
     val isSearching: Boolean = false,
     val selectedUserId: String? = null,
     val isLinking: Boolean = false,
-    val error: String? = null
+    val error: NetworkErrorEvent? = null
 )
 
 /**

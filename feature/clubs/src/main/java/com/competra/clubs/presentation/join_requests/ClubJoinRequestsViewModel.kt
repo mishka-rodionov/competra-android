@@ -6,8 +6,7 @@ import com.competra.analytics.AnalyticsTracker
 import com.competra.clubs.data.join_requests.ClubJoinRequestsAction
 import com.competra.clubs.data.join_requests.ClubJoinRequestsState
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.clubs.ClubJoinRequestRepository
 import com.competra.ui.BaseAction
@@ -42,8 +41,7 @@ class ClubJoinRequestsViewModel(
                 .onSuccess { requests -> updateState { copy(requests = requests, isLoading = false) } }
                 .onFailure { throwable ->
                     updateState { copy(isLoading = false) }
-                    val code = (throwable as? NetworkException)?.code
-                    networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+                    networkErrorRepository.emit(throwable.toNetworkErrorEvent())
                 }
         }
     }
@@ -56,8 +54,7 @@ class ClubJoinRequestsViewModel(
                     updateState { copy(requests = requests.filterNot { it.id == requestId }) }
                 }
                 .onFailure { throwable ->
-                    val code = (throwable as? NetworkException)?.code
-                    networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+                    networkErrorRepository.emit(throwable.toNetworkErrorEvent())
                 }
         }
     }

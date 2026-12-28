@@ -2,8 +2,10 @@ package com.competra.remote.network.retrofit
 
 import com.competra.domain.exception.ConflictException
 import com.competra.domain.exception.NetworkException
+import com.competra.remote.base.BaseError
 import com.competra.remote.base.BaseModel
-import com.competra.remote.base.CommonModel
+import com.google.gson.Gson
+import com.google.gson.JsonParseException
 import okhttp3.Request
 import okio.Timeout
 import retrofit2.Call
@@ -81,13 +83,16 @@ class ResultCall<T : BaseModel>(private val request: Call<T>) : Call<Result<T>> 
     }
 
     fun handleErrorResponse(callback: Callback<Result<T>>, call: Call<T>, response: Response<T>) {
+        val payload = response.errorBody()?.string()
+        val serverError = parseError(payload)
         val error = if (response.code() == HTTP_CONFLICT) {
             ConflictException(
                 httpCode = response.code(),
-                serverPayload = response.errorBody()?.string()
+                serverPayload = payload,
+                serverMessage = serverError?.message
             )
         } else {
-            getError(response)
+            serverError.toException(httpCode = response.code())
         }
         callback.onResponse(
             this@ResultCall,
@@ -104,20 +109,20 @@ class ResultCall<T : BaseModel>(private val request: Call<T>) : Call<Result<T>> 
         )
     }
 
-    fun getError(response: Response<T>): Throwable {
-        val body = response.body()
+    /** Ошибка из ответа 2xx со `status != 1`. */
+    fun getError(response: Response<T>): Throwable =
+        response.body()?.getFirstErrorMessage().toException(httpCode = response.code())
 
-        return if (body !is BaseModel) {
-            Throwable(response.errorBody()?.string())
-        } else {
-            val baseError = body.getFirstErrorMessage()
-            if (baseError != null) {
-                NetworkException(code = baseError.code, message = baseError.message)
-            } else {
-                Throwable(response.errorBody()?.string())
-            }
-        }
+    /** Первая ошибка из тела ответа не 2xx; null — тело пустое, не JSON или без `errors`. */
+    private fun parseError(payload: String?): BaseError? = try {
+        gson.fromJson(payload, BaseModel::class.java)?.getFirstErrorMessage()
+    } catch (_: JsonParseException) {
+        // Не наш формат: страница ошибки прокси, обрезанный ответ. Хватит HTTP-кода.
+        null
     }
+
+    private fun BaseError?.toException(httpCode: Int): NetworkException =
+        NetworkException(code = this?.code?.takeIf { it != 0 } ?: httpCode, serverMessage = this?.message)
 
     override fun execute(): Response<Result<T>> {
         return try {
@@ -139,5 +144,6 @@ class ResultCall<T : BaseModel>(private val request: Call<T>) : Call<Result<T>> 
 
     companion object {
         private const val HTTP_CONFLICT = 409
+        private val gson = Gson()
     }
 }

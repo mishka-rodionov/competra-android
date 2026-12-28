@@ -8,11 +8,11 @@ import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.data.navigation.DiaryNavigation
 import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.onboarding.OnboardingSource
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.OnboardingRequestRepository
 import com.competra.domain.models.participant_link.LinkRequestStatus
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.participant_link.ParticipantLinkRepository
 import com.competra.domain.repository.user.UserRepository
 import com.competra.profile.data.ProfileAction
@@ -87,7 +87,7 @@ class ProfileViewModel(
                 .onFailure { throwable ->
                     val code = (throwable as? NetworkException)?.code
                     analytics.trackEvent(AnalyticsEvent.AccountDeletionFailed(reason = code?.toString() ?: "unknown"))
-                    networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+                    networkErrorRepository.emit(throwable.toNetworkErrorEvent())
                     updateState { copy(showDeleteAccountConfirm = false) }
                 }
         }

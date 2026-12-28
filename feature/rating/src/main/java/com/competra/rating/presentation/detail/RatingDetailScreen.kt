@@ -52,7 +52,10 @@ import com.competra.domain.models.rating.RatingStanding
 import com.competra.rating.data.detail.RatingDetailAction
 import com.competra.rating.data.detail.mergeProblem
 import com.competra.resources.R
+import com.competra.resources.ResourceProvider
+import com.competra.ui.labels.errorText
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -207,7 +210,7 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
             entries = entries,
             targetKey = state.mergeTargetKey,
             isMerging = state.isMerging,
-            error = state.mergeError,
+            error = state.mergeError?.let { koinInject<ResourceProvider>().errorText(it) },
             onSelectTarget = { viewModel.onAction(RatingDetailAction.SelectMergeTarget(it)) },
             onDismiss = { viewModel.onAction(RatingDetailAction.CloseMerge) },
             onConfirm = { viewModel.onAction(RatingDetailAction.ConfirmMerge) }

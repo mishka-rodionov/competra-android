@@ -5,11 +5,10 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
-import com.competra.domain.exception.NetworkException
 import com.competra.domain.diary.HeartRateProfileValidation
 import com.competra.domain.models.CropRect
 import com.competra.domain.models.Gender
-import com.competra.domain.models.NetworkErrorEvent
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.models.user.User
 import com.competra.domain.repository.LoadingRepository
 import com.competra.domain.repository.NetworkErrorRepository
@@ -206,8 +205,7 @@ class ProfileEditorViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 }

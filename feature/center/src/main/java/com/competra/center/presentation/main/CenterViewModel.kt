@@ -9,8 +9,10 @@ import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.CenterNavigation
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
+import com.competra.data.navigation.PendingTabNavigationRepository
+import com.competra.data.navigation.ProfileNavigation
+import com.competra.data.navigation.TabRoutes
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkAvailabilityRepository
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
@@ -36,7 +38,8 @@ class CenterViewModel(
     private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor,
     private val networkErrorRepository: NetworkErrorRepository,
     private val analytics: AnalyticsTracker,
-    private val networkAvailabilityRepository: NetworkAvailabilityRepository
+    private val networkAvailabilityRepository: NetworkAvailabilityRepository,
+    private val pendingTabNavigationRepository: PendingTabNavigationRepository
 ) : BaseViewModel<CenterState>(CenterState()) {
 
     /** Организатор, чьи соревнования сейчас показываются; null — не авторизован. */
@@ -79,6 +82,8 @@ class CenterViewModel(
             CenterEffects.OpenStationTools -> viewModelScope.launch {
                 navigation.navigate(CenterNavigation.StationToolsRoute)
             }
+
+            CenterEffects.OpenLogin -> openLogin()
 
             is CenterEffects.OpenOrienteeringEditor -> viewModelScope.launch {
                 navigation.navigate(CenterNavigation.CommonCompetitionFieldRoute(competitionId = effect.competitionId))
@@ -159,10 +164,17 @@ class CenterViewModel(
         }
     }
 
+    /** Экран входа живёт в NavHost вкладки «Профиль», поэтому переход отложенный — вместе со сменой вкладки. */
+    private fun openLogin() {
+        analytics.trackEvent(AnalyticsEvent.CenterLoginClicked)
+        val route = ProfileNavigation.AuthRoute.apply { navOptionsBuilder = { launchSingleTop = true } }
+        pendingTabNavigationRepository.set(TabRoutes.PROFILE, route)
+        viewModelScope.launch { navigation.switchTab(TabRoutes.PROFILE) }
+    }
+
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 

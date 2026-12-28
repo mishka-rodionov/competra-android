@@ -158,8 +158,7 @@ fun StartGridContent(
             edgePadding = 16.dp,
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.primary,
-            divider = {},
-            indicator = {}
+            divider = {}
         ) {
             slots.forEachIndexed { index, slot ->
                 val isCurrent = index == state.currentSlotIndex && state.isCompetitionRunning

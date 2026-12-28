@@ -65,6 +65,10 @@ import com.competra.events.presentation.filter.EventsFilterBottomSheet
 import com.competra.utils.DateTimeFormat
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.stringResource
+import com.competra.ui.labels.labelRes
+import com.competra.utils.foreignZoneOffset
+import com.competra.utils.toUtcLabel
+import java.time.ZoneId
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -450,7 +454,7 @@ fun EventItem(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SportBadge(event.kindOfSport.name)
+                    SportBadge(stringResource(event.kindOfSport.labelRes()))
                     Spacer(modifier = Modifier.weight(1f))
                     StatusChip(event.status)
                 }
@@ -476,7 +480,7 @@ fun EventItem(
                     iconRes = com.competra.resources.R.drawable.ic_date_range_24px,
                     text = DateTimeFormat.transformLongToDisplayDate(event.startDate, eventZone) +
                         " " + DateTimeFormat.transformLongToTime(event.startDate, eventZone) +
-                        " (" + event.timeZoneId + ")"
+                        foreignZoneSuffix(event.startDate, eventZone)
                 )
 
                 if (!event.address.isNullOrBlank()) {
@@ -490,6 +494,19 @@ fun EventItem(
         }
     }
 }
+
+/**
+ * Пояс соревнования в скобках — « (МСК)» или « (UTC+5)», только если часы там идут иначе, чем на
+ * телефоне. Иначе пустая строка: время и так местное.
+ */
+@Composable
+private fun foreignZoneSuffix(timestamp: Long, eventZone: ZoneId): String {
+    val offset = foreignZoneOffset(timestamp, eventZone) ?: return ""
+    val label = if (eventZone.id == MOSCOW_ZONE_ID) stringResource(R.string.time_zone_moscow) else offset.toUtcLabel()
+    return " ($label)"
+}
+
+private const val MOSCOW_ZONE_ID = "Europe/Moscow"
 
 /** Строка мета-информации: иконка + текст (дата, место). */
 @Composable

@@ -17,6 +17,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.ParticipantWithResult
 import com.competra.domain.models.orienteering.SplitTime
 import com.competra.domain.models.orienteering.punchesAfterStart
+import com.competra.ui.labels.labelRes
 import com.competra.utils.orienteering.toRaceTime
 import com.competra.utils.orienteering.toSplitTime
 
@@ -35,15 +37,12 @@ import com.competra.utils.orienteering.toSplitTime
  * тоже возвращает время — приоритет в определении победителя там у баллов ([formatResultScore]),
  * но время финиша всё равно показывается рядом.
  */
+@Composable
 internal fun formatResultTime(result: OrienteeringResult?): String {
     if (result == null) return "—"
     return when (result.status) {
         ResultStatus.FINISHED -> result.totalTime?.toRaceTime() ?: "—"
-        ResultStatus.OVERTIME -> "КВ"
-        ResultStatus.DSQ -> "DSQ"
-        ResultStatus.DNF -> "DNF"
-        ResultStatus.DNS -> "DNS"
-        else -> result.status.name
+        else -> stringResource(result.status.labelRes())
     }
 }
 

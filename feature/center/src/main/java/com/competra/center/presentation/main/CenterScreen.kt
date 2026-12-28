@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -343,6 +344,16 @@ private fun UnauthorizedCenterView(handleEffects: (CenterEffects) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+        Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            onClick = { handleEffects(CenterEffects.OpenLogin) },
+            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
+        ) {
+            Text(text = stringResource(R.string.center_login_action), fontSize = 16.sp)
+        }
         Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
         // Инструменты оборудования не требуют аккаунта — судья может настроить станции без входа.
         StationToolsEntryCard(onClick = { handleEffects(CenterEffects.OpenStationTools) })

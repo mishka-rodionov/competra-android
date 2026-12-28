@@ -88,8 +88,10 @@ import com.competra.app.service.WorkoutTrackingService
 import com.competra.app.service.CompetitionTrackingService
 import com.competra.core.tracking.CompetitionTrackingCommand
 import com.competra.app.ui.theme.CompetraTheme
+import com.competra.resources.ResourceProvider
 import com.competra.ui.CompetitionServiceCommand
 import com.competra.ui.WorkoutTrackingCommand
+import com.competra.ui.labels.errorText
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -475,18 +477,12 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
     }
 
     networkError?.let { event ->
-        when (event.code) {
-            401 -> {
-                // TODO: принудительный logout / навигация на экран авторизации
-                viewModel.dismissNetworkError()
-            }
-            else -> {
-                NetworkErrorBottomSheet(
-                    message = event.message ?: "Произошла ошибка",
-                    onDismiss = viewModel::dismissNetworkError
-                )
-            }
-        }
+        // 401 тоже показываем («Сессия истекла, войдите снова»): молча закрытая ошибка выглядит как
+        // неработающая кнопка. Принудительного logout и перехода на экран входа пока нет.
+        NetworkErrorBottomSheet(
+            message = koinInject<ResourceProvider>().errorText(event),
+            onDismiss = viewModel::dismissNetworkError
+        )
     }
 }
 

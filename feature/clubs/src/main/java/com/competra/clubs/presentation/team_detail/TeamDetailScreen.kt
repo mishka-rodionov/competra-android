@@ -51,6 +51,7 @@ import com.competra.domain.models.club.ClubMember
 import com.competra.domain.models.club.TeamMember
 import com.competra.domain.models.club.TeamRole
 import com.competra.resources.R
+import com.competra.ui.labels.labelRes
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -239,12 +240,12 @@ private fun EditTeamDialog(
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
                 Box {
                     OutlinedButton(onClick = { isSportMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(sportType.name)
+                        Text(stringResource(sportType.labelRes()))
                     }
                     DropdownMenu(expanded = isSportMenuExpanded, onDismissRequest = { isSportMenuExpanded = false }) {
                         KindOfSport.all.forEach { sport ->
                             DropdownMenuItem(
-                                text = { Text(sport.name) },
+                                text = { Text(stringResource(sport.labelRes())) },
                                 onClick = {
                                     onSportChanged(sport)
                                     isSportMenuExpanded = false

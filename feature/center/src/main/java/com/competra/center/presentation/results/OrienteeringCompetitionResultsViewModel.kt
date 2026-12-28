@@ -37,7 +37,9 @@ import com.competra.domain.models.orienteering.buildSplitsTable
 import com.competra.domain.models.orienteering.placeLabel
 import com.competra.domain.models.orienteering.sortedForResults
 import com.competra.domain.repository.UploadRepository
+import com.competra.resources.ResourceProvider
 import com.competra.ui.BaseAction
+import com.competra.ui.labels.labelRes
 import com.competra.ui.viewmodel.BaseViewModel
 import com.competra.utils.DateTimeFormat
 import com.competra.utils.constants.EventsConstants
@@ -60,6 +62,7 @@ class OrienteeringCompetitionResultsViewModel(
     private val navigation: Navigation,
     private val uploadRepository: UploadRepository,
     private val analytics: AnalyticsTracker,
+    private val resourceProvider: ResourceProvider,
 ): BaseViewModel<OrienteeringCompetitionResultsState>(OrienteeringCompetitionResultsState()) {
 
     val competitionId: String? = navigation.getArguments<String>(EventsConstants.EVENT_ID.name)
@@ -242,7 +245,9 @@ class OrienteeringCompetitionResultsViewModel(
                     ) }
                     return@launch
                 }
-                buildResultsDiff(parsedRows, groups, compId)
+                buildResultsDiff(parsedRows, groups, compId) { status ->
+                    resourceProvider.getString(status.labelRes())
+                }
             } catch (e: Exception) {
                 updateState { copy(
                     importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов."

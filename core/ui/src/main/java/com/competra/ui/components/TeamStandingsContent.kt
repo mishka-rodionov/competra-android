@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.theme.Dimens
@@ -33,6 +34,7 @@ import com.competra.domain.models.orienteering.OverallTeam
 import com.competra.domain.models.orienteering.TeamMemberResult
 import com.competra.domain.models.orienteering.TeamOverallScope
 import com.competra.domain.models.orienteering.TeamStandings
+import com.competra.ui.labels.labelRes
 import com.competra.utils.orienteering.toRaceTime
 
 /** Подпись общего командного зачёта. */
@@ -149,7 +151,7 @@ private fun GroupTeamRow(team: GroupTeam) {
 private fun MemberRow(member: TeamMemberResult) {
     val color = if (member.counted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     val result = when {
-        member.status != ResultStatus.FINISHED -> member.status.name
+        member.status != ResultStatus.FINISHED -> stringResource(member.status.labelRes())
         member.points > 0 -> "${member.place} м. · ${member.points} оч."
         else -> listOfNotNull(member.place?.let { "$it м." }, member.timeSeconds?.toRaceTime()).joinToString(" · ")
     }

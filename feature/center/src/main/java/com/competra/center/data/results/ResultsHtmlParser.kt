@@ -134,11 +134,14 @@ fun parseResultsHtml(html: String): List<ParsedResultRow> {
 /**
  * Сопоставляет распарсенные строки с текущими участниками (по startNumber — номер уникален
  * в рамках всего соревнования) и текущими результатами, оставляя только реально изменившиеся строки.
+ *
+ * @param statusLabel Подпись статуса результата для сводки изменений.
  */
 fun buildResultsDiff(
     parsedRows: List<ParsedResultRow>,
     groups: List<GroupWithParticipantsAndResults>,
     competitionId: String,
+    statusLabel: (ResultStatus) -> String,
 ): ImportResultsDiff {
     val participantsByNumber = groups
         .flatMap { it.participants }
@@ -201,7 +204,7 @@ fun buildResultsDiff(
             participant = participant,
             existing = existing,
             request = request,
-            changeSummary = buildChangeSummary(existing, request, groupMismatch),
+            changeSummary = buildChangeSummary(existing, request, groupMismatch, statusLabel),
         )
     }
 
@@ -211,7 +214,12 @@ fun buildResultsDiff(
 private fun splitsEqual(a: List<SplitTime>?, b: List<SplitTime>?): Boolean =
     a.orEmpty().sortedBy { it.controlPoint } == b.orEmpty().sortedBy { it.controlPoint }
 
-private fun buildChangeSummary(existing: OrienteeringResult?, request: OrienteeringResult, groupMismatch: Boolean): String {
+private fun buildChangeSummary(
+    existing: OrienteeringResult?,
+    request: OrienteeringResult,
+    groupMismatch: Boolean,
+    statusLabel: (ResultStatus) -> String
+): String {
     val parts = mutableListOf<String>()
     if (groupMismatch) {
         parts += "⚠ группа в файле не совпадает с текущей группой участника"
@@ -225,7 +233,7 @@ private fun buildChangeSummary(existing: OrienteeringResult?, request: Orienteer
         parts += "Время: $oldT → $newT"
     }
     if (existing?.status != request.status) {
-        parts += "Статус: ${existing?.status?.name ?: "—"} → ${request.status.name}"
+        parts += "Статус: ${existing?.status?.let(statusLabel) ?: "—"} → ${statusLabel(request.status)}"
     }
     val oldSplitsCount = existing?.splits?.size ?: 0
     val newSplitsCount = request.splits?.size ?: 0

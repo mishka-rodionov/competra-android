@@ -22,6 +22,7 @@ import com.competra.domain.models.orienteering.ParticipantGroupParticipants
 import com.competra.domain.models.orienteering.ParticipantHistory
 import com.competra.domain.models.orienteering.PunchingSystem
 import com.competra.domain.models.orienteering.StartTimeMode
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.LoadingRepository
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionLocalRepository
 import com.competra.domain.repository.participant_link.ParticipantLinkRepository
@@ -182,7 +183,7 @@ class ParticipantListViewModel(
                     updateLink { copy(
                         candidates = emptyList(),
                         isSearching = false,
-                        error = e.message ?: "Нет связи с сервером"
+                        error = e.toNetworkErrorEvent()
                     ) }
                 }
         }
@@ -204,7 +205,7 @@ class ParticipantListViewModel(
                     getCompetitionDetails()
                 }
                 .onFailure { e ->
-                    updateLink { copy(isLinking = false, error = e.message ?: "Не удалось привязать") }
+                    updateLink { copy(isLinking = false, error = e.toNetworkErrorEvent()) }
                 }
         }
     }

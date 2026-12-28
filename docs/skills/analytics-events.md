@@ -19,7 +19,9 @@
 | `event_opened` | Открыта карточка соревнования | `EventsViewModel.kt` |
 | `event_register_clicked` | Нажата кнопка «зарегистрироваться» | `EventDetailsViewModel.kt`, `EventParticipantGroupViewModel.kt` |
 | `event_registered` | Регистрация на соревнование прошла (`team_source`: club_team / club / protocol / custom / none) | `EventDetailsViewModel.kt`, `EventParticipantGroupViewModel.kt` |
+| `event_registration_cancelled` | Регистрация отменена: пользователь подтвердил, сервер ответил успехом (`event_id`) | `EventDetailsViewModel.kt`, `EventParticipantGroupViewModel.kt` |
 | `club_join_hint_clicked` | Нажата подсказка «такой клуб есть в Competra» под полем команды | `EventDetailsViewModel.kt`, `EventParticipantGroupViewModel.kt` |
+| `center_login_clicked` | Нажата кнопка «Войти» на вкладке «Центр» | `CenterViewModel.kt` |
 | `auth_login_requested` | Запрошен код авторизации | `AuthViewModel.kt` |
 | `auth_login_failed` | Авторизация не удалась | `AuthCodeViewModel.kt` |
 | `nfc_chip_read_attempted` | Зафиксирована попытка чтения чипа | `OrientReadCardViewModel.kt` |
@@ -32,7 +34,7 @@
 | `participant_added` | Организатор добавил участника в диалоге «Новый участник» (`method`: manual / history — из подсказки по прошлым соревнованиям; `out_of_competition`: участник добавлен вне конкурса) | `ParticipantListViewModel.kt`, `OrientReadCardViewModel.kt`, web `ParticipantEditorDialog.tsx` |
 | `participant_out_of_competition_changed` | Организатор поставил или снял отметку «Вне конкурса» у существующего участника (`enabled`: true / false; `source`: participant_list / finish_read) | `ParticipantListViewModel.kt`, `OrientReadCardViewModel.kt`, web `ParticipantEditorDialog.tsx` |
 | `participants_bulk_added` | Организатор добавил в группу сразу несколько людей из прошлых соревнований (`participants_count`) | `ParticipantListViewModel.kt` |
-| `participant_drawn` | Прошла жеребьёвка | `DrawViewModel.kt` |
+| `participant_drawn` | Прошла жеребьёвка (`is_redraw`: true — повторная, false — первая) | `DrawViewModel.kt` |
 | `participant_dns_marked` | Участник отмечен «Не стартовал» | `ParticipantListViewModel.kt` |
 | `finish_read_assigned` | «Регистрация на финише»: считывание незнакомого чипа привязано к участнику (`target`: new_participant / existing_participant; `source`: on_read / queue) | `OrientReadCardViewModel.kt` |
 | `result_status_changed_manually` | «Регистрация на финише»: организатор вручную снял или засчитал результат (`status`: finished / dsq) | `OrientReadCardViewModel.kt` |

@@ -1,6 +1,7 @@
 package com.competra.rating.data.detail
 
 import com.competra.domain.models.rating.RatingCompetition
+import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.rating.RatingSeries
 import com.competra.domain.models.rating.RatingStanding
 import com.competra.domain.models.rating.RatingStandings
@@ -28,7 +29,7 @@ data class RatingDetailState(
     val mergeEntries: List<RatingStanding>? = null,
     val mergeTargetKey: String? = null,
     val isMerging: Boolean = false,
-    val mergeError: String? = null
+    val mergeError: NetworkErrorEvent? = null
 ) : BaseState
 
 /** Основная запись по умолчанию: с аккаунтом, иначе с самым полным именем. */

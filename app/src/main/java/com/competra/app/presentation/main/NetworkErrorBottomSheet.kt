@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.competra.resources.R
 
 /**
  * BottomSheet для отображения сетевой ошибки пользователю.
@@ -41,7 +43,7 @@ fun NetworkErrorBottomSheet(
                 .navigationBarsPadding()
         ) {
             Text(
-                text = "Ошибка",
+                text = stringResource(R.string.network_error_title),
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -55,7 +57,7 @@ fun NetworkErrorBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onDismiss
             ) {
-                Text(text = "Закрыть")
+                Text(text = stringResource(R.string.network_error_close))
             }
             Spacer(modifier = Modifier.height(8.dp))
         }

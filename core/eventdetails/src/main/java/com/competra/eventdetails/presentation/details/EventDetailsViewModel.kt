@@ -9,7 +9,6 @@ import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.PendingRegistrationRepository
 import com.competra.data.navigation.PendingTabNavigationRepository
 import com.competra.data.navigation.TabRoutes
-import com.competra.domain.exception.NetworkException
 import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
 import com.competra.domain.models.cyclic_event.GroupEligibility
@@ -38,6 +37,7 @@ import com.competra.eventdetails.data.details.LiveTrackEntry
 import com.competra.eventdetails.data.registration.RegistrationTeamState
 import com.competra.eventdetails.presentation.registration.RegistrationTeamDelegate
 import com.competra.domain.models.orienteering.Distance
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
 import com.competra.eventdetails.presentation.train.TrainOnDistanceLauncher
 import com.competra.ui.BaseAction
@@ -326,6 +326,7 @@ class EventDetailsViewModel(
             updateState { copy(isRegistering = true, error = null) }
             cyclicEventDetailsRepository.cancelRegistration(eventId)
                 .onSuccess {
+                    analytics.trackEvent(AnalyticsEvent.EventRegistrationCancelled(eventId))
                     updateState { copy(isRegistering = false, isUserRegistered = false) }
                     refreshLiveTrackEntry()
                     myStartsRepository.refresh()
@@ -473,8 +474,7 @@ class EventDetailsViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 }

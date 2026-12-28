@@ -8,8 +8,6 @@ import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.PendingRegistrationRepository
 import com.competra.data.navigation.PendingTabNavigationRepository
 import com.competra.data.navigation.TabRoutes
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
 import com.competra.domain.models.cyclic_event.GroupEligibility
 import com.competra.domain.models.cyclic_event.checkGroupEligibility
@@ -18,6 +16,7 @@ import com.competra.domain.models.cyclic_event.normalizeCommandName
 import com.competra.domain.models.cyclic_event.teamIdFor
 import com.competra.domain.models.cyclic_event.teamSourceFor
 import com.competra.domain.models.cyclic_event.TeamSuggestion
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.models.user.User
 import com.competra.domain.repository.LoadingRepository
 import com.competra.domain.repository.NetworkErrorRepository
@@ -232,6 +231,7 @@ class EventParticipantGroupViewModel(
             updateState { copy(isRegistering = true) }
             repository.cancelRegistration(eventId)
                 .onSuccess {
+                    analytics.trackEvent(AnalyticsEvent.EventRegistrationCancelled(eventId))
                     updateState { copy(isUserRegistered = false, isUserRegisteredInEvent = false) }
                     loadParticipants()
                     updateState { copy(isRegistering = false) }
@@ -245,8 +245,7 @@ class EventParticipantGroupViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 }

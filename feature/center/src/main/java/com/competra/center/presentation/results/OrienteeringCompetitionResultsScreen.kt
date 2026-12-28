@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,7 @@ import com.competra.domain.models.orienteering.displayPlace
 import com.competra.resources.R
 import com.competra.ui.components.TeamStandingsContent
 import com.competra.ui.components.ResultsModeToggle
+import com.competra.ui.labels.labelRes
 import com.competra.utils.DateTimeFormat
 import com.competra.utils.orienteering.toRaceTime
 import kotlinx.coroutines.Dispatchers
@@ -518,7 +520,13 @@ fun ResultParticipantCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Место или статус
-            val rankText = result.placeLabel ?: result.result?.status?.name ?: "-"
+            val status = result.result?.status
+            val rankText = result.placeLabel ?: when (status) {
+                ResultStatus.DSQ, ResultStatus.DNS, ResultStatus.DNF, ResultStatus.OVERTIME ->
+                    stringResource(status.labelRes())
+                // «На дистанции» в кружок не помещается — эта подпись стоит на месте времени.
+                else -> "—"
+            }
             Box(
                 modifier = Modifier
                     .size(36.dp)
@@ -571,6 +579,12 @@ fun ResultParticipantCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            } else if (status == ResultStatus.STARTED) {
+                Text(
+                    text = stringResource(status.labelRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(

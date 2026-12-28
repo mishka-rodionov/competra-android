@@ -30,6 +30,7 @@ import com.competra.domain.models.orienteering.CompetitionRun
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.competra.center.presentation.common.GroupsWithoutDistanceBanner
+import com.competra.center.presentation.common.LeaveWithPendingSaveDialog
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.ResultStatus
@@ -71,6 +72,8 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
     }
     if (state.isLeaveConfirmShown) {
         LeaveWithPendingSaveDialog(
+            title = "Результат не сохранён",
+            message = "Если выйти сейчас, результат и все несохранённые изменения будут потеряны.",
             onSaveAndLeave = { viewModel.onAction(OrientReadCardAction.SaveAndLeave) },
             onLeave = { viewModel.onAction(OrientReadCardAction.LeaveWithoutSaving) },
             onDismiss = { viewModel.onAction(OrientReadCardAction.DismissLeaveConfirm) }
@@ -384,31 +387,6 @@ private fun DsqReasonBanner(reason: String) {
             }
         }
     }
-}
-
-/**
- * Предупреждение при выходе с экрана считывания, когда результат ещё не сохранён.
- */
-@Composable
-private fun LeaveWithPendingSaveDialog(
-    onSaveAndLeave: () -> Unit,
-    onLeave: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Результат не сохранён") },
-        text = { Text("Если выйти сейчас, результат и все несохранённые изменения будут потеряны.") },
-        confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onSaveAndLeave) { Text("Сохранить и выйти", fontWeight = FontWeight.Bold) }
-                TextButton(onClick = onLeave) {
-                    Text("Выйти без сохранения", color = MaterialTheme.colorScheme.error)
-                }
-                TextButton(onClick = onDismiss) { Text("Остаться") }
-            }
-        }
-    )
 }
 
 /**

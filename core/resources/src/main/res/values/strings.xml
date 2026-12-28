@@ -272,4 +272,41 @@
     <string name="rating_group_mapping_hint">Сопоставьте группы соревнования с группами рейтинга</string>
     <string name="rating_group_mapping_no_match">Без соответствия</string>
     <string name="rating_group_mapping_save_action">Сохранить</string>
+
+    <string name="network_error_title">Ошибка</string>
+    <string name="network_error_close">Закрыть</string>
+    <string name="network_error_no_connection">Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="network_error_timeout">Сервер долго не отвечает. Попробуйте ещё раз.</string>
+    <string name="network_error_unauthorized">Сессия истекла, войдите снова.</string>
+    <string name="network_error_conflict">Данные на сервере уже изменились. Обновите экран и попробуйте ещё раз.</string>
+    <string name="network_error_server">На сервере произошла ошибка. Попробуйте позже.</string>
+    <string name="network_error_unknown">Не удалось выполнить запрос. Попробуйте ещё раз.</string>
+
+    <string name="result_status_registered">—</string>
+    <string name="result_status_started">на дистанции</string>
+    <string name="result_status_finished">финишировал</string>
+    <string name="result_status_dsq">DSQ</string>
+    <string name="result_status_dns">DNS</string>
+    <string name="result_status_dnf">DNF</string>
+    <string name="result_status_overtime">КВ</string>
+
+    <string name="time_zone_moscow">МСК</string>
+    <string name="kind_of_sport_coming_soon">Скоро</string>
+    <string name="center_login_action">Войти</string>
+
+    <string name="cancel_registration_title">Отменить регистрацию?</string>
+    <string name="cancel_registration_message">Вы пропадёте из списка участников. Зарегистрироваться снова можно, только пока регистрация открыта.</string>
+    <string name="cancel_registration_confirm">Отменить регистрацию</string>
+    <string name="cancel_registration_dismiss">Не отменять</string>
+
+    <string name="redraw_confirm_title">Провести жеребьёвку заново?</string>
+    <string name="redraw_confirm_message">Стартовые номера и время изменятся у всех участников.</string>
+    <string name="redraw_confirm_action">Провести заново</string>
+    <string name="redraw_dismiss_action">Отмена</string>
+
+    <string name="leave_unsaved_save_action">Сохранить и выйти</string>
+    <string name="leave_unsaved_leave_action">Выйти без сохранения</string>
+    <string name="leave_unsaved_stay_action">Остаться</string>
+    <string name="get_chip_unsaved_title">Изменения не сохранены</string>
+    <string name="get_chip_unsaved_message">Если выйти сейчас, номера чипов и отметки о выдаче, которые вы поменяли, будут потеряны.</string>
 </resources>

@@ -5,11 +5,10 @@ import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.participant_link.LinkRequest
 import com.competra.domain.models.participant_link.LinkRequestSource
 import com.competra.domain.models.participant_link.LinkSuggestion
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.participant_link.ParticipantLinkRepository
 import com.competra.ui.BaseAction
@@ -153,8 +152,7 @@ class ResultLinksViewModel(
 
     private fun emitError(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 }

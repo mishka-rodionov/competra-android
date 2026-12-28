@@ -1,9 +1,11 @@
 package com.competra.domain.exception
 
 /**
- * Исключение сетевого запроса с кодом ошибки сервера.
+ * Сервер ответил ошибкой (HTTP не 2xx или `status != 1`).
  *
- * @property code Код ошибки, полученный от сервера.
- * @property message Текстовое сообщение об ошибке.
+ * Сбой связи — это не [NetworkException], а `IOException`: по типу синхронизация решает, повторять ли отправку.
+ *
+ * @property code Код ошибки из ответа сервера; если ответ не разобрался — HTTP-код.
+ * @property serverMessage Текст ошибки из ответа сервера; null — в ответе его нет.
  */
-class NetworkException(val code: Int, override val message: String) : Exception(message)
+class NetworkException(val code: Int, val serverMessage: String?) : Exception(serverMessage ?: "HTTP $code")

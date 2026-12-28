@@ -15,8 +15,11 @@ package com.competra.domain.exception
  * @property httpCode HTTP-код ответа (всегда 409).
  * @property serverPayload Сырое тело ответа сервера в виде JSON-строки. Может быть null,
  *   если сервер не вернул тело.
+ * @property serverMessage Текст ошибки из [serverPayload] — причина отказа, если запрос отправил
+ *   сам пользователь (например, регистрация уже закрыта).
  */
 class ConflictException(
     val httpCode: Int,
-    val serverPayload: String?
+    val serverPayload: String?,
+    val serverMessage: String? = null
 ) : Exception("HTTP $httpCode: server-side record is newer")

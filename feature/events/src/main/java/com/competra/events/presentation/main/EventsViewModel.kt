@@ -11,10 +11,10 @@ import com.competra.analytics.AnalyticsTracker
 import com.competra.core.tracking.LiveTrackStarter
 import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
 import com.competra.domain.models.Competition
 import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.events.EventsFilter
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.LoadingRepository
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.events.EventsRepository
@@ -227,8 +227,7 @@ class EventsViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 }

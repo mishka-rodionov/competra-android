@@ -24,4 +24,13 @@ sealed class GetOrienteeringChipAction : BaseAction {
      * Сохранение измененных данных в локальную БД.
      */
     data object SaveChanges : GetOrienteeringChipAction()
+
+    /** «Назад», когда есть несохранённые изменения: показать предупреждение. */
+    data object BackPressedWithChanges : GetOrienteeringChipAction()
+
+    /** Выйти, не сохраняя изменения. */
+    data object LeaveWithoutSaving : GetOrienteeringChipAction()
+
+    /** Закрыть предупреждение и остаться на экране. */
+    data object DismissLeaveConfirm : GetOrienteeringChipAction()
 }

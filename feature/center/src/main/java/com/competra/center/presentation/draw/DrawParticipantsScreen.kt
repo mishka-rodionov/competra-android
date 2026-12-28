@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +71,13 @@ fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel()) {
                 distanceDialogVisible = false
                 userAction.invoke(DrawAction.StartDistanceDrawOperation(corridors, gap))
             }
+        )
+    }
+
+    if (state.pendingRedraw != null) {
+        RedrawConfirmDialog(
+            onConfirm = { userAction.invoke(DrawAction.ConfirmRedraw) },
+            onDismiss = { userAction.invoke(DrawAction.DismissRedraw) }
         )
     }
 
@@ -227,11 +235,7 @@ fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel()) {
                             items = participants,
                             key = { _, p -> p.id }
                         ) { _, participant ->
-                            ParticipantCard(
-                                participant = participant,
-                                onEditClick = {},
-                                onDeleteClick = {}
-                            )
+                            ParticipantCard(participant = participant)
                         }
                     }
                 }
@@ -242,6 +246,27 @@ fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel()) {
             }
         }
     }
+}
+
+/** Подтверждение повторной жеребьёвки: она перезаписывает уже назначенные номера и время. */
+@Composable
+private fun RedrawConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.redraw_confirm_title)) },
+        text = { Text(stringResource(R.string.redraw_confirm_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.redraw_confirm_action),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.redraw_dismiss_action)) }
+        }
+    )
 }
 
 /**

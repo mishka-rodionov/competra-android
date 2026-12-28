@@ -25,18 +25,23 @@ class GetOrienteeringChipViewModel(
 
     /**
      * Загружает участников всех групп соревнования плоским списком, отсортированным по номеру чипа.
+     * Экран вызывает загрузку при каждом появлении (поворот, возврат на вкладку) — несохранённые
+     * правки при этом не затираются.
      * @param competitionId ID соревнования.
      */
     fun loadParticipants(competitionId: String) {
+        if (this.competitionId == competitionId && stateValue.hasUnsavedChanges) return
         this.competitionId = competitionId
         updateState { copy(isLoading = true) }
         viewModelScope.launch {
             orienteeringCompetitionInteractor.getCompetitionWithDetails(competitionId).onSuccess { details ->
+                val loaded = details.groupsWithParticipants
+                    .flatMap { it.participants }
+                    .sortedWith(chipOrderComparator)
                 updateState {
                     copy(
-                        participants = details.groupsWithParticipants
-                            .flatMap { it.participants }
-                            .sortedWith(chipOrderComparator),
+                        participants = loaded,
+                        savedParticipants = loaded,
                         isLoading = false
                     )
                 }
@@ -64,6 +69,20 @@ class GetOrienteeringChipViewModel(
             GetOrienteeringChipAction.SaveChanges -> {
                 saveChanges()
             }
+
+            // Пока идёт сохранение, экран закроется сам — спрашивать не о чем.
+            GetOrienteeringChipAction.BackPressedWithChanges -> {
+                if (!stateValue.isSaving) updateState { copy(isLeaveConfirmShown = true) }
+            }
+
+            GetOrienteeringChipAction.LeaveWithoutSaving -> {
+                updateState { copy(isLeaveConfirmShown = false) }
+                viewModelScope.launch { navigation.back() }
+            }
+
+            GetOrienteeringChipAction.DismissLeaveConfirm -> {
+                updateState { copy(isLeaveConfirmShown = false) }
+            }
         }
     }
 
@@ -85,7 +104,7 @@ class GetOrienteeringChipViewModel(
      */
     private fun saveChanges() {
         val id = competitionId ?: return
-        updateState { copy(isSaving = true) }
+        updateState { copy(isSaving = true, isLeaveConfirmShown = false) }
         viewModelScope.launch {
             val edited = stateValue.participants.associateBy { it.id }
             val changed = orienteeringCompetitionInteractor.getCompetitionWithDetails(id).getOrNull()

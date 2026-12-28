@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +45,7 @@ import com.competra.domain.models.events.EventStatus
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.eventdetails.data.participant_group.EventParticipantGroupState
 import com.competra.eventdetails.data.registration.RegistrationTeamState
+import com.competra.eventdetails.presentation.registration.CancelRegistrationButton
 import com.competra.eventdetails.presentation.registration.CheckGenderHint
 import com.competra.eventdetails.presentation.registration.RegistrationTeamField
 import com.competra.ui.BaseAction
@@ -372,24 +373,10 @@ private fun RegistrationButton(
     onAction: (BaseAction) -> Unit
 ) {
     if (isUserRegistered) {
-        Button(
-            onClick = { onAction(EventParticipantGroupAction.CancelRegistration) },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            enabled = !isRegistering
-        ) {
-            if (isRegistering) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
-            } else {
-                Text(text = "Отменить регистрацию")
-            }
-        }
+        CancelRegistrationButton(
+            isInProgress = isRegistering,
+            onConfirm = { onAction(EventParticipantGroupAction.CancelRegistration) }
+        )
     } else {
         Button(
             onClick = { onAction(EventParticipantGroupAction.RegisterUser) },

@@ -1,6 +1,7 @@
 package com.competra.center.presentation.get_chip
 
 import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -22,6 +24,7 @@ import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.get_chip.GetOrienteeringChipAction
+import com.competra.center.presentation.common.LeaveWithPendingSaveDialog
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
@@ -43,6 +46,19 @@ fun GetOrienteeringChipScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadParticipants(competitionId)
+    }
+
+    BackHandler(enabled = state.hasUnsavedChanges) {
+        viewModel.onAction(GetOrienteeringChipAction.BackPressedWithChanges)
+    }
+    if (state.isLeaveConfirmShown) {
+        LeaveWithPendingSaveDialog(
+            title = stringResource(R.string.get_chip_unsaved_title),
+            message = stringResource(R.string.get_chip_unsaved_message),
+            onSaveAndLeave = { viewModel.onAction(GetOrienteeringChipAction.SaveChanges) },
+            onLeave = { viewModel.onAction(GetOrienteeringChipAction.LeaveWithoutSaving) },
+            onDismiss = { viewModel.onAction(GetOrienteeringChipAction.DismissLeaveConfirm) }
+        )
     }
 
     Surface(

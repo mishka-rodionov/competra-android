@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,6 +60,7 @@ import com.competra.eventdetails.data.details.LiveTrackEntry
 import com.competra.eventdetails.presentation.live_track_runner.LiveTrackConsentDialog
 import com.competra.eventdetails.presentation.live_track_runner.LiveTrackPermissionsEffect
 import com.competra.eventdetails.data.registration.RegistrationTeamState
+import com.competra.eventdetails.presentation.registration.CancelRegistrationButton
 import com.competra.eventdetails.presentation.registration.RegistrationProfileHint
 import com.competra.eventdetails.presentation.registration.RegistrationTeamField
 import com.competra.ui.components.toFractionalRect
@@ -265,27 +267,13 @@ private fun EventActionButtons(
         // над ней уже написано «Регистрация откроется …».
         EventStatus.CREATED, EventStatus.REGISTRATION -> {
             if (state.isUserRegistered) {
-                Button(
-                    onClick = { onAction(EventDetailsAction.CancelRegistration) },
+                CancelRegistrationButton(
+                    isInProgress = state.isRegistering,
+                    onConfirm = { onAction(EventDetailsAction.CancelRegistration) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    ),
-                    enabled = !state.isRegistering
-                ) {
-                    if (state.isRegistering) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    } else {
-                        Text("Отменить регистрацию")
-                    }
-                }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             } else if (status == EventStatus.REGISTRATION) {
                 Button(
                     onClick = { onAction(EventDetailsAction.ShowRegistrationDialog) },

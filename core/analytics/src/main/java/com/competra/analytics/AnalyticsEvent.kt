@@ -24,6 +24,9 @@ sealed class AnalyticsEvent(
     /** Успешная авторизация. */
     data object AuthLoginSuccess : AnalyticsEvent("auth_login_success")
 
+    /** Нажато «Войти» на вкладке «Центр» (раздел организатора без входа в аккаунт). */
+    data object CenterLoginClicked : AnalyticsEvent("center_login_clicked")
+
     enum class AuthFailureReason { INVALID_CODE, NETWORK, SERVER, UNKNOWN }
 
     /** Авторизация завершилась ошибкой. */
@@ -82,6 +85,10 @@ sealed class AnalyticsEvent(
         "event_registered",
         mapOf("event_id" to eventId, "team_source" to teamSource.name.lowercase()),
     )
+
+    /** Пользователь отменил свою регистрацию на соревнование (после подтверждения и ответа сервера). */
+    class EventRegistrationCancelled(eventId: String) :
+        AnalyticsEvent("event_registration_cancelled", mapOf("event_id" to eventId))
 
     /** Открыт экран live-результатов. */
     class EventLiveResultsOpened(eventId: String) :
@@ -370,10 +377,12 @@ sealed class AnalyticsEvent(
      * @param corridors число стартовых коридоров (только для [DrawMode.DISTANCE], иначе `null`).
      * @param gap минимальный зазор между стартами одной дистанции в интервалах
      *   (только для [DrawMode.DISTANCE], иначе `null`).
+     * @param isRedraw жеребьёвка проведена заново поверх прежней.
      */
     class ParticipantDrawn(
         participantsCount: Int,
         mode: DrawMode,
+        isRedraw: Boolean,
         corridors: Int? = null,
         gap: Int? = null,
     ) : AnalyticsEvent(
@@ -381,6 +390,7 @@ sealed class AnalyticsEvent(
         mapOf(
             "participants_count" to participantsCount,
             "mode" to mode.name.lowercase(),
+            "is_redraw" to isRedraw,
             "corridors" to corridors,
             "gap" to gap,
         ),

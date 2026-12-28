@@ -11,10 +11,8 @@ import com.competra.center.data.creator.TestCompetitionFixtures
 import com.competra.center.data.interactors.OrienteeringCompetitionInteractor
 import com.competra.data.navigation.CenterNavigation
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
 import com.competra.domain.models.Coordinates
 import com.competra.domain.models.CropRect
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.IofCourseXmlParser
@@ -37,6 +35,7 @@ import com.competra.center.data.creator.isLabyrinth
 import com.competra.domain.models.orienteering.NO_DISTANCE_ID
 import com.competra.domain.models.orienteering.RegistrationEndMode
 import com.competra.domain.models.orienteering.StartTimeMode
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.models.user.User
 import com.competra.domain.repository.LoadingRepository
 import com.competra.domain.repository.NetworkErrorRepository
@@ -1043,8 +1042,7 @@ class OrienteeringCreatorViewModel(
 
     private fun handleFailure(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 

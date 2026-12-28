@@ -4,14 +4,15 @@ import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.Navigation
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.participant_link.CompetitionLinkRequest
 import com.competra.domain.models.participant_link.LinkRequestStatus
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.participant_link.ParticipantLinkRepository
+import com.competra.resources.ResourceProvider
 import com.competra.ui.BaseAction
 import com.competra.ui.BaseState
+import com.competra.ui.labels.errorText
 import com.competra.ui.viewmodel.BaseViewModel
 import kotlinx.coroutines.launch
 
@@ -57,6 +58,7 @@ class CompetitionLinkRequestsViewModel(
     private val navigation: Navigation,
     private val networkErrorRepository: NetworkErrorRepository,
     private val analytics: AnalyticsTracker,
+    private val resourceProvider: ResourceProvider,
 ) : BaseViewModel<CompetitionLinkRequestsState>(CompetitionLinkRequestsState()) {
 
     fun initialize(competitionId: String) {
@@ -109,7 +111,7 @@ class CompetitionLinkRequestsViewModel(
                             AnalyticsEvent.ResultLinkRequestReviewed(stateValue.competitionId, approve)
                         )
                     }
-                    .onFailure { errors[request.id] = it.message ?: "Не удалось обработать заявку" }
+                    .onFailure { errors[request.id] = resourceProvider.errorText(it) }
             }
             updateState { copy(isBusy = false, rejectingId = null, rejectComment = "", errors = errors) }
             reload()
@@ -137,8 +139,7 @@ class CompetitionLinkRequestsViewModel(
 
     private fun emitError(throwable: Throwable) {
         viewModelScope.launch {
-            val code = (throwable as? NetworkException)?.code
-            networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+            networkErrorRepository.emit(throwable.toNetworkErrorEvent())
         }
     }
 

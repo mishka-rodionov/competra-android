@@ -9,10 +9,9 @@ import com.competra.clubs.data.detail.ClubDetailTab
 import com.competra.data.navigation.ClubsNavigation
 import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.RatingNavigation
-import com.competra.domain.exception.NetworkException
-import com.competra.domain.models.NetworkErrorEvent
 import com.competra.domain.models.club.ClubMember
 import com.competra.domain.models.club.ClubRole
+import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.clubs.ClubJoinRequestRepository
 import com.competra.domain.repository.clubs.ClubRepository
@@ -116,8 +115,7 @@ class ClubDetailViewModel(
             val failure = clubResult.exceptionOrNull() ?: membersResult.exceptionOrNull() ?: teamsResult.exceptionOrNull()
             if (failure != null) {
                 updateState { copy(isLoading = false) }
-                val code = (failure as? NetworkException)?.code
-                networkErrorRepository.emit(NetworkErrorEvent(code = code, message = failure.message))
+                networkErrorRepository.emit(failure.toNetworkErrorEvent())
                 return@launch
             }
 
@@ -247,7 +245,6 @@ class ClubDetailViewModel(
     }
 
     private suspend fun emitNetworkError(throwable: Throwable) {
-        val code = (throwable as? NetworkException)?.code
-        networkErrorRepository.emit(NetworkErrorEvent(code = code, message = throwable.message))
+        networkErrorRepository.emit(throwable.toNetworkErrorEvent())
     }
 }

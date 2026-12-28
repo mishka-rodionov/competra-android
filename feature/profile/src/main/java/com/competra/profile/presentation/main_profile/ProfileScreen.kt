@@ -250,16 +250,17 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
                     thickness = 0.5.dp,
                     color = LightColors.greyB8.copy(alpha = 0.3f)
                 )
-                ProfileMenuItem(
-                    text = "Мои результаты",
-                    icon = ImageVector.vectorResource(R.drawable.ic_star_24px),
-                    onClick = { /* TODO */ }
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
-                    thickness = 0.5.dp,
-                    color = LightColors.greyB8.copy(alpha = 0.3f)
-                )
+                // Пункт вернётся вместе с самим экраном — п. 4.4 в docs/specs/ui-ux-improvements.md.
+//                ProfileMenuItem(
+//                    text = "Мои результаты",
+//                    icon = ImageVector.vectorResource(R.drawable.ic_star_24px),
+//                    onClick = { /* TODO */ }
+//                )
+//                HorizontalDivider(
+//                    modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
+//                    thickness = 0.5.dp,
+//                    color = LightColors.greyB8.copy(alpha = 0.3f)
+//                )
                 ProfileMenuItem(
                     text = "Результаты в протоколах",
                     icon = ImageVector.vectorResource(R.drawable.ic_date_range_24px),
