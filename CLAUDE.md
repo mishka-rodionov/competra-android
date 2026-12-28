@@ -17,6 +17,8 @@ The app has a `store` flavor dimension with three flavors — `gplay`, `rustore`
 ./gradlew :feature:center:test     # Unit tests for a specific module
 ./gradlew connectedAndroidTest     # Instrumented tests (requires device/emulator)
 ./gradlew lint                     # Static analysis
+./gradlew detekt                   # Kotlin style; locally wraps lines >120 chars first, on CI only checks
+./gradlew detektFormat             # Only wrap long lines (rules: detekt-format.yml)
 ```
 
 `applicationId` is `com.competra` (debug builds get a `.debug` suffix). AppMetrica keys are read from `local.properties` (`APPMETRICA_API_KEY_DEBUG` / `APPMETRICA_API_KEY_RELEASE`) and are not committed.

@@ -1,0 +1,25 @@
+# Автоисправление длинных строк: ./gradlew detektFormat
+# Здесь только правила переноса. Проверки (в том числе на CI) — в detekt.yml.
+formatting:
+  active: true
+  autoCorrect: true
+  ArgumentListWrapping:
+    active: true
+    autoCorrect: true
+    indentSize: 4
+    maxLineLength: 120
+  ParameterListWrapping:
+    active: true
+    autoCorrect: true
+    indentSize: 4
+    maxLineLength: 120
+  ParameterWrapping:
+    active: true
+    autoCorrect: true
+    indentSize: 4
+    maxLineLength: 120
+  PropertyWrapping:
+    active: true
+    autoCorrect: true
+    indentSize: 4
+    maxLineLength: 120
