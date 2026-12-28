@@ -80,7 +80,9 @@ internal fun StandardGroupsDialog(
                         )
                     }
                 }
-                FieldDescription("Пол и возраст заполнятся по названию: Ж14 — до 14 лет, М35 — 35 лет и старше, М21 — без ограничения")
+                FieldDescription(
+                    "Пол и возраст заполнятся по названию: Ж14 — до 14 лет, М35 — 35 лет и старше, М21 — без ограничения"
+                )
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
                 if (!showDistance) {
@@ -100,7 +102,10 @@ internal fun StandardGroupsDialog(
                     OutlinedButton(onClick = { isDistanceMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(defaultDistance?.let { it.name ?: "Без названия" } ?: "Не назначена")
                     }
-                    DropdownMenu(expanded = isDistanceMenuExpanded, onDismissRequest = { isDistanceMenuExpanded = false }) {
+                    DropdownMenu(
+                        expanded = isDistanceMenuExpanded,
+                        onDismissRequest = { isDistanceMenuExpanded = false }
+                    ) {
                         DropdownMenuItem(
                             text = { Text("Не назначена") },
                             onClick = {

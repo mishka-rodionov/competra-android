@@ -64,7 +64,9 @@ class CompetitionConverters {
     @TypeConverter
     fun fromTeamScoring(settings: TeamScoring?): String? {
         return settings?.let {
-            "${it.groupMethod.name}|${it.groupCountedResults}|${it.overallScopes.joinToString(",") { scope -> scope.name }}"
+            "${it.groupMethod.name}|${it.groupCountedResults}|${it.overallScopes.joinToString(
+                ","
+            ) { scope -> scope.name }}"
         }
     }
 

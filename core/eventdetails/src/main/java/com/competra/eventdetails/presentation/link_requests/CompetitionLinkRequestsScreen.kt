@@ -145,7 +145,10 @@ fun CompetitionLinkRequestsScreen(
             title = { Text("Отвязать от профиля?") },
             text = { Text("Результат пропадёт из профиля спортсмена.") },
             confirmButton = {
-                TextButton(onClick = { onAction(CompetitionLinkRequestsAction.ConfirmUnlink) }, enabled = !state.isBusy) {
+                TextButton(
+                    onClick = { onAction(CompetitionLinkRequestsAction.ConfirmUnlink) },
+                    enabled = !state.isBusy
+                ) {
                     Text("Отвязать", color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -169,11 +172,15 @@ private fun participantDetails(r: CompetitionLinkRequest): String = linkDetails(
 
 private fun warningsOf(r: CompetitionLinkRequest): List<String> = buildList {
     if (r.userAlreadyInCompetition) {
-        add("Заявитель уже есть в протоколе этого соревнования. Удалите лишнюю запись в стартовом протоколе, затем одобрите заявку")
+        add(
+            "Заявитель уже есть в протоколе этого соревнования. Удалите лишнюю запись в стартовом протоколе, затем одобрите заявку"
+        )
     }
     if (!r.nameMatches) add("Имя в протоколе отличается от имени в профиле заявителя")
     r.eligibilityWarning?.let(::add)
-    if (r.competingRequests > 0) add("На этот результат есть ещё заявки от других пользователей: ${r.competingRequests}")
+    if (r.competingRequests > 0) add(
+            "На этот результат есть ещё заявки от других пользователей: ${r.competingRequests}"
+        )
 }
 
 @Composable
@@ -200,7 +207,11 @@ private fun ApplicantCard(
         Column(modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_BASE.dp)) {
             Text(applicantName(first), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (meta.isNotEmpty()) {
-                Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             requests.forEach { request ->
@@ -301,7 +312,11 @@ private fun ProcessedItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             request.comment?.takeIf { it.isNotBlank() }?.let {
-                Text("Комментарий: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Комментарий: $it",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             if (request.status == LinkRequestStatus.APPROVED) {
                 Text(
@@ -310,7 +325,11 @@ private fun ProcessedItem(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .padding(top = Dimens.SIZE_HALF.dp)
-                        .clickRipple(onClick = { if (!isBusy) onAction(CompetitionLinkRequestsAction.AskUnlink(request.participantId)) })
+                        .clickRipple(
+                            onClick = { if (!isBusy) onAction(
+                                    CompetitionLinkRequestsAction.AskUnlink(request.participantId)
+                                ) }
+                        )
                 )
             }
         }

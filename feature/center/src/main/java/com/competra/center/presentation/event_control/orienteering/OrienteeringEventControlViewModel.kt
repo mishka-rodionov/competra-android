@@ -177,7 +177,10 @@ class OrienteeringEventControlViewModel(
                     .withoutRequiredControlTime(distances, competition)
                     .map { it.title }
                 updateState {
-                    copy(groupsWithoutDistance = groupsWithoutDistance, groupsWithoutControlTime = groupsWithoutControlTime)
+                    copy(
+                        groupsWithoutDistance = groupsWithoutDistance,
+                        groupsWithoutControlTime = groupsWithoutControlTime
+                    )
                 }
                 applyCompetitionState(
                     title = competition.competition.title,
@@ -458,7 +461,12 @@ class OrienteeringEventControlViewModel(
             serviceController.stop()
             loadingRepository.emit(false)
         }
-        updateState { copy(isCompetitionRunning = false, isTimerRunning = false, isFinished = true, stopwatchMillis = 0L) }
+        updateState { copy(
+            isCompetitionRunning = false,
+            isTimerRunning = false,
+            isFinished = true,
+            stopwatchMillis = 0L
+        ) }
     }
 
     /**

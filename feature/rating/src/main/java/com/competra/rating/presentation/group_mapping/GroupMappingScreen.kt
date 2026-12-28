@@ -88,7 +88,9 @@ fun GroupMappingScreen(
                     suggestion = suggestion,
                     ratingGroups = state.ratingGroups,
                     selectedRatingGroupId = state.mapping[suggestion.participantGroupId],
-                    onSelected = { viewModel.onAction(GroupMappingAction.MappingChanged(suggestion.participantGroupId, it)) }
+                    onSelected = { viewModel.onAction(
+                        GroupMappingAction.MappingChanged(suggestion.participantGroupId, it)
+                    ) }
                 )
             }
 

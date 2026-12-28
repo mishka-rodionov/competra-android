@@ -64,11 +64,15 @@ class EventParticipantGroupViewModel(
             is EventParticipantGroupAction.RegisterUser -> registerUser()
             is EventParticipantGroupAction.HideRegistrationSheet -> hideRegistrationSheet()
             is EventParticipantGroupAction.CommandNameChanged -> registrationTeam.changeCommandName(action.commandName)
-            is EventParticipantGroupAction.SelectTeamSuggestion -> registrationTeam.changeCommandName(action.suggestion.label)
+            is EventParticipantGroupAction.SelectTeamSuggestion -> registrationTeam.changeCommandName(
+                action.suggestion.label
+            )
             is EventParticipantGroupAction.OpenClub -> openClub(action.clubId)
             is EventParticipantGroupAction.ConfirmRegistration -> confirmRegistration()
             is EventParticipantGroupAction.CancelRegistration -> cancelRegistration()
-            is EventParticipantGroupAction.OpenProfile -> viewModelScope.launch { navigation.switchTab(TabRoutes.PROFILE) }
+            is EventParticipantGroupAction.OpenProfile -> viewModelScope.launch { navigation.switchTab(
+                TabRoutes.PROFILE
+            ) }
         }
     }
 

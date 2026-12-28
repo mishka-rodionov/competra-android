@@ -188,7 +188,11 @@ private fun SuggestionItem(suggestion: LinkSuggestion, isSelected: Boolean, onTo
         ) {
             Checkbox(checked = isSelected, onCheckedChange = { onToggle() })
             Column(modifier = Modifier.weight(1f)) {
-                Text(suggestion.competitionTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                Text(
+                    suggestion.competitionTitle,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
                 Text(
                     DateTimeFormat.transformLongToDisplayDate(suggestion.competitionStartDate),
                     style = MaterialTheme.typography.bodySmall,

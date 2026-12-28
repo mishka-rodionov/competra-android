@@ -233,7 +233,9 @@ internal object ImportedWorkoutBuilder {
 
     private fun offsetSeconds(timeMs: Long, startMs: Long): Int = Math.floorDiv(timeMs - startMs, 1000L).toInt()
 
-    private fun List<Int>.averageRounded(): Int? = if (isEmpty()) null else round(sumOf { it.toLong() }.toDouble() / size)
+    private fun List<Int>.averageRounded(): Int? = if (isEmpty()) null else round(
+        sumOf { it.toLong() }.toDouble() / size
+    )
 
     /** Округление половины вверх (как в остальных расчётах дневника). */
     private fun round(value: Double): Int = Math.round(value).toInt()

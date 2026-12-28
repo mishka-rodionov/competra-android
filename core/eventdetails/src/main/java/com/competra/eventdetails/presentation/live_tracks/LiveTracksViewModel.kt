@@ -115,7 +115,9 @@ class LiveTracksViewModel(
             is LiveTracksAction.OpenDistance -> {
                 val id = eventId ?: return
                 viewModelScope.launch {
-                    navigation.navigate(EventsNavigation.LiveTrackMapRoute(eventId = id, distanceId = action.distanceId))
+                    navigation.navigate(
+                        EventsNavigation.LiveTrackMapRoute(eventId = id, distanceId = action.distanceId)
+                    )
                 }
             }
             is LiveTracksAction.TrainOnDistance -> {

@@ -124,7 +124,9 @@ interface WorkoutDao {
     suspend fun setRpe(id: Long, rpe: Int?, now: Long)
 
     /** Ставит ручные зоны (JSON, null — снять) и помечает тренировку к выгрузке — шторка RPE после сохранения (этап 4е). */
-    @Query("UPDATE workouts SET manualZoneSeconds = :json, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id")
+    @Query(
+        "UPDATE workouts SET manualZoneSeconds = :json, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id"
+    )
     suspend fun setManualZones(id: Long, json: String?, now: Long)
 
     /** Привязка к плану с переносом ссылки: у другой тренировки с этой плановой ссылка обнуляется. */

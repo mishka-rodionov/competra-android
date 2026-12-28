@@ -50,12 +50,20 @@ class ParticipantListViewModel(
     override fun onAction(action: BaseAction) {
         when(action) {
             is ParticipantListAction.ShowCreateParticipantDialog -> {
-                updateState { copy(group = action.group, editingParticipant = null, isShowParticipantCreateDialog = true) }
+                updateState { copy(
+                    group = action.group,
+                    editingParticipant = null,
+                    isShowParticipantCreateDialog = true
+                ) }
                 refreshLateEntry()
                 loadParticipantHistory()
             }
             is ParticipantListAction.ShowEditParticipantDialog -> {
-                updateState { copy(group = action.group, editingParticipant = action.participant, isShowParticipantCreateDialog = true) }
+                updateState { copy(
+                    group = action.group,
+                    editingParticipant = action.participant,
+                    isShowParticipantCreateDialog = true
+                ) }
             }
             is ParticipantListAction.CreateNewParticipant -> {
                 val participant = buildNewParticipant(
@@ -144,13 +152,18 @@ class ParticipantListViewModel(
                 generateTestParticipants()
             }
             is ParticipantListAction.ShowLinkToAccount -> {
-                updateState { copy(linkToAccount = LinkToAccountState(action.participant, action.participant.lastName)) }
+                updateState { copy(
+                    linkToAccount = LinkToAccountState(action.participant, action.participant.lastName)
+                ) }
                 searchLinkCandidates()
             }
             ParticipantListAction.HideLinkToAccount -> updateState { copy(linkToAccount = null) }
             is ParticipantListAction.LinkQueryChange -> updateLink { copy(query = action.query) }
             ParticipantListAction.SearchLinkCandidates -> searchLinkCandidates()
-            is ParticipantListAction.SelectLinkCandidate -> updateLink { copy(selectedUserId = action.userId, error = null) }
+            is ParticipantListAction.SelectLinkCandidate -> updateLink { copy(
+                selectedUserId = action.userId,
+                error = null
+            ) }
             ParticipantListAction.ConfirmLinkToAccount -> confirmLinkToAccount()
         }
     }
@@ -166,7 +179,11 @@ class ParticipantListViewModel(
             participantLinkRepository.getLinkCandidates(link.participant.id, link.query)
                 .onSuccess { candidates -> updateLink { copy(candidates = candidates, isSearching = false) } }
                 .onFailure { e ->
-                    updateLink { copy(candidates = emptyList(), isSearching = false, error = e.message ?: "Нет связи с сервером") }
+                    updateLink { copy(
+                        candidates = emptyList(),
+                        isSearching = false,
+                        error = e.message ?: "Нет связи с сервером"
+                    ) }
                 }
         }
     }
@@ -385,7 +402,9 @@ class ParticipantListViewModel(
                 analytics.trackEvent(AnalyticsEvent.ParticipantsBulkAdded(savedCount))
             }
             if (savedCount < newParticipants.size) {
-                updateState { copy(errorMessage = "Не удалось добавить ${newParticipants.size - savedCount} из ${newParticipants.size} участников") }
+                updateState { copy(
+                    errorMessage = "Не удалось добавить ${newParticipants.size - savedCount} из ${newParticipants.size} участников"
+                ) }
             }
             getCompetitionDetails()
             loadingRepository.emit(false)
@@ -404,7 +423,9 @@ class ParticipantListViewModel(
             val local = repository.getParticipantHistory(compId).getOrDefault(emptyList())
             updateState { copy(participantHistory = ParticipantHistory.aggregate(local)) }
             competitionInteractor.getServerParticipantHistory(compId).onSuccess { server ->
-                updateState { copy(participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))) }
+                updateState { copy(
+                    participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))
+                ) }
             }
         }
     }

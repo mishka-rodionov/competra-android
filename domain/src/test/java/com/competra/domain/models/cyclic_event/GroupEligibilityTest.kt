@@ -66,7 +66,9 @@ class GroupEligibilityTest {
     @Test
     fun `age is counted by birth year`() {
         assertEquals(GroupEligibility.Eligible, check(minAge = 14, maxAge = 14, birthDate = utcMidnight("2012-12-31")))
-        val moscowMidnight = LocalDate.parse("2012-01-01").atStartOfDay(ZoneId.of("Europe/Moscow")).toInstant().toEpochMilli()
+        val moscowMidnight = LocalDate.parse(
+            "2012-01-01"
+        ).atStartOfDay(ZoneId.of("Europe/Moscow")).toInstant().toEpochMilli()
         assertEquals(GroupEligibility.Eligible, check(minAge = 14, maxAge = 14, birthDate = moscowMidnight))
         assertEquals(
             GroupEligibility.NotEligible(

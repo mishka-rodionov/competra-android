@@ -30,7 +30,9 @@ fun speedLevelColor(level: Int): Int =
 
 /** Ступень шкалы пульса без зон: от зелёного (низкий) к красному (высокий). */
 fun heartRateLevelColor(level: Int): Int =
-    android.graphics.Color.HSVToColor(floatArrayOf(120f * (1f - level.toFloat() / (HEART_RATE_COLOR_STEPS - 1)), 0.9f, 0.9f))
+    android.graphics.Color.HSVToColor(
+        floatArrayOf(120f * (1f - level.toFloat() / (HEART_RATE_COLOR_STEPS - 1)), 0.9f, 0.9f)
+    )
 
 /**
  * Скорость по треку тренировки — тот же расчёт, что у треков соревнований ([speedProfile]):

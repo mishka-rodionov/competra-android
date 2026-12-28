@@ -69,7 +69,10 @@ private fun AzimuthCoursesContent(state: AzimuthCoursesState, onAction: (Azimuth
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(AzimuthCoursesAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text("Тренировка азимута", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         }
@@ -95,9 +98,16 @@ private fun AzimuthCoursesContent(state: AzimuthCoursesState, onAction: (Azimuth
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text("Мои тренировочные дистанции", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Мои тренировочные дистанции",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
         when {
-            state.isLoading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            state.isLoading -> Box(
+                Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
             state.courses.isEmpty() -> Text(
                 "Пока пусто. Создайте дистанцию на карте — касанием расставьте старт, КП и финиш.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -119,7 +129,10 @@ private fun AzimuthCoursesContent(state: AzimuthCoursesState, onAction: (Azimuth
 @Composable
 private fun CourseCard(course: TrainingCourse, onClick: () -> Unit, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(course.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 val length = course.points.zipWithNext { a, b -> LegGeometry.of(a, b).lengthMeters }.sum()
@@ -129,7 +142,11 @@ private fun CourseCard(course: TrainingCourse, onClick: () -> Unit, onDelete: ()
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (course.map != null) {
-                    Text("С картой", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "С картой",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             IconButton(onClick = onDelete) {

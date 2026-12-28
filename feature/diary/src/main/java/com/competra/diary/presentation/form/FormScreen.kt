@@ -84,13 +84,19 @@ private fun FormContent(state: FormState, onAction: (FormAction) -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(FormAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(text = "Форма", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
 
         if (state.isLoading) {
-            Box(modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
             return@Column
@@ -136,7 +142,11 @@ private fun FormContent(state: FormState, onAction: (FormAction) -> Unit) {
             val zone = freshnessZone(forecast.day)
             val priority = forecast.race.racePriority?.let { " (${it.name})" }.orEmpty()
             val text = buildString {
-                append("К старту ${forecast.race.plannedDate.format(DAY_FORMAT)}$priority: свежесть ${forecast.day.freshnessText() ?: "—"}")
+                append(
+                    "К старту ${forecast.race.plannedDate.format(
+                        DAY_FORMAT
+                    )}$priority: свежесть ${forecast.day.freshnessText() ?: "—"}"
+                )
                 zone?.let { append(" — в зоне «${it.label()}»") }
             }
             InfoCard(title = forecast.race.title ?: "Ближайший старт", text = text)
@@ -192,7 +202,11 @@ private fun InfoCard(title: String, text: String, accent: Color? = null) {
             }
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -204,7 +218,11 @@ private fun DayDetails(day: FormDay) {
         buildString {
             append(day.date.format(DAY_FORMAT))
             if (day.isForecast) append(" (прогноз)")
-            append(": нагрузка ${roundHalfUp(day.load)} · фитнес ${roundHalfUp(day.ctl)} · усталость ${roundHalfUp(day.atl)}")
+            append(
+                ": нагрузка ${roundHalfUp(
+                    day.load
+                )} · фитнес ${roundHalfUp(day.ctl)} · усталость ${roundHalfUp(day.atl)}"
+            )
             day.freshnessText()?.let { append(" · свежесть $it") }
         },
         style = MaterialTheme.typography.bodySmall
@@ -216,11 +234,17 @@ private fun Legend() {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)) {
         listOf(CTL_COLOR to "Фитнес", ATL_COLOR to "Усталость", TSB_PLUS to "Свежесть").forEach { (color, text) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(10.dp).padding(end = 4.dp)) { Canvas(Modifier.size(10.dp)) { drawCircle(color) } }
+                Box(
+                    modifier = Modifier.size(10.dp).padding(end = 4.dp)
+                ) { Canvas(Modifier.size(10.dp)) { drawCircle(color) } }
                 Text(" $text", style = MaterialTheme.typography.labelSmall)
             }
         }
-        Text("пунктир — прогноз", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "пунктир — прогноз",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -260,7 +284,11 @@ private fun FormChart(
             val h = (day.tsb / maxTsb * tsbHeight / 2).toFloat()
             val color = (if (day.tsb >= 0) TSB_PLUS else TSB_MINUS).copy(alpha = if (day.isForecast) 0.35f else 0.8f)
             val top = if (h >= 0) zeroY - h else zeroY
-            drawRect(color, topLeft = Offset(i * step + step * 0.15f, top), size = Size(step * 0.7f, kotlin.math.abs(h)))
+            drawRect(
+                color,
+                topLeft = Offset(i * step + step * 0.15f, top),
+                size = Size(step * 0.7f, kotlin.math.abs(h))
+            )
         }
 
         fun y(value: Double) = (lineHeight - value / maxLoad * (lineHeight - 4f)).toFloat()
@@ -276,8 +304,16 @@ private fun FormChart(
         drawPath(path(days.take(split).mapIndexed { i, d -> i to d.ctl }), CTL_COLOR, style = Stroke(width = 5f))
         if (forecast.isNotEmpty()) {
             val tail = (split - 1 until days.size).map { it to days[it] }
-            drawPath(path(tail.map { it.first to it.second.ctl }), CTL_COLOR, style = Stroke(width = 4f, pathEffect = dashed))
-            drawPath(path(tail.map { it.first to it.second.atl }), ATL_COLOR, style = Stroke(width = 2f, pathEffect = dashed))
+            drawPath(
+                path(tail.map { it.first to it.second.ctl }),
+                CTL_COLOR,
+                style = Stroke(width = 4f, pathEffect = dashed)
+            )
+            drawPath(
+                path(tail.map { it.first to it.second.atl }),
+                ATL_COLOR,
+                style = Stroke(width = 2f, pathEffect = dashed)
+            )
         }
 
         raceDays.forEach { race ->

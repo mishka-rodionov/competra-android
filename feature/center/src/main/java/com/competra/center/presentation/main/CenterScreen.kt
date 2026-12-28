@@ -247,7 +247,9 @@ private fun EventControlCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_date_range_24px), // Исправлено на правильный ресурс если доступен, иначе ic_date_range
+                        imageVector = ImageVector.vectorResource(
+                            R.drawable.ic_date_range_24px
+                        ), // Исправлено на правильный ресурс если доступен, иначе ic_date_range
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.primary

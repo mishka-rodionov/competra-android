@@ -26,7 +26,14 @@ interface AuthRepository {
      * @param gender Пол пользователя.
      * @param privacyAccepted Согласие на обработку персональных данных.
      */
-    suspend fun register(firstName: String, lastName: String, bdate: Long, gender: Gender, email: String, privacyAccepted: Boolean): Result<Any>
+    suspend fun register(
+        firstName: String,
+        lastName: String,
+        bdate: Long,
+        gender: Gender,
+        email: String,
+        privacyAccepted: Boolean
+    ): Result<Any>
 
     /**
      * Безвозвратное удаление аккаунта текущего пользователя на сервере.

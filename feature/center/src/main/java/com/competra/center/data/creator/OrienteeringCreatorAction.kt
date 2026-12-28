@@ -48,7 +48,10 @@ sealed class OrienteeringCreatorAction : BaseAction {
     data class UpdateStartInterval(val seconds: Int?): OrienteeringCreatorAction()
     data class UpdateControlTime(val minutes: Int?): OrienteeringCreatorAction()
     /** Политика КВ для дистанций с баллами ([forScoreCourses] = true) или по времени. */
-    data class UpdateOvertimePolicy(val policy: OvertimePolicy, val forScoreCourses: Boolean): OrienteeringCreatorAction()
+    data class UpdateOvertimePolicy(
+        val policy: OvertimePolicy,
+        val forScoreCourses: Boolean
+    ): OrienteeringCreatorAction()
     data class UpdateByChoiceMode(val mode: ByChoiceMode): OrienteeringCreatorAction()
     /** Настройки командного зачёта; null — выключить. */
     data class UpdateTeamScoring(val teamScoring: TeamScoring?): OrienteeringCreatorAction()

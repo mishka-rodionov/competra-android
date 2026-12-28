@@ -153,7 +153,9 @@ private fun OrganizatorCompetitionFieldContent(
                 text = state.organizerName,
                 label = { Text("Организатор (ФИО)") },
                 supportingText = {
-                    Text("По умолчанию — ваше имя из профиля. Можно указать другого человека, он не обязан быть в Competra")
+                    Text(
+                        "По умолчанию — ваше имя из профиля. Можно указать другого человека, он не обязан быть в Competra"
+                    )
                 },
                 onValueChanged = onUpdateOrganizerName
             )

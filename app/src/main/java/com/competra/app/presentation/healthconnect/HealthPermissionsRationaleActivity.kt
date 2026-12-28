@@ -42,7 +42,11 @@ class HealthPermissionsRationaleActivity : ComponentActivity() {
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Competra и Health Connect", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            "Competra и Health Connect",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text(
                             "Competra читает из Health Connect только тренировки, которые записали ваши часы и их приложения " +
                                 "(Garmin Connect, Polar Flow, Samsung Health и другие), чтобы они сами появлялись в «Дневнике " +

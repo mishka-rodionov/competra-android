@@ -36,6 +36,10 @@ interface CyclicEventDetailsRemoteDataSource {
     suspend fun matchClubs(@Query("name") name: String): Result<CommonModel<List<ClubMatchResponse>>>
 
     @GET("event/orienteering/participants")
-    suspend fun getParticipantsByGroup(@Query("groupId") groupId: String): Result<CommonModel<List<ParticipantPublicResponse>>>
+    suspend fun getParticipantsByGroup(
+        @Query(
+        "groupId"
+    ) groupId: String
+    ): Result<CommonModel<List<ParticipantPublicResponse>>>
 
 }

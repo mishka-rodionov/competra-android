@@ -47,7 +47,14 @@ class LiveTrackLocalRepositoryImpl(
         dao.upsertStarted(session.toEntity(inFlightBatchSeq = null), serverLastBatchSeq)
 
     override suspend fun addPoint(sessionId: String, point: RunnerTrackPoint) = dao.insertPoint(
-        LiveTrackPointEntity(sessionId = sessionId, t = point.t, lat = point.lat, lon = point.lon, accuracy = point.accuracy, batchSeq = null)
+        LiveTrackPointEntity(
+            sessionId = sessionId,
+            t = point.t,
+            lat = point.lat,
+            lon = point.lon,
+            accuracy = point.accuracy,
+            batchSeq = null
+        )
     )
 
     override suspend fun nextBatch(sessionId: String, maxPoints: Int, allowEmpty: Boolean): RunnerTrackBatch? =

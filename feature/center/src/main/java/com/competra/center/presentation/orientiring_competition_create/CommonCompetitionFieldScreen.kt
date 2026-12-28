@@ -325,7 +325,9 @@ private fun CommonCompetitionFieldContent(
                     Text(text = "Координаты старта", style = MaterialTheme.typography.labelMedium)
                     Text(
                         text = if (state.hasCoordinates) {
-                            "lat: ${"%.5f".format(state.coordinates.latitude)}, lon: ${"%.5f".format(state.coordinates.longitude)}"
+                            "lat: ${"%.5f".format(
+                                state.coordinates.latitude
+                            )}, lon: ${"%.5f".format(state.coordinates.longitude)}"
                         } else {
                             "Не выбрано — нажмите на значок карты"
                         },
@@ -341,7 +343,9 @@ private fun CommonCompetitionFieldContent(
             DisciplineSelector(state = state, userAction = onAction)
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             OrienteeringCompetitionDirection(state = state, userAction = onAction)
-            FieldDescription("Тип ориентирования: в заданном направлении или по выбору. Можно изменить для отдельной дистанции")
+            FieldDescription(
+                "Тип ориентирования: в заданном направлении или по выбору. Можно изменить для отдельной дистанции"
+            )
             if (state.competitionDirection == OrienteeringDirection.BY_CHOICE) {
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
                 ByChoiceModeSelector(state = state, userAction = onAction)
@@ -360,7 +364,9 @@ private fun CommonCompetitionFieldContent(
                 FieldDescription("Старт — по стартовой станции: время старта каждого фиксирует отметка на ней")
             } else {
                 StartTimeModeSelector(state = state, userAction = onAction)
-                FieldDescription("По протоколу — судья запускает отсчёт, участники уходят по жеребьёвке через интервал. По стартовой станции — время старта каждого фиксирует отметка на стартовой станции")
+                FieldDescription(
+                    "По протоколу — судья запускает отсчёт, участники уходят по жеребьёвке через интервал. По стартовой станции — время старта каждого фиксирует отметка на стартовой станции"
+                )
             }
             if (state.startTimeMode != StartTimeMode.BY_START_STATION) {
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
@@ -647,7 +653,11 @@ private fun MispunchPolicySelector(
                 text = state.mispunchPenaltySeconds?.toString().orEmpty(),
                 label = { Text("Штраф за ошибку, секунд") },
                 onValueChanged = { value ->
-                    userAction(OrienteeringCreatorAction.UpdateMispunchPenalty(value.filter { it.isDigit() }.take(4).toIntOrNull()))
+                    userAction(
+                        OrienteeringCreatorAction.UpdateMispunchPenalty(
+                            value.filter { it.isDigit() }.take(4).toIntOrNull()
+                        )
+                    )
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
@@ -826,19 +836,25 @@ private fun ControlTimeBlock(
                     // Штраф очками осмыслен только у дистанций с баллами.
                     policies = OvertimePolicy.entries.filter { it != OvertimePolicy.SCORE_PENALTY },
                     selected = state.timeOvertimePolicy,
-                    onSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = false)) }
+                    onSelected = { userAction.invoke(
+                        OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = false)
+                    ) }
                 )
             }
             if (state.hasScoreCourses) {
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
                 if (state.controlTimeMinutes == null) {
-                    FieldDescription("Применяется к КВ групп. Со штрафом очками КВ нужно задать каждой группе на дистанции с баллами")
+                    FieldDescription(
+                        "Применяется к КВ групп. Со штрафом очками КВ нужно задать каждой группе на дистанции с баллами"
+                    )
                 }
                 OvertimePolicySelector(
                     label = if (showsBoth) "При превышении КВ — дистанции с баллами" else "При превышении КВ",
                     policies = OvertimePolicy.entries,
                     selected = state.scoreOvertimePolicy,
-                    onSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = true)) }
+                    onSelected = { userAction.invoke(
+                        OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = true)
+                    ) }
                 )
             }
         }
@@ -1070,7 +1086,8 @@ private fun TimeZonePicker(
         }
 
         ModalBottomSheet(onDismissRequest = { showSheet = false }) {
-            Column(modifier = Modifier
+            Column(
+                modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.SIZE_BASE.dp)
             ) {

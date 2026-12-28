@@ -45,7 +45,9 @@ interface CompetitionRunDao {
     @Query("SELECT DISTINCT competitionId FROM competition_runs WHERE isSynced = 0")
     suspend fun getUnsyncedCompetitionIds(): List<String>
 
-    @Query("UPDATE competition_runs SET isSynced = 1, serverUpdatedAt = :serverUpdatedAt WHERE competitionId = :competitionId AND isDeleted = 0")
+    @Query(
+        "UPDATE competition_runs SET isSynced = 1, serverUpdatedAt = :serverUpdatedAt WHERE competitionId = :competitionId AND isDeleted = 0"
+    )
     suspend fun markSynced(competitionId: String, serverUpdatedAt: Long?)
 
     @Query("DELETE FROM competition_runs WHERE competitionId = :competitionId AND isDeleted = 1")

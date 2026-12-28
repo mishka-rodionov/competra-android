@@ -22,7 +22,14 @@ class DiaryStatsTest {
     private fun at(text: String, zone: ZoneId): Long = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
 
     private fun completed(id: Long, startedAt: Long?, duration: Int? = null, distance: Int? = null, sport: SportType = SportType.RUNNING) =
-        Workout(id = id, sportType = sport, status = WorkoutStatus.COMPLETED, startedAt = startedAt, durationSeconds = duration, distanceMeters = distance)
+        Workout(
+            id = id,
+            sportType = sport,
+            status = WorkoutStatus.COMPLETED,
+            startedAt = startedAt,
+            durationSeconds = duration,
+            distanceMeters = distance
+        )
 
     @Test
     fun `period bounds in millis follow daylight saving`() {
@@ -48,7 +55,13 @@ class DiaryStatsTest {
 
     @Test
     fun `planned workout uses scheduled date`() {
-        val planned = Workout(id = 1, sportType = SportType.SKIING, status = WorkoutStatus.PLANNED, scheduledDate = at("2026-12-03T12:00", moscow))
+        val planned =
+            Workout(
+                id = 1,
+                sportType = SportType.SKIING,
+                status = WorkoutStatus.PLANNED,
+                scheduledDate = at("2026-12-03T12:00", moscow)
+            )
         assertEquals(LocalDate.of(2026, 12, 3), planned.localDate(moscow))
         assertEquals(false, planned.isCountedInStats())
         assertNull(completed(2, null).localDate(moscow))
@@ -71,7 +84,11 @@ class DiaryStatsTest {
     fun `manual zones join time in zones even without profile zones, heart rate wins`() {
         val start = at("2026-11-02T07:00", moscow)
         val manual = completed(1, start, 2400).copy(manualZoneSeconds = listOf(0, 1800, 600, 0, 0))
-        val withHr = completed(2, start, 600).copy(hrEncoded = "0:130;5:130", manualZoneSeconds = listOf(0, 0, 0, 600, 0))
+        val withHr = completed(
+            2,
+            start,
+            600
+        ).copy(hrEncoded = "0:130;5:130", manualZoneSeconds = listOf(0, 0, 0, 600, 0))
         val withoutZones = summarize(listOf(manual, withHr), zones = null)
         assertEquals(listOf(0L, 0L, 1800L, 600L, 0L, 0L), withoutZones.timeInZonesSec)
         assertEquals(1, withoutZones.workoutsWithManualZones)

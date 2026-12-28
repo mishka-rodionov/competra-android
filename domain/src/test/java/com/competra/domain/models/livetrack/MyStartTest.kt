@@ -12,11 +12,20 @@ import java.util.concurrent.TimeUnit
 class MyStartTest {
 
     private val moscow = ZoneId.of("Europe/Moscow")
-    private fun at(day: Int, hour: Int) = ZonedDateTime.of(2026, 10, day, hour, 0, 0, 0, moscow).toInstant().toEpochMilli()
+    private fun at(
+        day: Int,
+        hour: Int
+    ) = ZonedDateTime.of(2026, 10, day, hour, 0, 0, 0, moscow).toInstant().toEpochMilli()
 
     private val start = MyStart(
-        competitionId = "c1", title = "Осенний лес", startDate = at(28, 10), endDate = null,
-        timeZoneId = "Europe/Moscow", address = null, status = CompetitionStatus.REGISTRATION_CLOSED, controlTimeMinutes = null
+        competitionId = "c1",
+        title = "Осенний лес",
+        startDate = at(28, 10),
+        endDate = null,
+        timeZoneId = "Europe/Moscow",
+        address = null,
+        status = CompetitionStatus.REGISTRATION_CLOSED,
+        controlTimeMinutes = null
     )
 
     @Test

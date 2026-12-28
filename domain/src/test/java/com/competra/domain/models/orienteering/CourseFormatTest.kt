@@ -50,7 +50,11 @@ class CourseFormatTest {
 
     @Test
     fun `group without distance gets competition format`() {
-        val formats = GroupFormats.of(null, listOf(group(1, NO_DISTANCE_ID)), listOf(distance(1, OrienteeringDirection.MARKING)))
+        val formats = GroupFormats.of(
+            null,
+            listOf(group(1, NO_DISTANCE_ID)),
+            listOf(distance(1, OrienteeringDirection.MARKING))
+        )
         assertEquals(CourseFormat.DEFAULT, formats.of(1))
     }
 
@@ -66,27 +70,44 @@ class CourseFormatTest {
 
     @Test
     fun `mixed format ignores mode of non choice formats`() {
-        assertFalse(listOf(distance(1, OrienteeringDirection.FORWARD, ByChoiceMode.MIN_CONTROLS)).isMixedFormat(forward))
+        assertFalse(
+            listOf(distance(1, OrienteeringDirection.FORWARD, ByChoiceMode.MIN_CONTROLS)).isMixedFormat(forward)
+        )
         assertTrue(listOf(distance(1, OrienteeringDirection.MARKING)).isMixedFormat(forward))
     }
 
     @Test
     fun `legacy score competition keeps penalty for score courses`() {
-        val (time, score) = resolveOvertimePolicies(OvertimePolicy.SCORE_PENALTY, null, null, competitionRanksByScore = true)
+        val (time, score) = resolveOvertimePolicies(
+            OvertimePolicy.SCORE_PENALTY,
+            null,
+            null,
+            competitionRanksByScore = true
+        )
         assertEquals(OvertimePolicy.IGNORE, time)
         assertEquals(OvertimePolicy.SCORE_PENALTY, score)
     }
 
     @Test
     fun `legacy time competition keeps its policy for time courses`() {
-        val (time, score) = resolveOvertimePolicies(OvertimePolicy.DISQUALIFY, null, null, competitionRanksByScore = false)
+        val (time, score) = resolveOvertimePolicies(
+            OvertimePolicy.DISQUALIFY,
+            null,
+            null,
+            competitionRanksByScore = false
+        )
         assertEquals(OvertimePolicy.DISQUALIFY, time)
         assertEquals(OvertimePolicy.SCORE_PENALTY, score)
     }
 
     @Test
     fun `score penalty is not applied to time courses`() {
-        val (time, _) = resolveOvertimePolicies(null, OvertimePolicy.SCORE_PENALTY, null, competitionRanksByScore = false)
+        val (time, _) = resolveOvertimePolicies(
+            null,
+            OvertimePolicy.SCORE_PENALTY,
+            null,
+            competitionRanksByScore = false
+        )
         assertEquals(OvertimePolicy.IGNORE, time)
     }
 

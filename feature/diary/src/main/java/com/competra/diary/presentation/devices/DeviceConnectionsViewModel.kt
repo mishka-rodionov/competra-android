@@ -72,11 +72,15 @@ class DeviceConnectionsViewModel(
             } else {
                 updateState { copy(permissionRequest = PermissionRequest.CONNECT) }
             }
-            DeviceConnectionsAction.PermissionsClick -> updateState { copy(permissionRequest = PermissionRequest.CONNECT) }
+            DeviceConnectionsAction.PermissionsClick -> updateState { copy(
+                permissionRequest = PermissionRequest.CONNECT
+            ) }
             DeviceConnectionsAction.RoutesClick -> updateState { copy(permissionRequest = PermissionRequest.ROUTES) }
             DeviceConnectionsAction.ManagePermissionsClick -> updateState { copy(openSettings = true) }
             DeviceConnectionsAction.SettingsOpened -> updateState { copy(openSettings = false) }
-            DeviceConnectionsAction.BackgroundClick -> updateState { copy(permissionRequest = PermissionRequest.BACKGROUND) }
+            DeviceConnectionsAction.BackgroundClick -> updateState { copy(
+                permissionRequest = PermissionRequest.BACKGROUND
+            ) }
             is DeviceConnectionsAction.PermissionsResult -> onPermissionsResult(action.request)
             DeviceConnectionsAction.SyncNowClick -> sync(HealthConnectImporter.Mode.INCREMENTAL)
             DeviceConnectionsAction.LoadHistoryClick -> if (HealthConnectAccess.HISTORY in stateValue.access) {
@@ -115,7 +119,10 @@ class DeviceConnectionsViewModel(
                     // Маршруты, ждавшие согласия, теперь читаются — дописываем их в тренировки.
                     updateState { copy(isSyncing = true, message = null) }
                     val tracks = runner.reloadPendingRoutes()
-                    updateState { copy(isSyncing = false, message = if (tracks > 0) "Маршрут добавлен: ${tracks} ${workoutsWord(tracks)}" else null) }
+                    updateState { copy(
+                        isSyncing = false,
+                        message = if (tracks > 0) "Маршрут добавлен: ${tracks} ${workoutsWord(tracks)}" else null
+                    ) }
                     refresh()
                 } else {
                     openSettings("включите «Маршруты тренировок»")
@@ -136,7 +143,10 @@ class DeviceConnectionsViewModel(
 
     /** Health Connect не показал запрос — открыть его экран разрешений Competra с подсказкой, что включить. */
     private fun openSettings(hint: String) {
-        updateState { copy(openSettings = true, message = "Health Connect не показал запрос — в его настройках для Competra $hint") }
+        updateState { copy(
+            openSettings = true,
+            message = "Health Connect не показал запрос — в его настройках для Competra $hint"
+        ) }
     }
 
     private fun sync(mode: HealthConnectImporter.Mode) {
@@ -157,7 +167,9 @@ class DeviceConnectionsViewModel(
             when (dialog) {
                 DeviceDialog.DISCONNECT -> runner.disconnect()
                 DeviceDialog.REVOKE_CONSENT -> runner.revokeConsent()
-                    .onFailure { updateState { copy(message = "Согласие отозвано на телефоне; на сервере — при следующем подключении к сети") } }
+                    .onFailure { updateState { copy(
+                        message = "Согласие отозвано на телефоне; на сервере — при следующем подключении к сети"
+                    ) } }
                 DeviceDialog.DELETE_WORKOUTS -> {
                     val ids = deviceWorkoutIds()
                     ids.forEach { interactor.deleteWorkout(it) }
@@ -185,7 +197,10 @@ class DeviceConnectionsViewModel(
             if (HealthConnectAccess.ROUTES !in source.grantedAccess()) return@launch
             updateState { copy(isSyncing = true) }
             val tracks = runner.reloadPendingRoutes()
-            updateState { copy(isSyncing = false, message = if (tracks > 0) "Маршрут добавлен: $tracks ${workoutsWord(tracks)}" else message) }
+            updateState { copy(
+                isSyncing = false,
+                message = if (tracks > 0) "Маршрут добавлен: $tracks ${workoutsWord(tracks)}" else message
+            ) }
             refresh()
         }
     }

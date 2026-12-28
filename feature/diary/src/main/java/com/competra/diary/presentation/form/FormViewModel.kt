@@ -94,7 +94,12 @@ class FormViewModel(
         val snapshot = formSnapshot(workouts, zone, today, days)
         val race = nextRace(plan, today)
         val ahead = race?.let { r ->
-            forecast(snapshot.series, plan.filter { it.plannedDate.isAfter(today) }, r.plannedDate, snapshot.calibration)
+            forecast(
+                snapshot.series,
+                plan.filter { it.plannedDate.isAfter(today) },
+                r.plannedDate,
+                snapshot.calibration
+            )
         }.orEmpty()
         val raceDay = ahead.lastOrNull()
         val raceZone = raceDay?.let(::freshnessZone)
@@ -105,7 +110,11 @@ class FormViewModel(
                 forecast = ahead,
                 today = snapshot.today,
                 raceForecast = if (race != null && raceDay != null) {
-                    RaceForecast(race, raceDay, needsTaper = raceZone != null && raceZone.ordinal < FreshnessZone.FRESH.ordinal)
+                    RaceForecast(
+                        race,
+                        raceDay,
+                        needsTaper = raceZone != null && raceZone.ordinal < FreshnessZone.FRESH.ordinal
+                    )
                 } else null,
                 races = plan.filter { it.workoutType == WorkoutType.RACE },
                 workoutsCount = snapshot.loads.workoutsCount,

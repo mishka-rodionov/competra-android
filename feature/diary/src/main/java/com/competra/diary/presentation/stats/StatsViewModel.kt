@@ -93,7 +93,9 @@ class StatsViewModel(
                 recompute(stateValue.period, action.sportType)
             }
             is StatsAction.SelectMetric -> updateState { copy(volumeMetric = action.metric) }
-            StatsAction.ConfigureZonesClick -> viewModelScope.launch { navigation.navigate(ProfileNavigation.ProfileEditorRoute) }
+            StatsAction.ConfigureZonesClick -> viewModelScope.launch { navigation.navigate(
+                ProfileNavigation.ProfileEditorRoute
+            ) }
         }
     }
 

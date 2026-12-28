@@ -72,7 +72,14 @@ class CompetitionCreationHelpersTest {
     @Test
     fun `distance is matched by group title regardless of layout`() {
         val distances = listOf(
-            Distance(competitionId = "c1", name = "M 21", lengthMeters = 0, climbMeters = 0, controlsCount = 0, controlPoints = emptyList())
+            Distance(
+                competitionId = "c1",
+                name = "M 21",
+                lengthMeters = 0,
+                climbMeters = 0,
+                controlsCount = 0,
+                controlPoints = emptyList()
+            )
         )
         assertEquals("M 21", StandardGroups.matchDistance("М21", distances)?.name)
         assertNull(StandardGroups.matchDistance("Ж21", distances))

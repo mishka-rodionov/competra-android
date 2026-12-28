@@ -21,19 +21,13 @@
     <ID>MaxLineLength:AuthCodeScreen.kt$if</ID>
     <ID>MaxLineLength:AuthCodeScreen.kt$if (textFieldValueState.text.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline</ID>
     <ID>MaxLineLength:AuthInteractor.kt$AuthInteractor$suspend</ID>
-    <ID>MaxLineLength:ProfileEditorScreen.kt$Text(text = hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
     <ID>MaxLineLength:ProfileEditorScreen.kt$val hint = if (zones.isMaxEstimated) "Оценка по возрасту: ${zones.maxHeartRate}. Зоны $method." else "Зоны $method."</ID>
     <ID>MaxLineLength:ProfileEditorScreen.kt$val method = if (zones.restingHeartRate != null) "по резерву пульса (Карвонен)" else "в процентах от ЧСС макс"</ID>
     <ID>MaxLineLength:ProfileEditorState.kt$ProfileEditorState$val max = maxHeartRate?.takeIf { it in HeartRateProfileValidation.MIN_PROFILE_BPM..HeartRateProfileValidation.MAX_PROFILE_BPM }</ID>
     <ID>MaxLineLength:ProfileEditorState.kt$ProfileEditorState$val resting = restingHeartRate?.takeIf { it in HeartRateProfileValidation.MIN_PROFILE_BPM..HeartRateProfileValidation.MAX_PROFILE_BPM }</ID>
-    <ID>MaxLineLength:ProfileEditorViewModel.kt$ProfileEditorViewModel$updateState { copy(maxHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }</ID>
-    <ID>MaxLineLength:ProfileEditorViewModel.kt$ProfileEditorViewModel$updateState { copy(restingHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }</ID>
     <ID>MaxLineLength:ProfileEditorViewModel.kt$ProfileEditorViewModel$val heartRateChanged = maxHeartRate != userToSave.maxHeartRate || restingHeartRate != userToSave.restingHeartRate</ID>
     <ID>MaxLineLength:ProfileScreen.kt$color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant</ID>
     <ID>MaxLineLength:ProfileScreen.kt$state.pendingLinkRequestsCount &gt; 0 -&gt; "Заявок на рассмотрении: ${state.pendingLinkRequestsCount}"</ID>
-    <ID>MaxLineLength:PushPreferencesViewModel.kt$PushPreferencesViewModel$is PushPreferencesAction.ToggleCompetitionStart -&gt; toggle(PushCategory.COMPETITION_START, action.enabled) { copy(competitionStart = action.enabled) }</ID>
-    <ID>MaxLineLength:PushPreferencesViewModel.kt$PushPreferencesViewModel$is PushPreferencesAction.ToggleDayBeforeReminder -&gt; toggle(PushCategory.DAY_BEFORE_REMINDER, action.enabled) { copy(dayBeforeReminder = action.enabled) }</ID>
-    <ID>MaxLineLength:PushPreferencesViewModel.kt$PushPreferencesViewModel$is PushPreferencesAction.ToggleResultsPublished -&gt; toggle(PushCategory.RESULTS_PUBLISHED, action.enabled) { copy(resultsPublished = action.enabled) }</ID>
     <ID>MaxLineLength:PushPreferencesViewModel.kt$PushPreferencesViewModel$private</ID>
     <ID>NewLineAtEndOfFile:AuthAction.kt$com.competra.profile.data.auth.AuthAction.kt</ID>
     <ID>NewLineAtEndOfFile:AuthInteractor.kt$com.competra.profile.data.interactors.AuthInteractor.kt</ID>

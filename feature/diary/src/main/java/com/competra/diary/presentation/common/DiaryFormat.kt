@@ -39,7 +39,10 @@ fun LocalDate.dayTitle(today: LocalDate): String = buildString {
 /** Короткий отрезок дат: «1–7 дек», «30 нояб – 6 дек», с годом — если он не [currentYear]. */
 fun LocalDateRange.shortTitle(currentYear: Int): String {
     val withYear = start.year != currentYear || endInclusive.year != currentYear
-    fun day(d: LocalDate, year: Boolean) = "${d.dayOfMonth} ${SHORT_MONTHS[d.monthValue - 1]}" + if (year) " ${d.year}" else ""
+    fun day(
+        d: LocalDate,
+        year: Boolean
+    ) = "${d.dayOfMonth} ${SHORT_MONTHS[d.monthValue - 1]}" + if (year) " ${d.year}" else ""
     return when {
         start == endInclusive -> day(start, withYear)
         start.year == endInclusive.year && start.month == endInclusive.month ->

@@ -214,10 +214,14 @@ fun ParticipantGroupEditor(
                         label = { Text(text = "Мин. возраст") },
                         supportingText = { Text("Минимальный возраст участника") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
                         keyboardActions = KeyboardActions(onNext = { maxAgeFocus.requestFocus() }),
                         text = minAge,
-                        onValueChanged = { minAge = it })
+                        onValueChanged = { minAge = it }
+                    )
 
                     DSTextInput(
                         modifier = Modifier
@@ -226,10 +230,14 @@ fun ParticipantGroupEditor(
                         label = { Text(text = "Макс. возраст") },
                         supportingText = { Text("Максимальный возраст участника") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
                         keyboardActions = KeyboardActions(onNext = { limitFocus.requestFocus() }),
                         text = maxAge,
-                        onValueChanged = { maxAge = it })
+                        onValueChanged = { maxAge = it }
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
@@ -251,7 +259,9 @@ fun ParticipantGroupEditor(
 
                 DSTextInput(
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (isControlTimeRequired) "Контрольное время (мин) *" else "Контрольное время (мин)") },
+                    label = { Text(
+                        if (isControlTimeRequired) "Контрольное время (мин) *" else "Контрольное время (мин)"
+                    ) },
                     supportingText = {
                         Text(
                             when {
@@ -281,7 +291,10 @@ fun ParticipantGroupEditor(
                         label = { Text("Участников в командный зачёт") },
                         supportingText = { Text("Пусто — как у соревнования: ${teamScoring.groupCountedResults}") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
                         text = teamCountedResults,
                         onValueChanged = { teamCountedResults = it.filter { c -> c.isDigit() } }
                     )
@@ -303,7 +316,10 @@ fun ParticipantGroupEditor(
                             label = { Text("Штраф (очки/мин)") },
                             supportingText = { Text("За каждую минуту опоздания") },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Next
+                            ),
                             text = scorePenaltyPerMinute,
                             onValueChanged = { scorePenaltyPerMinute = it.filter { c -> c.isDigit() } }
                         )
@@ -313,7 +329,10 @@ fun ParticipantGroupEditor(
                             label = { Text("Порог обнуления (мин)") },
                             supportingText = { Text("Опоздание сверх — результат 0") },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done
+                            ),
                             text = maxLatenessMinutes,
                             onValueChanged = { maxLatenessMinutes = it.filter { c -> c.isDigit() } }
                         )

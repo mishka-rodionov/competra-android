@@ -59,12 +59,16 @@ class HealthConnectImporterTest {
         val routes = MutableStateFlow(emptySet<String>())
         override fun observe(): Flow<HealthConnectState> = flow
         override suspend fun get() = flow.value
-        override suspend fun update(transform: (HealthConnectState) -> HealthConnectState) { flow.value = transform(flow.value) }
+        override suspend fun update(
+            transform: (HealthConnectState) -> HealthConnectState
+        ) { flow.value = transform(flow.value) }
         override suspend fun newWorkoutIds() = newIds.toSet()
         override suspend fun addNewWorkoutIds(ids: Collection<Long>) { newIds += ids }
         override suspend fun clearNewWorkoutIds() = newIds.clear()
         override fun observeRouteConsentPending(): Flow<Set<String>> = routes
-        override suspend fun addRouteConsentPending(externalIds: Collection<String>) { routes.value = routes.value + externalIds }
+        override suspend fun addRouteConsentPending(
+            externalIds: Collection<String>
+        ) { routes.value = routes.value + externalIds }
         override suspend fun removeRouteConsentPending(externalId: String) { routes.value = routes.value - externalId }
         override fun observeHintDismissed(): Flow<Boolean> = MutableStateFlow(false)
         override suspend fun dismissHint() = Unit
@@ -78,8 +82,12 @@ class HealthConnectImporterTest {
         override suspend fun saveDraft(draft: DeviceWorkoutDraft) {
             drafts.value = drafts.value.filter { it.device.link != draft.device.link } + draft
         }
-        override suspend fun deleteDraft(link: WorkoutSourceLink) { drafts.value = drafts.value.filter { it.device.link != link } }
-        override suspend fun deleteDraftsFor(workoutId: Long) { drafts.value = drafts.value.filter { it.duplicateOfWorkoutId != workoutId } }
+        override suspend fun deleteDraft(
+            link: WorkoutSourceLink
+        ) { drafts.value = drafts.value.filter { it.device.link != link } }
+        override suspend fun deleteDraftsFor(
+            workoutId: Long
+        ) { drafts.value = drafts.value.filter { it.duplicateOfWorkoutId != workoutId } }
         override suspend fun getDismissedLinks() = dismissed.toSet()
         override suspend fun rememberDismissed(links: Collection<WorkoutSourceLink>) { dismissed += links }
     }
@@ -88,21 +96,36 @@ class HealthConnectImporterTest {
         val stored = linkedMapOf<Long, WorkoutWithDetails>()
         private var nextId = 100L
         var writes = 0
-        override suspend fun saveWorkout(workout: WorkoutWithDetails, markUnsynced: Boolean): Result<WorkoutWithDetails> {
+        override suspend fun saveWorkout(
+            workout: WorkoutWithDetails,
+            markUnsynced: Boolean
+        ): Result<WorkoutWithDetails> {
             writes++
             val id = workout.workout.id.takeIf { it != 0L } ?: nextId++
             val saved = workout.copy(workout = workout.workout.copy(id = id, isSynced = !markUnsynced))
             stored[id] = saved
             return Result.success(saved)
         }
-        override suspend fun updateWorkout(workout: WorkoutWithDetails, markUnsynced: Boolean): Result<Any> = saveWorkout(workout, markUnsynced)
+        override suspend fun updateWorkout(
+            workout: WorkoutWithDetails,
+            markUnsynced: Boolean
+        ): Result<Any> = saveWorkout(
+            workout,
+            markUnsynced
+        )
         override suspend fun getWorkouts() = Result.success(stored.values.filter { !it.workout.isDeleted })
         override suspend fun getWorkoutById(id: Long) = Result.success(stored[id])
         override suspend fun getWorkoutsLight() = Result.success(stored.values.map { it.workout })
         override suspend fun getHeartRates(fromMs: Long, toMs: Long) = Result.success(emptyMap<Long, String>())
         override suspend fun getInProgressWorkout() = Result.success<WorkoutWithDetails?>(null)
         override suspend fun markWorkoutDeleted(id: Long) = Result.success(Unit)
-        override suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType?) = Result.success(Unit)
+        override suspend fun linkToPlan(
+            workoutId: Long,
+            plannedSessionId: Long?,
+            workoutTypeFromPlan: WorkoutType?
+        ) = Result.success(
+            Unit
+        )
         override suspend fun setRpe(workoutId: Long, rpe: Int?) = Result.success(Unit)
         override suspend fun setManualZones(workoutId: Long, seconds: List<Int>?) = Result.success(Unit)
         override suspend fun getUnsyncedWorkouts() = stored.values.filter { !it.workout.isSynced }
@@ -142,7 +165,9 @@ class HealthConnectImporterTest {
         assertEquals(now, state.flow.value.lastSyncAt)
         assertEquals(1, state.flow.value.skippedCount)
         assertEquals(report.createdIds.toSet(), state.newIds)
-        assertTrue(workouts.stored.values.all { it.workout.source == WorkoutSource.HEALTH_CONNECT && !it.workout.isSynced })
+        assertTrue(
+            workouts.stored.values.all { it.workout.source == WorkoutSource.HEALTH_CONNECT && !it.workout.isSynced }
+        )
 
         // Повтор по токену: та же запись изменилась — обновление без дубля и без «новой».
         source.changes = HcChanges(listOf(session("a", minutes = 55)), "t3", isTokenExpired = false)
@@ -177,7 +202,14 @@ class HealthConnectImporterTest {
     @Test
     fun `phone duplicate becomes a draft, dismissed records are not imported, history needs its permission`() = runBlocking {
         val phone = WorkoutWithDetails(
-            Workout(id = 5, sportType = SportType.RUNNING, status = WorkoutStatus.COMPLETED, startedAt = start + 30_000, durationSeconds = 3550, source = WorkoutSource.APP)
+            Workout(
+                id = 5,
+                sportType = SportType.RUNNING,
+                status = WorkoutStatus.COMPLETED,
+                startedAt = start + 30_000,
+                durationSeconds = 3550,
+                source = WorkoutSource.APP
+            )
         )
         workouts.stored[5] = phone
         devices.dismissed += WorkoutSourceLink(WorkoutSource.HEALTH_CONNECT, "gone")

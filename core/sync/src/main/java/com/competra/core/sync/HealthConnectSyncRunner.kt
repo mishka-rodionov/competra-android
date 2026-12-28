@@ -46,7 +46,12 @@ class HealthConnectSyncRunner(
 
     /** Подключить после выдачи разрешений: первое чтение за 30 дней. */
     suspend fun connect(): HealthConnectSyncReport {
-        state.update { it.copy(isConnected = true, connectedAt = it.connectedAt ?: clock(), changesToken = null, lastError = null) }
+        state.update { it.copy(
+            isConnected = true,
+            connectedAt = it.connectedAt ?: clock(),
+            changesToken = null,
+            lastError = null
+        ) }
         analytics.trackEvent(AnalyticsEvent.DiaryDeviceConnected(PROVIDER))
         schedule()
         return sync()
@@ -54,9 +59,17 @@ class HealthConnectSyncRunner(
 
     /** Отключить: тренировки остаются, следующее подключение прочитает 30 дней с дедупликацией. */
     suspend fun disconnect() {
-        state.update { it.copy(isConnected = false, connectedAt = null, changesToken = null, lastError = null, lastSyncAt = null) }
+        state.update { it.copy(
+            isConnected = false,
+            connectedAt = null,
+            changesToken = null,
+            lastError = null,
+            lastSyncAt = null
+        ) }
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK_NAME)
-        analytics.trackEvent(AnalyticsEvent.DiaryDeviceDisconnected(PROVIDER, AnalyticsEvent.DiaryDeviceDisconnectedBy.USER))
+        analytics.trackEvent(
+            AnalyticsEvent.DiaryDeviceDisconnected(PROVIDER, AnalyticsEvent.DiaryDeviceDisconnectedBy.USER)
+        )
         remote.disconnectHealthConnect().onFailure { Log.w(TAG, "Disconnect not reported: ${it.message}") }
     }
 
@@ -68,14 +81,18 @@ class HealthConnectSyncRunner(
     }
 
     /** Синхронизировать сейчас; [mode] — обычная или «Загрузить историю». */
-    suspend fun sync(mode: HealthConnectImporter.Mode = HealthConnectImporter.Mode.INCREMENTAL): HealthConnectSyncReport = mutex.withLock {
+    suspend fun sync(
+        mode: HealthConnectImporter.Mode = HealthConnectImporter.Mode.INCREMENTAL
+    ): HealthConnectSyncReport = mutex.withLock {
         val before = state.get()
         if (!before.isConnected) return@withLock HealthConnectSyncReport()
         val report = importer.sync(mode)
         // Разрешение на маршруты могли выдать в настройках Health Connect — ответа приложению тогда нет. Тренировки,
         // ждавшие согласия на маршрут, дочитываются при каждой синхронизации, как только маршруты доступны.
         val tracks = if (report.failure == null) reloadPendingRoutesLocked() else 0
-        if (report.createdIds.isNotEmpty() || report.updatedCount > 0 || tracks > 0) WorkoutSyncBootstrap.enqueue(context)
+        if (report.createdIds.isNotEmpty() || report.updatedCount > 0 || tracks > 0) WorkoutSyncBootstrap.enqueue(
+                context
+            )
         track(report, before.lastError)
         syncConsent()
         reportState()
@@ -132,7 +149,9 @@ class HealthConnectSyncRunner(
         val failure = report.failure
         if (failure != null) {
             // Одна и та же ошибка каждый час в фоне — одно событие.
-            if (failure != previousError) analytics.trackEvent(AnalyticsEvent.DiaryDeviceSyncFailed(PROVIDER, failure.toAnalytics()))
+            if (failure != previousError) analytics.trackEvent(
+                    AnalyticsEvent.DiaryDeviceSyncFailed(PROVIDER, failure.toAnalytics())
+                )
             return
         }
         if (report.createdIds.isEmpty()) return

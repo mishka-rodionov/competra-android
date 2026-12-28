@@ -34,16 +34,25 @@ class Migration68To69Test {
     fun `skip columns and plan templates table are added, data is kept`() {
         MigrationSnapshots.execute(connection, MIGRATION_68_69_SQL)
 
-        val planColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(planned_sessions)") { it.getString("name") }
+        val planColumns = MigrationSnapshots.query(
+            connection,
+            "PRAGMA table_info(planned_sessions)"
+        ) { it.getString("name") }
         assertTrue(planColumns.containsAll(listOf("skipReason", "skipNote")))
         assertEquals(
             listOf("id", "remoteId", "title", "sessionsJson", "isSynced", "lastModified", "isDeleted", "serverUpdatedAt", "syncError"),
             MigrationSnapshots.query(connection, "PRAGMA table_info(plan_templates)") { it.getString("name") }
         )
-        val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }
+        val indices = MigrationSnapshots.query(
+            connection,
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        ) { it.getString(1) }
         assertTrue(indices.containsAll(listOf("idx_plan_templates_unsynced", "idx_plan_templates_remote")))
 
-        assertEquals(listOf<Any?>(601L, null), MigrationSnapshots.query(connection, "SELECT remoteId, skipReason FROM planned_sessions") {
+        assertEquals(listOf<Any?>(
+            601L,
+            null
+        ), MigrationSnapshots.query(connection, "SELECT remoteId, skipReason FROM planned_sessions") {
             listOf(it.getLong(1), it.getString(2))
         }.single())
         assertEquals(1, MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM seasons") { it.getInt(1) }.single())

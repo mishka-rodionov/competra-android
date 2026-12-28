@@ -119,7 +119,9 @@ class IssuedChipsViewModel(
                         where = ChipIssuedWhere.MANUAL
                     )
                     interactor.saveChipAssignments(issue.changes)
-                    analytics.trackEvent(AnalyticsEvent.ChipIssued(AnalyticsEvent.ChipIssueWhere.MANUAL, issue.reassigned))
+                    analytics.trackEvent(
+                        AnalyticsEvent.ChipIssued(AnalyticsEvent.ChipIssueWhere.MANUAL, issue.reassigned)
+                    )
                 }
             }
         }

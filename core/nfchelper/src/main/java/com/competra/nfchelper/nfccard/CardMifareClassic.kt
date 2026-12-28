@@ -131,7 +131,8 @@ class CardMifareClassic(private val tag: MifareClassic) : CardAdapter(tag) {
                 //Log.d("mfc", String.format("authenticate sector: %d, %b", sector, tag.isConnected()));
                 if (!tag.authenticateSectorWithKeyA(sector, MifareClassic.KEY_DEFAULT)) {
                     Log.d(
-                        "CardMifareClassic", "authenticateSectorWithKeyA failed, sector " +
+                        "CardMifareClassic",
+                        "authenticateSectorWithKeyA failed, sector " +
                                 sector
                     )
                     lastSectorAuth = -1

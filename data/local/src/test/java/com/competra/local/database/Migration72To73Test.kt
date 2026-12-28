@@ -47,7 +47,10 @@ class Migration72To73Test {
                 "SELECT discipline, runsAggregation, mispunchPolicy, IFNULL(mispunchPenaltySeconds, 0), chipReuse FROM orienteering_competitions"
             ) { "${it.getString(1)}|${it.getString(2)}|${it.getString(3)}|${it.getInt(4)}|${it.getInt(5)}" }
         )
-        val resultColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(orienteering_results)") { it.getString("name") }
+        val resultColumns = MigrationSnapshots.query(
+            connection,
+            "PRAGMA table_info(orienteering_results)"
+        ) { it.getString("name") }
         assertTrue(resultColumns.containsAll(listOf("runId", "chipNumber", "chipClearTime")))
 
         MigrationSnapshots.execute(
@@ -61,13 +64,22 @@ class Migration72To73Test {
         )
         assertEquals(
             listOf("1|0"),
-            MigrationSnapshots.query(connection, "SELECT counted, isSynced FROM competition_runs") { "${it.getInt(1)}|${it.getInt(2)}" }
+            MigrationSnapshots.query(
+                connection,
+                "SELECT counted, isSynced FROM competition_runs"
+            ) { "${it.getInt(1)}|${it.getInt(2)}" }
         )
 
         // Удаление захода удаляет его клетки сетки, удаление соревнования — привязки чипов.
         MigrationSnapshots.execute(connection, listOf("DELETE FROM competition_runs WHERE id = 'r1'"))
-        assertEquals(listOf(0), MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM run_group_distances") { it.getInt(1) })
+        assertEquals(
+            listOf(0),
+            MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM run_group_distances") { it.getInt(1) }
+        )
         MigrationSnapshots.execute(connection, listOf("DELETE FROM orienteering_competitions"))
-        assertEquals(listOf(0), MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM chip_assignments") { it.getInt(1) })
+        assertEquals(
+            listOf(0),
+            MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM chip_assignments") { it.getInt(1) }
+        )
     }
 }

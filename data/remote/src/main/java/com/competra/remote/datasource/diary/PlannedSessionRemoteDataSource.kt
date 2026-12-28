@@ -13,7 +13,9 @@ import retrofit2.http.Path
 interface PlannedSessionRemoteDataSource {
 
     @POST("diary/planned-sessions")
-    suspend fun saveSessions(@Body requests: List<PlannedSessionRequest>): Result<CommonModel<List<PlannedSessionResponse>>>
+    suspend fun saveSessions(
+        @Body requests: List<PlannedSessionRequest>
+    ): Result<CommonModel<List<PlannedSessionResponse>>>
 
     /** Все плановые пользователя, включая удалённые; `from` / `to` синк не передаёт. */
     @GET("diary/planned-sessions")

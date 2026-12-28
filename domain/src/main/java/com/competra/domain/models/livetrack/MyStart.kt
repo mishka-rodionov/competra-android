@@ -57,7 +57,9 @@ data class MyStart(
     fun localDays(): List<LocalDate> {
         val firstDay = Instant.ofEpochMilli(startDate).atZone(zone).toLocalDate()
         val lastDay = endDate?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }?.takeIf { it >= firstDay } ?: firstDay
-        return generateSequence(firstDay) { it.plusDays(1) }.takeWhile { !it.isAfter(lastDay) }.take(MAX_LOCAL_DAYS).toList()
+        return generateSequence(
+            firstDay
+        ) { it.plusDays(1) }.takeWhile { !it.isAfter(lastDay) }.take(MAX_LOCAL_DAYS).toList()
     }
 
     /**

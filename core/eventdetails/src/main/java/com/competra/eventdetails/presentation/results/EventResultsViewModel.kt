@@ -235,10 +235,13 @@ class EventResultsViewModel(
             if (showLoading) updateState { copy(isLoading = true) }
 
             val competitionDeferred = async { remoteRepository.getCompetitionById(eventId).getOrNull() }
-            val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
-            val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
+            val groupsDeferred =
+                async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
+            val participantsDeferred =
+                async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
             val resultsDeferred = async { remoteRepository.getResultsByCompetition(eventId).getOrNull() ?: emptyList() }
-            val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
+            val distancesDeferred =
+                async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
             val runsDeferred = async { remoteRepository.getRuns(eventId).getOrNull() ?: CompetitionRuns() }
 
             val runs = runsDeferred.await()

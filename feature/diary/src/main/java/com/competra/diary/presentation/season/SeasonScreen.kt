@@ -110,13 +110,24 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(SeasonAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
-            Text("Сезон", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(
+                "Сезон",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
             TextButton(onClick = { onAction(SeasonAction.NewSeason) }) { Text("Новый сезон") }
         }
         if (state.isLoading) {
-            Box(Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(
+                Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
             return@Column
         }
         val season = state.selectedSeason
@@ -130,9 +141,16 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
         }
 
         if (state.seasons.size > 1) {
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+            ) {
                 state.seasons.forEach { s ->
-                    FilterChip(selected = s.id == season.id, onClick = { onAction(SeasonAction.SelectSeason(s.id)) }, label = { Text(s.title) })
+                    FilterChip(
+                        selected = s.id == season.id,
+                        onClick = { onAction(SeasonAction.SelectSeason(s.id)) },
+                        label = { Text(s.title) }
+                    )
                 }
             }
         }
@@ -145,7 +163,9 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
             )
             Row {
                 TextButton(onClick = { onAction(SeasonAction.EditSeason) }) { Text("Изменить") }
-                TextButton(onClick = { onAction(SeasonAction.AskDeleteSeason) }) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
+                TextButton(
+                    onClick = { onAction(SeasonAction.AskDeleteSeason) }
+                ) { Text("Удалить", color = MaterialTheme.colorScheme.error) }
             }
         }
 
@@ -162,11 +182,20 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Блоки", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(
+                "Блоки",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
             TextButton(onClick = { onAction(SeasonAction.AddBlock()) }) { Text("Добавить блок") }
         }
         if (state.blocks.isEmpty()) {
-            Text("Блоков пока нет", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Блоков пока нет",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         state.blocks.forEach { block ->
             BlockCard(block, state, onClick = { onAction(SeasonAction.OpenBlock(block.id)) })
@@ -183,7 +212,9 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
         state.templates.forEach { template ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(template.volumeSeconds())}",
+                    "${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(
+                        template.volumeSeconds()
+                    )}",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -204,10 +235,19 @@ private fun BlockCard(block: TrainingBlock, state: SeasonState, onClick: () -> U
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(width = 6.dp, height = 40.dp).background(block.phase.color(), RoundedCornerShape(3.dp)))
+            Box(
+                modifier = Modifier.size(
+                    width = 6.dp,
+                    height = 40.dp
+                ).background(block.phase.color(), RoundedCornerShape(3.dp))
+            )
             Spacer(Modifier.width(Dimens.SIZE_BASE.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(block.title ?: block.phase.label(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    block.title ?: block.phase.label(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
                 Text(
                     "${block.startDate.format(DAY_FORMAT)} — ${block.endDate.format(DAY_FORMAT)}" +
                         (block.targetWeeklyDurationSeconds?.let { " · цель ${formatTotalDuration(it.toLong())} в неделю" } ?: ""),
@@ -220,7 +260,11 @@ private fun BlockCard(block: TrainingBlock, state: SeasonState, onClick: () -> U
                     ZoneTargetBars(comparison, modifier = Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp))
                 }
                 if (block.id in state.overlapping) {
-                    Text("Пересекается с другим блоком", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text(
+                        "Пересекается с другим блоком",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }
@@ -252,7 +296,9 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
     val weekPx = with(density) { WEEK_WIDTH.toPx() }
     val currentIndex = weeks.indexOfFirst { it.monday == mondayOf(today) }
     LaunchedEffect(weeks.size, currentIndex) {
-        if (currentIndex >= 0) scroll.scrollTo((currentIndex * weekPx - scroll.viewportSize / 2f + weekPx / 2).toInt().coerceAtLeast(0))
+        if (currentIndex >= 0) scroll.scrollTo(
+                (currentIndex * weekPx - scroll.viewportSize / 2f + weekPx / 2).toInt().coerceAtLeast(0)
+            )
     }
     val maxSeconds = weeks.maxOf { maxOf(it.factSeconds, it.planSeconds, it.targetSeconds ?: 0L) }.coerceAtLeast(3600L)
     val maxCtl = weeks.mapNotNull { it.ctl }.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
@@ -284,11 +330,21 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
                 }
                 if (week.planSeconds > 0) {
                     val top = y(week.planSeconds)
-                    drawRect(outline, topLeft = Offset(left, top), size = Size(width, barsBottom - top), style = Stroke(2f, pathEffect = dashed))
+                    drawRect(
+                        outline,
+                        topLeft = Offset(left, top),
+                        size = Size(width, barsBottom - top),
+                        style = Stroke(2f, pathEffect = dashed)
+                    )
                 }
                 week.targetSeconds?.let { target ->
                     val ty = y(target)
-                    drawLine(Color.Black.copy(alpha = 0.7f), Offset(i * weekPx + 2f, ty), Offset((i + 1) * weekPx - 2f, ty), strokeWidth = 3f)
+                    drawLine(
+                        Color.Black.copy(alpha = 0.7f),
+                        Offset(i * weekPx + 2f, ty),
+                        Offset((i + 1) * weekPx - 2f, ty),
+                        strokeWidth = 3f
+                    )
                 }
                 week.block?.let { block ->
                     drawRect(block.phase.color(), topLeft = Offset(i * weekPx, phaseTop), size = Size(weekPx, 10f))
@@ -307,7 +363,12 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
                     drawCircle(RACE_A, radius = 5f, center = Offset(i * weekPx + weekPx / 2, barsBottom + 24f))
                 }
                 if (week.monday == mondayOf(today)) {
-                    drawLine(todayLine, Offset(i * weekPx, flagsTop), Offset(i * weekPx, barsBottom), strokeWidth = 1.5f)
+                    drawLine(
+                        todayLine,
+                        Offset(i * weekPx, flagsTop),
+                        Offset(i * weekPx, barsBottom),
+                        strokeWidth = 1.5f
+                    )
                 }
             }
             val ctlPath = Path()
@@ -328,7 +389,13 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
 private fun SeasonDialog(draft: SeasonDraft, onAction: (SeasonAction) -> Unit) {
     val context = LocalContext.current
     fun pick(date: LocalDate, onPicked: (LocalDate) -> Unit) {
-        DatePickerDialog(context, { _, y, m, d -> onPicked(LocalDate.of(y, m + 1, d)) }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+        DatePickerDialog(
+            context,
+            { _, y, m, d -> onPicked(LocalDate.of(y, m + 1, d)) },
+            date.year,
+            date.monthValue - 1,
+            date.dayOfMonth
+        ).show()
     }
     AlertDialog(
         onDismissRequest = { onAction(SeasonAction.CancelDraft) },
@@ -342,10 +409,16 @@ private fun SeasonDialog(draft: SeasonDraft, onAction: (SeasonAction) -> Unit) {
                     label = { Text("Название") },
                     singleLine = true
                 )
-                OutlinedButton(onClick = { pick(draft.startDate) { onAction(SeasonAction.ChangeDraft(draft.copy(startDate = it))) } }) {
+                OutlinedButton(
+                    onClick = { pick(
+                        draft.startDate
+                    ) { onAction(SeasonAction.ChangeDraft(draft.copy(startDate = it))) } }
+                ) {
                     Text("С ${draft.startDate.format(FULL_FORMAT)}")
                 }
-                OutlinedButton(onClick = { pick(draft.endDate) { onAction(SeasonAction.ChangeDraft(draft.copy(endDate = it))) } }) {
+                OutlinedButton(
+                    onClick = { pick(draft.endDate) { onAction(SeasonAction.ChangeDraft(draft.copy(endDate = it))) } }
+                ) {
                     Text("По ${draft.endDate.format(FULL_FORMAT)}")
                 }
                 DSTextInput(
@@ -354,7 +427,11 @@ private fun SeasonDialog(draft: SeasonDraft, onAction: (SeasonAction) -> Unit) {
                     onValueChanged = { onAction(SeasonAction.ChangeDraft(draft.copy(goal = it))) },
                     label = { Text("Цель, например «ЧР по спринту, топ-10»") }
                 )
-                draft.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                draft.error?.let { Text(
+                    it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                ) }
             }
         },
         confirmButton = { TextButton(onClick = { onAction(SeasonAction.SaveDraft) }) { Text("Сохранить") } },

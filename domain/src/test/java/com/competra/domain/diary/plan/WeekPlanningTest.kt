@@ -29,17 +29,30 @@ class WeekPlanningTest {
 
     @Test
     fun `copy shifts by whole weeks without races, skips and server ids`() {
-        val sessions = listOf(plan(1, 1, 60, skip = SkipReason.ILLNESS), plan(2, 3, 45), plan(3, 6, null, competition = "c-1"), plan(4, 8, 30))
+        val sessions =
+            listOf(
+                plan(1, 1, 60, skip = SkipReason.ILLNESS),
+                plan(2, 3, 45),
+                plan(3, 6, null, competition = "c-1"),
+                plan(4, 8, 30)
+            )
         val change = copyWeek(sessions, monday, monday.plusWeeks(1), WeekCopyMode.REPLACE, linkedPlanIds = setOf(5))
         assertEquals(listOf("2026-12-08", "2026-12-10"), change.toCreate.map { it.plannedDate.toString() })
-        assertTrue(change.toCreate.all { it.id == 0L && it.remoteId == null && it.skipReason == null && it.sourceCompetitionId == null && !it.isSynced })
+        assertTrue(
+            change.toCreate.all { it.id == 0L && it.remoteId == null && it.skipReason == null && it.sourceCompetitionId == null && !it.isSynced }
+        )
         assertEquals(listOf(4L), change.toDelete.map { it.id })
         assertTrue(copyWeek(sessions, monday, monday.plusWeeks(1), WeekCopyMode.APPEND).toDelete.isEmpty())
     }
 
     @Test
     fun `template keeps days of week and scales to the block target rounding to 5 minutes`() {
-        val template = templateFromWeek("Базовая", listOf(plan(1, 0, 60), plan(2, 2, 45), plan(3, 5, 90), plan(4, 6, null, competition = "c")), monday)
+        val template =
+            templateFromWeek(
+                "Базовая",
+                listOf(plan(1, 0, 60), plan(2, 2, 45), plan(3, 5, 90), plan(4, 6, null, competition = "c")),
+                monday
+            )
         assertEquals(listOf(1, 3, 6), template.sessions.map { it.dayOfWeek })
         assertEquals(195 * 60L, template.volumeSeconds())
         // Цель 6 ч при шаблоне 3 ч 15 мин: × 1,846 → 110, 85, 165 мин (до 5 минут).
@@ -55,7 +68,13 @@ class WeekPlanningTest {
     @Test
     fun `week progress shows skipped sessions by reason`() {
         val sessions = listOf(plan(1, 0, 60, skip = SkipReason.ILLNESS), plan(2, 1, 60))
-        val progress = planProgress(sessions, emptyList(), com.competra.domain.diary.stats.LocalDateRange(monday, monday.plusDays(6)), java.time.ZoneId.of("UTC"))
+        val progress =
+            planProgress(
+                sessions,
+                emptyList(),
+                com.competra.domain.diary.stats.LocalDateRange(monday, monday.plusDays(6)),
+                java.time.ZoneId.of("UTC")
+            )
         assertEquals(mapOf(SkipReason.ILLNESS to 1), progress.skippedByReason)
     }
 }

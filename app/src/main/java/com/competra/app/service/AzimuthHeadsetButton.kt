@@ -67,6 +67,11 @@ class AzimuthHeadsetButton(context: Context, private val onLongPress: () -> Unit
 
     private companion object {
         const val LONG_PRESS_MS = 800L
-        val HANDLED_KEYS = setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE)
+        val HANDLED_KEYS = setOf(
+            KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE
+        )
     }
 }

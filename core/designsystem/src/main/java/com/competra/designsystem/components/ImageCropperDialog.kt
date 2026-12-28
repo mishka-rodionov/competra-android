@@ -239,8 +239,18 @@ fun ImageCropperDialog(
                 ) {
                     val frame = frameRect ?: return@Canvas
                     drawRect(color = Color.Black.copy(alpha = SCRIM_ALPHA))
-                    drawRect(color = Color.Transparent, topLeft = frame.topLeft, size = frame.size, blendMode = BlendMode.Clear)
-                    drawRect(color = Color.White, topLeft = frame.topLeft, size = frame.size, style = Stroke(width = FRAME_BORDER_WIDTH.toPx()))
+                    drawRect(
+                        color = Color.Transparent,
+                        topLeft = frame.topLeft,
+                        size = frame.size,
+                        blendMode = BlendMode.Clear
+                    )
+                    drawRect(
+                        color = Color.White,
+                        topLeft = frame.topLeft,
+                        size = frame.size,
+                        style = Stroke(width = FRAME_BORDER_WIDTH.toPx())
+                    )
                     val handleVisualRadiusPx = HANDLE_VISUAL_RADIUS.toPx()
                     for (c in Corner.entries) {
                         drawCircle(color = Color.White, radius = handleVisualRadiusPx, center = frame.corner(c))

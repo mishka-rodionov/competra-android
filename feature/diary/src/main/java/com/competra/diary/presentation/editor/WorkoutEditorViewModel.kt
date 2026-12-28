@@ -127,7 +127,10 @@ class WorkoutEditorViewModel(
             is WorkoutEditorAction.SelectSkiStyle -> updateState { copy(skiStyle = action.style) }
             is WorkoutEditorAction.SelectWorkoutType -> updateState { copy(workoutType = action.workoutType) }
             is WorkoutEditorAction.SelectRpe -> updateState { copy(rpe = action.rpe) }
-            is WorkoutEditorAction.ChangeManualZones -> updateState { copy(manualZoneInputs = action.inputs, manualZonesError = null) }
+            is WorkoutEditorAction.ChangeManualZones -> updateState { copy(
+                manualZoneInputs = action.inputs,
+                manualZonesError = null
+            ) }
             WorkoutEditorAction.Save -> save()
             is WorkoutEditorAction.LinkToPlan -> {
                 val workoutId = savedWorkoutId ?: return
@@ -135,7 +138,9 @@ class WorkoutEditorViewModel(
                 updateState { copy(planPrompt = emptyList()) }
                 viewModelScope.launch(Dispatchers.IO) {
                     interactor.linkToPlan(workoutId, action.plannedSessionId, plan?.workoutType).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT)
+                        )
                     }
                     navigation.back()
                 }
@@ -185,7 +190,9 @@ class WorkoutEditorViewModel(
                 startedAt = s.dateMillis,
                 durationSeconds = s.totalDurationSeconds(),
                 // «Сила / ОФП» — без дистанции и набора.
-                distanceMeters = s.distanceKmInput.toDoubleOrNull()?.times(1000)?.toInt()?.takeIf { s.sportType.hasDistance },
+                distanceMeters = s.distanceKmInput.toDoubleOrNull()?.times(
+                    1000
+                )?.toInt()?.takeIf { s.sportType.hasDistance },
                 elevationGainMeters = s.elevationGainInput.toIntOrNull()?.takeIf { s.sportType.hasDistance },
                 notes = s.notes.ifBlank { null },
                 plannedSessionId = s.plannedSessionId,
@@ -242,7 +249,11 @@ class WorkoutEditorViewModel(
                     // Одна плановая — не больше одной тренировки: ссылка переносится с другой, если была.
                     interactor.linkToPlan(savedId, planId)
                     if (isNew) {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutLinkedToPlan(
+                                AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN
+                            )
+                        )
                     }
                 }
                 val candidates = if (isNew && planId == null) planPromptFor(workout.copy(id = savedId)) else emptyList()

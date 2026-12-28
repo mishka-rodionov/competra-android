@@ -39,11 +39,17 @@ class DeviceWorkoutMergeTest {
     ) = DeviceWorkout(
         link = link, sourceApp = "Polar Flow", sourceAppKey = "polar", sportType = sport, sportName = "Бег",
         startedAt = startedAt, durationSeconds = duration, elapsedSeconds = duration, distanceMeters = 10_000,
-        elevationGainMeters = 50, trackEncoded = if (points > 0) track(startedAt, points) else null, trackPointsCount = points,
+        elevationGainMeters = 50, trackEncoded = if (points > 0) track(
+                startedAt,
+                points
+            ) else null, trackPointsCount = points,
         routeConsentRequired = false, heartRateEncoded = if (samples > 0) heartRate(startedAt, samples) else null,
         avgHeartRate = if (samples > 0) 140 else null, maxHeartRate = if (samples > 0) 140 else null, cadenceSpm = 172,
         cadenceRpm = null, powerWatts = null,
-        laps = listOf(WorkoutLap(0, startOffsetSeconds = 0, endOffsetSeconds = 1800), WorkoutLap(1, startOffsetSeconds = 1800, endOffsetSeconds = 3600)),
+        laps = listOf(
+            WorkoutLap(0, startOffsetSeconds = 0, endOffsetSeconds = 1800),
+            WorkoutLap(1, startOffsetSeconds = 1800, endOffsetSeconds = 3600)
+        ),
         notes = null
     )
 
@@ -62,8 +68,14 @@ class DeviceWorkoutMergeTest {
     ) = WorkoutWithDetails(
         workout = Workout(
             id = id, remoteId = id * 10, sportType = sport, status = WorkoutStatus.COMPLETED, startedAt = startedAt,
-            durationSeconds = duration, distanceMeters = null, trackEncoded = if (points > 0) track(startedAt, points) else null,
-            hrEncoded = if (samples > 0) heartRate(startedAt, samples) else null, rpe = rpe, notes = notes, source = source,
+            durationSeconds = duration, distanceMeters = null, trackEncoded = if (points > 0) track(
+                    startedAt,
+                    points
+                ) else null,
+            hrEncoded = if (samples > 0) heartRate(
+                    startedAt,
+                    samples
+                ) else null, rpe = rpe, notes = notes, source = source,
             workoutType = WorkoutType.EASY, plannedSessionId = 7, isDeleted = isDeleted
         ),
         sourceLinks = links
@@ -78,7 +90,10 @@ class DeviceWorkoutMergeTest {
         assertEquals(DeviceMergeDecision.Dismissed, decide(dismissed = setOf(link)))
         val linked = existing(1, WorkoutSource.HEALTH_CONNECT, startedAt = start - 86_400_000, links = listOf(link))
         assertEquals(DeviceMergeDecision.UpdateLinked(linked), decide(linked))
-        assertEquals(DeviceMergeDecision.Dismissed, decide(existing(1, WorkoutSource.HEALTH_CONNECT, links = listOf(link), isDeleted = true)))
+        assertEquals(
+            DeviceMergeDecision.Dismissed,
+            decide(existing(1, WorkoutSource.HEALTH_CONNECT, links = listOf(link), isDeleted = true))
+        )
 
         val phone = existing(2, WorkoutSource.APP, points = 500)
         assertEquals(DeviceMergeDecision.AskUser(phone), decide(phone))
@@ -86,14 +101,26 @@ class DeviceWorkoutMergeTest {
         assertEquals(DeviceMergeDecision.AutoFill(manual), decide(manual))
         val legacy = existing(4, null)
         assertEquals(DeviceMergeDecision.AutoFill(legacy), decide(legacy))
-        val race = existing(5, WorkoutSource.COMPETITION, sport = SportType.ORIENTEERING, startedAt = start + 20 * 60_000, duration = 2400)
+        val race =
+            existing(
+                5,
+                WorkoutSource.COMPETITION,
+                sport = SportType.ORIENTEERING,
+                startedAt = start + 20 * 60_000,
+                duration = 2400
+            )
         assertEquals(DeviceMergeDecision.AutoFill(race), decide(race))
 
         val fileFewer = existing(6, WorkoutSource.FILE, points = 50, samples = 50)
         assertEquals(DeviceMergeDecision.OtherChannel(fileFewer, replaceData = true), decide(fileFewer))
         val fileMore = existing(6, WorkoutSource.FILE, points = 500, samples = 500)
         assertEquals(DeviceMergeDecision.OtherChannel(fileMore, replaceData = false), decide(fileMore))
-        val otherPhone = existing(7, WorkoutSource.HEALTH_CONNECT, links = listOf(WorkoutSourceLink(WorkoutSource.HEALTH_CONNECT, "hc-other")))
+        val otherPhone =
+            existing(
+                7,
+                WorkoutSource.HEALTH_CONNECT,
+                links = listOf(WorkoutSourceLink(WorkoutSource.HEALTH_CONNECT, "hc-other"))
+            )
         assertEquals(DeviceMergeDecision.OtherChannel(otherPhone, replaceData = true), decide(otherPhone))
         val polar = existing(8, WorkoutSource.POLAR)
         assertEquals(DeviceMergeDecision.OtherChannel(polar, replaceData = false), decide(polar))
@@ -102,10 +129,23 @@ class DeviceWorkoutMergeTest {
     @Test
     fun `duplicate rule - same sport, start within 3 minutes, duration within 10 percent, running equals orienteering`() {
         assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP, sport = SportType.CYCLING)))
-        assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP, startedAt = start + 4 * 60_000)))
+        assertEquals(
+            DeviceMergeDecision.CreateNew,
+            decide(existing(1, WorkoutSource.APP, startedAt = start + 4 * 60_000))
+        )
         assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP, duration = 3000)))
-        assertTrue(decide(existing(1, WorkoutSource.APP, sport = SportType.ORIENTEERING)) is DeviceMergeDecision.AskUser)
-        assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP).let { it.copy(workout = it.workout.copy(status = WorkoutStatus.IN_PROGRESS)) }))
+        assertTrue(
+            decide(existing(1, WorkoutSource.APP, sport = SportType.ORIENTEERING)) is DeviceMergeDecision.AskUser
+        )
+        assertEquals(
+            DeviceMergeDecision.CreateNew,
+            decide(
+                existing(
+                    1,
+                    WorkoutSource.APP
+                ).let { it.copy(workout = it.workout.copy(status = WorkoutStatus.IN_PROGRESS)) }
+            )
+        )
         // Ближайший по началу.
         val far = existing(1, WorkoutSource.MANUAL, startedAt = start + 170_000)
         val near = existing(2, WorkoutSource.MANUAL, startedAt = start + 10_000)
@@ -139,10 +179,21 @@ class DeviceWorkoutMergeTest {
         assertEquals(100, TrackCodec.decode(filled.workout.startedAt!!, filled.workout.trackEncoded).size)
         assertEquals(listOf(link), filled.sourceLinks)
         // Точки часов до начала тренировки — с отрицательным смещением, абсолютное время то же.
-        assertEquals(start, TrackCodec.decode(filled.workout.startedAt!!, filled.workout.trackEncoded).first().timestampMs)
+        assertEquals(
+            start,
+            TrackCodec.decode(filled.workout.startedAt!!, filled.workout.trackEncoded).first().timestampMs
+        )
         assertEquals(-60, filled.laps.first().startOffsetSeconds)
 
-        val race = existing(5, WorkoutSource.COMPETITION, sport = SportType.ORIENTEERING, startedAt = start + 20 * 60_000, duration = 2400, points = 30)
+        val race =
+            existing(
+                5,
+                WorkoutSource.COMPETITION,
+                sport = SportType.ORIENTEERING,
+                startedAt = start + 20 * 60_000,
+                duration = 2400,
+                points = 30
+            )
         val raceFilled = device().fillInto(race)
         assertEquals(WorkoutSource.COMPETITION, raceFilled.workout.source)
         assertEquals(SportType.ORIENTEERING, raceFilled.workout.sportType)
@@ -154,7 +205,9 @@ class DeviceWorkoutMergeTest {
 
     @Test
     fun `update of the same record changes only source data, merged workouts are only filled`() {
-        val own = device().toNewWorkout().let { it.copy(workout = it.workout.copy(id = 1, rpe = 7, notes = "Моя заметка", sportType = SportType.ORIENTEERING)) }
+        val own = device().toNewWorkout().let { it.copy(
+            workout = it.workout.copy(id = 1, rpe = 7, notes = "Моя заметка", sportType = SportType.ORIENTEERING)
+        ) }
         val changed = device(duration = 3300, points = 0).updateLinked(own)
         assertEquals(3300, changed.workout.durationSeconds)
         assertEquals(7, changed.workout.rpe)

@@ -17,7 +17,9 @@ interface WorkoutRemoteDataSource {
 
     /** [includeDeleted] — с надгробиями удалённых тренировок (`isDeleted`): по ним синк стирает их на телефоне. */
     @GET("diary/workouts")
-    suspend fun getWorkouts(@Query("includeDeleted") includeDeleted: Boolean = true): Result<CommonModel<List<WorkoutResponse>>>
+    suspend fun getWorkouts(
+        @Query("includeDeleted") includeDeleted: Boolean = true
+    ): Result<CommonModel<List<WorkoutResponse>>>
 
     @DELETE("diary/workouts/{id}")
     suspend fun deleteWorkout(@Path("id") id: Long): Result<CommonModel<Any>>

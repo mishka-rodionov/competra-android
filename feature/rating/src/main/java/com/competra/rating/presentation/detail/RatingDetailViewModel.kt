@@ -41,13 +41,19 @@ class RatingDetailViewModel(
         when (action) {
             is RatingDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             is RatingDetailAction.SelectGroup -> {
-                updateState { copy(selectedGroupId = action.groupId, isSelectingForMerge = false, selectedKeys = emptySet()) }
+                updateState { copy(
+                    selectedGroupId = action.groupId,
+                    isSelectingForMerge = false,
+                    selectedKeys = emptySet()
+                ) }
                 loadStandings(action.groupId)
             }
             is RatingDetailAction.StandingClick -> {
                 if (stateValue.isSelectingForMerge) {
                     val key = action.participantKey
-                    updateState { copy(selectedKeys = if (key in selectedKeys) selectedKeys - key else selectedKeys + key) }
+                    updateState { copy(
+                        selectedKeys = if (key in selectedKeys) selectedKeys - key else selectedKeys + key
+                    ) }
                     return
                 }
                 val groupId = stateValue.selectedGroupId ?: return
@@ -73,12 +79,25 @@ class RatingDetailViewModel(
             is RatingDetailAction.OpenDeleteConfirm -> updateState { copy(isDeleteConfirmOpen = true) }
             is RatingDetailAction.CloseDeleteConfirm -> updateState { copy(isDeleteConfirmOpen = false) }
             is RatingDetailAction.ConfirmDelete -> confirmDelete()
-            is RatingDetailAction.StartMergeSelection -> updateState { copy(isSelectingForMerge = true, selectedKeys = emptySet()) }
-            is RatingDetailAction.CancelMergeSelection -> updateState { copy(isSelectingForMerge = false, selectedKeys = emptySet()) }
+            is RatingDetailAction.StartMergeSelection -> updateState { copy(
+                isSelectingForMerge = true,
+                selectedKeys = emptySet()
+            ) }
+            is RatingDetailAction.CancelMergeSelection -> updateState { copy(
+                isSelectingForMerge = false,
+                selectedKeys = emptySet()
+            ) }
             is RatingDetailAction.OpenMerge -> openMerge(action.participantKeys)
             is RatingDetailAction.OpenMergeForSelected -> openMerge(stateValue.selectedKeys.toList())
-            is RatingDetailAction.SelectMergeTarget -> updateState { copy(mergeTargetKey = action.participantKey, mergeError = null) }
-            is RatingDetailAction.CloseMerge -> updateState { copy(mergeEntries = null, mergeTargetKey = null, mergeError = null) }
+            is RatingDetailAction.SelectMergeTarget -> updateState { copy(
+                mergeTargetKey = action.participantKey,
+                mergeError = null
+            ) }
+            is RatingDetailAction.CloseMerge -> updateState { copy(
+                mergeEntries = null,
+                mergeTargetKey = null,
+                mergeError = null
+            ) }
             is RatingDetailAction.ConfirmMerge -> confirmMerge()
         }
     }
@@ -162,7 +181,11 @@ class RatingDetailViewModel(
         val entries = participantKeys.mapNotNull { byKey[it] }
         if (entries.size < 2) return
         updateState {
-            copy(mergeEntries = entries, mergeTargetKey = defaultMergeTarget(entries)?.participantKey, mergeError = null)
+            copy(
+                mergeEntries = entries,
+                mergeTargetKey = defaultMergeTarget(entries)?.participantKey,
+                mergeError = null
+            )
         }
     }
 

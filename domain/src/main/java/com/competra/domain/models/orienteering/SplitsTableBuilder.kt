@@ -520,7 +520,11 @@ fun buildScoreGraphData(group: GroupWithParticipantsAndResults, distance: Distan
  * результатом — так конечная точка графика гарантированно совпадает с официальным местом
  * участника в любом случае.
  */
-private fun applyLatePenalty(rawPoints: List<ScoreGraphPoint>, timeLimitSeconds: Long?, totalDeduction: Int): List<ScoreGraphPoint> {
+private fun applyLatePenalty(
+    rawPoints: List<ScoreGraphPoint>,
+    timeLimitSeconds: Long?,
+    totalDeduction: Int
+): List<ScoreGraphPoint> {
     val finishSeconds = rawPoints.last().elapsedSeconds
     if (timeLimitSeconds == null || totalDeduction <= 0 || finishSeconds <= timeLimitSeconds) return rawPoints
 

@@ -115,7 +115,11 @@ fun WorkoutDetailScreen(
                 state.routeConsentExternalId?.let { externalId ->
                     Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text("Есть маршрут", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(
+                            "Есть маршрут",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
                         TextButton(enabled = !state.isLoadingRoute, onClick = { routeLauncher.launch(externalId) }) {
                             Text(if (state.isLoadingRoute) "Загрузка…" else "Загрузить")
                         }
@@ -128,26 +132,41 @@ fun WorkoutDetailScreen(
 
                 if (state.heartRateSamples.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    HeartRateSection(state, onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) })
+                    HeartRateSection(
+                        state,
+                        onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) }
+                    )
                 }
 
                 // Время по зонам, введённое вручную, — только без пульса: с пульсом зоны по нему (этап 4е).
                 val manualZones = workout.workout.manualZoneSeconds
                 if (state.heartRateSamples.isEmpty() && manualZones != null) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    Text(text = "Время по зонам", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Время по зонам",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         text = "Введено вручную",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                    TimeInZones(secondsByZone = listOf(0L) + manualZones.map { it.toLong() }, zones = null, modifier = Modifier.fillMaxWidth())
+                    TimeInZones(
+                        secondsByZone = listOf(0L) + manualZones.map { it.toLong() },
+                        zones = null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 if (workout.laps.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    LapsTable(laps = workout.laps, sportType = workout.workout.sportType, modifier = Modifier.fillMaxWidth())
+                    LapsTable(
+                        laps = workout.laps,
+                        sportType = workout.workout.sportType,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
@@ -290,14 +309,19 @@ private fun PlanAndLoadSection(state: WorkoutDetailState, onAction: (WorkoutDeta
         val uriHandler = LocalUriHandler.current
         DetailRow(label = "Результат старта", value = line)
         workout.sourceCompetitionId?.let { competitionId ->
-            TextButton(onClick = { uriHandler.openUri(competitionResultsUrl(competitionId)) }) { Text("Результаты соревнования") }
+            TextButton(
+                onClick = { uriHandler.openUri(competitionResultsUrl(competitionId)) }
+            ) { Text("Результаты соревнования") }
         }
     }
     if (plan != null) {
         DetailRow(label = "По плану", value = plan.titleText())
         val targets = plan.targetsText()
         if (targets.isNotEmpty()) {
-            DetailRow(label = "План → факт", value = "$targets → ${workout.factText()}${planZoneShare(state).orEmpty()}")
+            DetailRow(
+                label = "План → факт",
+                value = "$targets → ${workout.factText()}${planZoneShare(state).orEmpty()}"
+            )
         }
         Row {
             TextButton(onClick = { onAction(WorkoutDetailAction.OpenPlanClick) }) { Text("Открыть план") }
@@ -309,13 +333,19 @@ private fun PlanAndLoadSection(state: WorkoutDetailState, onAction: (WorkoutDeta
 
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = "Как тяжело было? (RPE)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = "Как тяжело было? (RPE)",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 text = workout.rpe?.let { "$it — ${rpeLabel(it)}" } ?: "не поставлено",
                 style = MaterialTheme.typography.bodyLarge
             )
         }
-        TextButton(onClick = { onAction(WorkoutDetailAction.RpeClick) }) { Text(if (workout.rpe == null) "Поставить" else "Изменить") }
+        TextButton(
+            onClick = { onAction(WorkoutDetailAction.RpeClick) }
+        ) { Text(if (workout.rpe == null) "Поставить" else "Изменить") }
     }
     state.sessionRpe?.let { DetailRow(label = "Нагрузка (sRPE = RPE × минуты)", value = "$it") }
     state.trimp?.let { DetailRow(label = "TRIMP (минуты в зоне × номер зоны)", value = "$it") }
@@ -361,7 +391,11 @@ private fun HeartRateSection(state: WorkoutDetailState, onConfigureZones: () -> 
 @Composable
 private fun DetailRow(label: String, value: String) {
     Column(modifier = Modifier.padding(bottom = Dimens.SIZE_HALF.dp)) {
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(text = value, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -372,10 +406,16 @@ private fun DetailRow(label: String, value: String) {
 private fun DeviceDuplicateBanner(appName: String, onMerge: () -> Unit, onSeparate: () -> Unit) {
     androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
     ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-            Text("Есть такая же тренировка с часов ($appName)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Есть такая же тренировка с часов ($appName)",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
             Text(
                 "Объедините — останется одна тренировка: трек и пульс можно взять с часов или с телефона.",
                 style = MaterialTheme.typography.bodySmall
@@ -390,7 +430,13 @@ private fun DeviceDuplicateBanner(appName: String, onMerge: () -> Unit, onSepara
 
 /** Выбор, чей трек и чей пульс оставить при объединении; по умолчанию — где больше точек. */
 @Composable
-private fun MergeDialog(choice: MergeChoice, draft: DeviceWorkoutDraft, onChange: (MergeChoice) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun MergeDialog(
+    choice: MergeChoice,
+    draft: DeviceWorkoutDraft,
+    onChange: (MergeChoice) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
     val device = draft.device
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -399,10 +445,18 @@ private fun MergeDialog(choice: MergeChoice, draft: DeviceWorkoutDraft, onChange
             Column {
                 if (device.hasTrack || choice.phoneTrackPoints > 0) {
                     Text("Трек", style = MaterialTheme.typography.titleSmall)
-                    MergeOption("С часов: ${device.trackPointsCount} точек", selected = choice.deviceTrack, enabled = device.hasTrack) {
+                    MergeOption(
+                        "С часов: ${device.trackPointsCount} точек",
+                        selected = choice.deviceTrack,
+                        enabled = device.hasTrack
+                    ) {
                         onChange(choice.copy(deviceTrack = true))
                     }
-                    MergeOption("С телефона: ${choice.phoneTrackPoints} точек", selected = !choice.deviceTrack, enabled = choice.phoneTrackPoints > 0) {
+                    MergeOption(
+                        "С телефона: ${choice.phoneTrackPoints} точек",
+                        selected = !choice.deviceTrack,
+                        enabled = choice.phoneTrackPoints > 0
+                    ) {
                         onChange(choice.copy(deviceTrack = false))
                     }
                 }

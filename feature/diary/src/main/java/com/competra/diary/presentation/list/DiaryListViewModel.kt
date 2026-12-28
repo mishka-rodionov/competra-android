@@ -178,8 +178,13 @@ class DiaryListViewModel(
                 navigation.navigate(DiaryNavigation.WorkoutTypePickerRoute)
             }
             DiaryListAction.OpenSensors -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
-            DiaryListAction.OpenDeviceConnections -> viewModelScope.launch { navigation.navigate(DiaryNavigation.DeviceConnectionsRoute) }
-            DiaryListAction.PostponeDeviceWorkouts -> updateState { copy(afterWorkout = null, deviceQueue = emptyList()) }
+            DiaryListAction.OpenDeviceConnections -> viewModelScope.launch { navigation.navigate(
+                DiaryNavigation.DeviceConnectionsRoute
+            ) }
+            DiaryListAction.PostponeDeviceWorkouts -> updateState { copy(
+                afterWorkout = null,
+                deviceQueue = emptyList()
+            ) }
             DiaryListAction.DismissDeviceHint -> {
                 updateState { copy(showDeviceHint = false) }
                 viewModelScope.launch { healthConnectState.dismissHint() }
@@ -219,10 +224,18 @@ class DiaryListViewModel(
                 viewModelScope.launch {
                     if (s.selectedDate.isBefore(s.today)) {
                         navigation.navigate(
-                            DiaryNavigation.WorkoutEditorRoute(date = s.selectedDate.toString(), status = WorkoutStatus.COMPLETED.name)
+                            DiaryNavigation.WorkoutEditorRoute(
+                                date = s.selectedDate.toString(),
+                                status = WorkoutStatus.COMPLETED.name
+                            )
                         )
                     } else {
-                        navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(date = s.selectedDate.toString(), fromCalendar = true))
+                        navigation.navigate(
+                            DiaryNavigation.PlannedSessionEditorRoute(
+                                date = s.selectedDate.toString(),
+                                fromCalendar = true
+                            )
+                        )
                     }
                 }
             }
@@ -238,9 +251,14 @@ class DiaryListViewModel(
                 updateState { copy(afterWorkout = null) }
                 viewModelScope.launch(Dispatchers.IO) {
                     // Время по зонам вручную из шторки (этап 4е) — только у тренировки без пульса.
-                    action.manualZoneSeconds?.takeIf { prompt.zones != null }?.let { interactor.setManualZones(prompt.workoutId, it) }
+                    action.manualZoneSeconds?.takeIf { prompt.zones != null }?.let { interactor.setManualZones(
+                        prompt.workoutId,
+                        it
+                    ) }
                     interactor.setRpe(prompt.workoutId, action.rpe).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE)
+                        )
                     }
                     loadWorkouts()
                     // Тренировку-старт сервер уже привязал к плановой «Старт».
@@ -263,7 +281,9 @@ class DiaryListViewModel(
                 updateState { copy(afterWorkout = null) }
                 viewModelScope.launch(Dispatchers.IO) {
                     interactor.linkToPlan(prompt.workoutId, action.session.id, action.session.workoutType).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT)
+                        )
                     }
                     loadWorkouts()
                     nextDevicePrompt()
@@ -278,7 +298,11 @@ class DiaryListViewModel(
                 updateState { copy(skipping = null) }
                 viewModelScope.launch(Dispatchers.IO) {
                     planInteractor.save(session.copy(skipReason = action.reason, skipNote = action.note)).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryPlannedSessionSkipped(AnalyticsEvent.DiarySkipReason.valueOf(action.reason.name)))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryPlannedSessionSkipped(
+                                AnalyticsEvent.DiarySkipReason.valueOf(action.reason.name)
+                            )
+                        )
                     }
                 }
             }
@@ -305,7 +329,9 @@ class DiaryListViewModel(
                 }
             )
         )
-        analytics.trackScreen(if (mode == DiaryViewMode.CALENDAR) AnalyticsScreen.DiaryCalendar else AnalyticsScreen.DiaryList)
+        analytics.trackScreen(
+            if (mode == DiaryViewMode.CALENDAR) AnalyticsScreen.DiaryCalendar else AnalyticsScreen.DiaryList
+        )
         if (mode == DiaryViewMode.CALENDAR) refreshStarts()
     }
 
@@ -352,21 +378,30 @@ class DiaryListViewModel(
             when (action) {
                 PlanCardAction.START -> {
                     analytics.trackEvent(
-                        AnalyticsEvent.DiaryPlannedSessionStarted(session.sportType.toAnalytics(), session.workoutType.toAnalytics())
+                        AnalyticsEvent.DiaryPlannedSessionStarted(
+                            session.sportType.toAnalytics(),
+                            session.workoutType.toAnalytics()
+                        )
                     )
                     val courseId = session.trainingCourseId
                     navigation.navigate(
                         when {
                             session.trainingKind == TrainingKind.AZIMUTH && courseId != null ->
                                 DiaryNavigation.AzimuthSetupRoute(courseId, session.id)
-                            session.trainingKind == TrainingKind.AZIMUTH -> DiaryNavigation.AzimuthCoursesRoute(session.id)
+                            session.trainingKind == TrainingKind.AZIMUTH -> DiaryNavigation.AzimuthCoursesRoute(
+                                session.id
+                            )
                             else -> DiaryNavigation.LiveTrackingRoute(session.sportType.name, session.id)
                         }
                     )
                 }
-                PlanCardAction.RECORD -> navigation.navigate(DiaryNavigation.WorkoutEditorRoute(plannedSessionId = session.id))
+                PlanCardAction.RECORD -> navigation.navigate(
+                    DiaryNavigation.WorkoutEditorRoute(plannedSessionId = session.id)
+                )
                 PlanCardAction.SKIP -> updateState { copy(skipping = session) }
-                PlanCardAction.UNSKIP -> launch(Dispatchers.IO) { planInteractor.save(session.copy(skipReason = null, skipNote = null)) }
+                PlanCardAction.UNSKIP -> launch(
+                    Dispatchers.IO
+                ) { planInteractor.save(session.copy(skipReason = null, skipNote = null)) }
             }
         }
     }
@@ -513,7 +548,11 @@ class DiaryListViewModel(
     )
 
     /** План и факт и нагрузка недели [week] с разницей нагрузки к прошлой неделе. */
-    private fun weekPlan(sessions: List<PlannedSession>, workouts: List<Workout>, week: LocalDateRange): WeekPlanSummary {
+    private fun weekPlan(
+        sessions: List<PlannedSession>,
+        workouts: List<Workout>,
+        week: LocalDateRange
+    ): WeekPlanSummary {
         val zone = ZoneId.systemDefault()
         val load = loadIn(workouts, week, zone)
         val previous = loadIn(workouts, LocalDateRange(week.start.minusWeeks(1), week.endInclusive.minusWeeks(1)), zone)
@@ -529,9 +568,18 @@ class DiaryListViewModel(
         val dialog = stateValue.weekDialog as? WeekDialog.Copy ?: return
         updateState { copy(weekDialog = null) }
         viewModelScope.launch(Dispatchers.IO) {
-            val change = copyWeek(planInteractor.getActive(), dialog.monday, dialog.target, dialog.mode, stateValue.linkedWorkouts.keys)
+            val change =
+                copyWeek(
+                    planInteractor.getActive(),
+                    dialog.monday,
+                    dialog.target,
+                    dialog.mode,
+                    stateValue.linkedWorkouts.keys
+                )
             val created = planInteractor.apply(change)
-            analytics.trackEvent(AnalyticsEvent.DiaryWeekCopied(AnalyticsEvent.DiaryWeekCopyMode.valueOf(dialog.mode.name), created))
+            analytics.trackEvent(
+                AnalyticsEvent.DiaryWeekCopied(AnalyticsEvent.DiaryWeekCopyMode.valueOf(dialog.mode.name), created)
+            )
         }
     }
 

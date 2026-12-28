@@ -42,9 +42,18 @@ class Migration69To70Test {
             ),
             MigrationSnapshots.query(connection, "PRAGMA table_info(workout_laps)") { it.getString("name") }
         )
-        val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }
+        val indices = MigrationSnapshots.query(
+            connection,
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        ) { it.getString(1) }
         assertTrue(indices.contains("index_workout_laps_workoutId"))
-        assertEquals(listOf(701L, 0L), MigrationSnapshots.query(connection, "SELECT COALESCE(remoteId, 0) FROM workouts ORDER BY id") { it.getLong(1) })
+        assertEquals(
+            listOf(701L, 0L),
+            MigrationSnapshots.query(
+                connection,
+                "SELECT COALESCE(remoteId, 0) FROM workouts ORDER BY id"
+            ) { it.getLong(1) }
+        )
 
         MigrationSnapshots.execute(
             connection,
@@ -55,6 +64,9 @@ class Migration69To70Test {
                 "DELETE FROM workouts WHERE id = 1"
             )
         )
-        assertEquals(0, MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM workout_laps") { it.getInt(1) }.single())
+        assertEquals(
+            0,
+            MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM workout_laps") { it.getInt(1) }.single()
+        )
     }
 }

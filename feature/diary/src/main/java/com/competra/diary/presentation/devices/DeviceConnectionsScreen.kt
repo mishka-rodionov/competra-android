@@ -74,7 +74,9 @@ fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewMode
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val lastRequest = remember { mutableStateOf(PermissionRequest.CONNECT) }
-    val permissionLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+    val permissionLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) {
         viewModel.onAction(DeviceConnectionsAction.PermissionsResult(lastRequest.value))
     }
 
@@ -116,9 +118,16 @@ fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewMode
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { viewModel.onAction(DeviceConnectionsAction.BackClick) }) {
-                    Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = null)
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                        contentDescription = null
+                    )
                 }
-                Text(text = "Часы и сервисы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "Часы и сервисы",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
             }
             Text(
                 text = "Подключите часы один раз — тренировки будут сами появляться в дневнике, без файлов и «Поделиться».",
@@ -132,15 +141,28 @@ fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewMode
                     text = "Скоро. Пока — «Импорт из файла» в «Дневнике»"
                 )
                 state.availability == HealthConnectAvailability.NEEDS_INSTALL -> InstallCard(onInstall = {
-                    val uri = Uri.parse("market://details?id=${HealthConnectSourceImpl.PROVIDER_PACKAGE}&url=healthconnect%3A%2F%2Fonboarding")
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    val uri = Uri.parse(
+                        "market://details?id=${HealthConnectSourceImpl.PROVIDER_PACKAGE}&url=healthconnect%3A%2F%2Fonboarding"
+                    )
+                    runCatching { context.startActivity(
+                        Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ) }
                 })
-                state.availability == HealthConnectAvailability.AVAILABLE -> HealthConnectCard(state, viewModel::onAction)
+                state.availability == HealthConnectAvailability.AVAILABLE -> HealthConnectCard(
+                    state,
+                    viewModel::onAction
+                )
                 else -> Unit
             }
 
-            SoonCard(title = "Polar Flow", text = "Тренировки с часов Polar напрямую — видны и на сайте. Скоро; пока — через Health Connect")
-            SoonCard(title = "Suunto · Garmin · Coros", text = "Скоро. Пока — через Health Connect или «Импорт из файла»")
+            SoonCard(
+                title = "Polar Flow",
+                text = "Тренировки с часов Polar напрямую — видны и на сайте. Скоро; пока — через Health Connect"
+            )
+            SoonCard(
+                title = "Suunto · Garmin · Coros",
+                text = "Скоро. Пока — через Health Connect или «Импорт из файла»"
+            )
 
             state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 
@@ -170,18 +192,33 @@ fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewMode
             onDismissRequest = { viewModel.onAction(DeviceConnectionsAction.ShowDialog(null)) },
             title = { Text(title) },
             text = { Text(text) },
-            confirmButton = { TextButton(onClick = { viewModel.onAction(DeviceConnectionsAction.ConfirmDialog) }) { Text(confirm) } },
-            dismissButton = { TextButton(onClick = { viewModel.onAction(DeviceConnectionsAction.ShowDialog(null)) }) { Text("Отмена") } }
+            confirmButton = { TextButton(
+                onClick = { viewModel.onAction(DeviceConnectionsAction.ConfirmDialog) }
+            ) { Text(confirm) } },
+            dismissButton = { TextButton(
+                onClick = { viewModel.onAction(DeviceConnectionsAction.ShowDialog(null)) }
+            ) { Text("Отмена") } }
         )
     }
 }
 
 @Composable
 private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceConnectionsAction) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Health Connect", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(
+                    "Health Connect",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
                 AssistChip(onClick = {}, label = { Text(if (state.isConnected) "Подключено" else "Не подключено") })
             }
             Text("Garmin, Polar, Samsung и другие через телефон", style = MaterialTheme.typography.bodyMedium)
@@ -215,9 +252,15 @@ private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceCo
 
             when {
                 state.lastError == DeviceSyncError.NO_PERMISSION || HealthConnectAccess.EXERCISE !in state.access ->
-                    ErrorLine("Нет разрешения на тренировки", "Разрешить") { onAction(DeviceConnectionsAction.PermissionsClick) }
+                    ErrorLine(
+                        "Нет разрешения на тренировки",
+                        "Разрешить"
+                    ) { onAction(DeviceConnectionsAction.PermissionsClick) }
                 HealthConnectAccess.HEART_RATE !in state.access ->
-                    ErrorLine("Нет разрешения на пульс", "Разрешить") { onAction(DeviceConnectionsAction.PermissionsClick) }
+                    ErrorLine(
+                        "Нет разрешения на пульс",
+                        "Разрешить"
+                    ) { onAction(DeviceConnectionsAction.PermissionsClick) }
                 state.lastError != null -> Text(
                     "Последняя синхронизация не удалась — попробуйте ещё раз",
                     color = MaterialTheme.colorScheme.error,
@@ -225,12 +268,20 @@ private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceCo
                 )
             }
             if (HealthConnectAccess.EXERCISE in state.access && HealthConnectAccess.ROUTES !in state.access) {
-                ErrorLine("Маршрут — по согласию на каждую тренировку. Разрешите все сразу", "Разрешить", isError = false) {
+                ErrorLine(
+                    "Маршрут — по согласию на каждую тренировку. Разрешите все сразу",
+                    "Разрешить",
+                    isError = false
+                ) {
                     onAction(DeviceConnectionsAction.RoutesClick)
                 }
             }
             if (state.isBackgroundSupported && HealthConnectAccess.BACKGROUND !in state.access) {
-                ErrorLine("Фоновая синхронизация выключена — тренировки придут при открытии «Дневника»", "Разрешить", isError = false) {
+                ErrorLine(
+                    "Фоновая синхронизация выключена — тренировки придут при открытии «Дневника»",
+                    "Разрешить",
+                    isError = false
+                ) {
                     onAction(DeviceConnectionsAction.BackgroundClick)
                 }
             }
@@ -242,7 +293,10 @@ private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceCo
             ) {
                 if (state.isSyncing) Progress() else Text("Синхронизировать сейчас")
             }
-            OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { onAction(DeviceConnectionsAction.ManagePermissionsClick) }) {
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onAction(DeviceConnectionsAction.ManagePermissionsClick) }
+            ) {
                 Text("Разрешения в Health Connect")
             }
             if (state.isHistorySupported && state.historyLoadedAt == null) {
@@ -272,14 +326,21 @@ private fun ConsentBlock(state: DeviceConnectionsState, onAction: (DeviceConnect
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
         Text("Данные с часов", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(
-            "Согласие на получение тренировок, пульса и маршрутов дано ${syncTime(state.consentAt ?: 0L)}. Их видите только вы.",
+            "Согласие на получение тренировок, пульса и маршрутов дано ${syncTime(
+                state.consentAt ?: 0L
+            )}. Их видите только вы.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = { onAction(DeviceConnectionsAction.ShowDialog(DeviceDialog.REVOKE_CONSENT)) }) { Text("Отозвать согласие") }
+        TextButton(
+            onClick = { onAction(DeviceConnectionsAction.ShowDialog(DeviceDialog.REVOKE_CONSENT)) }
+        ) { Text("Отозвать согласие") }
         if (state.deviceWorkoutsCount > 0) {
             TextButton(onClick = { onAction(DeviceConnectionsAction.ShowDialog(DeviceDialog.DELETE_WORKOUTS)) }) {
-                Text("Удалить тренировки, полученные с часов (${state.deviceWorkoutsCount})", color = MaterialTheme.colorScheme.error)
+                Text(
+                    "Удалить тренировки, полученные с часов (${state.deviceWorkoutsCount})",
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }
@@ -300,10 +361,18 @@ private fun ErrorLine(text: String, action: String, isError: Boolean = true, onC
 
 @Composable
 private fun InstallCard(onInstall: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+        ) {
             Text("Health Connect", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Garmin, Polar, Samsung и другие через телефон. Установите или обновите Health Connect из Google Play.")
+            Text(
+                "Garmin, Polar, Samsung и другие через телефон. Установите или обновите Health Connect из Google Play."
+            )
             Button(onClick = onInstall) { Text("Установить Health Connect") }
         }
     }
@@ -315,7 +384,11 @@ private fun SoonCard(title: String, text: String) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("Скоро", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Скоро",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

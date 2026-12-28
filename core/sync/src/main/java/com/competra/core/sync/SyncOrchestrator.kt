@@ -490,7 +490,10 @@ class SyncOrchestrator(
         if (unsynced.isEmpty()) return false
         val withResultIds = unsynced.map { assignment ->
             if (assignment.releaseReason != ChipReleaseReason.READ || assignment.resultId != null) return@map assignment
-            val result = localRepository.getResultByParticipantAndRun(assignment.participantId, assignment.runId).getOrNull()
+            val result = localRepository.getResultByParticipantAndRun(
+                assignment.participantId,
+                assignment.runId
+            ).getOrNull()
             assignment.copy(resultId = result?.remoteId)
         }
         return handleResult(

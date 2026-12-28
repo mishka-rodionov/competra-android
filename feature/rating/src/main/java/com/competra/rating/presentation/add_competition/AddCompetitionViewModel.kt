@@ -52,7 +52,11 @@ class AddCompetitionViewModel(
     private fun search() {
         viewModelScope.launch {
             updateState { copy(isLoading = true) }
-            eventsRepository.getEvents(EventsFilter(searchQuery = stateValue.query.trim().ifBlank { null }), page = 0, limit = PAGE_SIZE)
+            eventsRepository.getEvents(
+                EventsFilter(searchQuery = stateValue.query.trim().ifBlank { null }),
+                page = 0,
+                limit = PAGE_SIZE
+            )
                 .onSuccess { paged ->
                     val filtered = paged.items.filterNot { it.id in stateValue.alreadyAddedCompetitionIds }
                     updateState { copy(competitions = filtered, isLoading = false) }

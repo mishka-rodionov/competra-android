@@ -17,46 +17,18 @@
     <ID>MagicNumber:MockInterceptor.kt$MockInterceptor$200</ID>
     <ID>MagicNumber:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$7</ID>
     <ID>MatchingDeclarationName:AuthInterceptors.kt$AuthInterceptor : Interceptor</ID>
-    <ID>MaxLineLength:CyclicEventDetailsRemoteDataSource.kt$CyclicEventDetailsRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$imageCropRect = toCropRect(dto.coverCropX, dto.coverCropY, dto.coverCropWidth, dto.coverCropHeight)</ID>
-    <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$response.result.orEmpty().map { ClubMatch(id = it.id, name = it.name, allowJoinRequests = it.allowJoinRequests) }</ID>
     <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$val direction = OrienteeringDirection.entries.firstOrNull { it.name == group.direction } ?: return dto.overtimePolicy</ID>
-    <ID>MaxLineLength:Diary.kt$bikeDetails = bikeDetails?.let { BikeDetails(workoutId = 0, cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) }</ID>
-    <ID>MaxLineLength:Diary.kt$map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng)</ID>
     <ID>MaxLineLength:Diary.kt$private</ID>
     <ID>MaxLineLength:Diary.kt$source = source?.let { runCatching { TrainingCourseSource.valueOf(it) }.getOrNull() } ?: TrainingCourseSource.MANUAL</ID>
     <ID>MaxLineLength:Diary.kt$trainingKind = trainingKind?.let { runCatching { TrainingKind.valueOf(it) }.getOrNull() } ?: TrainingKind.REGULAR</ID>
     <ID>MaxLineLength:DistanceRequest.kt$DistanceRequest$/** Направление дистанции (FORWARD / BY_CHOICE / MARKING), [INHERIT_FORMAT] — как у соревнования; null — не менять. */</ID>
     <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$override suspend</ID>
-    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$override suspend fun stop(sessionId: String): Result&lt;LiveTrackAck&gt;</ID>
-    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$response.code() in 400..499 -&gt; Result.failure(LiveTrackRejectedException(response.code(), response.errorMessage()))</ID>
-    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$private fun String.toStatus(): LiveTrackStatus</ID>
-    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$private fun String?.toCloseReason(): LiveTrackCloseReason?</ID>
-    <ID>MaxLineLength:LiveTrackViewerRepositoryImpl.kt$private fun String.toStatus(): LiveTrackStatus</ID>
-    <ID>MaxLineLength:LiveTrackViewerRepositoryImpl.kt$private fun String?.toCloseReason(): LiveTrackCloseReason?</ID>
-    <ID>MaxLineLength:LiveTrackViewerRepositoryImplTest.kt$LiveTrackViewerRepositoryImplTest.&lt;no name provided&gt;$gson.fromJson&lt;CommonModel&lt;List&lt;ArchivedTrackDto&gt;&gt;&gt;(tracksJson, object : TypeToken&lt;CommonModel&lt;List&lt;ArchivedTrackDto&gt;&gt;&gt;() {}.type)</ID>
-    <ID>MaxLineLength:LiveTrackViewerRepositoryImplTest.kt$LiveTrackViewerRepositoryImplTest.&lt;no name provided&gt;$gson.fromJson&lt;CommonModel&lt;LiveSnapshotDto&gt;&gt;(liveJson, object : TypeToken&lt;CommonModel&lt;LiveSnapshotDto&gt;&gt;() {}.type)</ID>
-    <ID>MaxLineLength:OrienteeringCompetitionRemoteDataSource.kt$OrienteeringCompetitionRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:OrienteeringCompetitionRemoteRepositoryImpl.kt$OrienteeringCompetitionRemoteRepositoryImpl$orienteeringCompetitionRemoteDataSource.saveRuns(runs.toRequest(competitionId)).mapCatching { it.result!!.toDomain() }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteRepositoryImpl.kt$OrienteeringCompetitionRemoteRepositoryImpl$override suspend</ID>
-    <ID>MaxLineLength:ParticipantLinkRemoteDataSource.kt$ParticipantLinkRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:PlanTemplateRemoteDataSource.kt$PlanTemplateRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$class</ID>
     <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$it.targetDurationSeconds</ID>
-    <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$override suspend fun deleteTemplate(remoteId: Long): Result&lt;Unit&gt;</ID>
-    <ID>MaxLineLength:PlannedSessionRemoteDataSource.kt$PlannedSessionRemoteDataSource$suspend</ID>
     <ID>MaxLineLength:PlannedSessionRemoteRepositoryImpl.kt$PlannedSessionRemoteRepositoryImpl$server.toDomain()?.copy(id = local.id, trainingCourseId = local.trainingCourseId.takeIf { server.trainingCourseId != null })</ID>
-    <ID>MaxLineLength:RatingRemoteDataSource.kt$RatingRemoteDataSource$suspend</ID>
     <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$override suspend</ID>
-    <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$return ratingRemoteDataSource.listCompetitions(ratingId).mapCatching { it.result!!.map { competition -&gt; competition.toDomain() } }</ID>
-    <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$return ratingRemoteDataSource.listForClub(clubId).mapCatching { it.result!!.map { rating -&gt; rating.toDomain() } }</ID>
-    <ID>MaxLineLength:Runs.kt$runs = row.runs.map { RunStandingCell(it.runId, statusOf(it.status), it.totalTime, it.penaltyTime, it.rank) }</ID>
     <ID>MaxLineLength:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$remoteId = id</ID>
     <ID>MaxLineLength:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$server.toDomain()?.copy(id = local.id, seasonId = local.seasonId.takeIf { server.seasonId != null }) ?: local</ID>
-    <ID>MaxLineLength:TrainingCourseRemoteDataSource.kt$TrainingCourseRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:WorkoutRemoteDataSource.kt$WorkoutRemoteDataSource$suspend</ID>
-    <ID>MaxLineLength:liveTrackDataModule.kt$single&lt;LiveTrackRemoteDataSource&gt; { get&lt;Retrofit&gt;(LIVE_TRACK_RETROFIT).create(LiveTrackRemoteDataSource::class.java) }</ID>
-    <ID>MaxLineLength:liveTrackDataModule.kt$single&lt;LiveTrackViewerDataSource&gt; { get&lt;Retrofit&gt;(LIVE_TRACK_RETROFIT).create(LiveTrackViewerDataSource::class.java) }</ID>
     <ID>NewLineAtEndOfFile:Auth.kt$com.competra.remote.response.mappers.Auth.kt</ID>
     <ID>NewLineAtEndOfFile:AuthRemoteDataSource.kt$com.competra.remote.datasource.auth.AuthRemoteDataSource.kt</ID>
     <ID>NewLineAtEndOfFile:AuthRepositoryImpl.kt$com.competra.remote.repository.auth.AuthRepositoryImpl.kt</ID>

@@ -50,7 +50,13 @@ class WorkoutImportMergeTest {
         avgCadence = 86,
         avgPowerWatts = null,
         laps = listOf(
-            WorkoutLap(lapIndex = 0, startOffsetSeconds = 0, endOffsetSeconds = 500, distanceMeters = 1500, isManual = true),
+            WorkoutLap(
+                lapIndex = 0,
+                startOffsetSeconds = 0,
+                endOffsetSeconds = 500,
+                distanceMeters = 1500,
+                isManual = true
+            ),
             WorkoutLap(lapIndex = 1, startOffsetSeconds = 500, endOffsetSeconds = 1000, distanceMeters = 1500)
         ),
         isThinned = false
@@ -58,7 +64,9 @@ class WorkoutImportMergeTest {
 
     @Test
     fun `duplicate fixtures`() {
-        val root = JsonParser.parseString(javaClass.classLoader!!.getResource("import/duplicate-fixtures.json")!!.readText()).asJsonObject
+        val root = JsonParser.parseString(
+            javaClass.classLoader!!.getResource("import/duplicate-fixtures.json")!!.readText()
+        ).asJsonObject
         root.getAsJsonArray("cases").map { it.asJsonObject }.forEach { case ->
             val existing = case.getAsJsonArray("existing").map { it.asJsonObject }.map { w ->
                 Workout(
@@ -74,7 +82,12 @@ class WorkoutImportMergeTest {
             val imported = case.getAsJsonObject("imported")
             val sport = SportType.valueOf(imported.get("sportType").asString)
             val found = WorkoutImportDuplicates.find(
-                draft(sport, imported.get("startedAt").asLong, imported.get("durationSeconds").asInt, imported.get("elapsedSeconds").asInt),
+                draft(
+                    sport,
+                    imported.get("startedAt").asLong,
+                    imported.get("durationSeconds").asInt,
+                    imported.get("elapsedSeconds").asInt
+                ),
                 sport,
                 existing
             )
@@ -86,7 +99,12 @@ class WorkoutImportMergeTest {
 
     @Test
     fun `new workout from file`() {
-        val workout = draft().toNewWorkout(SportType.RUNNING, rpe = 6, plannedSessionId = 3, workoutType = WorkoutType.EASY)
+        val workout = draft().toNewWorkout(
+            SportType.RUNNING,
+            rpe = 6,
+            plannedSessionId = 3,
+            workoutType = WorkoutType.EASY
+        )
         assertEquals(WorkoutSource.FILE, workout.workout.source)
         assertEquals(WorkoutStatus.COMPLETED, workout.workout.status)
         assertEquals(172, workout.runDetails?.cadenceSpm)
@@ -110,7 +128,12 @@ class WorkoutImportMergeTest {
             ),
             runDetails = RunDetails(workoutId = 7, cadenceSpm = 160)
         )
-        val replaced = draft().replaceInto(existing, rpe = 3, plannedSessionId = 99, workoutTypeFromPlan = WorkoutType.EASY)
+        val replaced = draft().replaceInto(
+            existing,
+            rpe = 3,
+            plannedSessionId = 99,
+            workoutTypeFromPlan = WorkoutType.EASY
+        )
         val w = replaced.workout
         assertEquals(7L, w.id)
         assertEquals(70L, w.remoteId)
@@ -138,7 +161,9 @@ class WorkoutImportMergeTest {
                 source = WorkoutSource.COMPETITION, externalId = "123", workoutType = WorkoutType.RACE
             )
         )
-        val replaced = draft(duration = 3300).replaceInto(existing, rpe = 8, plannedSessionId = null, workoutTypeFromPlan = null)
+        val replaced = draft(
+            duration = 3300
+        ).replaceInto(existing, rpe = 8, plannedSessionId = null, workoutTypeFromPlan = null)
         val w = replaced.workout
         assertEquals(WorkoutSource.COMPETITION, w.source)
         assertEquals("123", w.externalId)
@@ -150,7 +175,10 @@ class WorkoutImportMergeTest {
         // Точки часов до старта по чипу — с отрицательным смещением, абсолютное время то же.
         assertEquals("-480:120;-470:130", w.hrEncoded)
         assertEquals(listOf(start, start + 10_000), TrackCodec.decode(raceStart, w.trackEncoded).map { it.timestampMs })
-        assertEquals(listOf(start, start + 10_000), HeartRateCodec.decode(raceStart, w.hrEncoded).map { it.timestampMs })
+        assertEquals(
+            listOf(start, start + 10_000),
+            HeartRateCodec.decode(raceStart, w.hrEncoded).map { it.timestampMs }
+        )
         assertEquals(listOf(-480, 20), replaced.laps.map { it.startOffsetSeconds })
     }
 }

@@ -59,9 +59,15 @@ fun AzimuthAnalysisScreen(workoutId: Long, viewModel: AzimuthAnalysisViewModel =
 @Composable
 private fun AnalysisContent(state: AzimuthAnalysisState, onAction: (AzimuthAnalysisAction) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             IconButton(onClick = { onAction(AzimuthAnalysisAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 state.course?.name ?: "Разбор азимута",
@@ -109,13 +115,23 @@ private fun AnalysisContent(state: AzimuthAnalysisState, onAction: (AzimuthAnaly
             }
             Text("Перегоны", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             legs.forEach { leg ->
-                LegRow(leg, selected = leg.legIndex == state.selectedLeg) { onAction(AzimuthAnalysisAction.SelectLeg(leg.legIndex)) }
+                LegRow(
+                    leg,
+                    selected = leg.legIndex == state.selectedLeg
+                ) { onAction(AzimuthAnalysisAction.SelectLeg(leg.legIndex)) }
             }
             if (legs.isEmpty()) {
-                Text("Ни один перегон не начат.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Ни один перегон не начат.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             if (state.course?.isDeleted == false) {
-                OutlinedButton(onClick = { onAction(AzimuthAnalysisAction.RunAgain) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { onAction(AzimuthAnalysisAction.RunAgain) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text("Пробежать ещё раз")
                 }
             }
@@ -158,7 +174,9 @@ private fun SummaryCard(state: AzimuthAnalysisState) {
             val declination = state.declinationDeg
             if (declination != null && summary.matchesDeclination(declination)) {
                 Text(
-                    "Увод совпадает со склонением (%.1f°) — проверьте, что ориентируете карту по магнитным линиям.".format(declination),
+                    "Увод совпадает со склонением (%.1f°) — проверьте, что ориентируете карту по магнитным линиям.".format(
+                        declination
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -179,7 +197,11 @@ private fun SummaryCard(state: AzimuthAnalysisState) {
                 )
             }
             state.workout?.workout?.medianGpsAccuracyMeters?.let {
-                Text("Точность GPS (медиана): %.0f м".format(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Точность GPS (медиана): %.0f м".format(it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -194,20 +216,36 @@ private fun LegRow(leg: AzimuthLegResult, selected: Boolean, onClick: () -> Unit
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row {
-                Text("${leg.fromLabel} → ${leg.toLabel}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(
+                    "${leg.fromLabel} → ${leg.toLabel}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
                 Text(
                     "${leg.lengthMeters} м • ${leg.durationSeconds?.let { clockText(it) } ?: "—"}",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             if (leg.isSkipped) {
-                Text("КП пропущен", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Text(
+                    "КП пропущен",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
             } else {
-                Text("Промах у КП: ${deviationText(leg.finishMissMeters)} • ${angleText(leg.angularErrorDeg)}", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Промах у КП: ${deviationText(leg.finishMissMeters)} • ${angleText(leg.angularErrorDeg)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text(
-                "Макс.: ${deviationText(leg.maxDeviationMeters)} • среднее: ${deviationText(leg.meanDeviationMeters)} • СКО: ${leg.rmsDeviationMeters?.let { "$it м" } ?: "—"}",
+                "Макс.: ${deviationText(
+                    leg.maxDeviationMeters
+                )} • среднее: ${deviationText(
+                    leg.meanDeviationMeters
+                )} • СКО: ${leg.rmsDeviationMeters?.let { "$it м" } ?: "—"}",
                 style = MaterialTheme.typography.bodySmall
             )
             val outShare = leg.durationSeconds?.takeIf { it > 0 }?.let { d -> leg.outOfCorridorSeconds?.let { (it * 100.0 / d).roundToInt() } }
@@ -216,7 +254,11 @@ private fun LegRow(leg: AzimuthLegResult, selected: Boolean, onClick: () -> Unit
                 style = MaterialTheme.typography.bodySmall
             )
             if (leg.hasPoorGps) {
-                Text("Неточный GPS на перегоне", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Неточный GPS на перегоне",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

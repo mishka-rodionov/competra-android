@@ -28,7 +28,11 @@ class DiaryStatsFixturesTest {
     fun `weeks start on monday`() {
         assertTrue(fixtures.weekOf.isNotEmpty())
         fixtures.weekOf.forEach { c ->
-            assertEquals(c.date, LocalDateRange(LocalDate.parse(c.start), LocalDate.parse(c.end)), weekOf(LocalDate.parse(c.date)))
+            assertEquals(
+                c.date,
+                LocalDateRange(LocalDate.parse(c.start), LocalDate.parse(c.end)),
+                weekOf(LocalDate.parse(c.date))
+            )
         }
     }
 
@@ -45,14 +49,22 @@ class DiaryStatsFixturesTest {
     @Test
     fun `month grid covers whole weeks`() {
         fixtures.monthGrid.forEach { c ->
-            assertEquals(c.month, c.weekStarts.map { LocalDate.parse(it) }, monthGrid(YearMonth.parse(c.month)).map { it.start })
+            assertEquals(
+                c.month,
+                c.weekStarts.map { LocalDate.parse(it) },
+                monthGrid(YearMonth.parse(c.month)).map { it.start }
+            )
         }
     }
 
     @Test
     fun `percent change`() {
         fixtures.percentChange.forEach { (current, previous, expected) ->
-            assertEquals("$current vs $previous", expected?.toInt(), percentChange(current!!.toLong(), previous!!.toLong()))
+            assertEquals(
+                "$current vs $previous",
+                expected?.toInt(),
+                percentChange(current!!.toLong(), previous!!.toLong())
+            )
         }
     }
 
@@ -80,10 +92,26 @@ class DiaryStatsFixturesTest {
             assertEquals(c.name, e.summary.workoutsWithHeartRate, summary.workoutsWithHeartRate)
 
             val previous = summarize(workoutsIn(workouts, period.previous().range, zone), zones)
-            assertEquals(c.name, e.change.workoutsCount, percentChange(summary.workoutsCount.toLong(), previous.workoutsCount.toLong()))
-            assertEquals(c.name, e.change.durationSeconds, percentChange(summary.durationSeconds, previous.durationSeconds))
-            assertEquals(c.name, e.change.distanceMeters, percentChange(summary.distanceMeters, previous.distanceMeters))
-            assertEquals(c.name, e.change.elevationGainMeters, percentChange(summary.elevationGainMeters, previous.elevationGainMeters))
+            assertEquals(
+                c.name,
+                e.change.workoutsCount,
+                percentChange(summary.workoutsCount.toLong(), previous.workoutsCount.toLong())
+            )
+            assertEquals(
+                c.name,
+                e.change.durationSeconds,
+                percentChange(summary.durationSeconds, previous.durationSeconds)
+            )
+            assertEquals(
+                c.name,
+                e.change.distanceMeters,
+                percentChange(summary.distanceMeters, previous.distanceMeters)
+            )
+            assertEquals(
+                c.name,
+                e.change.elevationGainMeters,
+                percentChange(summary.elevationGainMeters, previous.elevationGainMeters)
+            )
 
             val buckets = volumeBuckets(workouts, period, zone)
             assertEquals(c.name, e.buckets.count, buckets.size)
@@ -139,8 +167,12 @@ class DiaryStatsFixturesTest {
 
     private data class WeekOfCase(val date: String, val start: String, val end: String)
     private data class PeriodCase(
-        val type: String, val anchor: String, val start: String, val end: String,
-        val previousStart: String, val previousEnd: String
+        val type: String,
+        val anchor: String,
+        val start: String,
+        val end: String,
+        val previousStart: String,
+        val previousEnd: String
     )
     private data class MonthGridCase(val month: String, val weekStarts: List<String>)
 
@@ -172,30 +204,55 @@ class DiaryStatsFixturesTest {
 
     private data class Zones(val maxHeartRate: Int, val restingHeartRate: Int?)
     private data class PeriodRef(val type: String, val anchor: String)
-    private data class Totals(val workoutsCount: Int, val durationSeconds: Long, val distanceMeters: Long, val elevationGainMeters: Long) {
+    private data class Totals(
+        val workoutsCount: Int,
+        val durationSeconds: Long,
+        val distanceMeters: Long,
+        val elevationGainMeters: Long
+    ) {
         fun toDomain() = SportTotals(workoutsCount, durationSeconds, distanceMeters, elevationGainMeters)
     }
     private data class Summary(
-        val workoutsCount: Int, val durationSeconds: Long, val distanceMeters: Long, val elevationGainMeters: Long,
-        val bySport: Map<String, Totals>, val timeInZonesSec: List<Long>?, val workoutsWithHeartRate: Int
+        val workoutsCount: Int,
+        val durationSeconds: Long,
+        val distanceMeters: Long,
+        val elevationGainMeters: Long,
+        val bySport: Map<String, Totals>,
+        val timeInZonesSec: List<Long>?,
+        val workoutsWithHeartRate: Int
     )
-    private data class Change(val workoutsCount: Int?, val durationSeconds: Int?, val distanceMeters: Int?, val elevationGainMeters: Int?)
+    private data class Change(
+        val workoutsCount: Int?,
+        val durationSeconds: Int?,
+        val distanceMeters: Int?,
+        val elevationGainMeters: Int?
+    )
     private data class RangeRef(val start: String, val end: String)
     private data class BucketRef(val index: Int, val start: String, val end: String, val bySport: Map<String, Totals>)
     private data class Buckets(val count: Int, val first: RangeRef, val last: RangeRef, val nonEmpty: List<BucketRef>)
     private data class CumulativePoint(val dayIndex: Int, val durationSeconds: Long, val distanceMeters: Long)
     private data class Expected(
-        val inPeriodIds: List<Long>, val summary: Summary, val change: Change, val buckets: Buckets,
+        val inPeriodIds: List<Long>,
+        val summary: Summary,
+        val change: Change,
+        val buckets: Buckets,
         val cumulative: List<CumulativePoint>
     )
     private data class Case(
-        val name: String, val timeZone: String, val period: PeriodRef, val zones: Zones?,
-        val workouts: List<FixtureWorkout>, val expected: Expected
+        val name: String,
+        val timeZone: String,
+        val period: PeriodRef,
+        val zones: Zones?,
+        val workouts: List<FixtureWorkout>,
+        val expected: Expected
     )
     private data class WeekRef(val start: String, val end: String, val ids: List<Long>, val totals: Totals)
     private data class ListExpected(val upcomingIds: List<Long>, val weeks: List<WeekRef>, val undatedIds: List<Long>)
     private data class ListGroupsCase(
-        val name: String, val timeZone: String, val today: String,
-        val workouts: List<FixtureWorkout>, val expected: ListExpected
+        val name: String,
+        val timeZone: String,
+        val today: String,
+        val workouts: List<FixtureWorkout>,
+        val expected: ListExpected
     )
 }

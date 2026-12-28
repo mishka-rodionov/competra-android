@@ -5,8 +5,10 @@
     <ID>ComplexCondition:AthleteStartsViewModel.kt$AthleteStartsViewModel$stateValue.ratingId == ratingId &amp;&amp; stateValue.groupId == groupId &amp;&amp; stateValue.participantKey == participantKey &amp;&amp; stateValue.standing != null</ID>
     <ID>CyclomaticComplexMethod:RatingDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
     <ID>CyclomaticComplexMethod:RatingDetailViewModel.kt$RatingDetailViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>LongMethod:RatingDetailScreen.kt$@Composable private fun MergeDialog( entries: List&lt;RatingStanding&gt;, targetKey: String?, isMerging: Boolean, error: String?, onSelectTarget: (String) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
     <ID>LongMethod:RatingDetailScreen.kt$@Composable private fun StandingRow(standing: RatingStanding, selected: Boolean?, onClick: () -&gt; Unit)</ID>
     <ID>LongMethod:RatingDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
+    <ID>LongMethod:RatingDetailViewModel.kt$RatingDetailViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:RatingListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingListScreen(clubId: String, viewModel: RatingListViewModel = koinViewModel())</ID>
     <ID>LongMethod:RatingsSearchScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingsSearchScreen(viewModel: RatingsSearchViewModel = koinViewModel())</ID>
     <ID>LongParameterList:RatingDetailScreen.kt$( entries: List&lt;RatingStanding&gt;, targetKey: String?, isMerging: Boolean, error: String?, onSelectTarget: (String) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
@@ -21,30 +23,11 @@
     <ID>MagicNumber:RatingDetailScreen.kt$14</ID>
     <ID>MagicNumber:RatingDetailScreen.kt$3</ID>
     <ID>MagicNumber:RatingDetailScreen.kt$4</ID>
-    <ID>MaxLineLength:AddCompetitionViewModel.kt$AddCompetitionViewModel$eventsRepository.getEvents(EventsFilter(searchQuery = stateValue.query.trim().ifBlank { null }), page = 0, limit = PAGE_SIZE)</ID>
-    <ID>MaxLineLength:GroupMappingScreen.kt$onSelected = { viewModel.onAction(GroupMappingAction.MappingChanged(suggestion.participantGroupId, it)) }</ID>
     <ID>MaxLineLength:GroupMappingViewModel.kt$GroupMappingViewModel$if (stateValue.ratingId == ratingId &amp;&amp; stateValue.competitionId == competitionId &amp;&amp; stateValue.suggestions.isNotEmpty()) return</ID>
-    <ID>MaxLineLength:GroupMappingViewModel.kt$GroupMappingViewModel$val suggestionsResult = ratingRepository.getGroupMappingSuggestions(stateValue.ratingId, stateValue.competitionId)</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$Box</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$ScrollableTabRow</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$Text(stringResource(R.string.rating_detail_merge_dialog_hint), style = MaterialTheme.typography.bodySmall)</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$Text(stringResource(if (isMerging) R.string.rating_detail_merging else R.string.rating_detail_merge_action))</ID>
     <ID>MaxLineLength:RatingDetailScreen.kt$color = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))</ID>
     <ID>MaxLineLength:RatingDetailScreen.kt$if (entry.userId != null) R.string.rating_detail_merge_account else R.string.rating_detail_merge_no_account</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$onEditMapping = { viewModel.onAction(RatingDetailAction.EditMappingClick(competition.competitionId)) }</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$onRemove = { viewModel.onAction(RatingDetailAction.RemoveCompetitionClick(competition.competitionId)) }</ID>
     <ID>MaxLineLength:RatingDetailScreen.kt$selected = if (state.isSelectingForMerge) standing.participantKey in state.selectedKeys else null</ID>
-    <ID>MaxLineLength:RatingDetailScreen.kt$text = "$kind · ${entry.breakdown.size} ${startsCountLabel(entry.breakdown.size)} · ${entry.totalPoints}"</ID>
     <ID>MaxLineLength:RatingDetailState.kt$?:</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$copy(mergeEntries = entries, mergeTargetKey = defaultMergeTarget(entries)?.participantKey, mergeError = null)</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$is RatingDetailAction.CancelMergeSelection -&gt; updateState { copy(isSelectingForMerge = false, selectedKeys = emptySet()) }</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$is RatingDetailAction.CloseMerge -&gt; updateState { copy(mergeEntries = null, mergeTargetKey = null, mergeError = null) }</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$is RatingDetailAction.SelectMergeTarget -&gt; updateState { copy(mergeTargetKey = action.participantKey, mergeError = null) }</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$is RatingDetailAction.StartMergeSelection -&gt; updateState { copy(isSelectingForMerge = true, selectedKeys = emptySet()) }</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$updateState { copy(selectedGroupId = action.groupId, isSelectingForMerge = false, selectedKeys = emptySet()) }</ID>
-    <ID>MaxLineLength:RatingDetailViewModel.kt$RatingDetailViewModel$updateState { copy(selectedKeys = if (key in selectedKeys) selectedKeys - key else selectedKeys + key) }</ID>
-    <ID>MaxLineLength:RatingFormScreen.kt$Column</ID>
     <ID>PackageNaming:AddCompetitionAction.kt$package com.competra.rating.data.add_competition</ID>
     <ID>PackageNaming:AddCompetitionScreen.kt$package com.competra.rating.presentation.add_competition</ID>
     <ID>PackageNaming:AddCompetitionState.kt$package com.competra.rating.data.add_competition</ID>

@@ -137,7 +137,10 @@ internal fun VerticalZoomControl(
     ) {
         VerticalZoomButton(symbol = "+", enabled = zoom < VERTICAL_ZOOM_MAX, onClick = onZoomIn)
         VerticalZoomButton(symbol = "−", enabled = zoom > VERTICAL_ZOOM_MIN, onClick = onZoomOut)
-        HorizontalDivider(modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(
+            modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp),
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
         VerticalZoomButton(symbol = "↑", enabled = canPan && panFraction < VERTICAL_PAN_MAX, onClick = onPanUp)
         VerticalZoomButton(symbol = "↓", enabled = canPan && panFraction > VERTICAL_PAN_MIN, onClick = onPanDown)
     }

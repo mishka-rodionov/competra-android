@@ -52,9 +52,15 @@ class ProfileEditorViewModel(
             is ProfileEditorAction.UpdateEmail -> updateEmail(action.email)
             is ProfileEditorAction.UpdateGender -> updateGender(action.gender)
             is ProfileEditorAction.UpdateMaxHeartRate ->
-                updateState { copy(maxHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }
+                updateState { copy(
+                    maxHeartRateInput = action.value.filter(Char::isDigit).take(3),
+                    heartRateError = null
+                ) }
             is ProfileEditorAction.UpdateRestingHeartRate ->
-                updateState { copy(restingHeartRateInput = action.value.filter(Char::isDigit).take(3), heartRateError = null) }
+                updateState { copy(
+                    restingHeartRateInput = action.value.filter(Char::isDigit).take(3),
+                    heartRateError = null
+                ) }
             is ProfileEditorAction.SaveProfile -> saveProfile()
             is ProfileEditorAction.PhotoPicked -> updateState { copy(pendingCropUri = action.uri) }
             is ProfileEditorAction.CancelCrop -> updateState { copy(pendingCropUri = null) }

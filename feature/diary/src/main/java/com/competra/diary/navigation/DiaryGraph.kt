@@ -44,7 +44,11 @@ fun NavGraphBuilder.diaryGraph() {
 
     composable<DiaryNavigation.PlannedSessionEditorRoute> { backStackEntry ->
         val route: DiaryNavigation.PlannedSessionEditorRoute = backStackEntry.toRoute()
-        PlannedSessionEditorScreen(plannedSessionId = route.plannedSessionId, date = route.date, fromCalendar = route.fromCalendar)
+        PlannedSessionEditorScreen(
+            plannedSessionId = route.plannedSessionId,
+            date = route.date,
+            fromCalendar = route.fromCalendar
+        )
     }
 
     composable<DiaryNavigation.WorkoutDetailRoute> { backStackEntry ->

@@ -13,7 +13,9 @@ import retrofit2.http.Path
 interface PlanTemplateRemoteDataSource {
 
     @POST("diary/plan-templates")
-    suspend fun saveTemplates(@Body requests: List<PlanTemplateRequest>): Result<CommonModel<List<PlanTemplateResponse>>>
+    suspend fun saveTemplates(
+        @Body requests: List<PlanTemplateRequest>
+    ): Result<CommonModel<List<PlanTemplateResponse>>>
 
     @GET("diary/plan-templates")
     suspend fun getTemplates(): Result<CommonModel<List<PlanTemplateResponse>>>

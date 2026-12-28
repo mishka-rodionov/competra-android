@@ -60,12 +60,18 @@ private fun LiveTracksContent(state: LiveTracksState, onAction: (LiveTracksActio
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Отрицательный отступ: стрелка выравнивается по краю контента, как в TopAppBar.
                 IconButton(onClick = { onAction(LiveTracksAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                    Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                        contentDescription = "Назад"
+                    )
                 }
                 Text("Онлайн-треки", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             }
             when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.isLoading -> Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) { CircularProgressIndicator() }
                 state.distances.isEmpty() -> Text(
                     if (state.isError) {
                         "Сервер онлайн-треков недоступен. Попробуем ещё раз через несколько секунд."

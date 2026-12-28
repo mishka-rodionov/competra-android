@@ -80,7 +80,9 @@ class MigrationTest {
         assertTrue(
             indices.containsAll(
                 listOf(
-                    "idx_planned_sessions_unsynced", "idx_planned_sessions_remote", "idx_planned_sessions_date",
+                    "idx_planned_sessions_unsynced",
+                    "idx_planned_sessions_remote",
+                    "idx_planned_sessions_date",
                     "idx_workouts_planned_session"
                 )
             )

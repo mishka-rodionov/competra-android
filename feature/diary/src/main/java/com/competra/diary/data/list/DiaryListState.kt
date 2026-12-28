@@ -128,7 +128,11 @@ sealed interface WeekDialog {
     data class Menu(override val monday: LocalDate) : WeekDialog
 
     /** Копирование на неделю [target] — по умолчанию следующую. */
-    data class Copy(override val monday: LocalDate, val target: LocalDate, val mode: WeekCopyMode = WeekCopyMode.REPLACE) : WeekDialog
+    data class Copy(
+        override val monday: LocalDate,
+        val target: LocalDate,
+        val mode: WeekCopyMode = WeekCopyMode.REPLACE
+    ) : WeekDialog
 
     /** Название нового шаблона. */
     data class SaveTemplate(override val monday: LocalDate, val title: String) : WeekDialog

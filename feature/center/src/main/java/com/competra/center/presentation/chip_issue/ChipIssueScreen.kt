@@ -91,8 +91,15 @@ fun ChipIssueScreen(
                 }
             }
             state.lastIssued?.let { InfoCard(it, isError = false) }
-            state.notClearedChip?.let { InfoCard("Чип №$it не очищен — очистите на станции перед стартом", isError = true) }
-            state.notice?.let { InfoCard(it, isError = true, onClick = { viewModel.onAction(ChipIssueAction.DismissNotice) }) }
+            state.notClearedChip?.let { InfoCard(
+                "Чип №$it не очищен — очистите на станции перед стартом",
+                isError = true
+            ) }
+            state.notice?.let { InfoCard(
+                it,
+                isError = true,
+                onClick = { viewModel.onAction(ChipIssueAction.DismissNotice) }
+            ) }
             OutlinedTextField(
                 value = state.query,
                 onValueChange = { viewModel.onAction(ChipIssueAction.Search(it)) },
@@ -152,8 +159,12 @@ fun ChipIssueScreen(
                 val minutes = (System.currentTimeMillis() - request.issuedAt) / 60_000
                 Text("Чип №${request.chipNumber} сейчас у ${request.currentHolder} (выдан $minutes мин назад).")
             },
-            confirmButton = { TextButton(onClick = { viewModel.onAction(ChipIssueAction.ConfirmReassign) }) { Text("Перепривязать") } },
-            dismissButton = { TextButton(onClick = { viewModel.onAction(ChipIssueAction.DismissReassign) }) { Text("Отмена") } }
+            confirmButton = { TextButton(
+                onClick = { viewModel.onAction(ChipIssueAction.ConfirmReassign) }
+            ) { Text("Перепривязать") } },
+            dismissButton = { TextButton(
+                onClick = { viewModel.onAction(ChipIssueAction.DismissReassign) }
+            ) { Text("Отмена") } }
         )
     }
 }
@@ -178,7 +189,10 @@ private fun PendingChipSheet(chip: Long, state: ChipIssueState, viewModel: ChipI
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
-                items(state.rows.filter { !it.hasResult && (q.isEmpty() || it.searchText.contains(q)) }, key = { it.participant.id }) { row ->
+                items(
+                    state.rows.filter { !it.hasResult && (q.isEmpty() || it.searchText.contains(q)) },
+                    key = { it.participant.id }
+                ) { row ->
                     IssueRowCard(row, now = state.now, onClick = {
                         viewModel.onAction(ChipIssueAction.IssuePendingChipTo(row.participant.id))
                     })
@@ -204,7 +218,10 @@ private fun IssueRowCard(row: ChipIssueRow, now: Long, onClick: () -> Unit) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    listOfNotNull(row.groupTitle, row.participant.startNumber.takeIf { it.isNotBlank() }?.let { "№$it" })
+                    listOfNotNull(
+                        row.groupTitle,
+                        row.participant.startNumber.takeIf { it.isNotBlank() }?.let { "№$it" }
+                    )
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -65,7 +65,8 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         viewModel.onAction(if (result.values.all { it }) SensorsAction.SearchClick else SensorsAction.PermissionDenied)
     }
     val enableBluetoothLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -95,9 +96,16 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { viewModel.onAction(SensorsAction.BackClick) }) {
-                    Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = null)
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                        contentDescription = null
+                    )
                 }
-                Text(text = "Мой пульсометр", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "Мой пульсометр",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Text(
@@ -107,7 +115,11 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            state.savedSensor?.let { SavedSensorCard(it, state, onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }) }
+            state.savedSensor?.let { SavedSensorCard(
+                it,
+                state,
+                onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }
+            ) }
 
             Button(
                 modifier = Modifier
@@ -118,7 +130,11 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
                 onClick = onSearch
             ) {
                 if (state.isSearching) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
                     Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
                     Text("Поиск…")
                 } else {
@@ -129,7 +145,9 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
             state.error?.let { error ->
                 Text(text = error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 if (state.isBluetoothOff) {
-                    OutlinedButton(onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }) {
+                    OutlinedButton(
+                        onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+                    ) {
                         Text("Включить Bluetooth")
                     }
                 }
@@ -162,8 +180,12 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
                         "Подробнее — в политике конфиденциальности."
                 )
             },
-            confirmButton = { TextButton(onClick = { viewModel.onAction(SensorsAction.ConsentAcceptClick) }) { Text("Согласен") } },
-            dismissButton = { TextButton(onClick = { viewModel.onAction(SensorsAction.ConsentDismiss) }) { Text("Отмена") } }
+            confirmButton = { TextButton(
+                onClick = { viewModel.onAction(SensorsAction.ConsentAcceptClick) }
+            ) { Text("Согласен") } },
+            dismissButton = { TextButton(
+                onClick = { viewModel.onAction(SensorsAction.ConsentDismiss) }
+            ) { Text("Отмена") } }
         )
     }
 
@@ -182,7 +204,10 @@ private fun SavedSensorCard(sensor: PairedSensor, state: SensorsState, onRemove:
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+        Column(
+            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
@@ -217,7 +242,11 @@ private fun LiveHeartRate(state: SensorsState) {
     if (liveState is SensorState.Connected && bpm != null) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(text = "$bpm", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-            Text(text = " уд/мин", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 6.dp))
+            Text(
+                text = " уд/мин",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
         }
     } else {
         Text(text = sensorStateText(liveState, bpm = null), style = MaterialTheme.typography.bodyMedium)
@@ -233,14 +262,20 @@ private fun LiveHeartRate(state: SensorsState) {
 
 @Composable
 private fun DiscoveredSensorRow(sensor: DiscoveredSensor, onClick: () -> Unit) {
-    Card(modifier = Modifier
+    Card(
+        modifier = Modifier
         .fillMaxWidth()
-        .clickable(onClick = onClick)) {
+        .clickable(onClick = onClick)
+    ) {
         Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_bluetooth_24px), contentDescription = null)
             Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
             Text(text = sensor.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(text = signalText(sensor.rssi), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = signalText(sensor.rssi),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -249,7 +284,10 @@ private fun DiscoveredSensorRow(sensor: DiscoveredSensor, onClick: () -> Unit) {
 private fun TestConnectionCard(state: SensorsState, onAction: (SensorsAction) -> Unit) {
     val sensor = state.testingSensor ?: return
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+        Column(
+            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+        ) {
             Text(text = sensor.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             if (state.isTestFailed) {
                 Text(
@@ -277,10 +315,20 @@ private fun TestConnectionCard(state: SensorsState, onAction: (SensorsAction) ->
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    Text(text = testState?.let { sensorStateText(it, bpm = null) } ?: "Подключение…", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = testState?.let { sensorStateText(it, bpm = null) } ?: "Подключение…",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
-                listOfNotNull(state.testManufacturer, state.testBattery?.let { "батарея $it %" }).takeIf { it.isNotEmpty() }?.let {
-                    Text(text = it.joinToString(" • "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                listOfNotNull(
+                    state.testManufacturer,
+                    state.testBattery?.let { "батарея $it %" }
+                ).takeIf { it.isNotEmpty() }?.let {
+                    Text(
+                        text = it.joinToString(" • "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
@@ -290,7 +338,10 @@ private fun TestConnectionCard(state: SensorsState, onAction: (SensorsAction) ->
                     colors = ButtonDefaults.buttonColors(),
                     onClick = { onAction(SensorsAction.SaveClick) }
                 ) { Text("Сохранить") }
-                OutlinedButton(modifier = Modifier.weight(1f), onClick = { onAction(SensorsAction.CancelTestClick) }) { Text("Отмена") }
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = { onAction(SensorsAction.CancelTestClick) }
+                ) { Text("Отмена") }
             }
         }
     }

@@ -44,7 +44,9 @@ interface OrienteeringCompetitionDao {
      * SyncCenterWorker подхватит запись через [getMarkedForDeletion], отправит DELETE
      * на сервер и физически удалит локально.
      */
-    @Query("UPDATE orienteering_competitions SET isDeleted = 1, isSynced = 0, lastModified = :now WHERE competitionId = :competitionId")
+    @Query(
+        "UPDATE orienteering_competitions SET isDeleted = 1, isSynced = 0, lastModified = :now WHERE competitionId = :competitionId"
+    )
     suspend fun markDeleted(competitionId: String, now: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM orienteering_competitions")

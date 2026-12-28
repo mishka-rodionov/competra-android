@@ -116,7 +116,9 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
             verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_QUARTER.dp)
         ) {
             item {
-                ScrollableTabRow(selectedTabIndex = rating.groups.indexOfFirst { it.id == state.selectedGroupId }.coerceAtLeast(0)) {
+                ScrollableTabRow(
+                    selectedTabIndex = rating.groups.indexOfFirst { it.id == state.selectedGroupId }.coerceAtLeast(0)
+                ) {
                     rating.groups.forEach { group ->
                         Tab(
                             selected = group.id == state.selectedGroupId,
@@ -155,7 +157,10 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
                 }
             } else if (state.standings.isEmpty()) {
                 item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_BASE.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_BASE.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(stringResource(R.string.rating_detail_standings_empty))
                     }
                 }
@@ -184,8 +189,12 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
                         CompetitionRow(
                             competition = competition,
                             isAdmin = state.isAdmin,
-                            onRemove = { viewModel.onAction(RatingDetailAction.RemoveCompetitionClick(competition.competitionId)) },
-                            onEditMapping = { viewModel.onAction(RatingDetailAction.EditMappingClick(competition.competitionId)) }
+                            onRemove = { viewModel.onAction(
+                                RatingDetailAction.RemoveCompetitionClick(competition.competitionId)
+                            ) },
+                            onEditMapping = { viewModel.onAction(
+                                RatingDetailAction.EditMappingClick(competition.competitionId)
+                            ) }
                         )
                     }
                 }
@@ -228,7 +237,9 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
 private fun DuplicatesCard(groups: List<List<RatingStanding>>, onMerge: (List<String>) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.SIZE_BASE.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+        )
     ) {
         Column(
             modifier = Modifier.padding(Dimens.SIZE_HALFER.dp),
@@ -300,7 +311,10 @@ private fun MergeDialog(
         title = { Text(stringResource(R.string.rating_detail_merge_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_QUARTER.dp)) {
-                Text(stringResource(R.string.rating_detail_merge_dialog_hint), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.rating_detail_merge_dialog_hint),
+                    style = MaterialTheme.typography.bodySmall
+                )
                 entries.forEach { entry ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { onSelectTarget(entry.participantKey) },
@@ -316,7 +330,9 @@ private fun MergeDialog(
                                 if (entry.userId != null) R.string.rating_detail_merge_account else R.string.rating_detail_merge_no_account
                             )
                             Text(
-                                text = "$kind · ${entry.breakdown.size} ${startsCountLabel(entry.breakdown.size)} · ${entry.totalPoints}",
+                                text = "$kind · ${entry.breakdown.size} ${startsCountLabel(
+                                    entry.breakdown.size
+                                )} · ${entry.totalPoints}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -339,7 +355,11 @@ private fun MergeDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = problem == null && !isMerging) {
-                Text(stringResource(if (isMerging) R.string.rating_detail_merging else R.string.rating_detail_merge_action))
+                Text(
+                    stringResource(
+                        if (isMerging) R.string.rating_detail_merging else R.string.rating_detail_merge_action
+                    )
+                )
             }
         },
         dismissButton = {

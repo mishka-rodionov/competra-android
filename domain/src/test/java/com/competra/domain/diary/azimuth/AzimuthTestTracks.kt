@@ -23,7 +23,11 @@ internal object AzimuthTestTracks {
      * Позиции раз в секунду вдоль ломаной [waypoints] со скоростью [speed] м/с; первая позиция — в момент [fromSec].
      * Возвращает пары (секунда, x, y).
      */
-    fun walk(waypoints: List<Pair<Double, Double>>, speed: Double, fromSec: Int = 0): List<Triple<Int, Double, Double>> {
+    fun walk(
+        waypoints: List<Pair<Double, Double>>,
+        speed: Double,
+        fromSec: Int = 0
+    ): List<Triple<Int, Double, Double>> {
         val result = mutableListOf<Triple<Int, Double, Double>>()
         var t = fromSec
         result += Triple(t, waypoints.first().first, waypoints.first().second)

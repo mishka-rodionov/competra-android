@@ -66,14 +66,18 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 200,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 200,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000)),
             ),
         )
         val b = ParticipantWithResult(
             participant = participant("B"),
             result = result(
-                "B", ResultStatus.FINISHED, totalTime = 260,
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 260,
                 splits = listOf(SplitTime(31, 150_000), SplitTime(32, 260_000)),
             ),
         )
@@ -99,14 +103,18 @@ class SplitsTableBuilderTest {
         val outOfCompetition = ParticipantWithResult(
             participant = participant("A").copy(isOutOfCompetition = true),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 150,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 150,
                 splits = listOf(SplitTime(31, 50_000), SplitTime(32, 150_000)),
             ),
         )
         val b = ParticipantWithResult(
             participant = participant("B"),
             result = result(
-                "B", ResultStatus.FINISHED, totalTime = 260,
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 260,
                 splits = listOf(SplitTime(31, 150_000), SplitTime(32, 260_000)),
             ),
         )
@@ -131,14 +139,18 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 200,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 200,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000)),
             ),
         )
         val b = ParticipantWithResult(
             participant = participant("B"),
             result = result(
-                "B", ResultStatus.FINISHED, totalTime = 260,
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 260,
                 splits = listOf(SplitTime(31, 150_000), SplitTime(32, 260_000)),
             ),
         )
@@ -164,14 +176,17 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 200,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 200,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000)),
             ),
         )
         val c = ParticipantWithResult(
             participant = participant("C"),
             result = result(
-                "C", ResultStatus.DNF,
+                "C",
+                ResultStatus.DNF,
                 splits = listOf(SplitTime(31, 120_000)), // не дошёл до второго КП
             ),
         )
@@ -195,7 +210,10 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A", startTime = scheduledStart),
             result = result(
-                "A", ResultStatus.FINISHED, startTime = null, totalTime = 200,
+                "A",
+                ResultStatus.FINISHED,
+                startTime = null,
+                totalTime = 200,
                 splits = listOf(
                     SplitTime(31, scheduledStart + 100_000),
                     SplitTime(32, scheduledStart + 200_000),
@@ -219,16 +237,29 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A", startTime = start),
             result = result(
-                "A", ResultStatus.FINISHED, startTime = start, totalTime = 300,
-                splits = listOf(SplitTime(31, start + 100_000), SplitTime(32, start + 200_000), SplitTime(100, start + 300_000)),
+                "A",
+                ResultStatus.FINISHED,
+                startTime = start,
+                totalTime = 300,
+                splits = listOf(
+                    SplitTime(31, start + 100_000),
+                    SplitTime(32, start + 200_000),
+                    SplitTime(100, start + 300_000)
+                ),
             ),
         )
         // Отметила финишную станцию в стартовом городке до своего старта.
         val b = ParticipantWithResult(
             participant = participant("B", startTime = start),
             result = result(
-                "B", ResultStatus.DSQ, startTime = start,
-                splits = listOf(SplitTime(100, start - 60_000), SplitTime(31, start + 90_000), SplitTime(100, start + 400_000)),
+                "B",
+                ResultStatus.DSQ,
+                startTime = start,
+                splits = listOf(
+                    SplitTime(100, start - 60_000),
+                    SplitTime(31, start + 90_000),
+                    SplitTime(100, start + 400_000)
+                ),
             ),
         )
 
@@ -246,7 +277,9 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 300,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 300,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000), SplitTime(33, 300_000)),
             ),
         )
@@ -254,7 +287,8 @@ class SplitsTableBuilderTest {
         val b = ParticipantWithResult(
             participant = participant("B"),
             result = result(
-                "B", ResultStatus.DSQ,
+                "B",
+                ResultStatus.DSQ,
                 splits = listOf(SplitTime(31, 120_000), SplitTime(33, 150_000)),
             ),
         )
@@ -281,24 +315,43 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant("A"),
             result(
-                "A", ResultStatus.FINISHED, totalTime = 400,
-                splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000), SplitTime(33, 300_000), SplitTime(100, 400_000)),
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 400,
+                splits = listOf(
+                    SplitTime(31, 100_000),
+                    SplitTime(32, 200_000),
+                    SplitTime(33, 300_000),
+                    SplitTime(100, 400_000)
+                ),
             ),
         )
         val b = ParticipantWithResult(
             participant("B"),
             result(
-                "B", ResultStatus.FINISHED, totalTime = 420,
-                splits = listOf(SplitTime(31, 110_000), SplitTime(32, 220_000), SplitTime(33, 330_000), SplitTime(100, 420_000)),
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 420,
+                splits = listOf(
+                    SplitTime(31, 110_000),
+                    SplitTime(32, 220_000),
+                    SplitTime(33, 330_000),
+                    SplitTime(100, 420_000)
+                ),
             ),
         )
         val withExtra = ParticipantWithResult(
             participant("C"),
             result(
-                "C", ResultStatus.FINISHED, totalTime = 500,
+                "C",
+                ResultStatus.FINISHED,
+                totalTime = 500,
                 splits = listOf(
-                    SplitTime(31, 90_000), SplitTime(38, 150_000), SplitTime(32, 250_000),
-                    SplitTime(33, 350_000), SplitTime(100, 500_000),
+                    SplitTime(31, 90_000),
+                    SplitTime(38, 150_000),
+                    SplitTime(32, 250_000),
+                    SplitTime(33, 350_000),
+                    SplitTime(100, 500_000),
                 ),
             ),
         )
@@ -329,8 +382,15 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant("A"),
             result(
-                "A", ResultStatus.FINISHED, totalTime = 300,
-                splits = listOf(SplitTime(31, 100_000), SplitTime(45, 150_000), SplitTime(32, 200_000), SplitTime(100, 300_000)),
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 300,
+                splits = listOf(
+                    SplitTime(31, 100_000),
+                    SplitTime(45, 150_000),
+                    SplitTime(32, 200_000),
+                    SplitTime(100, 300_000)
+                ),
             ),
         )
 
@@ -345,7 +405,9 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant("A"),
             result(
-                "A", ResultStatus.FINISHED, totalTime = 300,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 300,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000), SplitTime(100, 300_000)),
             ),
         )
@@ -353,7 +415,9 @@ class SplitsTableBuilderTest {
         val credited = ParticipantWithResult(
             participant("B"),
             result(
-                "B", ResultStatus.FINISHED, totalTime = 350,
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 350,
                 splits = listOf(SplitTime(31, 120_000), SplitTime(32, 120_001), SplitTime(100, 350_000)),
             ),
         )
@@ -373,11 +437,21 @@ class SplitsTableBuilderTest {
     fun `by choice columns stay positional with participant own control points`() {
         val a = ParticipantWithResult(
             participant("A"),
-            result("A", ResultStatus.FINISHED, totalTime = 300, splits = listOf(SplitTime(33, 100_000), SplitTime(31, 200_000), SplitTime(100, 300_000))),
+            result(
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 300,
+                splits = listOf(SplitTime(33, 100_000), SplitTime(31, 200_000), SplitTime(100, 300_000))
+            ),
         )
         val b = ParticipantWithResult(
             participant("B"),
-            result("B", ResultStatus.FINISHED, totalTime = 200, splits = listOf(SplitTime(32, 150_000), SplitTime(100, 200_000))),
+            result(
+                "B",
+                ResultStatus.FINISHED,
+                totalTime = 200,
+                splits = listOf(SplitTime(32, 150_000), SplitTime(100, 200_000))
+            ),
         )
 
         val table = buildSplitsTable(group(listOf(a, b)), direction = OrienteeringDirection.BY_CHOICE)
@@ -418,7 +492,9 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 300,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 300,
                 // leg 31->32: 300 секунд на 1000м = 5 мин/км
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 400_000)),
             ),
@@ -451,7 +527,9 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 900,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 900,
                 // старт->31: 240с, 31->32: 300с, 32->финиш: 360с
                 splits = listOf(SplitTime(31, 240_000), SplitTime(32, 540_000), SplitTime(100, 900_000)),
             ),
@@ -481,7 +559,11 @@ class SplitsTableBuilderTest {
             finishPosition = Coordinates(3 * kmLat, 0.0),
         )
         val splits = listOf(SplitTime(31, 240_000), SplitTime(32, 540_000), SplitTime(100, 900_000))
-        val a = ParticipantWithResult(participant("A"), result("A", ResultStatus.FINISHED, totalTime = 900, splits = splits))
+        val a =
+            ParticipantWithResult(
+                participant("A"),
+                result("A", ResultStatus.FINISHED, totalTime = 900, splits = splits)
+            )
 
         val withGeo = buildSplitsTable(group(listOf(a)), distance, OrienteeringDirection.BY_CHOICE)
         assertEquals(3000.0, withGeo.rows[0].totalDistanceMeters!!, 0.01)
@@ -503,7 +585,9 @@ class SplitsTableBuilderTest {
         val a = ParticipantWithResult(
             participant = participant("A"),
             result = result(
-                "A", ResultStatus.FINISHED, totalTime = 200,
+                "A",
+                ResultStatus.FINISHED,
+                totalTime = 200,
                 splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000)),
             ),
         )
@@ -516,8 +600,10 @@ class SplitsTableBuilderTest {
 
     @Test
     fun `sortedForResults orders by status then by total time`() {
-        val finishedSlow = ParticipantWithResult(participant("slow"), result("slow", ResultStatus.FINISHED, totalTime = 500))
-        val finishedFast = ParticipantWithResult(participant("fast"), result("fast", ResultStatus.FINISHED, totalTime = 300))
+        val finishedSlow =
+            ParticipantWithResult(participant("slow"), result("slow", ResultStatus.FINISHED, totalTime = 500))
+        val finishedFast =
+            ParticipantWithResult(participant("fast"), result("fast", ResultStatus.FINISHED, totalTime = 300))
         val dsq = ParticipantWithResult(participant("dsq"), result("dsq", ResultStatus.DSQ))
         val dnf = ParticipantWithResult(participant("dnf"), result("dnf", ResultStatus.DNF))
         val dns = ParticipantWithResult(participant("dns"), result("dns", ResultStatus.DNS))

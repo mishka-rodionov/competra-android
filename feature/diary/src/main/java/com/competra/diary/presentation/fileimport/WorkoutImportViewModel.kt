@@ -63,10 +63,14 @@ class WorkoutImportViewModel(
             is WorkoutImportAction.FilePicked -> readFile(action.uri)
             is WorkoutImportAction.SelectSport -> updateSession(action.index) { withSport(action.sportType) }
             is WorkoutImportAction.SetRpe -> updateSession(action.index) { copy(rpe = action.rpe) }
-            is WorkoutImportAction.SelectPlan -> updateSession(action.index) { copy(plannedSessionId = action.plannedSessionId) }
+            is WorkoutImportAction.SelectPlan -> updateSession(
+                action.index
+            ) { copy(plannedSessionId = action.plannedSessionId) }
             is WorkoutImportAction.SetDecision -> updateSession(action.index) { copy(decision = action.decision) }
             WorkoutImportAction.Save -> save(stateValue.sessions)
-            is WorkoutImportAction.SaveWithDecision -> save(stateValue.sessions.map { it.copy(decision = action.decision) })
+            is WorkoutImportAction.SaveWithDecision -> save(
+                stateValue.sessions.map { it.copy(decision = action.decision) }
+            )
         }
     }
 
@@ -98,8 +102,16 @@ class WorkoutImportViewModel(
                 is WorkoutImportResult.Success -> {
                     plans = planInteractor.getActive()
                     workouts = interactor.getWorkoutsLight().getOrNull().orEmpty()
-                    val sessions = result.workouts.map { draft -> ImportSession(draft = draft, sportType = null).withSport(draft.sportType) }
-                    updateState { WorkoutImportState(stage = ImportStage.REVIEW, fileName = name, format = result.format, sessions = sessions) }
+                    val sessions = result.workouts.map { draft -> ImportSession(
+                        draft = draft,
+                        sportType = null
+                    ).withSport(draft.sportType) }
+                    updateState { WorkoutImportState(
+                        stage = ImportStage.REVIEW,
+                        fileName = name,
+                        format = result.format,
+                        sessions = sessions
+                    ) }
                 }
             }
         }
@@ -107,7 +119,12 @@ class WorkoutImportViewModel(
 
     /** Вид спорта меняет и дубль, и кандидатов плана: оба ищутся по виду спорта. */
     private fun ImportSession.withSport(sport: SportType?): ImportSession {
-        if (sport == null) return copy(sportType = null, duplicate = null, planCandidates = emptyList(), plannedSessionId = null)
+        if (sport == null) return copy(
+                sportType = null,
+                duplicate = null,
+                planCandidates = emptyList(),
+                plannedSessionId = null
+            )
         val duplicate = WorkoutImportDuplicates.find(draft, sport, workouts)
         val stub = Workout(sportType = sport, status = WorkoutStatus.COMPLETED, startedAt = draft.startedAt)
         val candidates = planPromptCandidates(stub, plans, workouts, ZoneId.systemDefault())
@@ -167,7 +184,9 @@ class WorkoutImportViewModel(
             interactor.linkToPlan(savedId, plan.id, plan.workoutType)
             analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.IMPORT))
         }
-        if (rpeSet) session.rpe?.let { analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(it, AnalyticsEvent.DiaryRpeSource.IMPORT)) }
+        if (rpeSet) session.rpe?.let { analytics.trackEvent(
+                AnalyticsEvent.DiaryWorkoutRpeSet(it, AnalyticsEvent.DiaryRpeSource.IMPORT)
+            ) }
         analytics.trackEvent(
             AnalyticsEvent.DiaryWorkoutImported(
                 format = AnalyticsEvent.DiaryImportFormat.valueOf(format.name),

@@ -18,12 +18,18 @@ object GpxExporter {
     /**
      * @param heartRate Пульс тренировки по возрастанию времени; пусто — GPX без расширения пульса.
      */
-    fun buildGpx(sportType: SportType, points: List<TrackPoint>, heartRate: List<HeartRateSample> = emptyList()): String {
+    fun buildGpx(
+        sportType: SportType,
+        points: List<TrackPoint>,
+        heartRate: List<HeartRateSample> = emptyList()
+    ): String {
         val name = trackName(sportType, points.firstOrNull()?.timestampMs)
         val hrNamespace = if (heartRate.isEmpty()) "" else """ xmlns:gpxtpx="$TRACK_POINT_EXTENSION_NS""""
         return buildString {
             appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
-            appendLine("""<gpx version="1.1" creator="Competra" xmlns="http://www.topografix.com/GPX/1/1"$hrNamespace>""")
+            appendLine(
+                """<gpx version="1.1" creator="Competra" xmlns="http://www.topografix.com/GPX/1/1"$hrNamespace>"""
+            )
             appendLine("  <metadata>")
             appendLine("    <name>${escape(name)}</name>")
             appendLine("  </metadata>")

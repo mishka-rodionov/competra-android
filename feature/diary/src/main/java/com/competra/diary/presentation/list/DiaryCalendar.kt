@@ -161,7 +161,11 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
         }
 
         item(key = "grid") {
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) { page ->
                 val month = pageToMonth(page)
                 MonthGrid(
                     month = month,
@@ -184,7 +188,11 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                         modifier = Modifier.weight(1f)
                     )
                     // Копирование недели и шаблоны (этап 3д).
-                    TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(WeekDialog.Menu(state.selectedWeek.start))) }) {
+                    TextButton(
+                        onClick = { onAction(
+                            DiaryListAction.ShowWeekDialog(WeekDialog.Menu(state.selectedWeek.start))
+                        ) }
+                    ) {
                         Text("Неделя…")
                     }
                 }
@@ -192,7 +200,9 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                 listOfNotNull(
                     AnnotatedString(state.selectedWeekTotals.summaryText()),
                     state.selectedWeekPlan.progress.summaryAnnotated(),
-                    state.selectedWeekPlan.load.summaryText(state.selectedWeekPlan.loadChange)?.let { AnnotatedString(it) }
+                    state.selectedWeekPlan.load.summaryText(
+                        state.selectedWeekPlan.loadChange
+                    )?.let { AnnotatedString(it) }
                 ).forEach { line ->
                     Text(
                         text = line,
@@ -312,7 +322,10 @@ private fun DayCell(
     var cell = modifier
         .height(52.dp)
         .alpha(if (inMonth) 1f else 0.4f)
-        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background, shape)
+        .background(
+            if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
+            shape
+        )
     if (isToday) cell = cell.border(1.5.dp, MaterialTheme.colorScheme.primary, shape)
     Box(modifier = cell.clickable(onClick = onClick)) {
         Text(
@@ -340,7 +353,10 @@ private fun DayCell(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .background(item.fillColor() ?: MaterialTheme.colorScheme.outline, RoundedCornerShape(1.5.dp))
+                            .background(
+                                item.fillColor() ?: MaterialTheme.colorScheme.outline,
+                                RoundedCornerShape(1.5.dp)
+                            )
                     )
                 }
             }
@@ -401,7 +417,11 @@ private fun StartCard(start: MyStart, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = start.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 start.address?.takeIf { it.isNotBlank() }?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             Icon(

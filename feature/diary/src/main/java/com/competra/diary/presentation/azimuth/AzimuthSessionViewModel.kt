@@ -72,7 +72,9 @@ class AzimuthSessionViewModel(
                 updateState { copy(isMapVisible = false) }
                 viewModelScope.launch { controller.resume() }
             }
-            AzimuthSessionAction.ShowMap -> if (stateValue.status == WorkoutTrackingStatus.PAUSED) updateState { copy(isMapVisible = true) }
+            AzimuthSessionAction.ShowMap -> if (stateValue.status == WorkoutTrackingStatus.PAUSED) updateState { copy(
+                    isMapVisible = true
+                ) }
             AzimuthSessionAction.HideMap -> updateState { copy(isMapVisible = false) }
             AzimuthSessionAction.Finish -> updateState { copy(isStopDialogVisible = true) }
             AzimuthSessionAction.CancelFinish -> updateState { copy(isStopDialogVisible = false) }

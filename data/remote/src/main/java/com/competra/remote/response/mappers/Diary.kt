@@ -77,7 +77,11 @@ private fun WorkoutResponse.toDomain(sport: SportType, workoutStatus: WorkoutSta
         serverUpdatedAt = updatedAt.takeIf { it > 0L }
     ),
     runDetails = runDetails?.let { RunDetails(workoutId = 0, cadenceSpm = it.cadenceSpm) },
-    bikeDetails = bikeDetails?.let { BikeDetails(workoutId = 0, cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) },
+    bikeDetails = bikeDetails?.let { BikeDetails(
+        workoutId = 0,
+        cadenceRpm = it.cadenceRpm,
+        powerWatts = it.powerWatts
+    ) },
     skiDetails = skiDetails?.let { details ->
         SkiStyle.entries.firstOrNull { it.name == details.style }?.let { SkiDetails(workoutId = 0, style = it) }
     },
@@ -128,7 +132,15 @@ fun TrainingCourseResponse.toDomain(): TrainingCourse = TrainingCourse(
     remoteId = id,
     name = name,
     points = points.orEmpty().map { CoursePoint(it.label, it.latitude, it.longitude) },
-    map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng),
+    map = DistanceMap.fromFields(
+        mapUrl,
+        mapTopLeftLat,
+        mapTopLeftLng,
+        mapTopRightLat,
+        mapTopRightLng,
+        mapBottomRightLat,
+        mapBottomRightLng
+    ),
     source = source?.let { runCatching { TrainingCourseSource.valueOf(it) }.getOrNull() } ?: TrainingCourseSource.MANUAL,
     sourceDistanceRemoteId = sourceDistanceId,
     isSynced = true,

@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MaxLineLength:RatingNavigation.kt$RatingNavigation.AthleteStartsRoute$data</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.data.ExampleUnitTest.kt</ID>
     <ID>NewLineAtEndOfFile:ProfileNavigation.kt$com.competra.data.navigation.ProfileNavigation.kt</ID>
     <ID>NewLineAtEndOfFile:navigationModule.kt$com.competra.data.navigation.di.navigationModule.kt</ID>

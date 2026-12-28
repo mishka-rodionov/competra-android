@@ -49,7 +49,9 @@ class SensorsViewModel(
 
     init {
         viewModelScope.launch {
-            repository.observeSensor(SensorType.HEART_RATE).collect { sensor -> updateState { copy(savedSensor = sensor) } }
+            repository.observeSensor(
+                SensorType.HEART_RATE
+            ).collect { sensor -> updateState { copy(savedSensor = sensor) } }
         }
         observeLiveHeartRate()
     }
@@ -61,13 +63,17 @@ class SensorsViewModel(
             SensorsAction.ScreenStopped -> isScreenStarted.value = false
             SensorsAction.SearchClick, SensorsAction.BluetoothEnabled -> startSearch()
             SensorsAction.PermissionDenied -> {
-                analytics.trackEvent(AnalyticsEvent.DiarySensorPairFailed(AnalyticsEvent.DiarySensorPairFailReason.NO_PERMISSION))
+                analytics.trackEvent(
+                    AnalyticsEvent.DiarySensorPairFailed(AnalyticsEvent.DiarySensorPairFailReason.NO_PERMISSION)
+                )
                 updateState { copy(error = "Без разрешения Bluetooth пульсометр не найти", isBluetoothOff = false) }
             }
             is SensorsAction.SensorClick -> startTest(action.sensor)
             SensorsAction.CancelTestClick -> stopTest()
             SensorsAction.SaveClick -> viewModelScope.launch {
-                if (repository.isHeartRateConsentGiven()) save() else updateState { copy(isConsentDialogVisible = true) }
+                if (repository.isHeartRateConsentGiven()) save() else updateState { copy(
+                    isConsentDialogVisible = true
+                ) }
             }
             SensorsAction.ConsentAcceptClick -> viewModelScope.launch {
                 repository.markHeartRateConsentGiven()
@@ -85,7 +91,13 @@ class SensorsViewModel(
         if (stateValue.isSearching) return
         stopTest()
         analytics.trackEvent(AnalyticsEvent.DiarySensorSearchStarted)
-        updateState { copy(isSearching = true, searchFinished = false, discovered = emptyList(), error = null, isBluetoothOff = false) }
+        updateState { copy(
+            isSearching = true,
+            searchFinished = false,
+            discovered = emptyList(),
+            error = null,
+            isBluetoothOff = false
+        ) }
         searchJob = viewModelScope.launch {
             try {
                 sensorHub.scan(SensorType.HEART_RATE).collect { found -> updateState { copy(discovered = found) } }
@@ -215,11 +227,19 @@ class SensorsViewModel(
             }
                 .distinctUntilChanged { old, new -> old.key == new.key }
                 .collectLatest { source ->
-                    updateState { copy(liveState = null, liveBpm = null, liveBattery = null, isLiveFromWorkout = source is LiveSource.Workout) }
+                    updateState { copy(
+                        liveState = null,
+                        liveBpm = null,
+                        liveBattery = null,
+                        isLiveFromWorkout = source is LiveSource.Workout
+                    ) }
                     when (source) {
                         LiveSource.Off -> Unit
                         LiveSource.Workout -> trackingRepository.snapshot.collect { snapshot ->
-                            snapshot?.let { updateState { copy(liveState = it.sensorState, liveBpm = it.heartRateBpm) } }
+                            snapshot?.let { updateState { copy(
+                                liveState = it.sensorState,
+                                liveBpm = it.heartRateBpm
+                            ) } }
                         }
                         is LiveSource.Own -> coroutineScope {
                             launch {
@@ -227,13 +247,18 @@ class SensorsViewModel(
                             }
                             launch {
                                 sensorHub.deviceInfo.collect { info ->
-                                    info[source.sensor.address]?.batteryPercent?.let { updateState { copy(liveBattery = it) } }
+                                    info[source.sensor.address]?.batteryPercent?.let { updateState { copy(
+                                        liveBattery = it
+                                    ) } }
                                 }
                             }
                             sensorHub.connect(source.sensor).collect { sensorState ->
                                 // Пока нет контакта или связи, старое число не показываем.
                                 updateState {
-                                    copy(liveState = sensorState, liveBpm = liveBpm.takeIf { sensorState is SensorState.Connected })
+                                    copy(
+                                        liveState = sensorState,
+                                        liveBpm = liveBpm.takeIf { sensorState is SensorState.Connected }
+                                    )
                                 }
                             }
                         }

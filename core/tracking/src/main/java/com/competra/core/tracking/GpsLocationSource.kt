@@ -47,7 +47,11 @@ class GpsLocationSource(private val context: Context) {
         }
         return try {
             locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER, minTimeMs, minDistanceM, newListener, Looper.getMainLooper()
+                LocationManager.GPS_PROVIDER,
+                minTimeMs,
+                minDistanceM,
+                newListener,
+                Looper.getMainLooper()
             )
             listener = newListener
             true

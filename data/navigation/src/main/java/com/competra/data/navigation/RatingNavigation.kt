@@ -41,5 +41,9 @@ sealed class RatingNavigation : BaseNavigation {
 
     /** Старты спортсмена [participantKey] в группе [groupId] рейтинга [ratingId] (соревнование + занятое место). */
     @Serializable
-    data class AthleteStartsRoute(val ratingId: String, val groupId: Long, val participantKey: String) : RatingNavigation()
+    data class AthleteStartsRoute(
+        val ratingId: String,
+        val groupId: Long,
+        val participantKey: String
+    ) : RatingNavigation()
 }

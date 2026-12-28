@@ -246,7 +246,15 @@ fun TrainingCourseEntity.toDomain(): TrainingCourse = TrainingCourse(
     remoteId = remoteId,
     name = name,
     points = runCatching { courseGson.fromJson<List<CoursePoint>>(pointsJson, coursePointsType) }.getOrNull().orEmpty(),
-    map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng),
+    map = DistanceMap.fromFields(
+        mapUrl,
+        mapTopLeftLat,
+        mapTopLeftLng,
+        mapTopRightLat,
+        mapTopRightLng,
+        mapBottomRightLat,
+        mapBottomRightLng
+    ),
     mapFilePath = mapFilePath,
     source = runCatching { TrainingCourseSource.valueOf(source) }.getOrDefault(TrainingCourseSource.MANUAL),
     sourceDistanceRemoteId = sourceDistanceRemoteId,
@@ -431,7 +439,10 @@ fun PlanTemplateEntity.toDomain(): PlanTemplate = PlanTemplate(
     id = id,
     remoteId = remoteId,
     title = title,
-    sessions = runCatching { courseGson.fromJson<List<TemplateSessionJson>>(sessionsJson, templateSessionsType) }.getOrNull().orEmpty()
+    sessions = runCatching { courseGson.fromJson<List<TemplateSessionJson>>(
+        sessionsJson,
+        templateSessionsType
+    ) }.getOrNull().orEmpty()
         .mapNotNull { j ->
             val sport = SportType.fromName(j.sportType) ?: return@mapNotNull null
             TemplateSession(

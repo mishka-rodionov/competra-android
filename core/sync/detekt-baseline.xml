@@ -8,12 +8,6 @@
     <ID>LongParameterList:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$( private val localRepository: WorkoutLocalRepository, private val remoteRepository: WorkoutRemoteRepository, private val courseSync: TrainingCourseSyncOrchestrator, private val courseLocalRepository: TrainingCourseLocalRepository, private val plannedSessionSync: PlannedSessionSyncOrchestrator, private val plannedSessionLocalRepository: PlannedSessionLocalRepository, private val seasonSync: SeasonSyncOrchestrator, private val templateSync: PlanTemplateSyncOrchestrator, private val deviceWorkouts: DeviceWorkoutLocalRepository )</ID>
     <ID>LoopWithTooManyJumpStatements:SyncOrchestrator.kt$SyncOrchestrator$for</ID>
     <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$/** Согласие на данные с часов (экран согласия, раздел 8); на сервер уходит сразу или при следующей синхронизации. */</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$analytics.trackEvent(AnalyticsEvent.DiaryDeviceDisconnected(PROVIDER, AnalyticsEvent.DiaryDeviceDisconnectedBy.USER))</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$if (failure != previousError) analytics.trackEvent(AnalyticsEvent.DiaryDeviceSyncFailed(PROVIDER, failure.toAnalytics()))</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$if (report.createdIds.isNotEmpty() || report.updatedCount &gt; 0 || tracks &gt; 0) WorkoutSyncBootstrap.enqueue(context)</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$state.update { it.copy(isConnected = false, connectedAt = null, changesToken = null, lastError = null, lastSyncAt = null) }</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$state.update { it.copy(isConnected = true, connectedAt = it.connectedAt ?: clock(), changesToken = null, lastError = null) }</ID>
-    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$suspend</ID>
     <ID>MaxLineLength:HealthConnectSyncWorker.kt$HealthConnectSyncWorker$*</ID>
     <ID>MaxLineLength:PlanTemplateSyncOrchestrator.kt$PlanTemplateSyncOrchestrator$if (saved.isDeleted) localRepository.purge(saved.id) else localRepository.save(saved, markUnsynced = false)</ID>
     <ID>MaxLineLength:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$Log.w(TAG, "Permanent delete error for planned session ${session.id}: ${error.message} — purging locally")</ID>
@@ -21,10 +15,8 @@
     <ID>MaxLineLength:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }</ID>
     <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$if (saved.isDeleted) localRepository.purgeBlock(saved.id) else localRepository.saveBlock(saved, markUnsynced = false)</ID>
     <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$if (saved.isDeleted) localRepository.purgeSeason(saved.id) else localRepository.saveSeason(saved, markUnsynced = false)</ID>
-    <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$localRepository.saveBlock(remote.copy(id = existing?.id ?: 0L, seasonId = seasonId), markUnsynced = false)</ID>
     <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$groups.forEach { localRepository.updateParticipantGroup(it.copy(syncError = msg), markUnsynced = false) }</ID>
     <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$val</ID>
-    <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$val result = localRepository.getResultByParticipantAndRun(assignment.participantId, assignment.runId).getOrNull()</ID>
     <ID>MaxLineLength:TrainingCourseSyncOrchestrator.kt$TrainingCourseSyncOrchestrator$val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }</ID>
     <ID>MaxLineLength:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$*</ID>
     <ID>MaxLineLength:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$Log.w(TAG, "Permanent delete error for workout ${workout.workout.id}: ${error.message} — purging locally")</ID>

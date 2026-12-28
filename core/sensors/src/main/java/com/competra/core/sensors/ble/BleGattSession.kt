@@ -95,10 +95,17 @@ internal class BleGattSession(
             }
 
             @Deprecated("До Android 13")
-            override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
+            override fun onCharacteristicRead(
+                gatt: BluetoothGatt,
+                characteristic: BluetoothGattCharacteristic,
+                status: Int
+            ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
                 @Suppress("DEPRECATION")
-                completePending(characteristic.uuid, characteristic.value.takeIf { status == BluetoothGatt.GATT_SUCCESS })
+                completePending(
+                    characteristic.uuid,
+                    characteristic.value.takeIf { status == BluetoothGatt.GATT_SUCCESS }
+                )
             }
 
             override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
@@ -151,7 +158,10 @@ internal class BleGattSession(
                     ?.getCharacteristic(GattUuids.HEART_RATE_MEASUREMENT)
                     ?: throw GattDisconnectedException("No Heart Rate Measurement characteristic")
 
-                gatt.characteristic(GattUuids.DEVICE_INFORMATION_SERVICE, GattUuids.MANUFACTURER_NAME)?.let { characteristic ->
+                gatt.characteristic(
+                    GattUuids.DEVICE_INFORMATION_SERVICE,
+                    GattUuids.MANUFACTURER_NAME
+                )?.let { characteristic ->
                     read(gatt, characteristic)?.let { value ->
                         val name = String(value, Charsets.UTF_8).trim { it <= ' ' || it == '\u0000' }
                         if (name.isNotEmpty()) send(GattEvent.Manufacturer(name))

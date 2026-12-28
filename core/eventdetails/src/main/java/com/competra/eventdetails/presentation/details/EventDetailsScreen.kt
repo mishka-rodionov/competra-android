@@ -148,7 +148,10 @@ fun ScrollableColumnScreenWithImageAnimation(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { onAction(EventDetailsAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 text = state.eventDetails?.title ?: "",
@@ -457,7 +460,9 @@ private fun EventMetaInfo(eventDetails: CyclicEventDetails) {
     ) {
         when {
             registrationNotOpenYet -> Text(
-                text = "Регистрация откроется ${DateTimeFormat.transformLongToDisplayDate(eventDetails.registrationStartDate)}",
+                text = "Регистрация откроется ${DateTimeFormat.transformLongToDisplayDate(
+                    eventDetails.registrationStartDate
+                )}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -662,7 +667,9 @@ private fun RegistrationBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = notEligible == null) { onAction(EventDetailsAction.SelectGroup(group)) }
+                                .clickable(
+                                    enabled = notEligible == null
+                                ) { onAction(EventDetailsAction.SelectGroup(group)) }
                                 .padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -930,7 +937,11 @@ private fun TrainDistanceSheet(state: EventDetailsState, onAction: (EventDetails
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-            Text("Тренироваться на дистанции", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Тренироваться на дистанции",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(
                 "Точки дистанции скопируются в «Дневник» — тренировка азимута с картой и компасом.",
                 style = MaterialTheme.typography.bodyMedium,

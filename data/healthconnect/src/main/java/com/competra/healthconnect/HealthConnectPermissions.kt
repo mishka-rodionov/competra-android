@@ -33,7 +33,16 @@ object HealthConnectPermissions {
     const val HISTORY = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
 
     /** Запрос при подключении: тренировки, маршрут, пульс, дистанция и набор, каденс и мощность (необязательные). */
-    val CONNECT: Set<String> = setOf(EXERCISE, ROUTES, HEART_RATE, DISTANCE, ELEVATION, STEPS_CADENCE, CYCLING_CADENCE, POWER)
+    val CONNECT: Set<String> = setOf(
+        EXERCISE,
+        ROUTES,
+        HEART_RATE,
+        DISTANCE,
+        ELEVATION,
+        STEPS_CADENCE,
+        CYCLING_CADENCE,
+        POWER
+    )
 
     /** Выданные разрешения → доступ дневника. */
     fun accessOf(granted: Set<String>): Set<HealthConnectAccess> = buildSet {
@@ -41,7 +50,9 @@ object HealthConnectPermissions {
         if (ROUTES in granted) add(HealthConnectAccess.ROUTES)
         if (HEART_RATE in granted) add(HealthConnectAccess.HEART_RATE)
         if (DISTANCE in granted || ELEVATION in granted) add(HealthConnectAccess.DISTANCE)
-        if (STEPS_CADENCE in granted || CYCLING_CADENCE in granted || POWER in granted) add(HealthConnectAccess.CADENCE_POWER)
+        if (STEPS_CADENCE in granted || CYCLING_CADENCE in granted || POWER in granted) add(
+                HealthConnectAccess.CADENCE_POWER
+            )
         if (BACKGROUND in granted) add(HealthConnectAccess.BACKGROUND)
         if (HISTORY in granted) add(HealthConnectAccess.HISTORY)
     }

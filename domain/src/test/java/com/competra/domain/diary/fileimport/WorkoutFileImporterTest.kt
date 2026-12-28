@@ -16,8 +16,14 @@ class WorkoutFileImporterTest {
 
     @Test
     fun `not a workout file is unsupported`() {
-        assertEquals(WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT), WorkoutFileImporter.parse("hello".toByteArray()))
-        assertEquals(WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT), WorkoutFileImporter.parse("<kml></kml>".toByteArray()))
+        assertEquals(
+            WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT),
+            WorkoutFileImporter.parse("hello".toByteArray())
+        )
+        assertEquals(
+            WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT),
+            WorkoutFileImporter.parse("<kml></kml>".toByteArray())
+        )
         assertEquals(WorkoutImportResult.Failure(ImportFailure.CORRUPTED), WorkoutFileImporter.parse(ByteArray(0)))
     }
 
@@ -66,7 +72,10 @@ class WorkoutFileImporterTest {
         // Пульс — всегда не больше отсчёта в секунду: последний за секунду.
         assertEquals(500, small.heartRateEncoded!!.split(";").size)
 
-        val large = ImportedWorkoutBuilder.build(raw.copy(points = points.take(1000)), fileSizeBytes = ImportDefaults.MAX_FILE_BYTES + 1)!!
+        val large = ImportedWorkoutBuilder.build(
+            raw.copy(points = points.take(1000)),
+            fileSizeBytes = ImportDefaults.MAX_FILE_BYTES + 1
+        )!!
         assertTrue(large.isThinned)
         assertEquals(500, large.trackPointsCount)
     }
@@ -74,7 +83,11 @@ class WorkoutFileImporterTest {
     @Test
     fun `elevation gain ignores noise below three meters`() {
         assertEquals(0.0, ImportedWorkoutBuilder.elevationGain(listOf(100.0, 102.0, 100.5, 102.5, 101.0))!!, 1e-9)
-        assertEquals(10.0, ImportedWorkoutBuilder.elevationGain(listOf(100.0, 101.0, 102.0, 103.0, 106.0, 110.0, 108.0))!!, 1e-9)
+        assertEquals(
+            10.0,
+            ImportedWorkoutBuilder.elevationGain(listOf(100.0, 101.0, 102.0, 103.0, 106.0, 110.0, 108.0))!!,
+            1e-9
+        )
         assertEquals(7.0, ImportedWorkoutBuilder.elevationGain(listOf(100.0, 95.0, 99.0, 102.0))!!, 1e-9)
         assertNull(ImportedWorkoutBuilder.elevationGain(listOf(100.0)))
     }

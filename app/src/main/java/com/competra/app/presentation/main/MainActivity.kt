@@ -106,7 +106,8 @@ class MainActivity : ComponentActivity() {
 
     private val nfcPendingIntent: PendingIntent by lazy {
         PendingIntent.getActivity(
-            this, 0,
+            this,
+            0,
             Intent(
                 this,
                 this.javaClass
@@ -170,7 +171,12 @@ class MainActivity : ComponentActivity() {
                     when (cmd) {
                         is WorkoutTrackingCommand.Start ->
                             startForegroundService(
-                                WorkoutTrackingService.startIntent(this@MainActivity, cmd.sportType, cmd.azimuth, cmd.plannedSessionId)
+                                WorkoutTrackingService.startIntent(
+                                    this@MainActivity,
+                                    cmd.sportType,
+                                    cmd.azimuth,
+                                    cmd.plannedSessionId
+                                )
                             )
                         WorkoutTrackingCommand.SkipControl ->
                             startService(WorkoutTrackingService.skipControlIntent(this@MainActivity))
@@ -197,7 +203,9 @@ class MainActivity : ComponentActivity() {
                 viewModel.competitionTrackingCommands.collect { cmd ->
                     when (cmd) {
                         is CompetitionTrackingCommand.StartRecording ->
-                            startForegroundService(CompetitionTrackingService.startIntent(this@MainActivity, cmd.sessionId))
+                            startForegroundService(
+                                CompetitionTrackingService.startIntent(this@MainActivity, cmd.sessionId)
+                            )
                         is CompetitionTrackingCommand.StopRecording ->
                             startService(CompetitionTrackingService.stopIntent(this@MainActivity, cmd.sessionId))
                     }

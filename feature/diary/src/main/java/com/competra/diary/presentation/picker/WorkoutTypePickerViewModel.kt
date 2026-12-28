@@ -42,7 +42,9 @@ class WorkoutTypePickerViewModel(
     }
 
     private fun start(sportType: SportType, trainingKind: TrainingKind) {
-        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutTypeSelected(sportType.toAnalytics(), trainingKind.toAnalytics()))
+        analytics.trackEvent(
+            AnalyticsEvent.DiaryWorkoutTypeSelected(sportType.toAnalytics(), trainingKind.toAnalytics())
+        )
         val destination: BaseNavigation = when (trainingKind) {
             TrainingKind.REGULAR -> DiaryNavigation.LiveTrackingRoute(sportType.name)
             // Азимутная тренировка всегда ориентирование: вид спорта задаёт сервис при старте.

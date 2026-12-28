@@ -37,14 +37,27 @@ fun DeviationProfileChart(profile: LegProfile, corridor: Int, modifier: Modifier
 
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text("справа ↑", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text("±${corridor} м — коридор", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "справа ↑",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                "±${corridor} м — коридор",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         Canvas(modifier = Modifier.fillMaxWidth().height(160.dp)) {
             fun x(s: Double) = ((s - minS) / (maxS - minS) * size.width).toFloat()
             fun y(d: Double) = (size.height / 2 - d / maxD * size.height / 2).toFloat()
 
-            drawRect(bandColor, topLeft = Offset(0f, y(corridor.toDouble())), size = Size(size.width, y(-corridor.toDouble()) - y(corridor.toDouble())))
+            drawRect(
+                bandColor,
+                topLeft = Offset(0f, y(corridor.toDouble())),
+                size = Size(size.width, y(-corridor.toDouble()) - y(corridor.toDouble()))
+            )
             drawLine(axisColor, Offset(0f, y(0.0)), Offset(size.width, y(0.0)), strokeWidth = 1.5f)
             drawLine(
                 axisColor,
@@ -67,7 +80,10 @@ fun DeviationProfileChart(profile: LegProfile, corridor: Int, modifier: Modifier
                         if (!searchStarted) {
                             // Поиск продолжает линию перегона от последней точки до перпендикуляра.
                             val last = points.lastOrNull { !it.isSearch }
-                            if (last != null) search.moveTo(x(last.progressMeters), y(last.deviationMeters)) else search.moveTo(px, py)
+                            if (last != null) search.moveTo(
+                                    x(last.progressMeters),
+                                    y(last.deviationMeters)
+                                ) else search.moveTo(px, py)
                             searchStarted = true
                         }
                         search.lineTo(px, py)
@@ -78,8 +94,17 @@ fun DeviationProfileChart(profile: LegProfile, corridor: Int, modifier: Modifier
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
-            Text("слева ↓  •  0 м", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text("КП — ${lengthText(profile.lengthMeters)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "слева ↓  •  0 м",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                "КП — ${lengthText(profile.lengthMeters)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

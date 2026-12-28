@@ -28,13 +28,19 @@ import retrofit2.http.Query
 interface OrienteeringCompetitionRemoteDataSource {
 
     @POST("event/orienteering/save/competitions")
-    suspend fun createOrienteeringCompetition(@Body request: OrienteeringCompetitionRequest): Result<CommonModel<OrienteeringCompetitionResponse>>
+    suspend fun createOrienteeringCompetition(
+        @Body request: OrienteeringCompetitionRequest
+    ): Result<CommonModel<OrienteeringCompetitionResponse>>
 
     @POST("event/orienteering/save/participantGroup")
-    suspend fun createCompetitionParticipantGroup(@Body request: List<ParticipantGroupRequest>): Result<CommonModel<List<ParticipantGroupResponse>>>
+    suspend fun createCompetitionParticipantGroup(
+        @Body request: List<ParticipantGroupRequest>
+    ): Result<CommonModel<List<ParticipantGroupResponse>>>
 
     @POST("event/orienteering/save/participantGroup")
-    suspend fun publishParticipantGroups(@Body request: List<ParticipantGroupPublishRequest>): Result<CommonModel<List<ParticipantGroupResponse>>>
+    suspend fun publishParticipantGroups(
+        @Body request: List<ParticipantGroupPublishRequest>
+    ): Result<CommonModel<List<ParticipantGroupResponse>>>
 
     /** Публичное получение соревнования по id — без ограничения по владельцу/участию. */
     @GET("event/orienteering/competitions/{id}")
@@ -47,10 +53,14 @@ interface OrienteeringCompetitionRemoteDataSource {
     suspend fun getRegisteredCompetitions(): Result<CommonModel<List<OrienteeringCompetitionResponse>>>
 
     @POST("event/orienteering/save/participant")
-    suspend fun saveParticipant(@Body request: OrienteeringParticipantRequest): Result<CommonModel<OrienteeringParticipantResponse>>
+    suspend fun saveParticipant(
+        @Body request: OrienteeringParticipantRequest
+    ): Result<CommonModel<OrienteeringParticipantResponse>>
 
     @POST("event/orienteering/save/participants")
-    suspend fun saveParticipants(@Body requests: List<OrienteeringParticipantRequest>): Result<CommonModel<List<OrienteeringParticipantResponse>>>
+    suspend fun saveParticipants(
+        @Body requests: List<OrienteeringParticipantRequest>
+    ): Result<CommonModel<List<OrienteeringParticipantResponse>>>
 
     @POST("event/orienteering/save/result")
     suspend fun saveResult(@Body request: OrienteeringResultRequest): Result<CommonModel<OrienteeringResultResponse>>
@@ -62,20 +72,38 @@ interface OrienteeringCompetitionRemoteDataSource {
     suspend fun getDistances(@Query("competitionId") competitionId: String): Result<CommonModel<List<DistanceResponse>>>
 
     @GET("event/orienteering/participantGroups")
-    suspend fun getParticipantGroups(@Query("competitionId") competitionId: String): Result<CommonModel<List<ParticipantGroupResponse>>>
+    suspend fun getParticipantGroups(
+        @Query(
+        "competitionId"
+    ) competitionId: String
+    ): Result<CommonModel<List<ParticipantGroupResponse>>>
 
     @GET("event/orienteering/participants/competition")
-    suspend fun getParticipantsByCompetition(@Query("competitionId") competitionId: String): Result<CommonModel<List<OrienteeringParticipantResponse>>>
+    suspend fun getParticipantsByCompetition(
+        @Query(
+        "competitionId"
+    ) competitionId: String
+    ): Result<CommonModel<List<OrienteeringParticipantResponse>>>
 
     /** Участия во всех соревнованиях текущего пользователя-организатора, кроме тестовых. */
     @GET("event/orienteering/participants/history")
-    suspend fun getParticipantHistory(@Query("excludeCompetitionId") excludeCompetitionId: String): Result<CommonModel<List<ParticipantHistoryResponse>>>
+    suspend fun getParticipantHistory(
+        @Query(
+        "excludeCompetitionId"
+    ) excludeCompetitionId: String
+    ): Result<CommonModel<List<ParticipantHistoryResponse>>>
 
     @GET("event/orienteering/results/competition")
-    suspend fun getResultsByCompetition(@Query("competitionId") competitionId: String): Result<CommonModel<List<OrienteeringResultResponse>>>
+    suspend fun getResultsByCompetition(
+        @Query(
+        "competitionId"
+    ) competitionId: String
+    ): Result<CommonModel<List<OrienteeringResultResponse>>>
 
     @POST("event/orienteering/save/results")
-    suspend fun saveResults(@Body requests: List<OrienteeringResultRequest>): Result<CommonModel<List<OrienteeringResultResponse>>>
+    suspend fun saveResults(
+        @Body requests: List<OrienteeringResultRequest>
+    ): Result<CommonModel<List<OrienteeringResultResponse>>>
 
     @DELETE("event/orienteering/competitions/{id}")
     suspend fun deleteCompetition(@Path("id") id: String): Result<CommonModel<Any>>
@@ -106,9 +134,15 @@ interface OrienteeringCompetitionRemoteDataSource {
 
     /** Привязки чипов соревнования (организатор). */
     @GET("event/orienteering/chip-assignments")
-    suspend fun getChipAssignments(@Query("competitionId") competitionId: String): Result<CommonModel<List<ChipAssignmentResponse>>>
+    suspend fun getChipAssignments(
+        @Query(
+        "competitionId"
+    ) competitionId: String
+    ): Result<CommonModel<List<ChipAssignmentResponse>>>
 
     /** Пакетное сохранение привязок; ответ — все привязки затронутых соревнований после разбора конфликтов. */
     @POST("event/orienteering/save/chip-assignments")
-    suspend fun saveChipAssignments(@Body requests: List<ChipAssignmentRequest>): Result<CommonModel<List<ChipAssignmentResponse>>>
+    suspend fun saveChipAssignments(
+        @Body requests: List<ChipAssignmentRequest>
+    ): Result<CommonModel<List<ChipAssignmentResponse>>>
 }

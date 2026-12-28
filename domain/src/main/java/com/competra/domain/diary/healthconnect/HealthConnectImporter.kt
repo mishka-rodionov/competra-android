@@ -136,10 +136,20 @@ class HealthConnectImporter(
                     if (device.routeConsentRequired && decision.existing.workout.trackEncoded == null) routePending += device.link.externalId
                 }
                 is DeviceMergeDecision.OtherChannel -> {
-                    if (replace(existing, decision.existing, device.mergeFromOtherChannel(decision.existing, decision.replaceData))) updated++
+                    if (replace(
+                            existing,
+                            decision.existing,
+                            device.mergeFromOtherChannel(decision.existing, decision.replaceData)
+                        )) updated++
                 }
                 is DeviceMergeDecision.AskUser -> {
-                    devices.saveDraft(DeviceWorkoutDraft(device = device, duplicateOfWorkoutId = decision.existing.workout.id, createdAt = clock()))
+                    devices.saveDraft(
+                        DeviceWorkoutDraft(
+                            device = device,
+                            duplicateOfWorkoutId = decision.existing.workout.id,
+                            createdAt = clock()
+                        )
+                    )
                     drafted++
                 }
             }
@@ -155,7 +165,11 @@ class HealthConnectImporter(
     }
 
     /** Сохраняет [merged] вместо [old], если что-то изменилось; `true` — сохранено. */
-    private suspend fun replace(existing: MutableList<WorkoutWithDetails>, old: WorkoutWithDetails, merged: WorkoutWithDetails): Boolean {
+    private suspend fun replace(
+        existing: MutableList<WorkoutWithDetails>,
+        old: WorkoutWithDetails,
+        merged: WorkoutWithDetails
+    ): Boolean {
         if (merged == old) return false
         workouts.updateWorkout(merged).getOrNull() ?: return false
         val index = existing.indexOf(old)

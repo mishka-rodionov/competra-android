@@ -172,7 +172,11 @@ private fun OverallTeamRow(team: OverallTeam) {
         if (expanded) {
             team.groups.forEach { group ->
                 Row(modifier = Modifier.fillMaxWidth().padding(start = 36.dp, bottom = Dimens.SIZE_QUARTER.dp)) {
-                    Text(text = group.group.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = group.group.title,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Text(text = "${group.place} м. · ${group.points} оч.", style = MaterialTheme.typography.bodyMedium)
                 }
             }

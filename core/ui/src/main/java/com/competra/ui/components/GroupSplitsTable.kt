@@ -96,10 +96,19 @@ fun GroupSplitsTableContent(
                         .background(rowBackground),
                 ) {
                     // Sticky первая колонка: находится вне горизонтально скроллящегося Row.
-                    ParticipantCell(row = row, isByChoice = isByChoice, showsScore = showsScore, modifier = Modifier.width(NAME_COLUMN_WIDTH))
+                    ParticipantCell(
+                        row = row,
+                        isByChoice = isByChoice,
+                        showsScore = showsScore,
+                        modifier = Modifier.width(NAME_COLUMN_WIDTH)
+                    )
                     Row(modifier = Modifier.horizontalScroll(horizontalScrollState)) {
                         row.cells.forEach { cell ->
-                            SplitCell(cell = cell, isByChoice = isByChoice, modifier = Modifier.width(SPLIT_COLUMN_WIDTH))
+                            SplitCell(
+                                cell = cell,
+                                isByChoice = isByChoice,
+                                modifier = Modifier.width(SPLIT_COLUMN_WIDTH)
+                            )
                         }
                         if (isByChoice) {
                             DistanceCell(row = row, modifier = Modifier.width(SPLIT_COLUMN_WIDTH))
@@ -125,7 +134,12 @@ private fun HeaderCell(text: String, modifier: Modifier = Modifier, textAlign: T
 }
 
 @Composable
-private fun ParticipantCell(row: SplitsTableRow, isByChoice: Boolean, showsScore: Boolean, modifier: Modifier = Modifier) {
+private fun ParticipantCell(
+    row: SplitsTableRow,
+    isByChoice: Boolean,
+    showsScore: Boolean,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.padding(horizontal = Dimens.SIZE_HALF.dp, vertical = Dimens.SIZE_QUARTER.dp)) {
         Text(
             text = "${row.participant.lastName} ${row.participant.firstName}",

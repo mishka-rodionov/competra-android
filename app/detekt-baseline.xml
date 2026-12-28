@@ -65,15 +65,11 @@
     <ID>MagicNumber:WorkoutTrackingService.kt$WorkoutTrackingService$1000L</ID>
     <ID>MagicNumber:WorkoutTrackingService.kt$WorkoutTrackingService$60</ID>
     <ID>MatchingDeclarationName:FcmTokenRegistry.kt$FcmTokenRegistryImpl : FcmTokenRegistry</ID>
-    <ID>MaxLineLength:AzimuthCuePlayer.kt$AzimuthCuePlayer$fun</ID>
-    <ID>MaxLineLength:AzimuthCuePlayer.kt$AzimuthCuePlayer.Companion$AzimuthCue.CONTROL_TAKEN -&gt; listOf(Tone(0, 160, CENTER_HZ, 0.9, 0.9), Tone(220, 160, CENTER_HZ, 0.9, 0.9))</ID>
     <ID>MaxLineLength:AzimuthCuePlayer.kt$AzimuthCuePlayer.Companion$buffer[frame * 2 + 1] = (buffer[frame * 2 + 1] + sample * tone.right * Short.MAX_VALUE).coerceIn(-32767.0, 32767.0).toInt().toShort()</ID>
     <ID>MaxLineLength:AzimuthCuePlayer.kt$AzimuthCuePlayer.Companion$buffer[frame * 2] = (buffer[frame * 2] + sample * tone.left * Short.MAX_VALUE).coerceIn(-32767.0, 32767.0).toInt().toShort()</ID>
     <ID>MaxLineLength:AzimuthHeadsetButton.kt$AzimuthHeadsetButton$if (!longPressFired &amp;&amp; pressedAtMs &gt; 0 &amp;&amp; SystemClock.uptimeMillis() - pressedAtMs &gt;= LONG_PRESS_MS) onLongPress()</ID>
     <ID>MaxLineLength:AzimuthHeadsetButton.kt$AzimuthHeadsetButton$}</ID>
-    <ID>MaxLineLength:AzimuthHeadsetButton.kt$AzimuthHeadsetButton.Companion$val HANDLED_KEYS = setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE)</ID>
-    <ID>MaxLineLength:CompetitionTrackingService.kt$CompetitionTrackingService$val started = gps.start(MIN_TIME_MS, MIN_DISTANCE_M) { location -&gt; onLocation(session.sessionId, location) }</ID>
-    <ID>MaxLineLength:FcmTokenWorker.kt$FcmTokenWorker$Log.e(TAG, "Server rejected FCM token registration: ${t.message?.ifBlank { "&lt;empty body&gt;" } ?: t.javaClass.simpleName}", t)</ID>
+    <ID>MaxLineLength:FcmTokenWorker.kt$FcmTokenWorker$"Server rejected FCM token registration: ${t.message?.ifBlank { "&lt;empty body&gt;" } ?: t.javaClass.simpleName}"</ID>
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$"(Garmin Connect, Polar Flow, Samsung Health и другие), чтобы они сами появлялись в «Дневнике "</ID>
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$"Competra читает из Health Connect только тренировки, которые записали ваши часы и их приложения "</ID>
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$"Данные не передаются третьим лицам и не используются для рекламы. Competra ничего не записывает "</ID>
@@ -82,21 +78,12 @@
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$"тренировки удаляются кнопкой «Удалить тренировки, полученные с часов» или вместе с аккаунтом."</ID>
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$"тренировок»: время, вид спорта, длительность, дистанцию, набор высоты, круги, маршрут, пульс во "</ID>
     <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$*</ID>
-    <ID>MaxLineLength:HealthPermissionsRationaleActivity.kt$HealthPermissionsRationaleActivity$Text("Competra и Health Connect", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)</ID>
     <ID>MaxLineLength:MainActivity.kt$// «Часы и сервисы» из профиля (watch-sync.md, раздел 4) — экраны дневника в этой вкладке.</ID>
     <ID>MaxLineLength:MainActivity.kt$// Отложенный переход в этот таб (тап на push-уведомление — см. MainViewModel.onPushNavigation,</ID>
     <ID>MaxLineLength:MainActivity.kt$// Старт из «Моих стартов» в календаре дневника — детали соревнования прямо во вкладке.</ID>
-    <ID>MaxLineLength:MainActivity.kt$MainActivity$WorkoutTrackingService.startIntent(this@MainActivity, cmd.sportType, cmd.azimuth, cmd.plannedSessionId)</ID>
-    <ID>MaxLineLength:MainActivity.kt$MainActivity$startForegroundService(CompetitionTrackingService.startIntent(this@MainActivity, cmd.sessionId))</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN)</ID>
     <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$azimuthEngine = LineFollowEngine(course.points, azimuth.corridorHalfWidthMeters, azimuth.mode, startedAtMs)</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$gps.start(AzimuthDefaults.GPS_INTERVAL_MS, AzimuthDefaults.GPS_MIN_DISTANCE_M) { location -&gt; handleNewLocation(location) }</ID>
     <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$headsetButton = AzimuthHeadsetButton(this@WorkoutTrackingService) { skipControl() }.also { it.activate() }</ID>
     <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$info[sensor.address]?.batteryPercent?.let { pairedSensorRepository.updateBattery(sensor.address, it) }</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$is AzimuthEvent.CorridorLeft -&gt; if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$is AzimuthEvent.DirectionWarning -&gt; if (hints) cuePlayer.playCorrection(event.side, channel, deviationMeters = null)</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$is AzimuthEvent.OutOfCorridorReminder -&gt; if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)</ID>
-    <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService$val legs = "Перегон ${((state.legIndex ?: state.controlIndex) + 1).coerceAtMost(state.legsCount)} из ${state.legsCount}"</ID>
     <ID>MaxLineLength:WorkoutTrackingService.kt$WorkoutTrackingService.Companion$cueChannel</ID>
     <ID>NestedBlockDepth:CompetitionForegroundService.kt$CompetitionForegroundService$private suspend fun monitorParticipants(participants: List&lt;OrienteeringParticipant&gt;)</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.app.ExampleUnitTest.kt</ID>

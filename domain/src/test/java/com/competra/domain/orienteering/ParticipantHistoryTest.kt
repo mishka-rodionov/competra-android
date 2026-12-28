@@ -81,7 +81,10 @@ class ParticipantHistoryTest {
         )
         assertEquals(listOf("Иванов", "Петров"), ParticipantHistory.search(history, "ив").map { it.lastName }.sorted())
         // «ив» — начало и фамилии «Иванов», и имени «Иван»: подходят оба.
-        assertEquals(listOf("Иванов", "Петров"), ParticipantHistory.search(history, "Ив петр").map { it.lastName }.sorted())
+        assertEquals(
+            listOf("Иванов", "Петров"),
+            ParticipantHistory.search(history, "Ив петр").map { it.lastName }.sorted()
+        )
         assertEquals(listOf("Иванов"), ParticipantHistory.search(history, "Иванов петр").map { it.lastName })
         assertEquals(listOf("Иванов"), ParticipantHistory.search(history, "иванов ").map { it.lastName })
         assertTrue(ParticipantHistory.search(history, "и").isEmpty())

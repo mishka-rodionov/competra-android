@@ -204,7 +204,10 @@ class OrientReadCardViewModel(
                     }
                 }
             }
-            OrientReadCardAction.DismissEditParticipant -> updateState { copy(isEditParticipantShown = false, createdGroupId = null) }
+            OrientReadCardAction.DismissEditParticipant -> updateState { copy(
+                isEditParticipantShown = false,
+                createdGroupId = null
+            ) }
             is OrientReadCardAction.UpdateParticipantFromRead -> {
                 viewModelScope.launch(Dispatchers.IO) { updateParticipantFromRead(action) }
             }
@@ -630,7 +633,10 @@ class OrientReadCardViewModel(
             totalScore = result.totalScore,
             scorePenalty = result.scorePenalty,
             // DSQ: сохраняем все отметки с дистанции (для разбора), но без сделанных до старта.
-            splits = if (result.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else result.validSplits,
+            splits = if (result.status == ResultStatus.DSQ) punchesAfterStart(
+                    rawSplits,
+                    startTime
+                ) else result.validSplits,
             readAt = readAt
         ).withRunAndChip()
 
@@ -811,7 +817,10 @@ class OrientReadCardViewModel(
                 penaltyTime = checkResult.penaltySeconds,
                 totalScore = checkResult.totalScore,
                 scorePenalty = checkResult.scorePenalty,
-                splits = if (checkResult.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else checkResult.validSplits,
+                splits = if (checkResult.status == ResultStatus.DSQ) punchesAfterStart(
+                        rawSplits,
+                        startTime
+                    ) else checkResult.validSplits,
                 isEdited = true,
                 readAt = stateValue.participantResult?.readAt,
             ).withRunAndChip()
@@ -851,7 +860,9 @@ class OrientReadCardViewModel(
                 groupLimitMinutes = group?.timeLimitMinutes,
                 competitionControlTimeMinutes = stateValue.competitionControlTimeMinutes
             ),
-            policy = if (courseFormat(groupId).ranksByScore) stateValue.scoreOvertimePolicy else stateValue.timeOvertimePolicy
+            policy = if (courseFormat(
+                    groupId
+                ).ranksByScore) stateValue.scoreOvertimePolicy else stateValue.timeOvertimePolicy
         )
     }
 
@@ -1034,7 +1045,10 @@ class OrientReadCardViewModel(
     }
 
     /** Подходящие по отметкам группы для каждого неразобранного считывания — подсказка в списке. */
-    private suspend fun matchingGroupTitles(competitionId: String, reads: List<UnassignedChipRead>): Map<Int, List<String>> {
+    private suspend fun matchingGroupTitles(
+        competitionId: String,
+        reads: List<UnassignedChipRead>
+    ): Map<Int, List<String>> {
         if (reads.isEmpty()) return emptyMap()
         val groups = loadAssignGroups(competitionId)
         val distances = orienteeringCompetitionInteractor.getDistances(competitionId).getOrNull().orEmpty()
@@ -1091,7 +1105,9 @@ class OrientReadCardViewModel(
         )
         if (chipReuse) issueChipAtFinish(saved, read)
         finishAssignment(
-            saved, read, AnalyticsEvent.FinishReadTarget.NEW_PARTICIPANT,
+            saved,
+            read,
+            AnalyticsEvent.FinishReadTarget.NEW_PARTICIPANT,
             assignmentRunId = if (chipReuse) activeRunId else null
         )
     }
@@ -1103,7 +1119,12 @@ class OrientReadCardViewModel(
         if (chipReuse) {
             // Переиспользование чипов: участнику не пишем чип, а создаём временную привязку.
             issueChipAtFinish(candidate, read)
-            finishAssignment(candidate, read, AnalyticsEvent.FinishReadTarget.EXISTING_PARTICIPANT, assignmentRunId = activeRunId)
+            finishAssignment(
+                candidate,
+                read,
+                AnalyticsEvent.FinishReadTarget.EXISTING_PARTICIPANT,
+                assignmentRunId = activeRunId
+            )
             return
         }
         val updated = candidate.copy(chipNumber = read.chipNumber.toString(), isChipGiven = true)
@@ -1545,7 +1566,9 @@ class OrientReadCardViewModel(
             val local = localRepository.getParticipantHistory(competitionId).getOrDefault(emptyList())
             updateState { copy(participantHistory = ParticipantHistory.aggregate(local)) }
             orienteeringCompetitionInteractor.getServerParticipantHistory(competitionId).onSuccess { server ->
-                updateState { copy(participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))) }
+                updateState { copy(
+                    participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))
+                ) }
             }
         }
     }

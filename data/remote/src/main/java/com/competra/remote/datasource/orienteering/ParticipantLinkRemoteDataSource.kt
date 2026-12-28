@@ -24,7 +24,9 @@ interface ParticipantLinkRemoteDataSource {
     suspend fun getSuggestions(): Result<CommonModel<List<LinkSuggestionResponse>>>
 
     @POST("event/orienteering/link-requests")
-    suspend fun createRequests(@Body request: CreateParticipantLinkRequest): Result<CommonModel<List<LinkRequestResponse>>>
+    suspend fun createRequests(
+        @Body request: CreateParticipantLinkRequest
+    ): Result<CommonModel<List<LinkRequestResponse>>>
 
     @GET("event/orienteering/link-requests/mine")
     suspend fun getMyRequests(): Result<CommonModel<List<LinkRequestResponse>>>

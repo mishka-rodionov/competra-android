@@ -47,11 +47,17 @@ class Migration67To68Test {
             ),
             MigrationSnapshots.query(connection, "PRAGMA table_info(training_blocks)") { it.getString("name") }
         )
-        val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }
+        val indices = MigrationSnapshots.query(
+            connection,
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        ) { it.getString(1) }
         assertTrue(
             indices.containsAll(
                 listOf(
-                    "idx_seasons_unsynced", "idx_seasons_remote", "idx_training_blocks_unsynced", "idx_training_blocks_remote",
+                    "idx_seasons_unsynced",
+                    "idx_seasons_remote",
+                    "idx_training_blocks_unsynced",
+                    "idx_training_blocks_remote",
                     "idx_training_blocks_start"
                 )
             )
@@ -64,7 +70,16 @@ class Migration67To68Test {
                     "VALUES (1, '2026-11-02', '2026-11-29', 'BASE', '80,10,5,3,2', 0, 1, 0)"
             )
         )
-        assertEquals(listOf("BASE"), MigrationSnapshots.query(connection, "SELECT phase FROM training_blocks WHERE seasonId = 1") { it.getString(1) })
-        assertEquals(listOf("A"), MigrationSnapshots.query(connection, "SELECT racePriority FROM planned_sessions") { it.getString(1) })
+        assertEquals(
+            listOf("BASE"),
+            MigrationSnapshots.query(
+                connection,
+                "SELECT phase FROM training_blocks WHERE seasonId = 1"
+            ) { it.getString(1) }
+        )
+        assertEquals(
+            listOf("A"),
+            MigrationSnapshots.query(connection, "SELECT racePriority FROM planned_sessions") { it.getString(1) }
+        )
     }
 }

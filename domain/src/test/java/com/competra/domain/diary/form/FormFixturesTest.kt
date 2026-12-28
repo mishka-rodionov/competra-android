@@ -60,7 +60,12 @@ class FormFixturesTest {
 
     private fun assertDay(message: String, expected: JsonObject, actual: FormDay) {
         assertEquals(message, expected.str("date"), actual.date.toString())
-        listOf("load" to actual.load, "ctl" to actual.ctl, "atl" to actual.atl, "tsb" to actual.tsb).forEach { (name, value) ->
+        listOf(
+            "load" to actual.load,
+            "ctl" to actual.ctl,
+            "atl" to actual.atl,
+            "tsb" to actual.tsb
+        ).forEach { (name, value) ->
             assertEquals("$message $name", expected.dbl(name), value, 0.005)
         }
     }
@@ -119,10 +124,17 @@ class FormFixturesTest {
         val workouts = workoutsOf(case.get("workouts"), zone)
         val calibration = rpeCalibration(workouts)
         val expected = case.getAsJsonObject("expected")
-        val medians = expected.getAsJsonObject("medians").entrySet().associate { (k, v) -> WorkoutType.valueOf(k) to v.asDouble }
+        val medians = expected.getAsJsonObject(
+            "medians"
+        ).entrySet().associate { (k, v) -> WorkoutType.valueOf(k) to v.asDouble }
         assertEquals(medians, calibration.medians)
         expected.getAsJsonObject("estimates").entrySet().forEach { (type, value) ->
-            assertEquals(type, value.asDouble, calibration.estimate(if (type == "NONE") null else WorkoutType.valueOf(type)), 1e-9)
+            assertEquals(
+                type,
+                value.asDouble,
+                calibration.estimate(if (type == "NONE") null else WorkoutType.valueOf(type)),
+                1e-9
+            )
         }
         val loads = dailyLoads(workouts, zone, calibration)
         assertEquals(expected.int("workoutsCount"), loads.workoutsCount)
@@ -148,7 +160,9 @@ class FormFixturesTest {
             val day = FormDay(LocalDate.of(2026, 1, 1), 0.0, case.dbl("ctl"), 0.0, case.dbl("tsb"))
             assertEquals(case.toString(), case.str("expected"), freshnessZone(day)?.name)
             val ratio = case.int("ratioPercent")
-            if (ratio == null) assertNull(freshnessRatio(day.copy(ctl = 0.0))) else assertEquals(case.toString(), ratio.toLong(), roundHalfUp(freshnessRatio(day)!!))
+            if (ratio == null) assertNull(
+                    freshnessRatio(day.copy(ctl = 0.0))
+                ) else assertEquals(case.toString(), ratio.toLong(), roundHalfUp(freshnessRatio(day)!!))
         }
     }
 
@@ -158,7 +172,11 @@ class FormFixturesTest {
         val zone = ZoneId.of(base.str("timeZone"))
         val workouts = workoutsOf(base.get("workouts"), zone)
         val calibration = rpeCalibration(workouts)
-        val series = formSeries(dailyLoads(workouts, zone, calibration), LocalDate.parse(base.str("from")), LocalDate.parse(base.str("to")))
+        val series = formSeries(
+            dailyLoads(workouts, zone, calibration),
+            LocalDate.parse(base.str("from")),
+            LocalDate.parse(base.str("to"))
+        )
         val case = root.getAsJsonObject("forecast")
         val plan = planOf(case.get("plan"))
         val forecast = forecast(series, plan, LocalDate.parse(case.str("until")), calibration)

@@ -59,9 +59,15 @@ fun LiveTrackRunnerScreen(
         AlertDialog(
             onDismissRequest = { viewModel.onAction(LiveTrackRunnerAction.DismissStop) },
             title = { Text("Остановить трек?") },
-            text = { Text("Запись прекратится, уже записанные точки будут отправлены. Включить трек заново можно на странице соревнования или в карточке «Сегодня старт».") },
-            confirmButton = { TextButton(onClick = { viewModel.onAction(LiveTrackRunnerAction.ConfirmStop) }) { Text("Остановить") } },
-            dismissButton = { TextButton(onClick = { viewModel.onAction(LiveTrackRunnerAction.DismissStop) }) { Text("Продолжить запись") } }
+            text = { Text(
+                "Запись прекратится, уже записанные точки будут отправлены. Включить трек заново можно на странице соревнования или в карточке «Сегодня старт»."
+            ) },
+            confirmButton = { TextButton(
+                onClick = { viewModel.onAction(LiveTrackRunnerAction.ConfirmStop) }
+            ) { Text("Остановить") } },
+            dismissButton = { TextButton(
+                onClick = { viewModel.onAction(LiveTrackRunnerAction.DismissStop) }
+            ) { Text("Продолжить запись") } }
         )
     }
 }
@@ -211,8 +217,11 @@ private fun LiveTrackRunnerRecordingPreview() {
                 ),
                 pendingPoints = 14,
                 recorder = LiveTrackRecorderSnapshot(
-                    recordingSessionId = "s", lastFixAt = now - 2_000, lastFixAccuracy = 6f,
-                    lastUploadAt = now - 45_000, lastUploadFailed = true
+                    recordingSessionId = "s",
+                    lastFixAt = now - 2_000,
+                    lastFixAccuracy = 6f,
+                    lastUploadAt = now - 45_000,
+                    lastUploadFailed = true
                 ),
                 now = now
             ),

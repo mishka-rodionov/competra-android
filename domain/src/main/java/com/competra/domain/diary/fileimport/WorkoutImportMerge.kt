@@ -92,7 +92,9 @@ fun ImportedWorkout.toNewWorkout(
             rpe = rpe?.takeIf { it in 1..10 },
             source = WorkoutSource.FILE
         ),
-        runDetails = cadenceFor(SportType.RUNNING)?.takeIf { sport == SportType.RUNNING }?.let { RunDetails(workoutId = 0, cadenceSpm = it) },
+        runDetails = cadenceFor(
+            SportType.RUNNING
+        )?.takeIf { sport == SportType.RUNNING }?.let { RunDetails(workoutId = 0, cadenceSpm = it) },
         bikeDetails = if (sport == SportType.CYCLING && (avgCadence != null || avgPowerWatts != null)) {
             BikeDetails(workoutId = 0, cadenceRpm = avgCadence, powerWatts = avgPowerWatts)
         } else {
@@ -121,7 +123,10 @@ fun ImportedWorkout.replaceInto(
     val start = if (isRace) old.startedAt ?: startedAt else startedAt
     val shiftSeconds = Math.floorDiv(startedAt - start, 1000L).toInt()
     val withDistance = old.sportType.hasDistance
-    val track = trackEncoded?.takeIf { withDistance }?.let { TrackCodec.encode(start, TrackCodec.decode(startedAt, it)) }
+    val track = trackEncoded?.takeIf { withDistance }?.let { TrackCodec.encode(
+        start,
+        TrackCodec.decode(startedAt, it)
+    ) }
     val heartRate = heartRateEncoded?.let { HeartRateCodec.encode(start, HeartRateCodec.decode(startedAt, it)) }
     val updated = old.copy(
         startedAt = start,
@@ -155,7 +160,10 @@ fun ImportedWorkout.replaceInto(
             existing.bikeDetails
         },
         laps = if (laps.isEmpty()) existing.laps else laps.map {
-            it.copy(startOffsetSeconds = it.startOffsetSeconds + shiftSeconds, endOffsetSeconds = it.endOffsetSeconds + shiftSeconds)
+            it.copy(
+                startOffsetSeconds = it.startOffsetSeconds + shiftSeconds,
+                endOffsetSeconds = it.endOffsetSeconds + shiftSeconds
+            )
         }
     )
 }
@@ -203,10 +211,16 @@ object DeviceWorkoutMerge {
      * Решение для [device] среди тренировок дневника [existing] (включая мягко удалённые) и записей, которые спортсмен
      * удалил раньше ([dismissed] — надгробия, пережившие удаление тренировки из Room).
      */
-    fun decide(device: DeviceWorkout, existing: List<WorkoutWithDetails>, dismissed: Set<WorkoutSourceLink>): DeviceMergeDecision {
+    fun decide(
+        device: DeviceWorkout,
+        existing: List<WorkoutWithDetails>,
+        dismissed: Set<WorkoutSourceLink>
+    ): DeviceMergeDecision {
         if (device.link in dismissed) return DeviceMergeDecision.Dismissed
         existing.firstOrNull { device.link in it.sourceLinks }?.let { linked ->
-            return if (linked.workout.isDeleted) DeviceMergeDecision.Dismissed else DeviceMergeDecision.UpdateLinked(linked)
+            return if (linked.workout.isDeleted) DeviceMergeDecision.Dismissed else DeviceMergeDecision.UpdateLinked(
+                linked
+            )
         }
         val duplicate = existing
             .filter {
@@ -220,7 +234,10 @@ object DeviceWorkoutMerge {
             WorkoutSource.APP -> DeviceMergeDecision.AskUser(duplicate)
             null, WorkoutSource.MANUAL, WorkoutSource.COMPETITION -> DeviceMergeDecision.AutoFill(duplicate)
             WorkoutSource.FILE, WorkoutSource.HEALTH_CONNECT ->
-                DeviceMergeDecision.OtherChannel(duplicate, replaceData = device.measuredPoints() > duplicate.measuredPoints())
+                DeviceMergeDecision.OtherChannel(
+                    duplicate,
+                    replaceData = device.measuredPoints() > duplicate.measuredPoints()
+                )
             WorkoutSource.POLAR -> DeviceMergeDecision.OtherChannel(duplicate, replaceData = false)
         }
     }
@@ -248,7 +265,10 @@ private fun WorkoutWithDetails.measuredPoints(): Int = trackPointsCount() + hear
 private fun DeviceWorkout.measuredPoints(): Int = trackPointsCount + heartRateSamplesCount()
 
 private fun DeviceWorkout.runDetailsFor(sport: SportType, workoutId: Long): RunDetails? =
-    cadenceSpm?.takeIf { sport == SportType.RUNNING || sport == SportType.ORIENTEERING }?.let { RunDetails(workoutId = workoutId, cadenceSpm = it) }
+    cadenceSpm?.takeIf { sport == SportType.RUNNING || sport == SportType.ORIENTEERING }?.let { RunDetails(
+        workoutId = workoutId,
+        cadenceSpm = it
+    ) }
 
 private fun DeviceWorkout.bikeDetailsFor(sport: SportType, workoutId: Long): BikeDetails? =
     if (sport == SportType.CYCLING && (cadenceRpm != null || powerWatts != null)) {
@@ -289,9 +309,15 @@ private class ShiftedMeasurements(device: DeviceWorkout, start: Long, withDistan
     private val shiftSeconds = Math.floorDiv(device.startedAt - start, 1000L).toInt()
     val track: String? = device.trackEncoded?.takeIf { withDistance }
         ?.let { TrackCodec.encode(start, TrackCodec.decode(device.startedAt, it)) }
-    val heartRate: String? = device.heartRateEncoded?.let { HeartRateCodec.encode(start, HeartRateCodec.decode(device.startedAt, it)) }
+    val heartRate: String? = device.heartRateEncoded?.let { HeartRateCodec.encode(
+        start,
+        HeartRateCodec.decode(device.startedAt, it)
+    ) }
     val laps: List<WorkoutLap> = device.laps.map {
-        it.copy(startOffsetSeconds = it.startOffsetSeconds + shiftSeconds, endOffsetSeconds = it.endOffsetSeconds + shiftSeconds)
+        it.copy(
+            startOffsetSeconds = it.startOffsetSeconds + shiftSeconds,
+            endOffsetSeconds = it.endOffsetSeconds + shiftSeconds
+        )
     }
 }
 
@@ -386,7 +412,11 @@ fun DeviceWorkout.mergeFromOtherChannel(existing: WorkoutWithDetails, replaceDat
  * приходят и их дистанция, набор и время; круги, каденс и мощность — с часов, если своих нет. RPE, заметка, тип,
  * привязка к плану и источник остаются, связь с записью добавляется.
  */
-fun DeviceWorkout.mergeConfirmed(existing: WorkoutWithDetails, takeDeviceTrack: Boolean, takeDeviceHeartRate: Boolean): WorkoutWithDetails {
+fun DeviceWorkout.mergeConfirmed(
+    existing: WorkoutWithDetails,
+    takeDeviceTrack: Boolean,
+    takeDeviceHeartRate: Boolean
+): WorkoutWithDetails {
     val old = existing.workout
     val isRace = old.source == WorkoutSource.COMPETITION
     val withDistance = old.sportType.hasDistance
@@ -415,7 +445,10 @@ fun DeviceWorkout.mergeConfirmed(existing: WorkoutWithDetails, takeDeviceTrack: 
         runDetails = existing.runDetails ?: runDetailsFor(old.sportType, old.id),
         bikeDetails = existing.bikeDetails ?: bikeDetailsFor(old.sportType, old.id),
         laps = if (existing.laps.isEmpty()) shifted.laps else existing.laps.map {
-            it.copy(startOffsetSeconds = it.startOffsetSeconds + lapShift, endOffsetSeconds = it.endOffsetSeconds + lapShift)
+            it.copy(
+                startOffsetSeconds = it.startOffsetSeconds + lapShift,
+                endOffsetSeconds = it.endOffsetSeconds + lapShift
+            )
         },
         sourceLinks = existing.withLink(link)
     )

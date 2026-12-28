@@ -53,7 +53,9 @@ class ChipIssueViewModel(
             val groups = details?.groupsWithParticipants.orEmpty().map { it.group }.filterNot { it.isDeleted }
             val ordered = runs.ordered
             updateState { copy(groups = groups, runs = ordered, selectedRunId = ordered.firstOrNull()?.id) }
-            launch { interactor.observeChipAssignments(competitionId).collect { list -> assignments = list; rebuildRows() } }
+            launch { interactor.observeChipAssignments(
+                competitionId
+            ).collect { list -> assignments = list; rebuildRows() } }
             // Выдача могла быть на другом телефоне.
             interactor.refreshChipAssignments(competitionId)
             launch {
@@ -76,7 +78,10 @@ class ChipIssueViewModel(
                 updateState { copy(selectedRunId = action.runId) }
                 viewModelScope.launch(Dispatchers.IO) { rebuildRows() }
             }
-            is ChipIssueAction.SelectParticipant -> updateState { copy(selectedParticipantId = action.participantId, pendingChip = null) }
+            is ChipIssueAction.SelectParticipant -> updateState { copy(
+                selectedParticipantId = action.participantId,
+                pendingChip = null
+            ) }
             ChipIssueAction.CancelSelection -> updateState { copy(selectedParticipantId = null, pendingChip = null) }
             is ChipIssueAction.IssuePendingChipTo -> {
                 val chip = stateValue.pendingChip ?: return
@@ -118,12 +123,18 @@ class ChipIssueViewModel(
         val participant = participants.firstOrNull { it.id == participantId } ?: return
         if (runs.hasRuns && runs.runsOfGroup(participant.groupId).none { it.id == runId }) {
             val title = runs.run(runId)?.title
-            updateState { copy(notice = "Группа ${participant.groupName} не бежит в заходе «$title»", selectedParticipantId = null) }
+            updateState { copy(
+                notice = "Группа ${participant.groupName} не бежит в заходе «$title»",
+                selectedParticipantId = null
+            ) }
             return
         }
         val holder = assignments.activeForChip(chipNumber)
         if (holder != null && holder.participantId == participantId && holder.runId == runId) {
-            updateState { copy(notice = "Чип №$chipNumber уже у ${shortName(participant)}", selectedParticipantId = null) }
+            updateState { copy(
+                notice = "Чип №$chipNumber уже у ${shortName(participant)}",
+                selectedParticipantId = null
+            ) }
             return
         }
         if (holder != null && holder.participantId != participantId) {
@@ -185,7 +196,13 @@ class ChipIssueViewModel(
                     hasResult = p.id in results
                 )
             }
-            .sortedWith(compareBy<ChipIssueRow>({ if (it.hasResult) 2 else if (it.chipNumber != null) 1 else 0 }, { it.participant.lastName }, { it.participant.firstName }))
+            .sortedWith(
+                compareBy<ChipIssueRow>(
+                    { if (it.hasResult) 2 else if (it.chipNumber != null) 1 else 0 },
+                    { it.participant.lastName },
+                    { it.participant.firstName }
+                )
+            )
         updateState { copy(rows = rows, activeCount = assignments.count { it.isActive }, isLoading = false) }
     }
 

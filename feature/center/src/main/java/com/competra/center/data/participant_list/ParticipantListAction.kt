@@ -21,7 +21,10 @@ sealed class ParticipantListAction : BaseAction {
      * @param group Индекс группы в списке.
      * @param participant Участник для редактирования.
      */
-    data class ShowEditParticipantDialog(val group: Int, val participant: OrienteeringParticipant): ParticipantListAction()
+    data class ShowEditParticipantDialog(
+        val group: Int,
+        val participant: OrienteeringParticipant
+    ): ParticipantListAction()
     
     /**
      * Скрыть диалог.

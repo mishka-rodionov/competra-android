@@ -24,9 +24,18 @@ class PushPreferencesViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is PushPreferencesAction.ToggleResultsPublished -> toggle(PushCategory.RESULTS_PUBLISHED, action.enabled) { copy(resultsPublished = action.enabled) }
-            is PushPreferencesAction.ToggleCompetitionStart -> toggle(PushCategory.COMPETITION_START, action.enabled) { copy(competitionStart = action.enabled) }
-            is PushPreferencesAction.ToggleDayBeforeReminder -> toggle(PushCategory.DAY_BEFORE_REMINDER, action.enabled) { copy(dayBeforeReminder = action.enabled) }
+            is PushPreferencesAction.ToggleResultsPublished -> toggle(
+                PushCategory.RESULTS_PUBLISHED,
+                action.enabled
+            ) { copy(resultsPublished = action.enabled) }
+            is PushPreferencesAction.ToggleCompetitionStart -> toggle(
+                PushCategory.COMPETITION_START,
+                action.enabled
+            ) { copy(competitionStart = action.enabled) }
+            is PushPreferencesAction.ToggleDayBeforeReminder -> toggle(
+                PushCategory.DAY_BEFORE_REMINDER,
+                action.enabled
+            ) { copy(dayBeforeReminder = action.enabled) }
         }
     }
 

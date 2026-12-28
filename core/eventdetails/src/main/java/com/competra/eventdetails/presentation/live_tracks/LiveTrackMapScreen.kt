@@ -154,10 +154,17 @@ fun LiveTrackMapScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
         ) {
             if (maxWidth > maxHeight) {
-                LandscapeLayout(state, viewModel.focus, sidePanelWidth = (maxWidth * 0.4f).coerceIn(280.dp, 400.dp), onAction)
+                LandscapeLayout(
+                    state,
+                    viewModel.focus,
+                    sidePanelWidth = (maxWidth * 0.4f).coerceIn(280.dp, 400.dp),
+                    onAction
+                )
             } else {
                 PortraitLayout(state, viewModel.focus, onAction)
             }
@@ -167,7 +174,11 @@ fun LiveTrackMapScreen(
 
 /** Вертикально: шапка, фильтры, карта, панель просмотра и список участников под картой. */
 @Composable
-private fun PortraitLayout(state: LiveTrackMapState, focus: SharedFlow<TrackFocus>, onAction: (LiveTrackMapAction) -> Unit) {
+private fun PortraitLayout(
+    state: LiveTrackMapState,
+    focus: SharedFlow<TrackFocus>,
+    onAction: (LiveTrackMapAction) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         MapHeader(state, onAction)
         MapFilters(state, onAction)
@@ -324,7 +335,12 @@ private fun ParticipantList(state: LiveTrackMapState, modifier: Modifier, onActi
                     .fillMaxWidth()
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .clickable { onAction(LiveTrackMapAction.FocusTrack(track.sessionId)) }
-                    .padding(start = if (replayTrack != null) 4.dp else 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+                    .padding(
+                        start = if (replayTrack != null) 4.dp else 16.dp,
+                        end = 16.dp,
+                        top = 10.dp,
+                        bottom = 10.dp
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -343,7 +359,11 @@ private fun ParticipantList(state: LiveTrackMapState, modifier: Modifier, onActi
                     val number = track.startNumber?.let { "№$it " }.orEmpty()
                     Text("$number${track.displayName}", style = MaterialTheme.typography.bodyLarge)
                     track.groupName?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 Text(
@@ -377,7 +397,10 @@ private fun SpeedLegend(state: LiveTrackMapState, modifier: Modifier) {
                     .background(Brush.horizontalGradient(gradient), RoundedCornerShape(4.dp))
             )
             Row(modifier = Modifier.width(168.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(profile?.let { paceText(it.slowSpeed) } ?: "медленнее", style = MaterialTheme.typography.labelSmall)
+                Text(
+                    profile?.let { paceText(it.slowSpeed) } ?: "медленнее",
+                    style = MaterialTheme.typography.labelSmall
+                )
                 Text(profile?.let { paceText(it.fastSpeed) } ?: "быстрее", style = MaterialTheme.typography.labelSmall)
             }
             if (state.speedSelection == null && profile == null) {
@@ -418,7 +441,11 @@ private fun ReplayControls(state: LiveTrackMapState, range: LongRange, onAction:
 
 /** Настройки просмотра: шкала времени и скорость воспроизведения. */
 @Composable
-private fun ReplayOptions(state: LiveTrackMapState, onAction: (LiveTrackMapAction) -> Unit, modifier: Modifier = Modifier) {
+private fun ReplayOptions(
+    state: LiveTrackMapState,
+    onAction: (LiveTrackMapAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -480,7 +507,9 @@ private fun paceText(speed: Double): String =
 
 private fun statusText(track: ViewerTrack, serverTime: Long): String = when (track.status) {
     LiveTrackStatus.ACTIVE -> if (track.isStale(serverTime)) {
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(serverTime - (track.lastPointAt ?: track.startedAt)).coerceAtLeast(1)
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(
+            serverTime - (track.lastPointAt ?: track.startedAt)
+        ).coerceAtLeast(1)
         "нет данных $minutes мин"
     } else {
         "на дистанции"
@@ -516,7 +545,11 @@ private fun LiveTrackOsmMap(state: LiveTrackMapState, focus: SharedFlow<TrackFoc
         focus.collect { (track, wholeTrack, point) ->
             val mapView = mapViewRef.value ?: return@collect
             if (wholeTrack && track.points.size > 1) {
-                mapView.zoomToBoundingBox(BoundingBox.fromGeoPoints(track.points.map { GeoPoint(it.lat, it.lon) }), true, 48)
+                mapView.zoomToBoundingBox(
+                    BoundingBox.fromGeoPoints(track.points.map { GeoPoint(it.lat, it.lon) }),
+                    true,
+                    48
+                )
             } else {
                 mapView.controller.animateTo(GeoPoint(point.lat, point.lon))
             }
@@ -614,7 +647,14 @@ private fun trackOverlays(mapView: MapView, state: LiveTrackMapState, track: Vie
     val lines = if (profile != null) {
         speedLines(mapView, track, profile, since)
     } else {
-        track.segments(since = since).filter { it.size > 1 }.map { segment -> trackLine(mapView, segment.map { GeoPoint(it.lat, it.lon) }, color, 7f) }
+        track.segments(
+            since = since
+        ).filter { it.size > 1 }.map { segment -> trackLine(
+            mapView,
+            segment.map { GeoPoint(it.lat, it.lon) },
+            color,
+            7f
+        ) }
     }
     val last = track.points.lastOrNull() ?: return lines
     val markerColor = if (track.isStale(state.serverTime)) STALE_COLOR else color
@@ -634,7 +674,12 @@ private fun speedLines(mapView: MapView, track: ViewerTrack, profile: TrackSpeed
         .map { segment -> trackLine(mapView, segment.map { GeoPoint(it.lat, it.lon) }, SPEED_CASING_COLOR, 11f) }
     val chunks = profile.chunks.mapNotNull { chunk ->
         val points = if (since == null) chunk.points else chunk.points.filter { it.t >= since }
-        if (points.size < 2) null else trackLine(mapView, points.map { GeoPoint(it.lat, it.lon) }, speedColor(chunk.level), 7f)
+        if (points.size < 2) null else trackLine(
+            mapView,
+            points.map { GeoPoint(it.lat, it.lon) },
+            speedColor(chunk.level),
+            7f
+        )
     }
     return casing + chunks
 }
@@ -645,7 +690,12 @@ private fun faintTrackOverlays(mapView: MapView, state: LiveTrackMapState, repla
     if (profile != null) {
         return profile.chunks.mapNotNull { chunk ->
             val points = chunk.points.filter { it.t in replayTrack.startAt..replayTrack.finishAt }
-            if (points.size < 2) null else trackLine(mapView, points.toGeoPoints(), withAlpha(speedColor(chunk.level), FAINT_TRACK_ALPHA), 5f)
+            if (points.size < 2) null else trackLine(
+                mapView,
+                points.toGeoPoints(),
+                withAlpha(speedColor(chunk.level), FAINT_TRACK_ALPHA),
+                5f
+            )
         }
     }
     val color = withAlpha(trackColor(state, replayTrack.track), FAINT_TRACK_ALPHA)
@@ -653,7 +703,12 @@ private fun faintTrackOverlays(mapView: MapView, state: LiveTrackMapState, repla
 }
 
 /** Кадр просмотра для участника: яркий хвост за последние [REPLAY_TAIL_MS] и маркер (до старта — ничего). */
-private fun replayFrame(mapView: MapView, state: LiveTrackMapState, replayTrack: ReplayTrack, holder: OverlayHolder): Pair<List<Overlay>, Marker?> {
+private fun replayFrame(
+    mapView: MapView,
+    state: LiveTrackMapState,
+    replayTrack: ReplayTrack,
+    holder: OverlayHolder
+): Pair<List<Overlay>, Marker?> {
     val track = replayTrack.track
     val t = replayTrack.timeAt(state.replayClampedPosition, state.replayMode)
     val position = replayTrack.positionAt(t)
@@ -689,7 +744,12 @@ private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (
 private fun markerLabel(track: ViewerTrack): String = track.startNumber?.toString() ?: track.displayName.take(1)
 
 /** Иконки маркеров кэшируются: при просмотре маркеры пересоздаются на каждом кадре. */
-private fun OverlayHolder.cachedMarkerIcon(context: Context, color: Int, label: String, faded: Boolean): BitmapDrawable =
+private fun OverlayHolder.cachedMarkerIcon(
+    context: Context,
+    color: Int,
+    label: String,
+    faded: Boolean
+): BitmapDrawable =
     icons.getOrPut("$color|$label|$faded") { markerIcon(context, color, label, faded) }
 
 private fun trackLine(mapView: MapView, points: List<GeoPoint>, color: Int, width: Float): Polyline =

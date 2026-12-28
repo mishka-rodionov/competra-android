@@ -52,7 +52,9 @@ fun computeRunTotals(
         val finished = own.values.filter { it.status == ResultStatus.FINISHED && it.totalTime != null }
         RunTotal(
             participantId = participantId,
-            status = if (countedRunIds.isEmpty()) ResultStatus.DNS else aggregateRunStatus(countedRunIds.map { own[it]?.status }),
+            status = if (countedRunIds.isEmpty()) ResultStatus.DNS else aggregateRunStatus(
+                countedRunIds.map { own[it]?.status }
+            ),
             totalSeconds = finished.takeIf { it.isNotEmpty() }?.sumOf { it.totalTime!! + it.penaltyTime },
             rank = null,
             finishedRuns = finished.size

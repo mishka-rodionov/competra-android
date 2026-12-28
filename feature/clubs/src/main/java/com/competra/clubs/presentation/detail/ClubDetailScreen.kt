@@ -273,7 +273,12 @@ private fun MembersTab(
 }
 
 @Composable
-private fun TeamsTab(teams: List<Team>, isAdmin: Boolean, onTeamClick: (String) -> Unit, onCreateTeamClick: () -> Unit) {
+private fun TeamsTab(
+    teams: List<Team>,
+    isAdmin: Boolean,
+    onTeamClick: (String) -> Unit,
+    onCreateTeamClick: () -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         if (isAdmin) {
             Button(

@@ -38,7 +38,8 @@ data class OrienteeringCompetitionRemoteRepositoryImpl(
         participantGroups: List<ParticipantGroup>
     ): Result<List<ParticipantGroup>> {
         return orienteeringCompetitionRemoteDataSource.createCompetitionParticipantGroup(
-            participantGroups.map { it.toRequest() })
+            participantGroups.map { it.toRequest() }
+        )
             .mapCatching { it.result!!.map { gr -> gr.toDomain() } }
     }
 
@@ -213,7 +214,9 @@ data class OrienteeringCompetitionRemoteRepositoryImpl(
         orienteeringCompetitionRemoteDataSource.getRuns(competitionId).mapCatching { it.result!!.toDomain() }
 
     override suspend fun saveRuns(competitionId: String, runs: CompetitionRuns): Result<CompetitionRuns> =
-        orienteeringCompetitionRemoteDataSource.saveRuns(runs.toRequest(competitionId)).mapCatching { it.result!!.toDomain() }
+        orienteeringCompetitionRemoteDataSource.saveRuns(
+            runs.toRequest(competitionId)
+        ).mapCatching { it.result!!.toDomain() }
 
     override suspend fun getStandings(competitionId: String): Result<RunStandings> =
         orienteeringCompetitionRemoteDataSource.getStandings(competitionId).mapCatching { it.result!!.toDomain() }

@@ -82,7 +82,13 @@ fun RunStandingsResponse.toDomain() = RunStandings(
                     status = statusOf(row.status) ?: ResultStatus.DNS,
                     totalSeconds = row.totalSeconds,
                     rank = row.rank,
-                    runs = row.runs.map { RunStandingCell(it.runId, statusOf(it.status), it.totalTime, it.penaltyTime, it.rank) }
+                    runs = row.runs.map { RunStandingCell(
+                        it.runId,
+                        statusOf(it.status),
+                        it.totalTime,
+                        it.penaltyTime,
+                        it.rank
+                    ) }
                 )
             }
         )

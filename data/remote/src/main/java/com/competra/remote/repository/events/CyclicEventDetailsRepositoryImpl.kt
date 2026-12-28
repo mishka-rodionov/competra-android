@@ -86,7 +86,12 @@ class CyclicEventDetailsRepositoryImpl(
                         hasStarted = dto.status in STARTED_STATUSES,
                         viewerIsOrganizer = dto.viewerIsOrganizer,
                         imageUrl = dto.imageUrl,
-                        imageCropRect = toCropRect(dto.coverCropX, dto.coverCropY, dto.coverCropWidth, dto.coverCropHeight)
+                        imageCropRect = toCropRect(
+                            dto.coverCropX,
+                            dto.coverCropY,
+                            dto.coverCropWidth,
+                            dto.coverCropHeight
+                        )
                     )
                 }
             }
@@ -135,7 +140,11 @@ class CyclicEventDetailsRepositoryImpl(
     override suspend fun matchClubs(commandName: String): Result<List<ClubMatch>> {
         return dataSource.matchClubs(commandName)
             .map { response ->
-                response.result.orEmpty().map { ClubMatch(id = it.id, name = it.name, allowJoinRequests = it.allowJoinRequests) }
+                response.result.orEmpty().map { ClubMatch(
+                    id = it.id,
+                    name = it.name,
+                    allowJoinRequests = it.allowJoinRequests
+                ) }
             }
     }
 

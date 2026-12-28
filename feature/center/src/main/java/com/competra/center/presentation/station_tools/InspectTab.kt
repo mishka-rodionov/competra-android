@@ -106,7 +106,9 @@ private fun ParticipantChipView(scan: ChipScan.Participant, scanCount: Int) {
     ) {
         item {
             VerdictCard(
-                title = if (scan.isClean) "Чип чистый" else "На чипе ${scan.punches.size} ${punchesWord(scan.punches.size)}",
+                title = if (scan.isClean) "Чип чистый" else "На чипе ${scan.punches.size} ${punchesWord(
+                    scan.punches.size
+                )}",
                 subtitle = if (scan.isClean) "Готов к старту" else "Перед стартом чип нужно очистить",
                 color = if (scan.isClean) CleanColor else PunchesColor,
                 icon = if (scan.isClean) R.drawable.ic_check_24px else R.drawable.ic_info_24px

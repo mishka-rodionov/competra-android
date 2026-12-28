@@ -70,7 +70,11 @@ class SeasonViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             workouts = workoutInteractor.getWorkoutsLight().getOrNull().orEmpty()
             heartRateZones = userRepository.currentHeartRateZones()
-            combine(seasonInteractor.observeSeasons(), seasonInteractor.observeBlocks(), planInteractor.observeActive()) { s, b, p ->
+            combine(
+                seasonInteractor.observeSeasons(),
+                seasonInteractor.observeBlocks(),
+                planInteractor.observeActive()
+            ) { s, b, p ->
                 Triple(s, b, p)
             }.onEach { (seasons, blocks, sessions) ->
                 allBlocks = blocks
@@ -99,10 +103,20 @@ class SeasonViewModel(
                 // Следующий сезон после последнего, иначе текущий — 1 ноября … 31 октября.
                 val last = stateValue.seasons.maxByOrNull { it.endDate }
                 val base = defaultSeason(last?.endDate?.plusDays(1) ?: stateValue.today)
-                updateState { copy(draft = SeasonDraft(title = base.title, startDate = base.startDate, endDate = base.endDate)) }
+                updateState { copy(
+                    draft = SeasonDraft(title = base.title, startDate = base.startDate, endDate = base.endDate)
+                ) }
             }
             SeasonAction.EditSeason -> stateValue.selectedSeason?.let { season ->
-                updateState { copy(draft = SeasonDraft(season.id, season.title, season.startDate, season.endDate, season.goal.orEmpty())) }
+                updateState { copy(
+                    draft = SeasonDraft(
+                        season.id,
+                        season.title,
+                        season.startDate,
+                        season.endDate,
+                        season.goal.orEmpty()
+                    )
+                ) }
             }
             is SeasonAction.ChangeDraft -> updateState { copy(draft = action.draft.copy(error = null)) }
             SeasonAction.CancelDraft -> updateState { copy(draft = null) }
@@ -115,15 +129,21 @@ class SeasonViewModel(
                 viewModelScope.launch(Dispatchers.IO) { seasonInteractor.deleteSeason(id) }
             }
             is SeasonAction.SelectWeek -> updateState { copy(selectedWeek = action.week) }
-            is SeasonAction.DeleteTemplate -> viewModelScope.launch(Dispatchers.IO) { templateInteractor.delete(action.templateId) }
-            is SeasonAction.OpenBlock -> viewModelScope.launch { navigation.navigate(DiaryNavigation.BlockEditorRoute(blockId = action.blockId)) }
+            is SeasonAction.DeleteTemplate -> viewModelScope.launch(
+                Dispatchers.IO
+            ) { templateInteractor.delete(action.templateId) }
+            is SeasonAction.OpenBlock -> viewModelScope.launch { navigation.navigate(
+                DiaryNavigation.BlockEditorRoute(blockId = action.blockId)
+            ) }
             is SeasonAction.AddBlock -> {
                 val s = stateValue
                 val start = action.startDate
                     ?: s.blocks.maxByOrNull { it.endDate }?.endDate?.plusDays(1)?.takeIf { !it.isBefore(s.today) }
                     ?: mondayOf(s.today)
                 viewModelScope.launch {
-                    navigation.navigate(DiaryNavigation.BlockEditorRoute(seasonId = s.selectedSeasonId, startDate = start.toString()))
+                    navigation.navigate(
+                        DiaryNavigation.BlockEditorRoute(seasonId = s.selectedSeasonId, startDate = start.toString())
+                    )
                 }
             }
         }
@@ -134,8 +154,12 @@ class SeasonViewModel(
         val title = draft.title.trim()
         when {
             title.isEmpty() -> return updateState { copy(draft = draft.copy(error = "Введите название сезона")) }
-            draft.endDate.isBefore(draft.startDate) -> return updateState { copy(draft = draft.copy(error = "Конец сезона раньше начала")) }
-            draft.endDate.isAfter(draft.startDate.plusYears(2)) -> return updateState { copy(draft = draft.copy(error = "Сезон не длиннее двух лет")) }
+            draft.endDate.isBefore(
+                draft.startDate
+            ) -> return updateState { copy(draft = draft.copy(error = "Конец сезона раньше начала")) }
+            draft.endDate.isAfter(
+                draft.startDate.plusYears(2)
+            ) -> return updateState { copy(draft = draft.copy(error = "Сезон не длиннее двух лет")) }
         }
         viewModelScope.launch(Dispatchers.IO) {
             val existing = draft.seasonId?.let { seasonInteractor.getSeason(it) }
@@ -173,7 +197,13 @@ class SeasonViewModel(
             LocalDateRange(season.startDate, season.endDate).endMillisExclusive(zone)
         ).getOrNull().orEmpty().also { heartRates = season.id to it }
         val withHeartRate = workouts.map { w -> rates[w.id]?.let { w.copy(hrEncoded = it) } ?: w }
-        val blockZones = blocks.mapNotNull { b -> blockZoneComparison(b, withHeartRate, heartRateZones, today, zone)?.let { b.id to it } }.toMap()
+        val blockZones = blocks.mapNotNull { b -> blockZoneComparison(
+            b,
+            withHeartRate,
+            heartRateZones,
+            today,
+            zone
+        )?.let { b.id to it } }.toMap()
         val weekZones = weeks.filter { !it.monday.isAfter(today) }.mapNotNull { w ->
             weekZoneComparison(weekOf(w.monday), blocks, withHeartRate, heartRateZones, zone)?.let { w.monday to it }
         }.toMap()

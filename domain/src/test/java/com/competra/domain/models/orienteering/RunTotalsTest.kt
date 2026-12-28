@@ -10,8 +10,13 @@ class RunTotalsTest {
 
     private fun result(participant: String, run: String, status: ResultStatus, time: Long?, penalty: Long = 0) =
         OrienteeringResult(
-            competitionId = "c", groupId = 1, participantId = participant, runId = run,
-            status = status, totalTime = time, penaltyTime = penalty
+            competitionId = "c",
+            groupId = 1,
+            participantId = participant,
+            runId = run,
+            status = status,
+            totalTime = time,
+            penaltyTime = penalty
         )
 
     @Test

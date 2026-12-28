@@ -14,7 +14,9 @@ import org.junit.Test
  */
 class WorkoutImportFixturesTest {
 
-    private val root: JsonObject = JsonParser.parseString(resource("import/expectations.json").decodeToString()).asJsonObject
+    private val root: JsonObject = JsonParser.parseString(
+        resource("import/expectations.json").decodeToString()
+    ).asJsonObject
 
     private fun resource(path: String): ByteArray = javaClass.classLoader!!.getResource(path)!!.readBytes()
 

@@ -49,11 +49,29 @@ class AzimuthFixturesTest {
                 }
             }
             assertEquals(case.name, expected.coloring, actual.coloring)
-            assertEquals(case.name, expected.summary.systematicDriftDeg ?: Double.NaN, actual.summary.systematicDriftDeg ?: Double.NaN, 1e-9)
-            assertEquals(case.name, expected.summary.driftSpreadDeg ?: Double.NaN, actual.summary.driftSpreadDeg ?: Double.NaN, 1e-9)
-            assertEquals(case.name, expected.summary.inCorridorShare ?: Double.NaN, actual.summary.inCorridorShare ?: Double.NaN, 1e-9)
-            assertEquals(case.name, expected.summary.copy(systematicDriftDeg = null, driftSpreadDeg = null, inCorridorShare = null),
-                actual.summary.copy(systematicDriftDeg = null, driftSpreadDeg = null, inCorridorShare = null))
+            assertEquals(
+                case.name,
+                expected.summary.systematicDriftDeg ?: Double.NaN,
+                actual.summary.systematicDriftDeg ?: Double.NaN,
+                1e-9
+            )
+            assertEquals(
+                case.name,
+                expected.summary.driftSpreadDeg ?: Double.NaN,
+                actual.summary.driftSpreadDeg ?: Double.NaN,
+                1e-9
+            )
+            assertEquals(
+                case.name,
+                expected.summary.inCorridorShare ?: Double.NaN,
+                actual.summary.inCorridorShare ?: Double.NaN,
+                1e-9
+            )
+            assertEquals(
+                case.name,
+                expected.summary.copy(systematicDriftDeg = null, driftSpreadDeg = null, inCorridorShare = null),
+                actual.summary.copy(systematicDriftDeg = null, driftSpreadDeg = null, inCorridorShare = null)
+            )
         }
     }
 
@@ -74,7 +92,11 @@ class AzimuthFixturesTest {
         return Expected(
             smoothed = smoothed.map { listOf(it.lat, it.lon) },
             profiles = profiles.map { p ->
-                ExpectedProfile(p.legIndex, p.lengthMeters, p.points.map { ExpectedPoint(it.trackIndex, it.progressMeters, it.deviationMeters, it.isSearch) })
+                ExpectedProfile(
+                    p.legIndex,
+                    p.lengthMeters,
+                    p.points.map { ExpectedPoint(it.trackIndex, it.progressMeters, it.deviationMeters, it.isSearch) }
+                )
             },
             coloring = coloring.map { ExpectedChunk(it.level.name, it.points.size) },
             summary = ExpectedSummary.of(AzimuthSummary.of(case.legs))
@@ -97,7 +119,10 @@ class AzimuthFixturesTest {
 
     private fun driftCase(): Case {
         val points = listOf(
-            t.point("С", 0.0, 0.0), t.point("31", 60.0, 380.0), t.point("32", 420.0, 520.0), t.point("Ф", 450.0, 260.0)
+            t.point("С", 0.0, 0.0),
+            t.point("31", 60.0, 380.0),
+            t.point("32", 420.0, 520.0),
+            t.point("Ф", 450.0, 260.0)
         )
         val noise = Noise(42)
         val path = listOf(Triple(0, 0.0, 0.0), Triple(1, 0.0, 0.0)) +
@@ -110,7 +135,13 @@ class AzimuthFixturesTest {
     }
 
     private fun skipCase(): Case {
-        val points = listOf(t.point("С", 0.0, 0.0), t.point("1", -200.0, 300.0), t.point("2", 100.0, 600.0), t.point("Ф", 0.0, 750.0))
+        val points =
+            listOf(
+                t.point("С", 0.0, 0.0),
+                t.point("1", -200.0, 300.0),
+                t.point("2", 100.0, 600.0),
+                t.point("Ф", 0.0, 750.0)
+            )
         val noise = Noise(7)
         val path = listOf(Triple(0, 0.0, 0.0)) +
             t.walk(listOf(0.0 to 0.0, -150.0 to 330.0, -260.0 to 340.0), 3.2, 0).drop(1)
@@ -121,7 +152,9 @@ class AzimuthFixturesTest {
         return buildCase("skipped control", points, all, corridor = 25, skipAtSec = listOf(skipSec))
     }
 
-    private fun shift(path: List<Triple<Int, Double, Double>>, lastSec: Int) = path.map { it.copy(first = it.first + lastSec) }
+    private fun shift(path: List<Triple<Int, Double, Double>>, lastSec: Int) = path.map { it.copy(
+        first = it.first + lastSec
+    ) }
 
     private fun withNoise(path: List<Triple<Int, Double, Double>>, noise: Noise, poorFrom: Int, poorTo: Int): List<RawFix> {
         var sec = -1
@@ -196,13 +229,20 @@ class AzimuthFixturesTest {
     ) {
         companion object {
             fun of(s: AzimuthSummary) = ExpectedSummary(
-                s.systematicDriftDeg, s.driftSpreadDeg, s.driftLegsCount, s.inCorridorShare,
-                s.totalSearchSeconds, s.legsCompleted, s.legsSkipped, s.hasPoorGps
+                s.systematicDriftDeg,
+                s.driftSpreadDeg,
+                s.driftLegsCount,
+                s.inCorridorShare,
+                s.totalSearchSeconds,
+                s.legsCompleted,
+                s.legsSkipped,
+                s.hasPoorGps
             )
         }
     }
 
     private companion object {
-        val EMPTY = Expected(emptyList(), emptyList(), emptyList(), ExpectedSummary(null, null, 0, null, 0, 0, 0, false))
+        val EMPTY =
+            Expected(emptyList(), emptyList(), emptyList(), ExpectedSummary(null, null, 0, null, 0, 0, 0, false))
     }
 }

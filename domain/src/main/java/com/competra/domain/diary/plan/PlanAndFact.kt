@@ -113,7 +113,11 @@ fun planProgress(
 }
 
 /** Пропуски с причиной за отрезок по причинам — блок «Пропуски» в «Статистике». */
-fun skipsIn(sessions: Iterable<PlannedSession>, workouts: Iterable<Workout>, range: LocalDateRange): Map<SkipReason, Int> {
+fun skipsIn(
+    sessions: Iterable<PlannedSession>,
+    workouts: Iterable<Workout>,
+    range: LocalDateRange
+): Map<SkipReason, Int> {
     val linked = linkedWorkouts(workouts)
     return sessions
         .filter { !it.isDeleted && it.plannedDate in range && it.skipReason != null && !linked.containsKey(it.id) }

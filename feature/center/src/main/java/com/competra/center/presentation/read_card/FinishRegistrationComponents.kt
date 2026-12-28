@@ -229,7 +229,15 @@ internal fun AssignReadSheet(
     matchingGroupIds: Set<Long>,
     startStationCode: Int?,
     finishStationCode: Int?,
-    onCreate: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -> Unit,
+    onCreate:
+    (
+        lastName: String,
+        firstName: String,
+        commandName: String,
+        groupId: Long,
+        fromHistory: Boolean,
+        isOutOfCompetition: Boolean
+    ) -> Unit,
     onAssign: (participantId: String) -> Unit,
     onCreateGroup: (title: String) -> Unit,
     onDismiss: () -> Unit,
@@ -252,7 +260,11 @@ internal fun AssignReadSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                PunchSummary(splits = read.splits, startStationCode = startStationCode, finishStationCode = finishStationCode)
+                PunchSummary(
+                    splits = read.splits,
+                    startStationCode = startStationCode,
+                    finishStationCode = finishStationCode
+                )
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
                 if (candidates.isNotEmpty()) {
                     PrimaryTabRow(selectedTabIndex = tab) {
@@ -308,7 +320,15 @@ private fun ParticipantForm(
     createdGroupId: Long?,
     matchingGroupIds: Set<Long>,
     submitText: String,
-    onSubmit: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -> Unit,
+    onSubmit:
+    (
+        lastName: String,
+        firstName: String,
+        commandName: String,
+        groupId: Long,
+        fromHistory: Boolean,
+        isOutOfCompetition: Boolean
+    ) -> Unit,
     onCreateGroup: (title: String) -> Unit,
     initial: OrienteeringParticipant? = null,
     modifier: Modifier = Modifier,
@@ -372,7 +392,10 @@ private fun ParticipantForm(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
             )
             suggestions.forEach { known ->
-                val extra = listOf(known.lastGroupName, known.commandName).filter { it.isNotBlank() }.joinToString(" · ")
+                val extra = listOf(
+                    known.lastGroupName,
+                    known.commandName
+                ).filter { it.isNotBlank() }.joinToString(" · ")
                 Text(
                     text = "${known.lastName} ${known.firstName}" + if (extra.isNotEmpty()) " · $extra" else "",
                     style = MaterialTheme.typography.bodyMedium,
@@ -574,7 +597,8 @@ internal fun EditParticipantSheet(
     groups: List<ParticipantGroup>,
     createdGroupId: Long?,
     matchingGroupIds: Set<Long>,
-    onSave: (lastName: String, firstName: String, commandName: String, groupId: Long, isOutOfCompetition: Boolean) -> Unit,
+    onSave:
+    (lastName: String, firstName: String, commandName: String, groupId: Long, isOutOfCompetition: Boolean) -> Unit,
     onCreateGroup: (title: String) -> Unit,
     onDismiss: () -> Unit,
 ) {

@@ -124,7 +124,10 @@ class SeasonSyncOrchestrator(
                     }
                     if (existing != null && !existing.isSynced) return@forEach
                     val seasonId = remote.seasonRemoteId?.let { localRepository.getSeasonByRemoteId(it)?.id }
-                    localRepository.saveBlock(remote.copy(id = existing?.id ?: 0L, seasonId = seasonId), markUnsynced = false)
+                    localRepository.saveBlock(
+                        remote.copy(id = existing?.id ?: 0L, seasonId = seasonId),
+                        markUnsynced = false
+                    )
                 }
                 false
             }

@@ -235,7 +235,9 @@ class OrienteeringCompetitionInteractor(
             .toSet()
 
     /** Привязки чипов соревнования из локальной БД. */
-    suspend fun getChipAssignments(competitionId: String): List<ChipAssignment> = runRepository.getAssignments(competitionId)
+    suspend fun getChipAssignments(
+        competitionId: String
+    ): List<ChipAssignment> = runRepository.getAssignments(competitionId)
 
     fun observeChipAssignments(competitionId: String): Flow<List<ChipAssignment>> =
         runRepository.observeAssignments(competitionId)
@@ -372,7 +374,9 @@ class OrienteeringCompetitionInteractor(
     suspend fun deleteParticipantAtFinish(participant: OrienteeringParticipant): Result<Unit> {
         val competition = localRepository.getCompetition(participant.competitionId).getOrNull()
         if (competition?.isFinishRegistration != true) {
-            return Result.failure(IllegalStateException("Удалять участников на финише можно только в режиме «Регистрация на финише»"))
+            return Result.failure(
+                IllegalStateException("Удалять участников на финише можно только в режиме «Регистрация на финише»")
+            )
         }
         localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty().forEach { result ->
             localRepository.updateResults(listOf(result.cleared().copy(isDeleted = true)))
@@ -461,7 +465,9 @@ class OrienteeringCompetitionInteractor(
                     splits = null
                 )
         } else {
-            checkNotNull(existing?.takeIf { it.status == ResultStatus.DNS }) { "Участник не отмечен как «Не стартовал»" }
+            checkNotNull(
+                existing?.takeIf { it.status == ResultStatus.DNS }
+            ) { "Участник не отмечен как «Не стартовал»" }
             val competitionStatus = localRepository.getCompetition(participant.competitionId)
                 .getOrNull()?.competition?.status
             val isFinished = competitionStatus == CompetitionStatus.FINISHED ||
@@ -480,7 +486,11 @@ class OrienteeringCompetitionInteractor(
      * «Не стартовал» в соревновании с заходами: ставится во всех заходах группы, где у участника ещё нет
      * результата (или REGISTERED/DNF); снимается — во всех заходах с DNS.
      */
-    private suspend fun setParticipantDnsInRuns(participant: OrienteeringParticipant, isDns: Boolean, runs: CompetitionRuns) {
+    private suspend fun setParticipantDnsInRuns(
+        participant: OrienteeringParticipant,
+        isDns: Boolean,
+        runs: CompetitionRuns
+    ) {
         val existingByRun = localRepository.getResultsByParticipant(participant.id).getOrNull().orEmpty()
             .filterNot { it.isDeleted }.associateBy { it.runId }
         val groupRuns = runs.runsOfGroup(participant.groupId)
@@ -504,9 +514,13 @@ class OrienteeringCompetitionInteractor(
         } else {
             val dns = existingByRun.values.filter { it.status == ResultStatus.DNS }
             check(dns.isNotEmpty()) { "Участник не отмечен как «Не стартовал»" }
-            val competitionStatus = localRepository.getCompetition(participant.competitionId).getOrNull()?.competition?.status
+            val competitionStatus = localRepository.getCompetition(
+                participant.competitionId
+            ).getOrNull()?.competition?.status
             val isFinished = competitionStatus == CompetitionStatus.FINISHED || competitionStatus == CompetitionStatus.ARCHIVED
-            localRepository.updateResults(dns.map { it.copy(status = if (isFinished) ResultStatus.DNF else ResultStatus.REGISTERED) }).getOrThrow()
+            localRepository.updateResults(
+                dns.map { it.copy(status = if (isFinished) ResultStatus.DNF else ResultStatus.REGISTERED) }
+            ).getOrThrow()
             dns.forEach { rankGroupRun(participant.competitionId, participant.groupId, it.runId) }
         }
         touch()
@@ -628,7 +642,9 @@ class OrienteeringCompetitionInteractor(
             // Места пересчитываем всегда: смена формата дистанции меняет их и без смены статусов.
             val reranked = derived.withRecalculatedRanks(
                 format,
-                groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(mutableSetOf()) { it.participant.id }
+                groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(
+                    mutableSetOf()
+                ) { it.participant.id }
             )
             // Ничего не поменялось — не трогаем БД: функция вызывается при каждом сохранении настроек.
             if (reranked.sortedBy { it.id } == results.sortedBy { it.id }) emptyList() else reranked
@@ -668,7 +684,9 @@ class OrienteeringCompetitionInteractor(
                 }
                 val reranked = derived.withRecalculatedRanks(
                     format,
-                    groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(mutableSetOf()) { it.participant.id }
+                    groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(
+                        mutableSetOf()
+                    ) { it.participant.id }
                 )
                 if (reranked.sortedBy { it.id } != results.sortedBy { it.id }) localRepository.updateResults(reranked)
             }
@@ -864,7 +882,12 @@ class OrienteeringCompetitionInteractor(
         byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
         outOfCompetitionIds: Set<String> = emptySet()
     ): List<OrienteeringResult> {
-        return recalculateRanksV2(this, direction, byChoiceMode, outOfCompetitionIds).sortedBy { it.rank ?: Int.MAX_VALUE }
+        return recalculateRanksV2(
+            this,
+            direction,
+            byChoiceMode,
+            outOfCompetitionIds
+        ).sortedBy { it.rank ?: Int.MAX_VALUE }
     }
 
     /** id участников соревнования вне конкурса — для пересчёта мест по локальной БД. */
@@ -880,7 +903,12 @@ class OrienteeringCompetitionInteractor(
         newResults: OrienteeringResult
     ): List<OrienteeringResult> {
         // Места — в паре (группа, заход): у лабиринта у участника по результату на заход.
-        val updatedResults = rankGroupRun(newResults.competitionId, newResults.groupId, newResults.runId, extra = newResults)
+        val updatedResults = rankGroupRun(
+            newResults.competitionId,
+            newResults.groupId,
+            newResults.runId,
+            extra = newResults
+        )
         touch()
 
         return updatedResults
@@ -1262,7 +1290,11 @@ class OrienteeringCompetitionInteractor(
         val participants = localRepository.getParticipants(competitionId).getOrNull() ?: return false
         if (participants.isEmpty()) return false
         val terminalStatuses = setOf(
-            ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS, ResultStatus.DNF
+            ResultStatus.FINISHED,
+            ResultStatus.OVERTIME,
+            ResultStatus.DSQ,
+            ResultStatus.DNS,
+            ResultStatus.DNF
         )
         return participants.all { p -> isParticipantDone(p, terminalStatuses) }
     }
@@ -1270,7 +1302,10 @@ class OrienteeringCompetitionInteractor(
     /**
      * У участника терминальный статус: без заходов — результата, с заходами — во всех заходах его группы.
      */
-    private suspend fun isParticipantDone(participant: OrienteeringParticipant, terminalStatuses: Set<ResultStatus>): Boolean {
+    private suspend fun isParticipantDone(
+        participant: OrienteeringParticipant,
+        terminalStatuses: Set<ResultStatus>
+    ): Boolean {
         val runs = runRepository.getRuns(participant.competitionId)
         if (!runs.hasRuns) {
             return localRepository.getResultByParticipant(participant.id).getOrNull()?.status in terminalStatuses
@@ -1327,7 +1362,11 @@ class OrienteeringCompetitionInteractor(
         if (participants.isEmpty()) return false
 
         val terminalStatuses = setOf(
-            ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS, ResultStatus.DNF
+            ResultStatus.FINISHED,
+            ResultStatus.OVERTIME,
+            ResultStatus.DSQ,
+            ResultStatus.DNS,
+            ResultStatus.DNF
         )
         val allDone = participants.all { p -> isParticipantDone(p, terminalStatuses) }
         if (!allDone) return false
@@ -1352,7 +1391,10 @@ class OrienteeringCompetitionInteractor(
     suspend fun markNonFinishedAsDNF(competitionId: String) {
         val participants = localRepository.getParticipants(competitionId).getOrNull() ?: return
         val terminalStatuses = setOf(
-            ResultStatus.FINISHED, ResultStatus.OVERTIME, ResultStatus.DSQ, ResultStatus.DNS
+            ResultStatus.FINISHED,
+            ResultStatus.OVERTIME,
+            ResultStatus.DSQ,
+            ResultStatus.DNS
         )
 
         val runs = runRepository.getRuns(competitionId)

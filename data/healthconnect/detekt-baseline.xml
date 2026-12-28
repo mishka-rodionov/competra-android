@@ -4,15 +4,11 @@
   <CurrentIssues>
     <ID>MaxLineLength:HealthConnectExerciseTypes.kt$HealthConnectExerciseTypes$*</ID>
     <ID>MaxLineLength:HealthConnectPermissions.kt$HealthConnectPermissions$*</ID>
-    <ID>MaxLineLength:HealthConnectPermissions.kt$HealthConnectPermissions$if (STEPS_CADENCE in granted || CYCLING_CADENCE in granted || POWER in granted) add(HealthConnectAccess.CADENCE_POWER)</ID>
-    <ID>MaxLineLength:HealthConnectPermissions.kt$HealthConnectPermissions$val</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$.</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$/** Название приложения из системы; не видно (пакетная видимость) — `null`, тогда покажем пакет или известное имя. */</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$/** Суммы и средние того же источника; только по выданным разрешениям (иначе Health Connect отказал бы во всём запросе). */</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$client.aggregate(AggregateRequest(metrics = metrics, timeRangeFilter = range, dataOriginFilter = setOf(origin)))</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$if (!config.isEnabled || Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.P) return HealthConnectAvailability.UNSUPPORTED</ID>
-    <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$override suspend fun isBackgroundReadSupported(): Boolean</ID>
-    <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$override suspend fun isHistoryReadSupported(): Boolean</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$record.samples.forEach { samples += HcHeartRateSample(it.time.toEpochMilli(), it.beatsPerMinute.toInt(), origin.packageName) }</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$return</ID>
     <ID>MaxLineLength:HealthConnectSourceImpl.kt$HealthConnectSourceImpl$val record = runCatching { client.readRecord(ExerciseSessionRecord::class, id).record }.getOrNull() ?: return null</ID>

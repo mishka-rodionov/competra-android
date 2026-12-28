@@ -27,7 +27,10 @@ class AzimuthCoursesViewModel(
 
     init {
         viewModelScope.launch {
-            interactor.observeCourses().collect { courses -> updateState { copy(courses = courses, isLoading = false) } }
+            interactor.observeCourses().collect { courses -> updateState { copy(
+                courses = courses,
+                isLoading = false
+            ) } }
         }
     }
 
@@ -35,7 +38,9 @@ class AzimuthCoursesViewModel(
         when (action) {
             AzimuthCoursesAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthCoursesAction.OpenCourse ->
-                viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthSetupRoute(action.course.id, plannedSessionId)) }
+                viewModelScope.launch { navigation.navigate(
+                    DiaryNavigation.AzimuthSetupRoute(action.course.id, plannedSessionId)
+                ) }
             AzimuthCoursesAction.CreateOnMap ->
                 viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthCourseEditorRoute()) }
             AzimuthCoursesAction.FromCompetition -> viewModelScope.launch { navigation.switchTab(TabRoutes.EVENTS) }

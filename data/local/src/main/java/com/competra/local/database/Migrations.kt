@@ -48,7 +48,9 @@ val MIGRATION_35_36 = object : Migration(35, 36) {
                 PRIMARY KEY(id)
             )
         """.trimIndent())
-        db.execSQL("INSERT INTO users_new SELECT id, firstName, lastName, middleName, birthDate, gender, photo, phoneNumber, email, qualification FROM users")
+        db.execSQL(
+            "INSERT INTO users_new SELECT id, firstName, lastName, middleName, birthDate, gender, photo, phoneNumber, email, qualification FROM users"
+        )
         db.execSQL("DROP TABLE users")
         db.execSQL("ALTER TABLE users_new RENAME TO users")
     }
@@ -102,8 +104,12 @@ val MIGRATION_33_34 = object : Migration(33, 34) {
         """.trimIndent())
         db.execSQL("DROP TABLE orienteering_results")
         db.execSQL("ALTER TABLE orienteering_results_new RENAME TO orienteering_results")
-        db.execSQL("CREATE INDEX IF NOT EXISTS index_orienteering_results_competitionId ON orienteering_results(competitionId)")
-        db.execSQL("CREATE INDEX IF NOT EXISTS index_orienteering_results_participantId ON orienteering_results(participantId)")
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_orienteering_results_competitionId ON orienteering_results(competitionId)"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_orienteering_results_participantId ON orienteering_results(participantId)"
+        )
     }
 }
 

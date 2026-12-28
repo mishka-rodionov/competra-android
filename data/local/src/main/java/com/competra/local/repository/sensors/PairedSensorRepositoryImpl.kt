@@ -32,7 +32,10 @@ class PairedSensorRepositoryImpl(
 
     override suspend fun removeSensor(address: String) = dao.delete(address)
 
-    override suspend fun updateBattery(address: String, batteryPercent: Int) = dao.updateBattery(address, batteryPercent)
+    override suspend fun updateBattery(address: String, batteryPercent: Int) = dao.updateBattery(
+        address,
+        batteryPercent
+    )
 
     override suspend fun isHeartRateConsentGiven(): Boolean =
         context.sensorsDataStore.data.first()[consentKey] != null

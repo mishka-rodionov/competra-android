@@ -83,7 +83,10 @@ data class ReplayTrack(
                     ReplayPosition(a.copy(t = t), ReplayRunnerState.NO_DATA)
                 } else {
                     val k = if (b.t == a.t) 0.0 else (t - a.t).toDouble() / (b.t - a.t)
-                    ReplayPosition(ViewerTrackPoint(t, a.lat + (b.lat - a.lat) * k, a.lon + (b.lon - a.lon) * k), ReplayRunnerState.RUNNING)
+                    ReplayPosition(
+                        ViewerTrackPoint(t, a.lat + (b.lat - a.lat) * k, a.lon + (b.lon - a.lon) * k),
+                        ReplayRunnerState.RUNNING
+                    )
                 }
             }
         }

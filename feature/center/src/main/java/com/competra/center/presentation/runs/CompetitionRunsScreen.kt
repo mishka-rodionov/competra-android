@@ -152,10 +152,16 @@ private fun RunCard(
                     onCheckedChange = { onAction(CompetitionRunsAction.SetCounted(run.id, it)) }
                 )
                 Text("Зачётный", modifier = Modifier.weight(1f))
-                TextButton(onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = true)) }, enabled = !isFirst) {
+                TextButton(
+                    onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = true)) },
+                    enabled = !isFirst
+                ) {
                     Text("↑")
                 }
-                TextButton(onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = false)) }, enabled = !isLast) {
+                TextButton(
+                    onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = false)) },
+                    enabled = !isLast
+                ) {
                     Text("↓")
                 }
                 TextButton(onClick = { onAction(CompetitionRunsAction.RemoveRun(run.id)) }, enabled = !hasResults) {

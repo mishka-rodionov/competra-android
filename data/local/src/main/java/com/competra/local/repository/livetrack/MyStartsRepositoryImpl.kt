@@ -25,7 +25,9 @@ class MyStartsRepositoryImpl(
     override suspend fun refresh(): Result<Unit> {
         // Гость: регистраций нет, запрос ответил бы 401.
         if (tokenRepository.getAccessToken().isNullOrEmpty()) return Result.success(Unit)
-        return remote.getRegisteredCompetitions().map { competitions -> dao.replaceAll(competitions.map { it.toEntity() }) }
+        return remote.getRegisteredCompetitions().map { competitions -> dao.replaceAll(
+            competitions.map { it.toEntity() }
+        ) }
     }
 
     override suspend fun clear() = dao.deleteAll()

@@ -47,13 +47,21 @@ sealed interface AzimuthEvent {
     data class CorridorLeft(val legIndex: Int, val side: DeviationSide, val deviationMeters: Double) : AzimuthEvent
 
     /** Спортсмен всё ещё вне коридора — повтор сигнала. */
-    data class OutOfCorridorReminder(val legIndex: Int, val side: DeviationSide, val deviationMeters: Double) : AzimuthEvent
+    data class OutOfCorridorReminder(
+        val legIndex: Int,
+        val side: DeviationSide,
+        val deviationMeters: Double
+    ) : AzimuthEvent
 
     /** Спортсмен вернулся в коридор. */
     data class CorridorReturned(val legIndex: Int) : AzimuthEvent
 
     /** «Тренер»: направление уводит на сторону [side] ещё до выхода из коридора. */
-    data class DirectionWarning(val legIndex: Int, val side: DeviationSide, val reason: DirectionWarningReason) : AzimuthEvent
+    data class DirectionWarning(
+        val legIndex: Int,
+        val side: DeviationSide,
+        val reason: DirectionWarningReason
+    ) : AzimuthEvent
 
     /** Перегон закрыт (КП взят или пропущен). */
     data class LegFinished(val result: AzimuthLegResult) : AzimuthEvent

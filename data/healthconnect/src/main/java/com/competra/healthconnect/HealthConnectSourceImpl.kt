@@ -69,9 +69,13 @@ class HealthConnectSourceImpl(
     private suspend fun grantedPermissions(): Set<String> =
         runCatching { client.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
 
-    override suspend fun isBackgroundReadSupported(): Boolean = isFeatureAvailable(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
+    override suspend fun isBackgroundReadSupported(): Boolean = isFeatureAvailable(
+        HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND
+    )
 
-    override suspend fun isHistoryReadSupported(): Boolean = isFeatureAvailable(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
+    override suspend fun isHistoryReadSupported(): Boolean = isFeatureAvailable(
+        HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY
+    )
 
     private suspend fun isFeatureAvailable(feature: Int): Boolean {
         if (availability() != HealthConnectAvailability.AVAILABLE) return false

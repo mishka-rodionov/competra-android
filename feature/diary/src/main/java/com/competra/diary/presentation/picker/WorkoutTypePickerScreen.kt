@@ -71,7 +71,10 @@ private fun WorkoutTypePickerContent(onAction: (WorkoutTypePickerAction) -> Unit
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(WorkoutTypePickerAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text("Какая тренировка?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }

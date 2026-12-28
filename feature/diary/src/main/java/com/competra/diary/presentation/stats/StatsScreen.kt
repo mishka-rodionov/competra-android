@@ -85,7 +85,10 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(StatsAction.BackClick) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 text = "Статистика",
@@ -123,7 +126,10 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
         }
 
         if (state.isLoading || state.summary == null) {
-            Box(modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
             return@Column
@@ -135,7 +141,11 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
             ) {
-                FilterChip(selected = state.sportFilter == null, onClick = { onAction(StatsAction.SelectSport(null)) }, label = { Text("Все") })
+                FilterChip(
+                    selected = state.sportFilter == null,
+                    onClick = { onAction(StatsAction.SelectSport(null)) },
+                    label = { Text("Все") }
+                )
                 state.availableSports.forEach { sport ->
                     FilterChip(
                         selected = state.sportFilter == sport,
@@ -159,7 +169,10 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
 
         Section(title = "Объём") {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                listOf(VolumeMetric.TIME to "Время", VolumeMetric.DISTANCE to "Км").forEachIndexed { index, (metric, label) ->
+                listOf(
+                    VolumeMetric.TIME to "Время",
+                    VolumeMetric.DISTANCE to "Км"
+                ).forEachIndexed { index, (metric, label) ->
                     SegmentedButton(
                         selected = state.volumeMetric == metric,
                         onClick = { onAction(StatsAction.SelectMetric(metric)) },
@@ -178,7 +191,11 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                 planned = planned
             )
             if (summary.bySport.size > 1) {
-                SportLegend(summary.bySport.keys.toList(), labelOf = { it.shortLabel() }, modifier = Modifier.padding(top = 4.dp))
+                SportLegend(
+                    summary.bySport.keys.toList(),
+                    labelOf = { it.shortLabel() },
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
             state.planProgress.summaryText()?.let { plan ->
                 Text(
@@ -210,8 +227,14 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
         }
 
         if (state.load.workoutsCount > 0) {
-            Section(title = if (state.period.type == DiaryPeriodType.WEEK) "Нагрузка по дням" else "Нагрузка по неделям") {
-                LoadBarChart(buckets = state.loadBuckets, periodType = state.period.type, modifier = Modifier.fillMaxWidth())
+            Section(
+                title = if (state.period.type == DiaryPeriodType.WEEK) "Нагрузка по дням" else "Нагрузка по неделям"
+            ) {
+                LoadBarChart(
+                    buckets = state.loadBuckets,
+                    periodType = state.period.type,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 val load = state.load
                 Text(
                     text = if (load.hasSessionRpe) "sRPE (RPE × минуты): ${load.sessionRpe} · ${load.coverageText()}"
@@ -222,7 +245,9 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                 )
                 load.trimp?.takeIf { load.workoutsWithHeartRate > 0 }?.let { trimp ->
                     Text(
-                        text = "TRIMP по пульсу: $trimp · по ${load.workoutsWithHeartRate} из ${workoutsCountText(load.workoutsCount)} с пульсом",
+                        text = "TRIMP по пульсу: $trimp · по ${load.workoutsWithHeartRate} из ${workoutsCountText(
+                            load.workoutsCount
+                        )} с пульсом",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -234,7 +259,10 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
             Section(title = "По видам спорта") {
                 val totalDuration = summary.durationSeconds
                 summary.bySport.entries.sortedByDescending { it.value.durationSeconds }.forEach { (sport, totals) ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Box(modifier = Modifier.size(10.dp).background(sport.color(), CircleShape))
                         Text(
                             text = sport.shortLabel(),
@@ -280,7 +308,9 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                         modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp)
                     )
                     if (zones == null) {
-                        TextButton(onClick = { onAction(StatsAction.ConfigureZonesClick) }) { Text("Настроить зоны пульса") }
+                        TextButton(
+                            onClick = { onAction(StatsAction.ConfigureZonesClick) }
+                        ) { Text("Настроить зоны пульса") }
                     }
                 }
             }
@@ -308,7 +338,8 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
 
 @Composable
 private fun PeriodTypeSwitch(type: DiaryPeriodType, onSelect: (DiaryPeriodType) -> Unit) {
-    val options = listOf(DiaryPeriodType.WEEK to "Неделя", DiaryPeriodType.MONTH to "Месяц", DiaryPeriodType.YEAR to "Год")
+    val options =
+        listOf(DiaryPeriodType.WEEK to "Неделя", DiaryPeriodType.MONTH to "Месяц", DiaryPeriodType.YEAR to "Год")
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, (value, label) ->
             SegmentedButton(
@@ -330,16 +361,36 @@ private fun SummaryTiles(current: SportTotals, previous: SportTotals, type: Diar
     }
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
-            Tile("Тренировок", "${current.workoutsCount}",
-                percentChange(current.workoutsCount.toLong(), previous.workoutsCount.toLong()), previousLabel, Modifier.weight(1f))
-            Tile("Время", formatTotalDuration(current.durationSeconds),
-                percentChange(current.durationSeconds, previous.durationSeconds), previousLabel, Modifier.weight(1f))
+            Tile(
+                "Тренировок",
+                "${current.workoutsCount}",
+                percentChange(current.workoutsCount.toLong(), previous.workoutsCount.toLong()),
+                previousLabel,
+                Modifier.weight(1f)
+            )
+            Tile(
+                "Время",
+                formatTotalDuration(current.durationSeconds),
+                percentChange(current.durationSeconds, previous.durationSeconds),
+                previousLabel,
+                Modifier.weight(1f)
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
-            Tile("Дистанция", formatDistanceKm(current.distanceMeters),
-                percentChange(current.distanceMeters, previous.distanceMeters), previousLabel, Modifier.weight(1f))
-            Tile("Набор высоты", "${current.elevationGainMeters} м",
-                percentChange(current.elevationGainMeters, previous.elevationGainMeters), previousLabel, Modifier.weight(1f))
+            Tile(
+                "Дистанция",
+                formatDistanceKm(current.distanceMeters),
+                percentChange(current.distanceMeters, previous.distanceMeters),
+                previousLabel,
+                Modifier.weight(1f)
+            )
+            Tile(
+                "Набор высоты",
+                "${current.elevationGainMeters} м",
+                percentChange(current.elevationGainMeters, previous.elevationGainMeters),
+                previousLabel,
+                Modifier.weight(1f)
+            )
         }
     }
 }
@@ -352,7 +403,11 @@ private fun Tile(label: String, value: String, change: Int?, previousLabel: Stri
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             // У прошлого периода нет данных — разницу не показываем.
             if (change != null) {

@@ -38,7 +38,12 @@ interface RatingRemoteDataSource {
     suspend fun getById(@Path("id") id: String): Result<CommonModel<RatingResponse>>
 
     @POST("clubs/{clubId}/ratings")
-    suspend fun create(@Path("clubId") clubId: String, @Body request: CreateRatingRequest): Result<CommonModel<RatingResponse>>
+    suspend fun create(
+        @Path(
+        "clubId"
+    ) clubId: String,
+        @Body request: CreateRatingRequest
+    ): Result<CommonModel<RatingResponse>>
 
     @PUT("ratings/{id}")
     suspend fun update(@Path("id") id: String, @Body request: UpdateRatingRequest): Result<CommonModel<RatingResponse>>

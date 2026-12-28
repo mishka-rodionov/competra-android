@@ -118,7 +118,10 @@ private fun RatingGroupEditor(
     onRemove: () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+        Column(
+            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
+        ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 OutlinedTextField(
                     value = group.title,

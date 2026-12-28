@@ -79,9 +79,14 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
             FilledIconButton(
                 onClick = { onAction(AzimuthSessionAction.HideMap) },
                 modifier = Modifier.align(Alignment.TopStart).padding(Dimens.SIZE_BASE.dp)
-            ) { Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Скрыть карту") }
+            ) { Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                contentDescription = "Скрыть карту"
+            ) }
             Button(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Dimens.SIZE_BASE.dp).height(56.dp),
+                modifier = Modifier.align(
+                    Alignment.BottomCenter
+                ).fillMaxWidth().padding(Dimens.SIZE_BASE.dp).height(56.dp),
                 onClick = { onAction(AzimuthSessionAction.Resume) }
             ) { Text("Продолжить") }
         }
@@ -92,9 +97,17 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
         modifier = Modifier.fillMaxSize().padding(Dimens.SIZE_BASE.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(azimuth?.courseName ?: "Тренировка азимута", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            azimuth?.courseName ?: "Тренировка азимута",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(Modifier.height(8.dp))
-        Text(clockText(state.elapsedSeconds), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        Text(
+            clockText(state.elapsedSeconds),
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold
+        )
         Spacer(Modifier.height(24.dp))
 
         if (azimuth == null) {
@@ -103,15 +116,33 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
             val engine = azimuth.engine
             val labels = azimuth.controlLabels
             val (title, subtitle) = phaseTexts(state, labels)
-            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
             subtitle?.let {
                 Spacer(Modifier.height(6.dp))
-                Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Spacer(Modifier.height(24.dp))
-            if (engine.phase == AzimuthPhase.ON_LEG && !state.isBlind) CorridorBadge(engine.deviationMeters, engine.isOutOfCorridor, azimuth.corridorHalfWidthMeters)
+            if (engine.phase == AzimuthPhase.ON_LEG && !state.isBlind) CorridorBadge(
+                    engine.deviationMeters,
+                    engine.isOutOfCorridor,
+                    azimuth.corridorHalfWidthMeters
+                )
             Spacer(Modifier.height(16.dp))
-            Text(gpsText(engine.gpsStatus), style = MaterialTheme.typography.bodyMedium, color = if (engine.gpsStatus == AzimuthGpsStatus.POOR) OUTSIDE_COLOR else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                gpsText(engine.gpsStatus),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (engine.gpsStatus == AzimuthGpsStatus.POOR) OUTSIDE_COLOR else MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 "Взято КП: ${engine.completedLegs} • пропущено: ${engine.skippedLegs} • перегонов: ${engine.legsCount}",
                 style = MaterialTheme.typography.bodySmall,
@@ -129,10 +160,19 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
             if (state.status == WorkoutTrackingStatus.PAUSED) {
-                Button(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.Resume) }) { Text("Продолжить") }
-                OutlinedButton(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.ShowMap) }) { Text("Карта") }
+                Button(
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    onClick = { onAction(AzimuthSessionAction.Resume) }
+                ) { Text("Продолжить") }
+                OutlinedButton(
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    onClick = { onAction(AzimuthSessionAction.ShowMap) }
+                ) { Text("Карта") }
             } else {
-                Button(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.Pause) }) { Text("Пауза") }
+                Button(
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    onClick = { onAction(AzimuthSessionAction.Pause) }
+                ) { Text("Пауза") }
             }
             Button(
                 modifier = Modifier.weight(1f).height(56.dp),
@@ -203,7 +243,10 @@ private fun FinishSheet(onAction: (AzimuthSessionAction) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(Dimens.SIZE_DOUBLE.dp))
-            Button(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = { onAction(AzimuthSessionAction.ConfirmSave) }) { Text("Сохранить и открыть разбор") }
+            Button(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                onClick = { onAction(AzimuthSessionAction.ConfirmSave) }
+            ) { Text("Сохранить и открыть разбор") }
             Spacer(Modifier.height(Dimens.SIZE_HALF.dp))
             OutlinedButton(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -211,7 +254,10 @@ private fun FinishSheet(onAction: (AzimuthSessionAction) -> Unit) {
                 onClick = { onAction(AzimuthSessionAction.ConfirmDiscard) }
             ) { Text("Отменить тренировку") }
             Spacer(Modifier.height(Dimens.SIZE_HALF.dp))
-            OutlinedButton(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = { onAction(AzimuthSessionAction.CancelFinish) }) { Text("Продолжить") }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                onClick = { onAction(AzimuthSessionAction.CancelFinish) }
+            ) { Text("Продолжить") }
             Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
         }
     }

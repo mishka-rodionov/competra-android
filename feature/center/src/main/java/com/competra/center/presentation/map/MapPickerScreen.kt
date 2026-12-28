@@ -40,7 +40,10 @@ import org.osmdroid.views.overlay.CopyrightOverlay
  */
 private val ESRI_SATELLITE = object : XYTileSource(
     "Esri Satellite",
-    0, 19, 256, ".jpg",
+    0,
+    19,
+    256,
+    ".jpg",
     arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/")
 ) {
     override fun getTileURLString(pMapTileIndex: Long): String =
@@ -55,7 +58,10 @@ private val ESRI_SATELLITE = object : XYTileSource(
  */
 private val OPEN_TOPO = XYTileSource(
     "OpenTopoMap",
-    0, 17, 256, ".png",
+    0,
+    17,
+    256,
+    ".png",
     arrayOf(
         "https://a.tile.opentopomap.org/",
         "https://b.tile.opentopomap.org/",

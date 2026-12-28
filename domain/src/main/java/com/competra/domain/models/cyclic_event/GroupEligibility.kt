@@ -109,7 +109,11 @@ fun checkGroupEligibility(
     val age = competitionYear - born
     if ((min != null && age < min) || (max != null && age > max)) {
         return GroupEligibility.NotEligible(
-            "Группа $groupTitle — для участников ${birthYearsRange(min, max, competitionYear)}, ваш год рождения — $born",
+            "Группа $groupTitle — для участников ${birthYearsRange(
+                min,
+                max,
+                competitionYear
+            )}, ваш год рождения — $born",
             ProfileFix.NONE
         )
     }

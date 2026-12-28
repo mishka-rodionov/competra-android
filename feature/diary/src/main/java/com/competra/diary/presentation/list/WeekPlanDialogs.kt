@@ -49,7 +49,9 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
                         Text(
                             text,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { onAction(DiaryListAction.ShowWeekDialog(next)) }.padding(vertical = 12.dp)
+                            modifier = Modifier.fillMaxWidth().clickable { onAction(
+                                DiaryListAction.ShowWeekDialog(next)
+                            ) }.padding(vertical = 12.dp)
                         )
                     }
                 }
@@ -62,9 +64,17 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.minusWeeks(1)))) }) { Text("‹") }
+                        TextButton(
+                            onClick = { onAction(
+                                DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.minusWeeks(1)))
+                            ) }
+                        ) { Text("‹") }
                         Text("На ${dialog.target.weekTitle()}", modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.plusWeeks(1)))) }) { Text("›") }
+                        TextButton(
+                            onClick = { onAction(
+                                DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.plusWeeks(1)))
+                            ) }
+                        ) { Text("›") }
                     }
                     ModeChips(dialog.mode) { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(mode = it))) }
                     Text(
@@ -75,7 +85,10 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
                 }
             },
             confirmButton = {
-                TextButton(enabled = dialog.target != dialog.monday, onClick = { onAction(DiaryListAction.ConfirmCopyWeek) }) { Text("Копировать") }
+                TextButton(
+                    enabled = dialog.target != dialog.monday,
+                    onClick = { onAction(DiaryListAction.ConfirmCopyWeek) }
+                ) { Text("Копировать") }
             },
             dismissButton = { TextButton(onClick = dismiss) { Text("Отмена") } }
         )
@@ -91,7 +104,10 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
                 )
             },
             confirmButton = {
-                TextButton(enabled = dialog.title.isNotBlank(), onClick = { onAction(DiaryListAction.ConfirmSaveTemplate) }) { Text("Сохранить") }
+                TextButton(
+                    enabled = dialog.title.isNotBlank(),
+                    onClick = { onAction(DiaryListAction.ConfirmSaveTemplate) }
+                ) { Text("Сохранить") }
             },
             dismissButton = { TextButton(onClick = dismiss) { Text("Отмена") } }
         )
@@ -102,13 +118,20 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ModeChips(dialog.mode) { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(mode = it))) }
                     if (templates.isEmpty()) {
-                        Text("Шаблонов пока нет — сохраните неделю как шаблон.", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Шаблонов пока нет — сохраните неделю как шаблон.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                     templates.forEach { template ->
                         Text(
-                            "${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(template.volumeSeconds())}",
+                            "${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(
+                                template.volumeSeconds()
+                            )}",
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { onAction(DiaryListAction.ConfirmFillTemplate(template.id)) }.padding(vertical = 10.dp)
+                            modifier = Modifier.fillMaxWidth().clickable { onAction(
+                                DiaryListAction.ConfirmFillTemplate(template.id)
+                            ) }.padding(vertical = 10.dp)
                         )
                     }
                 }
@@ -122,7 +145,15 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
 @Composable
 internal fun ModeChips(mode: WeekCopyMode, onSelect: (WeekCopyMode) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        FilterChip(selected = mode == WeekCopyMode.REPLACE, onClick = { onSelect(WeekCopyMode.REPLACE) }, label = { Text("Заменить план недели") })
-        FilterChip(selected = mode == WeekCopyMode.APPEND, onClick = { onSelect(WeekCopyMode.APPEND) }, label = { Text("Добавить к плану") })
+        FilterChip(
+            selected = mode == WeekCopyMode.REPLACE,
+            onClick = { onSelect(WeekCopyMode.REPLACE) },
+            label = { Text("Заменить план недели") }
+        )
+        FilterChip(
+            selected = mode == WeekCopyMode.APPEND,
+            onClick = { onSelect(WeekCopyMode.APPEND) },
+            label = { Text("Добавить к плану") }
+        )
     }
 }

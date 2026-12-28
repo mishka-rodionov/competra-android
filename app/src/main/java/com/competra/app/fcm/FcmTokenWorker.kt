@@ -61,7 +61,11 @@ class FcmTokenWorker(
     private fun handleFailure(t: Throwable): Result = when (t) {
         is IOException -> Result.retry()
         else -> {
-            Log.e(TAG, "Server rejected FCM token registration: ${t.message?.ifBlank { "<empty body>" } ?: t.javaClass.simpleName}", t)
+            Log.e(
+                TAG,
+                "Server rejected FCM token registration: ${t.message?.ifBlank { "<empty body>" } ?: t.javaClass.simpleName}",
+                t
+            )
             Result.failure()
         }
     }

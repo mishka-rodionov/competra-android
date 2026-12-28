@@ -140,7 +140,9 @@ internal object GpxWorkoutParser {
             .onFailure { if (points.isEmpty()) return WorkoutImportResult.Failure(ImportFailure.CORRUPTED) }
 
         if (points.isEmpty()) {
-            return WorkoutImportResult.Failure(if (sawTrackPoint || sawRoutePoint) ImportFailure.NO_TIME else ImportFailure.NO_ACTIVITY)
+            return WorkoutImportResult.Failure(
+                if (sawTrackPoint || sawRoutePoint) ImportFailure.NO_TIME else ImportFailure.NO_ACTIVITY
+            )
         }
         val activity = RawActivity(
             format = ImportFormat.GPX,
@@ -257,7 +259,9 @@ internal object TcxWorkoutParser {
             }
         }
         runCatching { XmlWorkoutParsers.parse(bytes, handler) }
-            .onFailure { if (activities.none { it.points.isNotEmpty() || it.laps.isNotEmpty() }) return WorkoutImportResult.Failure(ImportFailure.CORRUPTED) }
+            .onFailure { if (activities.none { it.points.isNotEmpty() || it.laps.isNotEmpty() }) return WorkoutImportResult.Failure(
+                    ImportFailure.CORRUPTED
+                ) }
 
         val sourceApp = ImportMapping.sourceAppByText(creatorName) ?: ImportMapping.sourceAppByText(authorName)
         val workouts = activities.mapNotNull { acc ->
@@ -281,7 +285,9 @@ internal object TcxWorkoutParser {
             )
         }
         if (workouts.isEmpty()) {
-            return WorkoutImportResult.Failure(if (activities.isEmpty() && !sawTrackpoint) ImportFailure.NO_ACTIVITY else ImportFailure.NO_TIME)
+            return WorkoutImportResult.Failure(
+                if (activities.isEmpty() && !sawTrackpoint) ImportFailure.NO_ACTIVITY else ImportFailure.NO_TIME
+            )
         }
         return WorkoutImportResult.Success(ImportFormat.TCX, workouts.sortedBy { it.startedAt })
     }

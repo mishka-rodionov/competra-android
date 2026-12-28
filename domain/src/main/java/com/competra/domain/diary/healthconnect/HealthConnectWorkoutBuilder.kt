@@ -121,7 +121,12 @@ object HealthConnectWorkoutBuilder {
     }
 
     /** Пульс источника сессии внутри неё: не чаще отсчёта в секунду (последний за секунду), без шума. */
-    private fun heartRate(samples: List<HcHeartRateSample>, packageName: String, startMs: Long, endMs: Long): List<HeartRateSample> {
+    private fun heartRate(
+        samples: List<HcHeartRateSample>,
+        packageName: String,
+        startMs: Long,
+        endMs: Long
+    ): List<HeartRateSample> {
         val result = ArrayList<HeartRateSample>()
         var lastSecond = Long.MIN_VALUE
         samples.asSequence()

@@ -189,7 +189,11 @@ class OrienteeringCompetitionResultsViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             is OrienteeringResultsAction.SelectRun -> selectRun(action.runId)
-            is OrienteeringResultsAction.UpdateResult -> updateParticipantResult(action.participantWithResult, action.startTime, action.finishTime)
+            is OrienteeringResultsAction.UpdateResult -> updateParticipantResult(
+                action.participantWithResult,
+                action.startTime,
+                action.finishTime
+            )
             is OrienteeringResultsAction.ApproveResults -> approveResults()
             is OrienteeringResultsAction.OpenSplits -> openSplits(action.participantId)
             is OrienteeringResultsAction.OpenGroupSplitsTable -> openGroupSplitsTable(action.groupId)
@@ -199,12 +203,19 @@ class OrienteeringCompetitionResultsViewModel(
             is OrienteeringResultsAction.ExportPdf -> exportPdf()
             is OrienteeringResultsAction.PublishHtml -> publishHtml()
             is OrienteeringResultsAction.DismissPublishedUrl -> updateState { copy(publishedHtmlUrl = null) }
-            is OrienteeringResultsAction.ShowPublishResultsConfirm -> updateState { copy(isShowPublishResultsConfirm = true) }
-            is OrienteeringResultsAction.HidePublishResultsConfirm -> updateState { copy(isShowPublishResultsConfirm = false) }
+            is OrienteeringResultsAction.ShowPublishResultsConfirm -> updateState { copy(
+                isShowPublishResultsConfirm = true
+            ) }
+            is OrienteeringResultsAction.HidePublishResultsConfirm -> updateState { copy(
+                isShowPublishResultsConfirm = false
+            ) }
             is OrienteeringResultsAction.PublishResults -> publishResults()
             is OrienteeringResultsAction.ImportHtml -> importHtml(action.htmlText)
             is OrienteeringResultsAction.ConfirmImport -> confirmImport(action.selectedRows)
-            is OrienteeringResultsAction.DismissImportPreview -> updateState { copy(importDiff = null, importError = null) }
+            is OrienteeringResultsAction.DismissImportPreview -> updateState { copy(
+                importDiff = null,
+                importError = null
+            ) }
             is OrienteeringResultsAction.ShowTeamStandings -> {
                 if (action.show && !stateValue.showTeamStandings) {
                     competitionId?.let { analytics.trackEvent(AnalyticsEvent.TeamStandingsOpened(it)) }
@@ -226,12 +237,16 @@ class OrienteeringCompetitionResultsViewModel(
             val diff = try {
                 val parsedRows = parseResultsHtml(htmlText)
                 if (parsedRows.isEmpty()) {
-                    updateState { copy(importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов.") }
+                    updateState { copy(
+                        importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов."
+                    ) }
                     return@launch
                 }
                 buildResultsDiff(parsedRows, groups, compId)
             } catch (e: Exception) {
-                updateState { copy(importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов.") }
+                updateState { copy(
+                    importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов."
+                ) }
                 return@launch
             }
             updateState { copy(importDiff = diff, importError = null) }
@@ -283,7 +298,11 @@ class OrienteeringCompetitionResultsViewModel(
      * @param startTime Новое время старта.
      * @param finishTime Новое время финиша.
      */
-    private fun updateParticipantResult(participantWithResult: ParticipantWithResult, startTime: Long?, finishTime: Long?) {
+    private fun updateParticipantResult(
+        participantWithResult: ParticipantWithResult,
+        startTime: Long?,
+        finishTime: Long?
+    ) {
         val currentResult = participantWithResult.result ?: return
         val updatedResult = currentResult.copy(
             startTime = startTime,
@@ -479,7 +498,9 @@ class OrienteeringCompetitionResultsViewModel(
             y += lineH
             canvas.drawText(
                 "М   Фамилия Имя              Команда           Старт      Финиш      Результат   Статус",
-                margin, y, paintHeader
+                margin,
+                y,
+                paintHeader
             )
             y += smallLineH
 
@@ -775,7 +796,9 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
                             val prevTs = if (i == 0) startTs else splits[i - 1].timestamp
                             val cumulStr = ((split.timestamp - startTs) / 1000L).toRaceTime()
                             val deltaStr = ((split.timestamp - prevTs) / 1000L).toRaceTime()
-                            sb.append("<td><nobr>#${i + 1}(${split.controlPoint})</nobr><br>$cumulStr<br>$deltaStr</td>")
+                            sb.append(
+                                "<td><nobr>#${i + 1}(${split.controlPoint})</nobr><br>$cumulStr<br>$deltaStr</td>"
+                            )
                         }
                     }
                 }
@@ -810,7 +833,9 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
                 totals.append("<tr $rowAttr><td>$place</td><td class='cr'><nobr>${row.lastName} ${row.firstName}</td>")
                 totals.append("<td class='cr'><nobr>${row.commandName.orEmpty()}</td>")
                 row.runs.forEach { cell -> totals.append("<td><nobr>${runCellText(cell)}</td>") }
-                val total = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status)
+                val total = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(
+                    row.status
+                )
                 totals.appendLine("<td><nobr><b>$total</b></td></tr>")
             }
             totals.appendLine("</table><br>")
@@ -818,7 +843,9 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
         competitionRuns.ordered.forEachIndexed { index, run ->
             val (groups, formats) = runGroupsFor(run.id)
             if (groups.isEmpty()) return@forEachIndexed
-            val distances = orienteeringCompetitionInteractor.getDistances(competitionId.orEmpty()).getOrNull().orEmpty()
+            val distances = orienteeringCompetitionInteractor.getDistances(
+                competitionId.orEmpty()
+            ).getOrNull().orEmpty()
             val distancesByGroupId = groups.associate { g -> g.group.groupId to distances.firstOrNull { it.id == g.group.distanceId } }
             var runHtml = buildHtmlContent("$title. ${run.title}", groups, formats, distancesByGroupId)
             // Якоря групп у разных заходов не должны совпадать.
@@ -849,23 +876,31 @@ span.group  {font-family: 'Arial Narrow';font-size: 12pt;font-weight: bold;}
                 TeamOverallScope.ALL -> "Общий зачёт"
             }
             sb.appendLine("<h2>$title</h2>")
-            sb.appendLine("<table class='rezult'>\n<tr><th>Место </th><th>Команда </th><th>Очки </th><th>Группы </th></tr>")
+            sb.appendLine(
+                "<table class='rezult'>\n<tr><th>Место </th><th>Команда </th><th>Очки </th><th>Группы </th></tr>"
+            )
             overall.teams.forEach { team ->
                 val groupsText = team.groups.joinToString(", ") { "${it.group.title}: ${it.place} м. (${it.points})" }
-                sb.appendLine("<tr><td>${team.place}</td><td class='cr'><nobr>${team.teamName}</td><td>${team.points}</td><td class='cr'>$groupsText</td></tr>")
+                sb.appendLine(
+                    "<tr><td>${team.place}</td><td class='cr'><nobr>${team.teamName}</td><td>${team.points}</td><td class='cr'>$groupsText</td></tr>"
+                )
             }
             sb.appendLine("</table><br>")
         }
         standings.groupStandings.forEach { groupStanding ->
             sb.appendLine("<h2>${groupStanding.group.title}</h2>")
-            sb.appendLine("<table class='rezult'>\n<tr><th>Место </th><th>Команда </th><th>Результат </th><th>Участники в зачёте </th></tr>")
+            sb.appendLine(
+                "<table class='rezult'>\n<tr><th>Место </th><th>Команда </th><th>Результат </th><th>Участники в зачёте </th></tr>"
+            )
             groupStanding.teams.forEach { team ->
                 val total = team.points?.let { "$it" } ?: team.timeSeconds?.toRaceTime() ?: "вне зачёта"
                 val members = team.members.filter { it.counted }.joinToString(", ") { member ->
                     val result = if (team.points != null) "${member.points}" else member.timeSeconds?.toRaceTime().orEmpty()
                     "${member.participant.lastName} ${member.participant.firstName} ($result)"
                 }
-                sb.appendLine("<tr><td>${team.place ?: ""}</td><td class='cr'><nobr>${team.teamName}</td><td><nobr>$total</td><td class='cr'>$members</td></tr>")
+                sb.appendLine(
+                    "<tr><td>${team.place ?: ""}</td><td class='cr'><nobr>${team.teamName}</td><td><nobr>$total</td><td class='cr'>$members</td></tr>"
+                )
             }
             sb.appendLine("</table><br>")
         }

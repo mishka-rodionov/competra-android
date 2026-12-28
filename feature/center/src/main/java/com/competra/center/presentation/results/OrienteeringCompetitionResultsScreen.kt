@@ -111,7 +111,9 @@ fun OrienteeringCompetitionResultsScreen(
         val clipboardManager = context.getSystemService(android.content.ClipboardManager::class.java)
         AlertDialog(
             onDismissRequest = {
-                viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissPublishedUrl)
+                viewModel.onAction(
+                    OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissPublishedUrl
+                )
             },
             title = { Text("Результаты опубликованы") },
             text = {
@@ -125,7 +127,9 @@ fun OrienteeringCompetitionResultsScreen(
                 TextButton(onClick = {
                     val clip = android.content.ClipData.newPlainText("URL результатов", publishedUrl)
                     clipboardManager?.setPrimaryClip(clip)
-                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissPublishedUrl)
+                    viewModel.onAction(
+                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissPublishedUrl
+                    )
                 }) { Text("Скопировать") }
             },
             dismissButton = {
@@ -144,13 +148,17 @@ fun OrienteeringCompetitionResultsScreen(
     state.importError?.let { error ->
         AlertDialog(
             onDismissRequest = {
-                viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview)
+                viewModel.onAction(
+                    OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview
+                )
             },
             title = { Text("Ошибка импорта") },
             text = { Text(error) },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview)
+                    viewModel.onAction(
+                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview
+                    )
                 }) { Text("Ок") }
             }
         )
@@ -160,10 +168,14 @@ fun OrienteeringCompetitionResultsScreen(
     if (state.isShowPublishResultsConfirm) {
         AlertDialog(
             onDismissRequest = {
-                viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.HidePublishResultsConfirm)
+                viewModel.onAction(
+                    OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.HidePublishResultsConfirm
+                )
             },
             title = { Text("Опубликовать результаты?") },
-            text = { Text("Все зарегистрированные участники получат push-уведомление о публикации результатов. Действие необратимо.") },
+            text = { Text(
+                "Все зарегистрированные участники получат push-уведомление о публикации результатов. Действие необратимо."
+            ) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.PublishResults)
@@ -171,7 +183,9 @@ fun OrienteeringCompetitionResultsScreen(
             },
             dismissButton = {
                 TextButton(onClick = {
-                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.HidePublishResultsConfirm)
+                    viewModel.onAction(
+                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.HidePublishResultsConfirm
+                    )
                 }) { Text("Отмена") }
             }
         )
@@ -185,10 +199,14 @@ fun OrienteeringCompetitionResultsScreen(
             sheetState = importSheetState,
             isImporting = state.isImporting,
             onDismiss = {
-                viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview)
+                viewModel.onAction(
+                    OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.DismissImportPreview
+                )
             },
             onConfirm = { selectedRows ->
-                viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ConfirmImport(selectedRows))
+                viewModel.onAction(
+                    OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ConfirmImport(selectedRows)
+                )
             }
         )
     }
@@ -245,21 +263,27 @@ fun OrienteeringCompetitionResultsScreen(
                                 text = { Text("Экспорт в CSV") },
                                 onClick = {
                                     showExportMenu = false
-                                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportCsv)
+                                    viewModel.onAction(
+                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportCsv
+                                    )
                                 }
                             )
                             DropdownMenuItem(
                                 text = { Text("Экспорт в PDF") },
                                 onClick = {
                                     showExportMenu = false
-                                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportPdf)
+                                    viewModel.onAction(
+                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportPdf
+                                    )
                                 }
                             )
                             DropdownMenuItem(
                                 text = { Text("Опубликовать результаты") },
                                 onClick = {
                                     showExportMenu = false
-                                    viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.PublishHtml)
+                                    viewModel.onAction(
+                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.PublishHtml
+                                    )
                                 }
                             )
                             DropdownMenuItem(
@@ -280,7 +304,9 @@ fun OrienteeringCompetitionResultsScreen(
                     runs = state.runs,
                     selectedRunId = state.selectedRunId,
                     onSelect = {
-                        viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.SelectRun(it))
+                        viewModel.onAction(
+                            OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.SelectRun(it)
+                        )
                     },
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp)
                 )
@@ -290,7 +316,9 @@ fun OrienteeringCompetitionResultsScreen(
                 ResultsModeToggle(
                     showTeam = state.showTeamStandings,
                     onChange = {
-                        viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ShowTeamStandings(it))
+                        viewModel.onAction(
+                            OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ShowTeamStandings(it)
+                        )
                     },
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp)
                 )
@@ -398,7 +426,9 @@ fun OrienteeringCompetitionResultsScreen(
                         .padding(Dimens.SIZE_BASE.dp)
                 ) {
                     Button(
-                        onClick = { viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ApproveResults) },
+                        onClick = { viewModel.onAction(
+                            OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ApproveResults
+                        ) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
@@ -416,7 +446,9 @@ fun OrienteeringCompetitionResultsScreen(
                         .padding(horizontal = Dimens.SIZE_BASE.dp, vertical = Dimens.SIZE_HALF.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ShowPublishResultsConfirm) },
+                        onClick = { viewModel.onAction(
+                            OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ShowPublishResultsConfirm
+                        ) },
                         enabled = !state.isPublishingResults,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -668,8 +700,14 @@ fun EditResultBottomSheet(
 
             Button(
                 onClick = {
-                    val newStart = DateTimeFormat.updateTimeInTimestamp(participantWithResult.result?.startTime, startTimeStr)
-                    val newFinish = DateTimeFormat.updateTimeInTimestamp(participantWithResult.result?.finishTime, finishTimeStr)
+                    val newStart = DateTimeFormat.updateTimeInTimestamp(
+                        participantWithResult.result?.startTime,
+                        startTimeStr
+                    )
+                    val newFinish = DateTimeFormat.updateTimeInTimestamp(
+                        participantWithResult.result?.finishTime,
+                        finishTimeStr
+                    )
                     onSave(newStart, newFinish)
                 },
                 modifier = Modifier

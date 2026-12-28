@@ -97,13 +97,22 @@ class PlannedSessionEditorViewModel(
             }
             is PlannedSessionEditorAction.SelectWorkoutType -> updateState { copy(workoutType = action.workoutType) }
             is PlannedSessionEditorAction.SetAzimuth -> updateState {
-                copy(isAzimuth = action.enabled, workoutType = if (action.enabled) WorkoutType.TECHNIQUE else workoutType)
+                copy(
+                    isAzimuth = action.enabled,
+                    workoutType = if (action.enabled) WorkoutType.TECHNIQUE else workoutType
+                )
             }
             is PlannedSessionEditorAction.SelectCourse -> updateState { copy(trainingCourseId = action.courseId) }
             is PlannedSessionEditorAction.ChangeTitle -> updateState { copy(title = action.value) }
             is PlannedSessionEditorAction.ChangeDescription -> updateState { copy(description = action.value) }
-            is PlannedSessionEditorAction.ChangeDuration -> updateState { copy(durationMinutesInput = action.value, error = null) }
-            is PlannedSessionEditorAction.ChangeDistance -> updateState { copy(distanceKmInput = action.value, error = null) }
+            is PlannedSessionEditorAction.ChangeDuration -> updateState { copy(
+                durationMinutesInput = action.value,
+                error = null
+            ) }
+            is PlannedSessionEditorAction.ChangeDistance -> updateState { copy(
+                distanceKmInput = action.value,
+                error = null
+            ) }
             is PlannedSessionEditorAction.SelectIntensityKind -> updateState {
                 copy(
                     intensityKind = action.kind,
@@ -133,7 +142,10 @@ class PlannedSessionEditorViewModel(
     private fun save() {
         val s = stateValue
         val minutes = s.durationMinutesInput.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: -1 }
-        val km = s.distanceKmInput.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }
+        val km = s.distanceKmInput.trim().replace(
+            ',',
+            '.'
+        ).takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }
         if ((minutes != null && minutes !in 1..24 * 60) || (km != null && (km <= 0.0 || km > 1000.0))) {
             updateState { copy(error = "Проверьте длительность (1–1440 мин) и дистанцию (до 1000 км)") }
             return

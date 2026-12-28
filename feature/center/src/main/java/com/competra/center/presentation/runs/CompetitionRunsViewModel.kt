@@ -104,7 +104,9 @@ class CompetitionRunsViewModel(
                 // Новый заход наследует дистанции последнего: чаще всего меняется только дистанция,
                 // а состав групп тот же — организатор поправит быстрым заполнением.
                 val last = runs.runs.lastOrNull()
-                val inherited = last?.let { prev -> runs.grid.filter { it.runId == prev.id }.map { it.copy(runId = run.id) } }
+                val inherited = last?.let { prev -> runs.grid.filter { it.runId == prev.id }.map { it.copy(
+                    runId = run.id
+                ) } }
                 runs.copy(runs = runs.runs + run, grid = runs.grid + inherited.orEmpty())
             }
 
@@ -121,7 +123,9 @@ class CompetitionRunsViewModel(
             }
 
             is CompetitionRunsAction.RenameRun -> edit { runs ->
-                runs.copy(runs = runs.runs.map { if (it.id == action.runId) it.copy(title = action.title.take(60)) else it })
+                runs.copy(
+                    runs = runs.runs.map { if (it.id == action.runId) it.copy(title = action.title.take(60)) else it }
+                )
             }
 
             is CompetitionRunsAction.SetCounted -> edit { runs ->

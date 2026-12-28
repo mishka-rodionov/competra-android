@@ -56,7 +56,11 @@ fun HeartRateZonesList(zones: HeartRateZones, modifier: Modifier = Modifier) {
                         .background(heartRateZoneColor(zone), RoundedCornerShape(3.dp))
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(heartRateZoneLabel(zone), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(
+                    heartRateZoneLabel(zone),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
                 Text("$range уд/мин", style = MaterialTheme.typography.bodyMedium)
             }
         }

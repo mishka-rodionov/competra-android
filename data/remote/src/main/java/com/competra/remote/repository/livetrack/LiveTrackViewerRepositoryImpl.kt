@@ -68,6 +68,10 @@ private fun ArchivedTrackDto.toDomain(): ViewerTrack {
     )
 }
 
-private fun String.toStatus(): LiveTrackStatus = runCatching { LiveTrackStatus.valueOf(this) }.getOrDefault(LiveTrackStatus.ACTIVE)
+private fun String.toStatus(): LiveTrackStatus = runCatching { LiveTrackStatus.valueOf(
+    this
+) }.getOrDefault(LiveTrackStatus.ACTIVE)
 
-private fun String?.toCloseReason(): LiveTrackCloseReason? = this?.let { runCatching { LiveTrackCloseReason.valueOf(it) }.getOrNull() }
+private fun String?.toCloseReason(): LiveTrackCloseReason? = this?.let { runCatching { LiveTrackCloseReason.valueOf(
+    it
+) }.getOrNull() }

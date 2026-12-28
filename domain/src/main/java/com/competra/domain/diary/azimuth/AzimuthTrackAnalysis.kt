@@ -76,7 +76,10 @@ data class DeviationChunk(val level: DeviationLevel, val points: List<TrackPoint
 object AzimuthTrackAnalysis {
 
     /** Сглаживает трек фильтром Калмана в проекции вокруг первой точки. */
-    fun smooth(track: List<TrackPoint>, accuracyM: Double = AzimuthDefaults.ANALYSIS_GPS_ACCURACY_M): List<SmoothedTrackPoint> {
+    fun smooth(
+        track: List<TrackPoint>,
+        accuracyM: Double = AzimuthDefaults.ANALYSIS_GPS_ACCURACY_M
+    ): List<SmoothedTrackPoint> {
         if (track.isEmpty()) return emptyList()
         val frame = LocalFrame(track.first().lat, track.first().lon)
         val kalman = ConstantVelocityKalman()

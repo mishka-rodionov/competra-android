@@ -224,7 +224,14 @@ class LineFollowEngine(
                     onLegFix(started, lat, lon, nowMs, radius, events)
                 }
             }
-            AzimuthPhase.ON_LEG, AzimuthPhase.SEARCHING_CONTROL -> leg?.let { onLegFix(it, lat, lon, nowMs, radius, events) }
+            AzimuthPhase.ON_LEG, AzimuthPhase.SEARCHING_CONTROL -> leg?.let { onLegFix(
+                it,
+                lat,
+                lon,
+                nowMs,
+                radius,
+                events
+            ) }
             AzimuthPhase.FINISHED -> Unit
         }
     }

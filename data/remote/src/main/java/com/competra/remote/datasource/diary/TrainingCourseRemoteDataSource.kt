@@ -13,7 +13,9 @@ import retrofit2.http.Path
 interface TrainingCourseRemoteDataSource {
 
     @POST("diary/training-courses")
-    suspend fun saveCourses(@Body requests: List<TrainingCourseRequest>): Result<CommonModel<List<TrainingCourseResponse>>>
+    suspend fun saveCourses(
+        @Body requests: List<TrainingCourseRequest>
+    ): Result<CommonModel<List<TrainingCourseResponse>>>
 
     @GET("diary/training-courses")
     suspend fun getCourses(): Result<CommonModel<List<TrainingCourseResponse>>>

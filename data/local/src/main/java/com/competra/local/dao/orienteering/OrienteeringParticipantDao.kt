@@ -55,7 +55,9 @@ interface OrienteeringParticipantDao {
     )
     suspend fun getParticipantHistory(excludeCompetitionId: String): List<ParticipantHistoryRow>
 
-    @Query("SELECT * FROM orienteering_participants WHERE competitionId = :competitionId AND chipNumber = :chipNumber AND isDeleted = 0")
+    @Query(
+        "SELECT * FROM orienteering_participants WHERE competitionId = :competitionId AND chipNumber = :chipNumber AND isDeleted = 0"
+    )
     suspend fun getParticipantByChipNumber(competitionId: String, chipNumber: Int): OrienteeringParticipantEntity
 
     @Query("DELETE FROM orienteering_participants WHERE id = :id")
@@ -66,7 +68,9 @@ interface OrienteeringParticipantDao {
      * SyncCenterWorker подхватит запись через [getMarkedForDeletion], отправит DELETE
      * на сервер и физически удалит локально.
      */
-    @Query("UPDATE orienteering_participants SET isDeleted = 1, isSynced = 0, syncError = NULL, lastModified = :now WHERE id = :id")
+    @Query(
+        "UPDATE orienteering_participants SET isDeleted = 1, isSynced = 0, syncError = NULL, lastModified = :now WHERE id = :id"
+    )
     suspend fun markDeleted(id: String, now: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM orienteering_participants WHERE competitionId = :competitionId")

@@ -300,7 +300,11 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
                         Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
                     }
                     Text(form.cardText(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text("Подробнее", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "Подробнее",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
@@ -333,7 +337,10 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
 
         Crossfade(targetState = contentMode, label = "diary_list_content") { mode ->
             when (mode) {
-                DiaryContentMode.LOADING -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                DiaryContentMode.LOADING -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
                     CircularProgressIndicator()
                 }
                 DiaryContentMode.EMPTY -> EmptyDiaryView(onAddPlanned = { onAction(DiaryListAction.AddPlanned) })
@@ -409,7 +416,11 @@ private fun WorkoutWeeksList(state: DiaryListState, onAction: (DiaryListAction) 
 }
 
 /** Карточки плановых — в «Запланировано» и под календарём. */
-internal fun LazyListScope.plannedItems(sessions: List<PlannedSession>, state: DiaryListState, onAction: (DiaryListAction) -> Unit) {
+internal fun LazyListScope.plannedItems(
+    sessions: List<PlannedSession>,
+    state: DiaryListState,
+    onAction: (DiaryListAction) -> Unit
+) {
     items(sessions, key = { "p_${it.id}" }) { session ->
         val linked = state.linkedWorkouts[session.id]
         PlannedSessionCard(
@@ -467,7 +478,11 @@ private fun GroupHeader(title: String, subtitle: AnnotatedString?) {
     ) {
         Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         subtitle?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

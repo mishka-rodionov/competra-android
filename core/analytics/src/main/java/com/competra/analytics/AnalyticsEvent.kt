@@ -719,7 +719,10 @@ sealed class AnalyticsEvent(
 
     /** Применён шаблон недели — к неделе или ко всем неделям блока (этап 3д). */
     class DiaryTemplateApplied(target: DiaryTemplateTarget, sessionsCount: Int) :
-        AnalyticsEvent("diary_template_applied", mapOf("target" to target.name.lowercase(), "sessions_count" to sessionsCount))
+        AnalyticsEvent(
+            "diary_template_applied",
+            mapOf("target" to target.name.lowercase(), "sessions_count" to sessionsCount)
+        )
 
     /** Вид «Дневника»: список по неделям или месячный календарь. */
     enum class DiaryViewMode { LIST, CALENDAR }
@@ -785,7 +788,12 @@ sealed class AnalyticsEvent(
         )
 
     /** Нажато «Начать» на подготовке азимутной тренировки. */
-    class DiaryAzimuthStarted(mode: DiaryAzimuthMode, corridorMeters: Int, legsCount: Int, cueChannel: DiaryAzimuthCueChannel) :
+    class DiaryAzimuthStarted(
+        mode: DiaryAzimuthMode,
+        corridorMeters: Int,
+        legsCount: Int,
+        cueChannel: DiaryAzimuthCueChannel
+    ) :
         AnalyticsEvent(
             "diary_azimuth_started",
             mapOf(
@@ -797,7 +805,13 @@ sealed class AnalyticsEvent(
         )
 
     /** Азимутная тренировка завершена и сохранена (вручную или после финиша). */
-    class DiaryAzimuthFinished(mode: DiaryAzimuthMode, legsTotal: Int, legsCompleted: Int, legsSkipped: Int, hasPoorGps: Boolean) :
+    class DiaryAzimuthFinished(
+        mode: DiaryAzimuthMode,
+        legsTotal: Int,
+        legsCompleted: Int,
+        legsSkipped: Int,
+        hasPoorGps: Boolean
+    ) :
         AnalyticsEvent(
             "diary_azimuth_finished",
             mapOf(

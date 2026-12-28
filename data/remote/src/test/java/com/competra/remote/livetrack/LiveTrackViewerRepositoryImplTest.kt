@@ -40,10 +40,16 @@ class LiveTrackViewerRepositoryImplTest {
             )
         )
         override suspend fun live(distanceId: Long, since: String?) = Result.success(
-            gson.fromJson<CommonModel<LiveSnapshotDto>>(liveJson, object : TypeToken<CommonModel<LiveSnapshotDto>>() {}.type)
+            gson.fromJson<CommonModel<LiveSnapshotDto>>(
+                liveJson,
+                object : TypeToken<CommonModel<LiveSnapshotDto>>() {}.type
+            )
         )
         override suspend fun tracks(distanceId: Long) = Result.success(
-            gson.fromJson<CommonModel<List<ArchivedTrackDto>>>(tracksJson, object : TypeToken<CommonModel<List<ArchivedTrackDto>>>() {}.type)
+            gson.fromJson<CommonModel<List<ArchivedTrackDto>>>(
+                tracksJson,
+                object : TypeToken<CommonModel<List<ArchivedTrackDto>>>() {}.type
+            )
         )
     }
 

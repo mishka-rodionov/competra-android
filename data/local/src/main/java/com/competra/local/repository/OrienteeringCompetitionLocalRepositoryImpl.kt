@@ -432,7 +432,10 @@ class OrienteeringCompetitionLocalRepositoryImpl(
         groupId: Long
     ): Result<List<OrienteeringResult>> {
         return runCatching {
-            orienteeringResultDao.getResultsForCompetitionGroupDirect(competitionId = competitionId, groupId = groupId).map { it.toDomain() }
+            orienteeringResultDao.getResultsForCompetitionGroupDirect(
+                competitionId = competitionId,
+                groupId = groupId
+            ).map { it.toDomain() }
         }
     }
 

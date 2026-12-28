@@ -308,7 +308,10 @@ class WorkoutTrackingService : Service() {
     /** Без разрешения или с выключенным GPS подписки нет — время тикает, точки не пишутся. */
     private fun requestLocationUpdates() {
         if (azimuthEngine != null) {
-            gps.start(AzimuthDefaults.GPS_INTERVAL_MS, AzimuthDefaults.GPS_MIN_DISTANCE_M) { location -> handleNewLocation(location) }
+            gps.start(
+                AzimuthDefaults.GPS_INTERVAL_MS,
+                AzimuthDefaults.GPS_MIN_DISTANCE_M
+            ) { location -> handleNewLocation(location) }
         } else {
             gps.start(MIN_TIME_MS, MIN_DISTANCE_M) { location -> handleNewLocation(location) }
         }
@@ -418,10 +421,22 @@ class WorkoutTrackingService : Service() {
                     event.isFinish -> cuePlayer.play(AzimuthCue.FINISH, channel)
                     else -> cuePlayer.play(AzimuthCue.CONTROL_TAKEN, channel, controlLabel = event.label)
                 }
-                is AzimuthEvent.CorridorLeft -> if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)
-                is AzimuthEvent.OutOfCorridorReminder -> if (hints) cuePlayer.playCorrection(event.side, channel, event.deviationMeters)
+                is AzimuthEvent.CorridorLeft -> if (hints) cuePlayer.playCorrection(
+                        event.side,
+                        channel,
+                        event.deviationMeters
+                    )
+                is AzimuthEvent.OutOfCorridorReminder -> if (hints) cuePlayer.playCorrection(
+                        event.side,
+                        channel,
+                        event.deviationMeters
+                    )
                 is AzimuthEvent.CorridorReturned -> if (hints) cuePlayer.play(AzimuthCue.BACK_IN_CORRIDOR, channel)
-                is AzimuthEvent.DirectionWarning -> if (hints) cuePlayer.playCorrection(event.side, channel, deviationMeters = null)
+                is AzimuthEvent.DirectionWarning -> if (hints) cuePlayer.playCorrection(
+                        event.side,
+                        channel,
+                        deviationMeters = null
+                    )
                 AzimuthEvent.GpsLost -> cuePlayer.play(AzimuthCue.NO_GPS, channel)
                 AzimuthEvent.CourseFinished -> finishAzimuthAutomatically()
                 is AzimuthEvent.LegStarted, is AzimuthEvent.LegFinished, AzimuthEvent.GpsRestored -> Unit
@@ -563,7 +578,9 @@ class WorkoutTrackingService : Service() {
                         )
                         if (completed.plannedSessionId != null) {
                             analytics.trackEvent(
-                                AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN)
+                                AnalyticsEvent.DiaryWorkoutLinkedToPlan(
+                                    AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN
+                                )
                             )
                         }
                         if (engine != null) {
@@ -622,7 +639,9 @@ class WorkoutTrackingService : Service() {
 
     private fun notificationText(): String {
         azimuthEngine?.state?.let { state ->
-            val legs = "Перегон ${((state.legIndex ?: state.controlIndex) + 1).coerceAtMost(state.legsCount)} из ${state.legsCount}"
+            val legs = "Перегон ${((state.legIndex ?: state.controlIndex) + 1).coerceAtMost(
+                state.legsCount
+            )} из ${state.legsCount}"
             return "$legs • %d мин".format(elapsedSeconds() / 60)
         }
         val km = distanceMeters / 1000.0

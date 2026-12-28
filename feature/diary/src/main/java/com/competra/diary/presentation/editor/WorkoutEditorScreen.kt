@@ -252,7 +252,10 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
             onClick = { onAction(WorkoutEditorAction.Save) }
         ) {
             if (state.isSaving) {
-                CircularProgressIndicator(modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)
+                CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
             } else {
                 Text(text = "Сохранить", fontWeight = FontWeight.Bold)
             }

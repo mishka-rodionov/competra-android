@@ -31,7 +31,11 @@ class CompetitionTrackingControllerImpl : CompetitionTrackingController {
     private val _commands = MutableSharedFlow<CompetitionTrackingCommand>(extraBufferCapacity = 4)
     override val commands: SharedFlow<CompetitionTrackingCommand> = _commands.asSharedFlow()
 
-    override suspend fun startRecording(sessionId: String) = _commands.emit(CompetitionTrackingCommand.StartRecording(sessionId))
+    override suspend fun startRecording(sessionId: String) = _commands.emit(
+        CompetitionTrackingCommand.StartRecording(sessionId)
+    )
 
-    override suspend fun stopRecording(sessionId: String) = _commands.emit(CompetitionTrackingCommand.StopRecording(sessionId))
+    override suspend fun stopRecording(sessionId: String) = _commands.emit(
+        CompetitionTrackingCommand.StopRecording(sessionId)
+    )
 }

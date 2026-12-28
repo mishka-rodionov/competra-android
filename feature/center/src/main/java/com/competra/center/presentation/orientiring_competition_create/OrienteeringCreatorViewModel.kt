@@ -181,7 +181,9 @@ class OrienteeringCreatorViewModel(
              */
             is OrienteeringCreatorAction.CreateParticipantGroup -> {
                 if (action.index == -1) {
-                    val updatedGroups = stateValue.participantGroups.toMutableList().apply { add(action.participantGroup) }
+                    val updatedGroups = stateValue.participantGroups.toMutableList().apply { add(
+                        action.participantGroup
+                    ) }
                     updateState { copy(participantGroups = updatedGroups, isShowGroupCreateDialog = false) }
                     viewModelScope.launch {
                         orienteeringCompetitionInteractor.localSaveParticipantGroups(
@@ -200,7 +202,10 @@ class OrienteeringCreatorViewModel(
                         }
                     }
                 } else {
-                    val updatedGroups = stateValue.participantGroups.toMutableList().apply { set(action.index, action.participantGroup) }
+                    val updatedGroups = stateValue.participantGroups.toMutableList().apply { set(
+                        action.index,
+                        action.participantGroup
+                    ) }
                     updateState { copy(participantGroups = updatedGroups, isShowGroupCreateDialog = false) }
                     viewModelScope.launch {
                         orienteeringCompetitionInteractor.updateParticipantGroup(action.participantGroup, silent = true)
@@ -213,8 +218,15 @@ class OrienteeringCreatorViewModel(
             }
 
             is OrienteeringCreatorAction.UpdateCompetitionTime -> {
-                val combined = DateTimeFormat.updateTimeInTimestamp(stateValue.startDate, action.competitionTime, competitionZone())
-                updateState { copy(startTimeStr = action.competitionTime, startDate = combined ?: stateValue.startDate) }
+                val combined = DateTimeFormat.updateTimeInTimestamp(
+                    stateValue.startDate,
+                    action.competitionTime,
+                    competitionZone()
+                )
+                updateState { copy(
+                    startTimeStr = action.competitionTime,
+                    startDate = combined ?: stateValue.startDate
+                ) }
             }
 
             is OrienteeringCreatorAction.UpdateTimeZone -> handleTimeZoneChange(action.zoneId)
@@ -224,13 +236,20 @@ class OrienteeringCreatorViewModel(
                 updateState {
                     copy(
                         registrationStart = combined,
-                        errors = errors.copy(isEmptyRegistrationStart = false, isRegistrationStartAfterCompetition = false)
+                        errors = errors.copy(
+                            isEmptyRegistrationStart = false,
+                            isRegistrationStartAfterCompetition = false
+                        )
                     )
                 }
             }
 
             is OrienteeringCreatorAction.UpdateRegistrationStartTime -> {
-                val combined = DateTimeFormat.updateTimeInTimestamp(stateValue.registrationStart, action.time, competitionZone())
+                val combined = DateTimeFormat.updateTimeInTimestamp(
+                    stateValue.registrationStart,
+                    action.time,
+                    competitionZone()
+                )
                 updateState {
                     copy(
                         registrationStartTimeStr = action.time,
@@ -253,8 +272,15 @@ class OrienteeringCreatorViewModel(
             }
 
             is OrienteeringCreatorAction.UpdateRegistrationEndTime -> {
-                val combined = DateTimeFormat.updateTimeInTimestamp(stateValue.registrationEnd, action.time, competitionZone())
-                updateState { copy(registrationEndTimeStr = action.time, registrationEnd = combined ?: stateValue.registrationEnd) }
+                val combined = DateTimeFormat.updateTimeInTimestamp(
+                    stateValue.registrationEnd,
+                    action.time,
+                    competitionZone()
+                )
+                updateState { copy(
+                    registrationEndTimeStr = action.time,
+                    registrationEnd = combined ?: stateValue.registrationEnd
+                ) }
             }
 
             is OrienteeringCreatorAction.UpdateRegistrationEndMode -> updateState {
@@ -428,8 +454,10 @@ class OrienteeringCreatorViewModel(
         val usedBy = stateValue.participantGroups.filter { it.distanceId == distance.id }
         if (usedBy.isNotEmpty()) {
             updateState {
-                copy(message = "Дистанция используется в группах ${usedBy.joinToString { it.title }} — " +
-                    "сначала смените им дистанцию или удалите их")
+                copy(
+                    message = "Дистанция используется в группах ${usedBy.joinToString { it.title }} — " +
+                    "сначала смените им дистанцию или удалите их"
+                )
             }
             return
         }
@@ -459,13 +487,17 @@ class OrienteeringCreatorViewModel(
                 ?.participants?.count { !it.isDeleted } ?: 0
             if (participantsCount > 0) {
                 updateState {
-                    copy(message = "В группе ${group.title} уже есть участники ($participantsCount) — её нельзя удалить")
+                    copy(
+                        message = "В группе ${group.title} уже есть участники ($participantsCount) — её нельзя удалить"
+                    )
                 }
                 return@launch
             }
             orienteeringCompetitionInteractor.deleteParticipantGroup(group, silent = true)
                 .onSuccess {
-                    updateState { copy(participantGroups = participantGroups.filterNot { it.groupId == group.groupId }) }
+                    updateState { copy(
+                        participantGroups = participantGroups.filterNot { it.groupId == group.groupId }
+                    ) }
                 }
                 .onFailure { handleFailure(it) }
         }
@@ -677,10 +709,16 @@ class OrienteeringCreatorViewModel(
                     coordinates = if (isCoordinatesSetByUser) coordinates
                                  else comp.competition.coordinates ?: coordinates,
                     registrationStart = comp.competition.registrationStart,
-                    registrationStartTimeStr = DateTimeFormat.transformLongToTime(comp.competition.registrationStart, loadedZone).ifEmpty { "10:00" },
+                    registrationStartTimeStr = DateTimeFormat.transformLongToTime(
+                        comp.competition.registrationStart,
+                        loadedZone
+                    ).ifEmpty { "10:00" },
                     registrationStartOnCreate = comp.competition.registrationStart == null,
                     registrationEnd = comp.competition.registrationEnd,
-                    registrationEndTimeStr = DateTimeFormat.transformLongToTime(comp.competition.registrationEnd, loadedZone).ifEmpty { "23:59" },
+                    registrationEndTimeStr = DateTimeFormat.transformLongToTime(
+                        comp.competition.registrationEnd,
+                        loadedZone
+                    ).ifEmpty { "23:59" },
                     registrationEndMode = loadedRegistrationEndMode,
                     isRegistrationClosedByOrganizer =
                         loadedRegistrationEndMode == RegistrationEndMode.CLOSED_BY_ORGANIZER,
@@ -989,7 +1027,9 @@ class OrienteeringCreatorViewModel(
                 // Лабиринт: после групп — шаг «Заходы» (заходы и сетка «группа × заход → дистанция»).
                 // «Центр» остаётся под ним в стеке, «Готово» просто возвращает туда.
                 if (isLabyrinth) {
-                    navigation.navigate(CenterNavigation.CompetitionRunsRoute(competition.competitionId, fromWizard = true))
+                    navigation.navigate(
+                        CenterNavigation.CompetitionRunsRoute(competition.competitionId, fromWizard = true)
+                    )
                 }
             }
         }
@@ -1140,7 +1180,9 @@ class OrienteeringCreatorViewModel(
     fun updateRegulationUrl(url: String) = updateState { copy(regulationUrl = url) }
 
     fun updateMapUrl(url: String) = updateState { copy(mapUrl = url) }
-    fun updateContactPhone(phone: String) = updateState { copy(contactPhone = phone, errors = errors.copy(isEmptyContactPhone = false)) }
+    fun updateContactPhone(
+        phone: String
+    ) = updateState { copy(contactPhone = phone, errors = errors.copy(isEmptyContactPhone = false)) }
     fun updateContactEmail(email: String) = updateState { copy(contactEmail = email) }
     fun updateOrganizerName(name: String) = updateState { copy(organizerName = name) }
     fun updateFeeCurrency(currency: String) = updateState { copy(feeCurrency = currency) }
@@ -1159,7 +1201,9 @@ class OrienteeringCreatorViewModel(
  */
 private fun OrienteeringCreatorState.withValidOvertimePolicy(): OrienteeringCreatorState {
     val team = teamScoring?.let {
-        if (hasScoreCourses && it.groupMethod == TeamScoringMethod.TIME) it.copy(groupMethod = TeamScoringMethod.POINTS) else it
+        if (hasScoreCourses && it.groupMethod == TeamScoringMethod.TIME) it.copy(
+                groupMethod = TeamScoringMethod.POINTS
+            ) else it
     }
     return copy(timeOvertimePolicy = timeOvertimePolicy.forTimeCourses(), teamScoring = team)
 }

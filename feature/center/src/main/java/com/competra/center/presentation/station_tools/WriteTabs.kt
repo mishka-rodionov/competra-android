@@ -451,7 +451,11 @@ private fun SleepTimePicker(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
-            Text("Разбудить в", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Разбудить в",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(dateText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         }
         Row {

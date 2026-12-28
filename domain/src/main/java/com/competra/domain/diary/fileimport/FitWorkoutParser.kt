@@ -44,7 +44,12 @@ internal object FitWorkoutParser {
         val decoded = runCatching {
             FitDecoder.decode(
                 bytes,
-                setOf(FitDecoder.MESSAGE_FILE_ID, FitDecoder.MESSAGE_SESSION, FitDecoder.MESSAGE_LAP, FitDecoder.MESSAGE_RECORD)
+                setOf(
+                    FitDecoder.MESSAGE_FILE_ID,
+                    FitDecoder.MESSAGE_SESSION,
+                    FitDecoder.MESSAGE_LAP,
+                    FitDecoder.MESSAGE_RECORD
+                )
             ) { m ->
                 when (m.global) {
                     FitDecoder.MESSAGE_FILE_ID -> {
@@ -60,7 +65,9 @@ internal object FitWorkoutParser {
         if (!decoded) return WorkoutImportResult.Failure(ImportFailure.CORRUPTED)
 
         if (fileType == FILE_TYPE_COURSE) return WorkoutImportResult.Failure(ImportFailure.NO_TIME)
-        if (fileType != null && fileType != FILE_TYPE_ACTIVITY) return WorkoutImportResult.Failure(ImportFailure.NO_ACTIVITY)
+        if (fileType != null && fileType != FILE_TYPE_ACTIVITY) return WorkoutImportResult.Failure(
+                ImportFailure.NO_ACTIVITY
+            )
 
         val sourceApp = ImportMapping.fitManufacturer(manufacturer)
         val activities = if (sessions.isEmpty()) {

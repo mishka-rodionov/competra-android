@@ -68,7 +68,10 @@ class ComplianceFixturesTest {
             }
             assertEquals(c.name, PlanComplianceLevel.valueOf(e.level), actual?.level)
             assertEquals(c.name, e.percent, actual?.percent)
-            if (e.ratio == null) assertNull(c.name, actual?.ratio) else assertEquals(c.name, e.ratio, actual!!.ratio!!, 1e-9)
+            if (e.ratio == null) assertNull(
+                    c.name,
+                    actual?.ratio
+                ) else assertEquals(c.name, e.ratio, actual!!.ratio!!, 1e-9)
         }
     }
 
@@ -94,8 +97,11 @@ class ComplianceFixturesTest {
     private data class Thresholds(val greenMin: Int, val greenMax: Int, val yellowMin: Int, val yellowMax: Int)
 
     private data class CaseSession(
-        val plannedDate: String, val workoutType: String, val targetDurationSeconds: Int?,
-        val targetDistanceMeters: Int?, val skipReason: String?
+        val plannedDate: String,
+        val workoutType: String,
+        val targetDurationSeconds: Int?,
+        val targetDistanceMeters: Int?,
+        val skipReason: String?
     )
 
     private data class CaseLinked(val status: String, val isDeleted: Boolean, val durationSeconds: Int?, val distanceMeters: Int?)
@@ -103,12 +109,22 @@ class ComplianceFixturesTest {
     private data class CaseExpected(val level: String, val ratio: Double?, val percent: Int?)
 
     private data class SessionCase(
-        val name: String, val today: String, val session: CaseSession, val linked: CaseLinked?, val expected: CaseExpected?
+        val name: String,
+        val today: String,
+        val session: CaseSession,
+        val linked: CaseLinked?,
+        val expected: CaseExpected?
     )
 
     private data class FixtureSession(
-        val id: Long, val plannedDate: String, val sportType: String, val workoutType: String,
-        val targetDurationSeconds: Int?, val targetDistanceMeters: Int?, val sortOrder: Int, val isDeleted: Boolean
+        val id: Long,
+        val plannedDate: String,
+        val sportType: String,
+        val workoutType: String,
+        val targetDurationSeconds: Int?,
+        val targetDistanceMeters: Int?,
+        val sortOrder: Int,
+        val isDeleted: Boolean
     ) {
         fun toDomain() = PlannedSession(
             id = id,
@@ -123,8 +139,15 @@ class ComplianceFixturesTest {
     }
 
     private data class FixtureWorkout(
-        val id: Long, val sportType: String, val status: String, val startedAt: Long?, val durationSeconds: Int?,
-        val distanceMeters: Int?, val rpe: Int?, val plannedSessionId: Long?, val isDeleted: Boolean
+        val id: Long,
+        val sportType: String,
+        val status: String,
+        val startedAt: Long?,
+        val durationSeconds: Int?,
+        val distanceMeters: Int?,
+        val rpe: Int?,
+        val plannedSessionId: Long?,
+        val isDeleted: Boolean
     ) {
         fun toDomain() = Workout(
             id = id,
@@ -142,7 +165,11 @@ class ComplianceFixturesTest {
     private data class RangeRef(val start: String, val end: String)
     private data class WeekExpected(val percent: Int?, val level: String?)
     private data class WeekCase(
-        val name: String, val timeZone: String, val range: RangeRef,
-        val sessions: List<FixtureSession>, val workouts: List<FixtureWorkout>, val expected: WeekExpected
+        val name: String,
+        val timeZone: String,
+        val range: RangeRef,
+        val sessions: List<FixtureSession>,
+        val workouts: List<FixtureWorkout>,
+        val expected: WeekExpected
     )
 }

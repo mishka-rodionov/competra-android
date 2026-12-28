@@ -172,9 +172,15 @@ fun EventResultsScreen(
                                     ) TextButton(
                                         onClick = {
                                             val action = if (groupFormat.direction == OrienteeringDirection.BY_CHOICE) {
-                                                EventResultsAction.OpenScoreGraph(eventId = eventId, groupId = groupRemoteId)
+                                                EventResultsAction.OpenScoreGraph(
+                                                    eventId = eventId,
+                                                    groupId = groupRemoteId
+                                                )
                                             } else {
-                                                EventResultsAction.OpenRaceGraph(eventId = eventId, groupId = groupRemoteId)
+                                                EventResultsAction.OpenRaceGraph(
+                                                    eventId = eventId,
+                                                    groupId = groupRemoteId
+                                                )
                                             }
                                             viewModel.onAction(action)
                                         }
@@ -223,7 +229,9 @@ fun EventResultsScreen(
         AlertDialog(
             onDismissRequest = { viewModel.onAction(EventResultsAction.CancelUnlink) },
             title = { Text("Отвязать результат от профиля?") },
-            text = { Text("Результат пропадёт из вашего профиля. Чтобы привязать его снова, понадобится новая заявка организатору.") },
+            text = { Text(
+                "Результат пропадёт из вашего профиля. Чтобы привязать его снова, понадобится новая заявка организатору."
+            ) },
             confirmButton = {
                 TextButton(onClick = { viewModel.onAction(EventResultsAction.ConfirmUnlink) }) {
                     Text("Отвязать", color = MaterialTheme.colorScheme.error)
@@ -331,7 +339,9 @@ private fun linkFooter(
     )
     return {
         OutlinedButton(
-            onClick = { onAction(EventResultsAction.RequestLink(LinkTarget(participant.id, label, LinkRequestSource.MANUAL))) }
+            onClick = { onAction(
+                EventResultsAction.RequestLink(LinkTarget(participant.id, label, LinkRequestSource.MANUAL))
+            ) }
         ) { Text("Это мой результат") }
     }
 }
@@ -357,7 +367,12 @@ private fun ResultsList(
             ResultsHeader()
         }
         items(participants) { item ->
-            ResultItem(item = item, direction = direction, byChoiceMode = byChoiceMode, onClick = { onParticipantClick(item) })
+            ResultItem(
+                item = item,
+                direction = direction,
+                byChoiceMode = byChoiceMode,
+                onClick = { onParticipantClick(item) }
+            )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }

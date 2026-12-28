@@ -235,7 +235,10 @@ class ClubDetailViewModel(
             clubRepository.removeMember(stateValue.clubId, member.userId)
                 .onSuccess {
                     analytics.trackEvent(
-                        AnalyticsEvent.ClubMemberRemoved(stateValue.clubId, isSelf = member.userId == stateValue.myUserId)
+                        AnalyticsEvent.ClubMemberRemoved(
+                            stateValue.clubId,
+                            isSelf = member.userId == stateValue.myUserId
+                        )
                     )
                     reload()
                 }

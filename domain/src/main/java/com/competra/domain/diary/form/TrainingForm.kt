@@ -177,7 +177,10 @@ private fun step(
 }
 
 /** Целевой RPE плановой: RPE как есть, зона Z1..Z5 → 2, 3, 5, 7, 9, иначе оценка по типу. */
-fun targetRpe(session: PlannedSession, calibration: RpeCalibration): Double = when (val intensity = session.targetIntensity) {
+fun targetRpe(
+    session: PlannedSession,
+    calibration: RpeCalibration
+): Double = when (val intensity = session.targetIntensity) {
     is TargetIntensity.Rpe -> intensity.value.toDouble()
     is TargetIntensity.HeartRateZone -> ZONE_RPE[intensity.zone - 1].toDouble()
     null -> calibration.estimate(session.workoutType)
@@ -193,7 +196,12 @@ fun plannedLoad(session: PlannedSession, calibration: RpeCalibration): Double =
  * Прогноз формы от дня после конца ряда [series] до [until] включительно (раздел 4.5): нагрузка дня — сумма
  * ожидаемых нагрузок неудалённых плановых дня. Ничего не хранится — пересчитывается при каждом изменении плана.
  */
-fun forecast(series: List<FormDay>, plan: List<PlannedSession>, until: LocalDate, calibration: RpeCalibration): List<FormDay> {
+fun forecast(
+    series: List<FormDay>,
+    plan: List<PlannedSession>,
+    until: LocalDate,
+    calibration: RpeCalibration
+): List<FormDay> {
     val last = series.lastOrNull() ?: return emptyList()
     val byDay = plan.filterNot { it.isDeleted }.groupBy { it.plannedDate }
     return step(last.date.plusDays(1), until, last.ctl, last.atl, isForecast = true) { day ->

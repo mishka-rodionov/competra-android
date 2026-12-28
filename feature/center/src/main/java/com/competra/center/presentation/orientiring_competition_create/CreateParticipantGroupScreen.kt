@@ -176,7 +176,9 @@ private fun CreateParticipantGroupContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                GroupsWithoutDistanceBanner(titles = state.participantGroups.withoutDistance(state.distances).map { it.title })
+                GroupsWithoutDistanceBanner(
+                    titles = state.participantGroups.withoutDistance(state.distances).map { it.title }
+                )
             }
             GroupsWithoutControlTimeBanner(
                 titles = state.groupsWithoutControlTime.map { it.title },
@@ -226,10 +228,22 @@ private fun CreateParticipantGroupFilledPreview() {
             state = OrienteeringCreatorState(
                 participantGroups = listOf(
                     ParticipantGroup(
-                        groupId = 1, competitionId = "1", title = "М21", distanceId = 1, minAge = 21,
+                        groupId = 1,
+                        competitionId = "1",
+                        title = "М21",
+                        distanceId = 1,
+                        minAge = 21,
                         gender = Gender.MALE,
                     ),
-                    ParticipantGroup(groupId = 2, competitionId = "1", title = "Ж18", distanceId = 2, minAge = 16, maxAge = 18, gender = Gender.FEMALE)
+                    ParticipantGroup(
+                        groupId = 2,
+                        competitionId = "1",
+                        title = "Ж18",
+                        distanceId = 2,
+                        minAge = 16,
+                        maxAge = 18,
+                        gender = Gender.FEMALE
+                    )
                 )
             ),
             onBack = {},

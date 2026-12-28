@@ -201,7 +201,10 @@ private fun TodayStartCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = stringResource(R.string.today_start_time, DateTimeFormat.transformLongToTime(start.startDate, start.zone)),
+                text = stringResource(
+                    R.string.today_start_time,
+                    DateTimeFormat.transformLongToTime(start.startDate, start.zone)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )

@@ -11,7 +11,12 @@ class TrackSpeedTest {
     private val metersPerDegree = 111_195.0
 
     /** Точки на север с шагом [stepMs]; [speeds] — скорость (м/с) на каждом шаге. */
-    private fun points(speeds: List<Double>, stepMs: Long = 2_000, startT: Long = 0, startLat: Double = 55.0): List<ViewerTrackPoint> {
+    private fun points(
+        speeds: List<Double>,
+        stepMs: Long = 2_000,
+        startT: Long = 0,
+        startLat: Double = 55.0
+    ): List<ViewerTrackPoint> {
         var lat = startLat
         var t = startT
         val result = mutableListOf(ViewerTrackPoint(t, lat, 37.0))

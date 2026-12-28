@@ -54,14 +54,18 @@ class LiveTrackRemoteRepositoryImpl(
         )
     }.map { it.toDomain() }
 
-    override suspend fun stop(sessionId: String): Result<LiveTrackAck> = call { dataSource.stop(sessionId) }.map { it.toDomain() }
+    override suspend fun stop(sessionId: String): Result<LiveTrackAck> = call { dataSource.stop(
+        sessionId
+    ) }.map { it.toDomain() }
 
     private suspend fun <T> call(block: suspend () -> Response<CommonModel<T>>): Result<T> = try {
         val response = block()
         val body = response.body()
         when {
             response.isSuccessful && body?.status == 1 && body.result != null -> Result.success(body.result!!)
-            response.code() in 400..499 -> Result.failure(LiveTrackRejectedException(response.code(), response.errorMessage()))
+            response.code() in 400..499 -> Result.failure(
+                LiveTrackRejectedException(response.code(), response.errorMessage())
+            )
             else -> Result.failure(IOException("Live track HTTP ${response.code()}"))
         }
     } catch (e: CancellationException) {
@@ -83,6 +87,10 @@ private fun LiveTrackAckResponse.toDomain() = LiveTrackAck(
     ackedBatchSeq = ackedBatchSeq
 )
 
-private fun String.toStatus(): LiveTrackStatus = runCatching { LiveTrackStatus.valueOf(this) }.getOrDefault(LiveTrackStatus.ACTIVE)
+private fun String.toStatus(): LiveTrackStatus = runCatching { LiveTrackStatus.valueOf(
+    this
+) }.getOrDefault(LiveTrackStatus.ACTIVE)
 
-private fun String?.toCloseReason(): LiveTrackCloseReason? = this?.let { runCatching { LiveTrackCloseReason.valueOf(it) }.getOrNull() }
+private fun String?.toCloseReason(): LiveTrackCloseReason? = this?.let { runCatching { LiveTrackCloseReason.valueOf(
+    it
+) }.getOrNull() }

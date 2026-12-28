@@ -53,12 +53,19 @@ import kotlin.math.roundToInt
 
 /** Подготовка к тренировке азимута: дистанция на карте, перегоны, режим, коридор, сигналы, «Начать». */
 @Composable
-fun AzimuthSetupScreen(courseId: Long, plannedSessionId: Long? = null, viewModel: AzimuthSetupViewModel = koinViewModel()) {
+fun AzimuthSetupScreen(
+    courseId: Long,
+    plannedSessionId: Long? = null,
+    viewModel: AzimuthSetupViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsState()
     // Перезагрузка при каждом возврате на экран — после правки точек в редакторе.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, courseId) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.load(courseId, plannedSessionId) }
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.load(
+                courseId,
+                plannedSessionId
+            ) }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
@@ -68,7 +75,9 @@ fun AzimuthSetupScreen(courseId: Long, plannedSessionId: Long? = null, viewModel
     state.blockedMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { viewModel.onAction(AzimuthSetupAction.DismissBlocked) },
-            confirmButton = { TextButton(onClick = { viewModel.onAction(AzimuthSetupAction.DismissBlocked) }) { Text("Понятно") } },
+            confirmButton = { TextButton(
+                onClick = { viewModel.onAction(AzimuthSetupAction.DismissBlocked) }
+            ) { Text("Понятно") } },
             title = { Text("Нельзя начать") },
             text = { Text(message) }
         )
@@ -78,9 +87,15 @@ fun AzimuthSetupScreen(courseId: Long, plannedSessionId: Long? = null, viewModel
 @Composable
 private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             IconButton(onClick = { onAction(AzimuthSetupAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 state.course?.name ?: "Подготовка",
@@ -122,8 +137,16 @@ private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction
                     state.legs.forEachIndexed { index, leg ->
                         if (index > 0) HorizontalDivider()
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text("${leg.fromLabel} → ${leg.toLabel}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            Text(lengthText(leg.lengthMeters), modifier = Modifier.weight(0.8f), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                "${leg.fromLabel} → ${leg.toLabel}",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                lengthText(leg.lengthMeters),
+                                modifier = Modifier.weight(0.8f),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                             Text(
                                 "${bearingText(leg.magneticBearingDeg)} магн.",
                                 modifier = Modifier.weight(1f),
@@ -143,10 +166,18 @@ private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction
             SectionTitle("Режим")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AzimuthMode.entries.forEach { mode ->
-                    FilterChip(selected = state.mode == mode, onClick = { onAction(AzimuthSetupAction.SelectMode(mode)) }, label = { Text(mode.label()) })
+                    FilterChip(
+                        selected = state.mode == mode,
+                        onClick = { onAction(AzimuthSetupAction.SelectMode(mode)) },
+                        label = { Text(mode.label()) }
+                    )
                 }
             }
-            Text(state.mode.description(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                state.mode.description(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             if (state.mode != AzimuthMode.BLIND) {
                 SectionTitle("Коридор: ±${state.corridorHalfWidthMeters} м от линии")
@@ -161,7 +192,11 @@ private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction
             SectionTitle("Сигналы")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AzimuthCueChannel.entries.forEach { channel ->
-                    FilterChip(selected = state.cueChannel == channel, onClick = { onAction(AzimuthSetupAction.SelectChannel(channel)) }, label = { Text(channel.label()) })
+                    FilterChip(
+                        selected = state.cueChannel == channel,
+                        onClick = { onAction(AzimuthSetupAction.SelectChannel(channel)) },
+                        label = { Text(channel.label()) }
+                    )
                 }
             }
             OutlinedButton(onClick = { onAction(AzimuthSetupAction.TestCues) }) { Text("Проверить звук") }
@@ -199,7 +234,12 @@ private fun OfflineMapLine(status: OfflineMapStatus, onRetry: () -> Unit) {
         OfflineMapStatus.FAILED -> "Карту не удалось сохранить. Тренироваться можно и без неё — подложка нужна только для разбора" to true
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
         if (retry) TextButton(onClick = onRetry) { Text("Повторить") }
     }
 }
@@ -217,5 +257,9 @@ private fun CueHints(state: AzimuthSetupState) {
             add("Для безопасности — один наушник или наушники с костной проводимостью.")
         }
     }
-    hints.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    hints.forEach { Text(
+        it,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    ) }
 }

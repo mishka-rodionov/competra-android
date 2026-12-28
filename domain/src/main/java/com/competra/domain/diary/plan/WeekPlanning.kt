@@ -42,7 +42,10 @@ fun copyWeek(
 ): WeekPlanChange {
     val weeks = ChronoUnit.WEEKS.between(from, to)
     val created = copyableSessions(sessions, from).map { it.asNewCopy(it.plannedDate.plusWeeks(weeks)) }
-    val deleted = if (mode == WeekCopyMode.REPLACE) copyableSessions(sessions, to).filterNot { it.id in linkedPlanIds } else emptyList()
+    val deleted = if (mode == WeekCopyMode.REPLACE) copyableSessions(
+            sessions,
+            to
+        ).filterNot { it.id in linkedPlanIds } else emptyList()
     return WeekPlanChange(created, deleted)
 }
 

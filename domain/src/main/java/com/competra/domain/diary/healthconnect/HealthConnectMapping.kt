@@ -20,7 +20,8 @@ object HealthConnectMapping {
     private val RUNNING = setOf("running", "running_treadmill")
     private val CYCLING = setOf("biking", "biking_stationary")
     private val SKIING = setOf("skiing")
-    private val STRENGTH = setOf("strength_training", "weightlifting", "calisthenics", "high_intensity_interval_training")
+    private val STRENGTH =
+        setOf("strength_training", "weightlifting", "calisthenics", "high_intensity_interval_training")
     private val WALKING_HIKING = setOf("walking", "hiking")
 
     /** Названия сессий «зал / сила» у Polar (раздел 13.2) — `STRENGTH`, хотя вид общий. */

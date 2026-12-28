@@ -12,7 +12,11 @@ import kotlinx.coroutines.flow.map
 class PlanTemplateLocalRepositoryImpl(private val dao: PlanTemplateDao) : PlanTemplateLocalRepository {
 
     override suspend fun save(template: PlanTemplate, markUnsynced: Boolean): Result<PlanTemplate> = runCatching {
-        val toSave = if (markUnsynced) template.copy(isSynced = false, lastModified = System.currentTimeMillis(), syncError = null) else template
+        val toSave = if (markUnsynced) template.copy(
+                isSynced = false,
+                lastModified = System.currentTimeMillis(),
+                syncError = null
+            ) else template
         val id = dao.insert(toSave.toEntity())
         dao.getById(id)?.toDomain() ?: error("Failed to fetch saved template $id")
     }

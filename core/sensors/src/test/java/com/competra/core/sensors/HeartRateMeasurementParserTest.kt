@@ -86,6 +86,9 @@ class HeartRateMeasurementParserTest {
         assertNull(HeartRateMeasurementParser.parse(bytes(0x00)))
         assertNull(HeartRateMeasurementParser.parse(bytes(0x01, 0x48)))
         assertNull(HeartRateMeasurementParser.parse(bytes(0x08, 0x48, 0x01)))
-        assertEquals(listOf(0x0340), HeartRateMeasurementParser.parse(bytes(0x10, 0x48, 0x40, 0x03, 0x05))!!.rrIntervals)
+        assertEquals(
+            listOf(0x0340),
+            HeartRateMeasurementParser.parse(bytes(0x10, 0x48, 0x40, 0x03, 0x05))!!.rrIntervals
+        )
     }
 }

@@ -30,8 +30,10 @@ class EventRaceGraphViewModel(
     fun load(eventId: String, groupId: Long) {
         analytics.trackEvent(AnalyticsEvent.RaceGraphOpened(groupId, eventId))
         viewModelScope.launch(Dispatchers.IO) {
-            val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
-            val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
+            val groupsDeferred =
+                async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
+            val participantsDeferred =
+                async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
             val resultsDeferred = async { remoteRepository.getResultsByCompetition(eventId).getOrNull() ?: emptyList() }
 
             val group = groupsDeferred.await().firstOrNull { it.remoteId == groupId }

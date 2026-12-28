@@ -128,7 +128,9 @@ class ComputeByChoiceResultTest {
         val actual = listOf(split(31, timestampSeconds = 12 * 60L))
 
         val result = computeByChoiceResult(
-            expected, actual, startTime,
+            expected,
+            actual,
+            startTime,
             group(timeLimitMinutes = 10, scorePenaltyPerMinute = 5, maxLatenessMinutes = 30)
         )
 
@@ -144,7 +146,9 @@ class ComputeByChoiceResultTest {
         val actual = listOf(split(31, timestampSeconds = 40 * 60L))
 
         val result = computeByChoiceResult(
-            expected, actual, startTime,
+            expected,
+            actual,
+            startTime,
             group(timeLimitMinutes = 10, scorePenaltyPerMinute = 5, maxLatenessMinutes = 15)
         )
 
@@ -158,7 +162,9 @@ class ComputeByChoiceResultTest {
         val actual = listOf(split(31, timestampSeconds = 60 * 60L))
 
         val result = computeByChoiceResult(
-            expected, actual, startTime,
+            expected,
+            actual,
+            startTime,
             group(timeLimitMinutes = 1, scorePenaltyPerMinute = 100, maxLatenessMinutes = null)
         )
 

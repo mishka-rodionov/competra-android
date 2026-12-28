@@ -109,7 +109,9 @@ private fun RunStandingRowView(row: RunStandingRow, runTitles: List<String>) {
             )
         }
         Text(
-            text = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status),
+            text = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(
+                row.status
+            ),
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = Dimens.SIZE_HALF.dp)
         )

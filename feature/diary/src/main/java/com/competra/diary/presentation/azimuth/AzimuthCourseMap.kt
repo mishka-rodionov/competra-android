@@ -186,7 +186,9 @@ private fun render(
                 setOnMarkerDragListener(object : Marker.OnMarkerDragListener {
                     override fun onMarkerDrag(marker: Marker) = Unit
                     override fun onMarkerDragStart(marker: Marker) = Unit
-                    override fun onMarkerDragEnd(marker: Marker) = onMoved(index, marker.position.latitude, marker.position.longitude)
+                    override fun onMarkerDragEnd(
+                        marker: Marker
+                    ) = onMoved(index, marker.position.latitude, marker.position.longitude)
                 })
             } else {
                 setOnMarkerClickListener { _, _ -> true }
@@ -205,7 +207,9 @@ private fun render(
         } else if (fallbackCenter != null && holder.framedKey == null) {
             holder.framedKey = frameKey
             mapView.controller.setZoom(16.0)
-            mapView.controller.setCenter(points.firstOrNull()?.let { GeoPoint(it.latitude, it.longitude) } ?: fallbackCenter)
+            mapView.controller.setCenter(
+                points.firstOrNull()?.let { GeoPoint(it.latitude, it.longitude) } ?: fallbackCenter
+            )
         }
     }
     mapView.invalidate()

@@ -179,7 +179,9 @@ private fun RegistrationCompetitionFieldContent(
                 label = "В момент старта соревнования",
                 selected = state.registrationEndMode == RegistrationEndMode.AT_COMPETITION_START,
                 onSelect = {
-                    onAction(OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.AT_COMPETITION_START))
+                    onAction(
+                        OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.AT_COMPETITION_START)
+                    )
                 }
             )
             RegistrationEndModeOption(
@@ -195,7 +197,9 @@ private fun RegistrationCompetitionFieldContent(
                     label = "Регистрация завершена организатором",
                     selected = state.registrationEndMode == RegistrationEndMode.CLOSED_BY_ORGANIZER,
                     onSelect = {
-                        onAction(OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.CLOSED_BY_ORGANIZER))
+                        onAction(
+                            OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.CLOSED_BY_ORGANIZER)
+                        )
                     }
                 )
             }

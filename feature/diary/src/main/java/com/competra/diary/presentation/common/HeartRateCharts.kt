@@ -80,7 +80,11 @@ fun HeartRateChart(samples: List<HeartRateSample>, zones: HeartRateZones?, modif
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("0:00", style = MaterialTheme.typography.labelSmall, color = axisColor)
-            Text(formatWorkoutDuration((duration / 1000).toInt()), style = MaterialTheme.typography.labelSmall, color = axisColor)
+            Text(
+                formatWorkoutDuration((duration / 1000).toInt()),
+                style = MaterialTheme.typography.labelSmall,
+                color = axisColor
+            )
         }
     }
 }
@@ -104,7 +108,11 @@ fun TimeInZones(secondsByZone: List<Long>, zones: HeartRateZones?, modifier: Mod
             }
             Column {
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(listOfNotNull(heartRateZoneLabel(zone), range).joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    Text(
+                        listOfNotNull(heartRateZoneLabel(zone), range).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f)
+                    )
                     Text(
                         "${formatMinutes(seconds)} · ${(fraction * 100).roundToInt()} %",
                         style = MaterialTheme.typography.bodySmall

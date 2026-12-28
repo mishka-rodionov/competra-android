@@ -96,7 +96,12 @@ class AzimuthCuePlayer(private val context: Context) : AzimuthCuePreview {
      * @param deviationMeters Отклонение для голоса («Левее, 25»).
      * @param controlLabel Подпись КП для голоса («КП 3»).
      */
-    fun play(cue: AzimuthCue, channel: AzimuthCueChannel, deviationMeters: Double? = null, controlLabel: String? = null) {
+    fun play(
+        cue: AzimuthCue,
+        channel: AzimuthCueChannel,
+        deviationMeters: Double? = null,
+        controlLabel: String? = null
+    ) {
         when (channel) {
             AzimuthCueChannel.SOUND -> playTone(cue)
             AzimuthCueChannel.VIBRATION -> vibrate(cue)
@@ -271,9 +276,14 @@ class AzimuthCuePlayer(private val context: Context) : AzimuthCuePreview {
                 AzimuthCue.CORRECT_RIGHT -> listOf(Tone(0, 140, RIGHT_HZ, 0.0, 1.0), Tone(200, 140, RIGHT_HZ, 0.0, 1.0))
                 AzimuthCue.BACK_IN_CORRIDOR -> listOf(Tone(0, 90, CENTER_HZ, 0.5, 0.5))
                 AzimuthCue.AT_START -> listOf(Tone(0, 250, CENTER_HZ, 0.8, 0.8))
-                AzimuthCue.CONTROL_TAKEN -> listOf(Tone(0, 160, CENTER_HZ, 0.9, 0.9), Tone(220, 160, CENTER_HZ, 0.9, 0.9))
+                AzimuthCue.CONTROL_TAKEN -> listOf(
+                    Tone(0, 160, CENTER_HZ, 0.9, 0.9),
+                    Tone(220, 160, CENTER_HZ, 0.9, 0.9)
+                )
                 AzimuthCue.FINISH -> listOf(
-                    Tone(0, 150, 990.0, 0.9, 0.9), Tone(190, 150, 1320.0, 0.9, 0.9), Tone(380, 400, 1760.0, 0.9, 0.9)
+                    Tone(0, 150, 990.0, 0.9, 0.9),
+                    Tone(190, 150, 1320.0, 0.9, 0.9),
+                    Tone(380, 400, 1760.0, 0.9, 0.9)
                 )
                 AzimuthCue.NO_GPS -> listOf(Tone(0, 500, LOW_HZ, 0.9, 0.9))
             }

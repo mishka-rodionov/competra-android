@@ -35,7 +35,10 @@ interface RatingRepository {
     suspend fun removeCompetition(ratingId: String, competitionId: String): Result<Unit>
 
     /** Подсказка маппинга: уже сохранённое соответствие, если есть, иначе авто-подсказка по gender+возрасту. */
-    suspend fun getGroupMappingSuggestions(ratingId: String, competitionId: String): Result<List<RatingGroupMappingSuggestion>>
+    suspend fun getGroupMappingSuggestions(
+        ratingId: String,
+        competitionId: String
+    ): Result<List<RatingGroupMappingSuggestion>>
 
     /** Перезаписывает маппинг групп соревнования [competitionId] в рейтинге [ratingId] целиком. */
     suspend fun setGroupMapping(ratingId: String, competitionId: String, mappings: Map<Long, Long>): Result<Unit>
@@ -46,5 +49,10 @@ interface RatingRepository {
      * Объединить дубли таблицы рейтинга: участники [sourceKeys] привязываются к аккаунту строки
      * [targetKey] или переименовываются в её ФИО. Возвращает число изменённых участников.
      */
-    suspend fun mergeStandings(ratingId: String, ratingGroupId: Long, targetKey: String, sourceKeys: List<String>): Result<Int>
+    suspend fun mergeStandings(
+        ratingId: String,
+        ratingGroupId: Long,
+        targetKey: String,
+        sourceKeys: List<String>
+    ): Result<Int>
 }

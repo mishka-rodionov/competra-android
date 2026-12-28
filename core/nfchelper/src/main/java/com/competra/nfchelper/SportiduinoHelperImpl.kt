@@ -68,12 +68,14 @@ class SportiduinoHelperImpl(
     }
 
     override fun enableReaderMode(activity: ComponentActivity, handleTag: (Tag) -> Unit) {
-        nfcAdapter?.enableReaderMode(activity,
+        nfcAdapter?.enableReaderMode(
+            activity,
             { tag ->
                 handleTag.invoke(tag)
             },
             NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
-            null)
+            null
+        )
     }
 
     override fun disableReaderMode(activity: ComponentActivity) {

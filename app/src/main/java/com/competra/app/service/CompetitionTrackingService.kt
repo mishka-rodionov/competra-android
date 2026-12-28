@@ -83,7 +83,10 @@ class CompetitionTrackingService : Service() {
 
     private fun promoteToForeground(): Boolean = try {
         ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, buildNotification(recording = true), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            this,
+            NOTIFICATION_ID,
+            buildNotification(recording = true),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         )
         true
     } catch (e: Exception) {
@@ -138,7 +141,10 @@ class CompetitionTrackingService : Service() {
         isRecording = shouldRecord
         withContext(Dispatchers.Main) {
             if (shouldRecord && session != null) {
-                val started = gps.start(MIN_TIME_MS, MIN_DISTANCE_M) { location -> onLocation(session.sessionId, location) }
+                val started = gps.start(
+                    MIN_TIME_MS,
+                    MIN_DISTANCE_M
+                ) { location -> onLocation(session.sessionId, location) }
                 recorderState.onRecordingStarted(session.sessionId, gpsAvailable = started)
             } else {
                 gps.stop()

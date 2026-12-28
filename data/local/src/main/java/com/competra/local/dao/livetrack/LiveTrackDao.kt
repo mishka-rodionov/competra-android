@@ -19,7 +19,9 @@ interface LiveTrackDao {
     @Query("SELECT * FROM live_track_runner_sessions WHERE sessionId = :sessionId")
     suspend fun getSession(sessionId: String): LiveTrackSessionEntity?
 
-    @Query("SELECT * FROM live_track_runner_sessions WHERE competitionId = :competitionId ORDER BY startedAt DESC LIMIT 1")
+    @Query(
+        "SELECT * FROM live_track_runner_sessions WHERE competitionId = :competitionId ORDER BY startedAt DESC LIMIT 1"
+    )
     fun observeLatestSession(competitionId: String): Flow<LiveTrackSessionEntity?>
 
     /** Сессия, которой есть что делать: пишет GPS или ещё не сообщила серверу об остановке. */
@@ -37,7 +39,9 @@ interface LiveTrackDao {
     @Query("SELECT * FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq = :batchSeq ORDER BY id")
     suspend fun pointsOfBatch(sessionId: String, batchSeq: Int): List<LiveTrackPointEntity>
 
-    @Query("SELECT id FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NULL ORDER BY id LIMIT :limit")
+    @Query(
+        "SELECT id FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NULL ORDER BY id LIMIT :limit"
+    )
     suspend fun unassignedPointIds(sessionId: String, limit: Int): List<Long>
 
     @Query("UPDATE live_track_runner_points SET batchSeq = :batchSeq WHERE id IN (:ids)")
@@ -46,7 +50,9 @@ interface LiveTrackDao {
     @Query("UPDATE live_track_runner_sessions SET inFlightBatchSeq = :batchSeq WHERE sessionId = :sessionId")
     suspend fun setInFlight(sessionId: String, batchSeq: Int?)
 
-    @Query("DELETE FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NOT NULL AND batchSeq <= :batchSeq")
+    @Query(
+        "DELETE FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NOT NULL AND batchSeq <= :batchSeq"
+    )
     suspend fun deleteAckedPoints(sessionId: String, batchSeq: Int)
 
     @Query(
@@ -62,7 +68,9 @@ interface LiveTrackDao {
     @Query("SELECT COUNT(*) FROM live_track_runner_points WHERE sessionId = :sessionId")
     suspend fun pendingCount(sessionId: String): Int
 
-    @Query("UPDATE live_track_runner_sessions SET status = :status, closeReason = :closeReason WHERE sessionId = :sessionId")
+    @Query(
+        "UPDATE live_track_runner_sessions SET status = :status, closeReason = :closeReason WHERE sessionId = :sessionId"
+    )
     suspend fun updateStatus(sessionId: String, status: String, closeReason: String?)
 
     @Query("UPDATE live_track_runner_sessions SET stopRequested = 1 WHERE sessionId = :sessionId")
@@ -82,7 +90,11 @@ interface LiveTrackDao {
      * между шагами часть точек осталась бы с номером, которого сессия «не помнит».
      */
     @Transaction
-    suspend fun nextBatch(sessionId: String, maxPoints: Int, allowEmpty: Boolean): Pair<Int, List<LiveTrackPointEntity>>? {
+    suspend fun nextBatch(
+        sessionId: String,
+        maxPoints: Int,
+        allowEmpty: Boolean
+    ): Pair<Int, List<LiveTrackPointEntity>>? {
         val session = getSession(sessionId) ?: return null
         session.inFlightBatchSeq?.let { seq -> return seq to pointsOfBatch(sessionId, seq) }
         val ids = unassignedPointIds(sessionId, maxPoints)

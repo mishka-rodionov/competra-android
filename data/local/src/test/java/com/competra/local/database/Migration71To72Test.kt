@@ -43,7 +43,10 @@ class Migration71To72Test {
             }
         )
 
-        MigrationSnapshots.execute(connection, listOf("UPDATE workouts SET manualZoneSeconds = '[0,1800,600,0,0]' WHERE id = 1"))
+        MigrationSnapshots.execute(
+            connection,
+            listOf("UPDATE workouts SET manualZoneSeconds = '[0,1800,600,0,0]' WHERE id = 1")
+        )
         assertEquals(
             listOf("[0,1800,600,0,0]"),
             MigrationSnapshots.query(connection, "SELECT manualZoneSeconds FROM workouts") { it.getString(1) }

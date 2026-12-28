@@ -108,7 +108,9 @@ interface OrienteeringResultDao {
      * @param participantId Идентификатор участника
      * @return Сущность результата или null, если результат не найден
      */
-    @Query("SELECT * FROM orienteering_results WHERE participantId = :participantId ORDER BY (runId IS NOT NULL), id LIMIT 1")
+    @Query(
+        "SELECT * FROM orienteering_results WHERE participantId = :participantId ORDER BY (runId IS NOT NULL), id LIMIT 1"
+    )
     suspend fun getResultForParticipant(participantId: String): OrienteeringResultEntity?
 
     /**

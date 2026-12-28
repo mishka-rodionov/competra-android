@@ -86,14 +86,25 @@ class BlockEditorViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             BlockEditorAction.Back -> viewModelScope.launch { navigation.back() }
-            is BlockEditorAction.ChangeStart -> { updateState { copy(startMonday = mondayOf(action.date)) }; refreshOverlaps() }
-            is BlockEditorAction.ChangeWeeks -> { updateState { copy(weeksCount = action.weeks.coerceIn(BLOCK_WEEKS_RANGE)) }; refreshOverlaps() }
+            is BlockEditorAction.ChangeStart -> { updateState { copy(
+                startMonday = mondayOf(action.date)
+            ) }; refreshOverlaps() }
+            is BlockEditorAction.ChangeWeeks -> { updateState { copy(
+                weeksCount = action.weeks.coerceIn(BLOCK_WEEKS_RANGE)
+            ) }; refreshOverlaps() }
             is BlockEditorAction.SelectPhase -> updateState { copy(phase = action.phase) }
             is BlockEditorAction.SelectSeason -> updateState { copy(seasonId = action.seasonId) }
             is BlockEditorAction.ChangeTitle -> updateState { copy(title = action.value) }
-            is BlockEditorAction.ChangeTargetHours -> updateState { copy(targetHoursInput = action.value, error = null) }
+            is BlockEditorAction.ChangeTargetHours -> updateState { copy(
+                targetHoursInput = action.value,
+                error = null
+            ) }
             is BlockEditorAction.SelectZonePreset -> updateState {
-                copy(zonePreset = action.preset, customZones = action.preset.shares?.map { it.toString() } ?: customZones, error = null)
+                copy(
+                    zonePreset = action.preset,
+                    customZones = action.preset.shares?.map { it.toString() } ?: customZones,
+                    error = null
+                )
             }
             is BlockEditorAction.ChangeCustomZone -> updateState {
                 copy(customZones = customZones.toMutableList().also { it[action.index] = action.value }, error = null)
@@ -149,7 +160,9 @@ class BlockEditorViewModel(
 
     /** Этот блок заканчивается перед началом ближайшего следующего (не меньше недели). */
     private fun shorten() {
-        val next = stateValue.overlaps.filter { !it.startDate.isBefore(stateValue.startMonday) }.minByOrNull { it.startDate }
+        val next = stateValue.overlaps.filter { !it.startDate.isBefore(
+            stateValue.startMonday
+        ) }.minByOrNull { it.startDate }
         val weeks = next?.let { ChronoUnit.WEEKS.between(stateValue.startMonday, it.startDate).toInt() } ?: return
         updateState { copy(weeksCount = weeks.coerceIn(BLOCK_WEEKS_RANGE)) }
         refreshOverlaps()
@@ -157,7 +170,10 @@ class BlockEditorViewModel(
 
     private fun save() {
         val s = stateValue
-        val hours = s.targetHoursInput.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }
+        val hours = s.targetHoursInput.trim().replace(
+            ',',
+            '.'
+        ).takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }
         if (hours != null && (hours <= 0.0 || hours > 7 * 24)) {
             updateState { copy(error = "Цель недели — от 0,1 до 168 ч") }
             return
@@ -210,13 +226,17 @@ class BlockEditorViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val template = templateInteractor.getById(templateId) ?: return@launch
             val scale = scaleFor(template, block.targetWeeklyDurationSeconds)
-            val mondays = generateSequence(block.startDate) { it.plusWeeks(1) }.takeWhile { !it.isAfter(block.endDate) }.toList()
+            val mondays = generateSequence(
+                block.startDate
+            ) { it.plusWeeks(1) }.takeWhile { !it.isAfter(block.endDate) }.toList()
             val sessions = planInteractor.getActive()
             val linked = linkedWorkouts(workoutInteractor.getWorkoutsLight().getOrNull().orEmpty()).keys
             val toDelete = if (stateValue.fillMode == WeekCopyMode.REPLACE) {
                 mondays.flatMap { copyableSessions(sessions, it) }.filterNot { it.id in linked }
             } else emptyList()
-            val created = planInteractor.apply(WeekPlanChange(mondays.flatMap { sessionsFromTemplate(template, it, scale) }, toDelete))
+            val created = planInteractor.apply(
+                WeekPlanChange(mondays.flatMap { sessionsFromTemplate(template, it, scale) }, toDelete)
+            )
             analytics.trackEvent(AnalyticsEvent.DiaryTemplateApplied(AnalyticsEvent.DiaryTemplateTarget.BLOCK, created))
             updateState { copy(message = "Добавлено плановых: $created") }
         }
@@ -224,6 +244,8 @@ class BlockEditorViewModel(
 
     private fun formatHours(seconds: Int): String {
         val hours = seconds / 3600.0
-        return if (hours == hours.toInt().toDouble()) hours.toInt().toString() else "%.1f".format(hours).replace('.', ',')
+        return if (hours == hours.toInt().toDouble()) hours.toInt().toString() else "%.1f".format(
+            hours
+        ).replace('.', ',')
     }
 }

@@ -2,6 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>LongMethod:GroupSplitsTable.kt$@Composable fun GroupSplitsTableContent( groupTitle: String, table: SplitsTable, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, )</ID>
     <ID>LongMethod:RaceGraphChart.kt$@Composable fun RaceGraphChart( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ScoreGraphChart.kt$@Composable fun ScoreGraphChart( data: ScoreGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:RaceGraphChart.kt$( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -35,17 +36,10 @@
     <ID>MagicNumber:ScoreGraphChart.kt$0xFFE65100</ID>
     <ID>MagicNumber:ScoreGraphChart.kt$10.0</ID>
     <ID>MagicNumber:ScoreGraphChart.kt$5.0</ID>
-    <ID>MaxLineLength:GroupSplitsTable.kt$ParticipantCell(row = row, isByChoice = isByChoice, showsScore = showsScore, modifier = Modifier.width(NAME_COLUMN_WIDTH))</ID>
-    <ID>MaxLineLength:GroupSplitsTable.kt$SplitCell(cell = cell, isByChoice = isByChoice, modifier = Modifier.width(SPLIT_COLUMN_WIDTH))</ID>
-    <ID>MaxLineLength:GroupSplitsTable.kt$private</ID>
     <ID>MaxLineLength:GroupSplitsTable.kt$text = if (isByChoice) "#${column.positionIndex}" else "#${column.positionIndex} (КП${column.controlPoint})"</ID>
-    <ID>MaxLineLength:HeartRateZonesView.kt$Text(heartRateZoneLabel(zone), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))</ID>
-    <ID>MaxLineLength:RaceGraphChart.kt$HorizontalDivider(modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp), color = MaterialTheme.colorScheme.outlineVariant)</ID>
     <ID>MaxLineLength:RaceGraphChart.kt$val placeText = if (series.participant.isOutOfCompetition) "Вне конкурса" else series.result?.rank?.let { "Место $it" }</ID>
-    <ID>MaxLineLength:RunStandingsContent.kt$text = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status)</ID>
     <ID>MaxLineLength:ScoreGraphChart.kt$/** "Круглый" шаг для оси очков — 1/2/5 * 10^n, ближайший к range/targetTicks. Тот же алгоритм, что и в web-версии графика. */</ID>
     <ID>MaxLineLength:ScoreGraphChart.kt$val placeText = if (series.participant.isOutOfCompetition) "Вне конкурса" else series.result?.rank?.let { "Место $it" }</ID>
-    <ID>MaxLineLength:TeamStandingsContent.kt$Text(text = group.group.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)</ID>
     <ID>NewLineAtEndOfFile:BaseStateEffectAction.kt$com.competra.ui.BaseStateEffectAction.kt</ID>
     <ID>NewLineAtEndOfFile:BaseViewModel.kt$com.competra.ui.viewmodel.BaseViewModel.kt</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.ui.ExampleUnitTest.kt</ID>

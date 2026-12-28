@@ -76,7 +76,12 @@ import com.competra.domain.models.diary.WorkoutType
  * (этап 4д, цвета — `PlanComplianceColors`). Старт `RACE` не окрашивается: пропущенный — серым, как раньше.
  */
 @Composable
-internal fun PlannedMark(session: PlannedSession, status: PlannedSessionStatus, modifier: Modifier = Modifier, size: Dp = 12.dp) {
+internal fun PlannedMark(
+    session: PlannedSession,
+    status: PlannedSessionStatus,
+    modifier: Modifier = Modifier,
+    size: Dp = 12.dp
+) {
     val colors = planComplianceColors()
     val color = when {
         status == PlannedSessionStatus.SKIPPED -> colors.skipped
@@ -135,7 +140,10 @@ internal fun PlannedSessionCard(
     ) {
         Row(
             modifier = Modifier
-                .drawBehind { stripe?.let { drawRect(color = it, size = Size(COMPLIANCE_STRIPE_WIDTH.toPx(), size.height)) } }
+                .drawBehind { stripe?.let { drawRect(
+                    color = it,
+                    size = Size(COMPLIANCE_STRIPE_WIDTH.toPx(), size.height)
+                ) } }
                 .padding(Dimens.SIZE_BASE.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -173,17 +181,24 @@ internal fun PlannedSessionCard(
                 resultLine?.let { PlanLine(it) }
                 session.skipNote?.takeIf { status == PlannedSessionStatus.SKIPPED }?.let { PlanLine(it) }
                 when (status) {
-                    PlannedSessionStatus.SKIPPED -> TextButton(onClick = { onAction(PlanCardAction.UNSKIP) }) { Text("Отменить пропуск") }
+                    PlannedSessionStatus.SKIPPED -> TextButton(
+                        onClick = { onAction(PlanCardAction.UNSKIP) }
+                    ) { Text("Отменить пропуск") }
                     PlannedSessionStatus.DONE -> Unit
                     else -> if (!session.isFromCompetition) {
                         TextButton(onClick = { onAction(PlanCardAction.SKIP) }) { Text("Пропущу…") }
                     }
                 }
-                session.description?.takeIf { it.isNotBlank() && linked == null && resultLine == null }?.let { PlanLine(it, maxLines = 2) }
+                session.description?.takeIf { it.isNotBlank() && linked == null && resultLine == null }?.let { PlanLine(
+                    it,
+                    maxLines = 2
+                ) }
             }
             when (planCardAction(session, status)) {
                 PlanCardAction.START -> Button(onClick = { onAction(PlanCardAction.START) }) { Text("Начать") }
-                PlanCardAction.RECORD -> OutlinedButton(onClick = { onAction(PlanCardAction.RECORD) }) { Text("Записать") }
+                PlanCardAction.RECORD -> OutlinedButton(
+                    onClick = { onAction(PlanCardAction.RECORD) }
+                ) { Text("Записать") }
                 else -> Unit
             }
         }
@@ -252,7 +267,10 @@ internal fun RpeSheet(
         return if (error == null) Result.success(seconds) else Result.failure(IllegalArgumentException(error))
     }
 
-    ModalBottomSheet(onDismissRequest = onLater ?: { onSkip(null) }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onLater ?: { onSkip(null) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
@@ -263,7 +281,10 @@ internal fun RpeSheet(
             )
             Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
             (1..10).chunked(5).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+                ) {
                     row.forEach { value ->
                         FilledTonalButton(
                             onClick = { checkedZones().onSuccess { onSelect(value, it) } },
@@ -297,7 +318,9 @@ internal fun RpeSheet(
             OutlinedButton(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 onClick = { checkedZones().onSuccess { onSkip(it) } }
-            ) { Text(if (manualZoneSecondsOf(zoneInputs) != null && zones != null) "Сохранить без оценки" else "Пропустить") }
+            ) { Text(
+                if (manualZoneSecondsOf(zoneInputs) != null && zones != null) "Сохранить без оценки" else "Пропустить"
+            ) }
             onLater?.let { later ->
                 TextButton(modifier = Modifier.fillMaxWidth(), onClick = later) { Text("Позже") }
             }
@@ -314,11 +337,17 @@ data class ManualZonesPromptInfo(val durationSeconds: Int?, val workoutType: Wor
  * «Это тренировка по плану «…»?» (Да / Нет); несколько — список.
  */
 @Composable
-internal fun PlanPromptDialog(candidates: List<PlannedSession>, onLink: (PlannedSession) -> Unit, onDismiss: () -> Unit) {
+internal fun PlanPromptDialog(
+    candidates: List<PlannedSession>,
+    onLink: (PlannedSession) -> Unit,
+    onDismiss: () -> Unit
+) {
     val single = candidates.singleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (single != null) "Это тренировка по плану «${single.titleText()}»?" else "Это тренировка по плану?") },
+        title = { Text(
+            if (single != null) "Это тренировка по плану «${single.titleText()}»?" else "Это тренировка по плану?"
+        ) },
         text = if (single != null) {
             single.targetsText().takeIf { it.isNotEmpty() }?.let { targets -> { Text("План: $targets") } }
         } else {
@@ -327,7 +356,10 @@ internal fun PlanPromptDialog(candidates: List<PlannedSession>, onLink: (Planned
                     candidates.forEach { session ->
                         TextButton(onClick = { onLink(session) }, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                listOf(session.titleText(), session.targetsText()).filter { it.isNotEmpty() }.joinToString(" · "),
+                                listOf(
+                                    session.titleText(),
+                                    session.targetsText()
+                                ).filter { it.isNotEmpty() }.joinToString(" · "),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -344,7 +376,11 @@ internal fun PlanPromptDialog(candidates: List<PlannedSession>, onLink: (Planned
 
 /** Выбор плановой для «Привязать к плану» (день тренировки ±1 день). */
 @Composable
-internal fun LinkToPlanDialog(candidates: List<PlannedSession>, onLink: (PlannedSession) -> Unit, onDismiss: () -> Unit) {
+internal fun LinkToPlanDialog(
+    candidates: List<PlannedSession>,
+    onLink: (PlannedSession) -> Unit,
+    onDismiss: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Привязать к плану") },
@@ -358,7 +394,13 @@ internal fun LinkToPlanDialog(candidates: List<PlannedSession>, onLink: (Planned
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(session.titleText(), fontWeight = FontWeight.Bold)
                                 Text(
-                                    listOf("${session.plannedDate.dayOfMonth}.${"%02d".format(session.plannedDate.monthValue)}", session.sportType.label(), session.targetsText())
+                                    listOf(
+                                        "${session.plannedDate.dayOfMonth}.${"%02d".format(
+                                            session.plannedDate.monthValue
+                                        )}",
+                                        session.sportType.label(),
+                                        session.targetsText()
+                                    )
                                         .filter { it.isNotEmpty() }.joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -395,14 +437,24 @@ internal fun SkipDialog(session: PlannedSession, onConfirm: (SkipReason, String?
             Column {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     SkipReason.entries.forEach { r ->
-                        FilterChip(selected = reason == r, onClick = { reason = r }, label = { Text(r.label().replaceFirstChar { it.uppercase() }) })
+                        FilterChip(
+                            selected = reason == r,
+                            onClick = { reason = r },
+                            label = { Text(r.label().replaceFirstChar { it.uppercase() }) }
+                        )
                     }
                 }
                 Spacer(Modifier.height(Dimens.SIZE_HALF.dp))
-                OutlinedTextField(value = note, onValueChange = { note = it.take(500) }, label = { Text("Заметка (необязательно)") })
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(500) },
+                    label = { Text("Заметка (необязательно)") }
+                )
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(reason, note.trim().ifEmpty { null }) }) { Text("Пропущу") } },
+        confirmButton = { TextButton(
+            onClick = { onConfirm(reason, note.trim().ifEmpty { null }) }
+        ) { Text("Пропущу") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
     )
 }

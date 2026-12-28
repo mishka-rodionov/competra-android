@@ -237,10 +237,15 @@ class LiveTrackMapViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             is LiveTrackMapAction.ToggleGroup -> updateState {
-                copy(selectedGroups = if (action.group in selectedGroups) selectedGroups - action.group else selectedGroups + action.group)
+                copy(
+                    selectedGroups = if (action.group in selectedGroups) selectedGroups - action.group else selectedGroups + action.group
+                )
             }
             is LiveTrackMapAction.ToggleTail -> updateState { copy(tailOnly = !tailOnly) }
-            is LiveTrackMapAction.ToggleSpeedMode -> updateState { copy(speedMode = !speedMode, selectedSessionId = null) }
+            is LiveTrackMapAction.ToggleSpeedMode -> updateState { copy(
+                speedMode = !speedMode,
+                selectedSessionId = null
+            ) }
             is LiveTrackMapAction.FocusTrack -> focusTrack(action.sessionId)
             is LiveTrackMapAction.ToggleReplay -> {
                 pause()
@@ -248,14 +253,18 @@ class LiveTrackMapViewModel(
             }
             is LiveTrackMapAction.SetReplayMode -> {
                 pause()
-                updateState { copy(replayMode = action.mode).let { it.copy(replayPosition = it.replayRange?.first ?: 0) } }
+                updateState { copy(
+                    replayMode = action.mode
+                ).let { it.copy(replayPosition = it.replayRange?.first ?: 0) } }
             }
             is LiveTrackMapAction.SeekReplay -> updateState { copy(replayPosition = action.position) }
             is LiveTrackMapAction.TogglePlay -> if (stateValue.isPlaying) pause() else play()
             is LiveTrackMapAction.SetPlaybackSpeed -> updateState { copy(playbackSpeed = action.speed) }
             is LiveTrackMapAction.ToggleChecked -> updateState {
                 val id = action.sessionId
-                copy(checkedSessionIds = if (id in checkedSessionIds) checkedSessionIds - id else checkedSessionIds + id)
+                copy(
+                    checkedSessionIds = if (id in checkedSessionIds) checkedSessionIds - id else checkedSessionIds + id
+                )
             }
             is LiveTrackMapAction.Back -> viewModelScope.launch { navigation.back() }
         }

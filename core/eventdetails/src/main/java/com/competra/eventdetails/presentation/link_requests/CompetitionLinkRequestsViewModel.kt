@@ -78,7 +78,9 @@ class CompetitionLinkRequestsViewModel(
                 review(listOf(target), approve = false, comment = stateValue.rejectComment.trim().ifBlank { null })
             }
             CompetitionLinkRequestsAction.CancelReject -> updateState { copy(rejectingId = null) }
-            is CompetitionLinkRequestsAction.AskUnlink -> updateState { copy(unlinkingParticipantId = action.participantId) }
+            is CompetitionLinkRequestsAction.AskUnlink -> updateState { copy(
+                unlinkingParticipantId = action.participantId
+            ) }
             CompetitionLinkRequestsAction.ConfirmUnlink -> unlink()
             CompetitionLinkRequestsAction.CancelUnlink -> updateState { copy(unlinkingParticipantId = null) }
         }
@@ -103,7 +105,9 @@ class CompetitionLinkRequestsViewModel(
             for (request in targets) {
                 repository.reviewRequest(request.id, approve, comment)
                     .onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.ResultLinkRequestReviewed(stateValue.competitionId, approve))
+                        analytics.trackEvent(
+                            AnalyticsEvent.ResultLinkRequestReviewed(stateValue.competitionId, approve)
+                        )
                     }
                     .onFailure { errors[request.id] = it.message ?: "Не удалось обработать заявку" }
             }
@@ -119,7 +123,10 @@ class CompetitionLinkRequestsViewModel(
             repository.unlinkParticipant(participantId)
                 .onSuccess {
                     analytics.trackEvent(
-                        AnalyticsEvent.ResultUnlinked(stateValue.competitionId, AnalyticsEvent.ResultUnlinkedBy.ORGANIZER)
+                        AnalyticsEvent.ResultUnlinked(
+                            stateValue.competitionId,
+                            AnalyticsEvent.ResultUnlinkedBy.ORGANIZER
+                        )
                     )
                 }
                 .onFailure(::emitError)

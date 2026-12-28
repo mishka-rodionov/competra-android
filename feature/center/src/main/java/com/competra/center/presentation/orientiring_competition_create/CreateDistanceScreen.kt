@@ -180,7 +180,9 @@ private fun CreateDistanceContent(
             ) {
                 Text("Импорт из Mapper (IOF XML)")
             }
-            FieldDescription("Дистанции с КП и координатами из файла Mapper. Повторный импорт обновит дистанции с теми же названиями")
+            FieldDescription(
+                "Дистанции с КП и координатами из файла Mapper. Повторный импорт обновит дистанции с теми же названиями"
+            )
 
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
 

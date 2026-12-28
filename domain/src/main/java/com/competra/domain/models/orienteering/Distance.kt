@@ -84,7 +84,12 @@ fun Distance.expectedSequence(): List<ControlPoint> =
  * координаты старта неизвестны. В последовательность отметок не входит (см. [expectedSequence]).
  */
 fun Distance.startPoint(): ControlPoint? = startPosition?.let {
-    ControlPoint(number = startControlPoint ?: 0, role = ControlPointRole.START, latitude = it.latitude, longitude = it.longitude)
+    ControlPoint(
+        number = startControlPoint ?: 0,
+        role = ControlPointRole.START,
+        latitude = it.latitude,
+        longitude = it.longitude
+    )
 }
 
 /** Собирает [Coordinates] из плоских полей (DTO сервера, колонки Room); `null`, если хотя бы одного нет. */

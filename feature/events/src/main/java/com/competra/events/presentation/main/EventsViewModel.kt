@@ -194,7 +194,9 @@ class EventsViewModel(
         pendingLiveTrack = null
         viewModelScope.launch {
             if (!locationGranted) {
-                networkErrorRepository.emit(NetworkErrorEvent(code = null, message = "Без доступа к геолокации трек не записать"))
+                networkErrorRepository.emit(
+                    NetworkErrorEvent(code = null, message = "Без доступа к геолокации трек не записать")
+                )
                 return@launch
             }
             liveTrackStarter.start(competitionId, AnalyticsEvent.LiveTrackStartSource.TODAY_CARD)

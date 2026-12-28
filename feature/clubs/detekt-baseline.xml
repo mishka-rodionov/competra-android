@@ -14,8 +14,6 @@
     <ID>LongParameterList:ClubDetailScreen.kt$( name: String, sportType: KindOfSport, isSaving: Boolean, onNameChanged: (String) -&gt; Unit, onSportChanged: (KindOfSport) -&gt; Unit, onSave: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongParameterList:ClubDetailViewModel.kt$ClubDetailViewModel$( private val clubRepository: ClubRepository, private val teamRepository: TeamRepository, private val joinRequestRepository: ClubJoinRequestRepository, private val userRepository: UserRepository, private val navigation: Navigation, private val networkErrorRepository: NetworkErrorRepository, private val analytics: AnalyticsTracker, )</ID>
     <ID>LongParameterList:TeamDetailScreen.kt$( name: String, sportType: KindOfSport, isSaving: Boolean, onNameChanged: (String) -&gt; Unit, onSportChanged: (KindOfSport) -&gt; Unit, onSave: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>MaxLineLength:ClubDetailScreen.kt$private</ID>
-    <ID>MaxLineLength:ClubDetailViewModel.kt$ClubDetailViewModel$AnalyticsEvent.ClubMemberRemoved(stateValue.clubId, isSelf = member.userId == stateValue.myUserId)</ID>
     <ID>MaxLineLength:ClubDetailViewModel.kt$ClubDetailViewModel$val failure = clubResult.exceptionOrNull() ?: membersResult.exceptionOrNull() ?: teamsResult.exceptionOrNull()</ID>
     <ID>PackageNaming:ClubJoinRequestsAction.kt$package com.competra.clubs.data.join_requests</ID>
     <ID>PackageNaming:ClubJoinRequestsScreen.kt$package com.competra.clubs.presentation.join_requests</ID>

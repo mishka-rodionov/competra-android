@@ -97,7 +97,9 @@ fun manualZonePresetMinutes(preset: ManualZonePreset, durationSeconds: Int?): Li
     return when (preset) {
         ManualZonePreset.EASY, ManualZonePreset.LONG -> listOf(0, total, 0, 0, 0)
         ManualZonePreset.RECOVERY -> listOf(total, 0, 0, 0, 0)
-        ManualZonePreset.TEMPO -> share(ManualZoneDefaults.TEMPO_Z2_PERCENT).let { z2 -> listOf(0, z2, total - z2, 0, 0) }
+        ManualZonePreset.TEMPO -> share(
+            ManualZoneDefaults.TEMPO_Z2_PERCENT
+        ).let { z2 -> listOf(0, z2, total - z2, 0, 0) }
         ManualZonePreset.INTERVALS -> {
             val z1 = share(ManualZoneDefaults.INTERVALS_Z1_PERCENT)
             val z2 = share(ManualZoneDefaults.INTERVALS_Z2_PERCENT)

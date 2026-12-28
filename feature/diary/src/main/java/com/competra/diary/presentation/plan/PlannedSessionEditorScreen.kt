@@ -87,7 +87,10 @@ fun PlannedSessionEditorScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onAction: (PlannedSessionEditorAction) -> Unit) {
+private fun PlannedSessionEditorContent(
+    state: PlannedSessionEditorState,
+    onAction: (PlannedSessionEditorAction) -> Unit
+) {
     val context = LocalContext.current
     Column(
         modifier = Modifier
@@ -97,7 +100,10 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(PlannedSessionEditorAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 text = if (state.plannedSessionId == null) "Запланировать тренировку" else "Плановая тренировка",
@@ -123,7 +129,9 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
         } else OutlinedButton(onClick = {
             DatePickerDialog(
                 context,
-                { _, year, month, day -> onAction(PlannedSessionEditorAction.ChangeDate(LocalDate.of(year, month + 1, day))) },
+                { _, year, month, day -> onAction(
+                    PlannedSessionEditorAction.ChangeDate(LocalDate.of(year, month + 1, day))
+                ) },
                 state.date.year,
                 state.date.monthValue - 1,
                 state.date.dayOfMonth
@@ -146,7 +154,10 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
         if (state.sportType == SportType.ORIENTEERING && !state.isFromCompetition) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Тренировка азимута", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Switch(checked = state.isAzimuth, onCheckedChange = { onAction(PlannedSessionEditorAction.SetAzimuth(it)) })
+                Switch(
+                    checked = state.isAzimuth,
+                    onCheckedChange = { onAction(PlannedSessionEditorAction.SetAzimuth(it)) }
+                )
             }
             if (state.isAzimuth) {
                 val options = listOf<Long?>(null) + state.courses.map { it.id }
@@ -236,7 +247,11 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
 
         Text("Интенсивность", style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
-            listOf(IntensityKind.NONE to "Не задана", IntensityKind.HEART_RATE_ZONE to "Зона пульса", IntensityKind.RPE to "RPE")
+            listOf(
+                IntensityKind.NONE to "Не задана",
+                IntensityKind.HEART_RATE_ZONE to "Зона пульса",
+                IntensityKind.RPE to "RPE"
+            )
                 .forEach { (kind, text) ->
                     FilterChip(
                         selected = state.intensityKind == kind,
@@ -256,13 +271,19 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
                     FilterChip(
                         selected = state.intensityValue == value,
                         onClick = { onAction(PlannedSessionEditorAction.SelectIntensityValue(value)) },
-                        label = { Text(if (state.intensityKind == IntensityKind.HEART_RATE_ZONE) "Z$value" else "$value") }
+                        label = { Text(
+                            if (state.intensityKind == IntensityKind.HEART_RATE_ZONE) "Z$value" else "$value"
+                        ) }
                     )
                 }
             }
             if (state.intensityKind == IntensityKind.RPE) {
                 state.intensityValue?.let {
-                    Text("$it — ${rpeLabel(it)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "$it — ${rpeLabel(it)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -280,7 +301,10 @@ private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onActi
             onClick = { onAction(PlannedSessionEditorAction.Save) }
         ) {
             if (state.isSaving) {
-                CircularProgressIndicator(modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)
+                CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
             } else {
                 Text("Сохранить", fontWeight = FontWeight.Bold)
             }

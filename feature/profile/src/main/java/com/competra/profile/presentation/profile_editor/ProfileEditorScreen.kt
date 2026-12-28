@@ -264,7 +264,11 @@ private fun HeartRateSection(state: ProfileEditorState, onAction: (ProfileEditor
         } else {
             val method = if (zones.restingHeartRate != null) "по резерву пульса (Карвонен)" else "в процентах от ЧСС макс"
             val hint = if (zones.isMaxEstimated) "Оценка по возрасту: ${zones.maxHeartRate}. Зоны $method." else "Зоны $method."
-            Text(text = hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             HeartRateZonesList(zones = zones)
         }
     }

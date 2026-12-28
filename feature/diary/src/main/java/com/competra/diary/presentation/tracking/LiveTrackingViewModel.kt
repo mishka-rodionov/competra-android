@@ -62,7 +62,9 @@ class LiveTrackingViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             LiveTrackingAction.PauseClick -> viewModelScope.launch { controller.pause() }
-            LiveTrackingAction.HeartRateClick -> viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }
+            LiveTrackingAction.HeartRateClick -> viewModelScope.launch { navigation.navigate(
+                DiaryNavigation.SensorsRoute
+            ) }
             LiveTrackingAction.ResumeClick -> viewModelScope.launch { controller.resume() }
             LiveTrackingAction.StopClick -> updateState { copy(isStopDialogVisible = true) }
             LiveTrackingAction.CancelStopDialogClick -> updateState { copy(isStopDialogVisible = false) }

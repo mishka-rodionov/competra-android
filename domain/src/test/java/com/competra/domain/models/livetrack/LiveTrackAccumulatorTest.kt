@@ -21,8 +21,22 @@ class LiveTrackAccumulatorTest {
     @Test
     fun `late points are merged into order without duplicates`() {
         val acc = LiveTrackAccumulator()
-        acc.applySnapshot(LiveTrackSnapshot("e:2", reset = false, serverTime = 10, sessions = listOf(track("a", t = longArrayOf(1_000, 3_000)))))
-        acc.applySnapshot(LiveTrackSnapshot("e:4", reset = false, serverTime = 20, sessions = listOf(track("a", t = longArrayOf(2_000, 3_000)))))
+        acc.applySnapshot(
+            LiveTrackSnapshot(
+                "e:2",
+                reset = false,
+                serverTime = 10,
+                sessions = listOf(track("a", t = longArrayOf(1_000, 3_000)))
+            )
+        )
+        acc.applySnapshot(
+            LiveTrackSnapshot(
+                "e:4",
+                reset = false,
+                serverTime = 20,
+                sessions = listOf(track("a", t = longArrayOf(2_000, 3_000)))
+            )
+        )
 
         assertEquals(listOf(1_000L, 2_000L, 3_000L), acc.tracks().single().points.map { it.t })
         assertEquals("e:4", acc.cursor)
@@ -35,7 +49,9 @@ class LiveTrackAccumulatorTest {
         acc.applyArchive(listOf(track("old", LiveTrackStatus.FINISHED, t = longArrayOf(1, 2))))
         acc.applySnapshot(LiveTrackSnapshot("e:1", false, 0, listOf(track("a", t = longArrayOf(5, 6, 7)))))
 
-        acc.applySnapshot(LiveTrackSnapshot("f:9", reset = true, serverTime = 0, sessions = listOf(track("a", t = longArrayOf(6, 5)))))
+        acc.applySnapshot(
+            LiveTrackSnapshot("f:9", reset = true, serverTime = 0, sessions = listOf(track("a", t = longArrayOf(6, 5))))
+        )
 
         val byId = acc.tracks().associateBy { it.sessionId }
         assertEquals(listOf(5L, 6L), byId.getValue("a").points.map { it.t })
@@ -86,9 +102,30 @@ class LiveTrackAccumulatorTest {
     @Test
     fun `restarted sessions of one participant are merged into one track`() {
         val merged = listOf(
-            session("s2", "p", startedAt = 100_000, status = LiveTrackStatus.STOPPED, lastPointAt = 110_000, t = longArrayOf(100_000, 110_000)),
-            session("other", "q", startedAt = 0, status = LiveTrackStatus.FINISHED, lastPointAt = 5_000, t = longArrayOf(5_000)),
-            session("s1", "p", startedAt = 0, status = LiveTrackStatus.STOPPED, lastPointAt = 10_000, t = longArrayOf(0, 10_000))
+            session(
+                "s2",
+                "p",
+                startedAt = 100_000,
+                status = LiveTrackStatus.STOPPED,
+                lastPointAt = 110_000,
+                t = longArrayOf(100_000, 110_000)
+            ),
+            session(
+                "other",
+                "q",
+                startedAt = 0,
+                status = LiveTrackStatus.FINISHED,
+                lastPointAt = 5_000,
+                t = longArrayOf(5_000)
+            ),
+            session(
+                "s1",
+                "p",
+                startedAt = 0,
+                status = LiveTrackStatus.STOPPED,
+                lastPointAt = 10_000,
+                t = longArrayOf(0, 10_000)
+            )
         ).mergedByParticipant()
 
         assertEquals(listOf("s1", "other"), merged.map { it.sessionId })
@@ -102,7 +139,14 @@ class LiveTrackAccumulatorTest {
     @Test
     fun `merged track is active while any session is active and fresh restart is not stale`() {
         val merged = listOf(
-            session("s1", "p", startedAt = 0, status = LiveTrackStatus.STOPPED, lastPointAt = 10_000, t = longArrayOf(0, 10_000)),
+            session(
+                "s1",
+                "p",
+                startedAt = 0,
+                status = LiveTrackStatus.STOPPED,
+                lastPointAt = 10_000,
+                t = longArrayOf(0, 10_000)
+            ),
             session("s2", "p", startedAt = 200_000, status = LiveTrackStatus.ACTIVE, lastPointAt = null)
         ).mergedByParticipant().single()
 

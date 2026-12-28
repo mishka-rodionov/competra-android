@@ -96,7 +96,12 @@ fun WorkoutTrackScreen(
         }
     }
 
-    val lines = remember(state.points, state.heartRateSamples, state.heartRateZones, state.colorMode) { trackLines(state) }
+    val lines = remember(
+        state.points,
+        state.heartRateSamples,
+        state.heartRateZones,
+        state.colorMode
+    ) { trackLines(state) }
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -146,13 +151,19 @@ fun WorkoutTrackScreen(
                                 selected = state.colorMode == TrackColorMode.SPEED,
                                 onClick = { viewModel.onAction(WorkoutTrackAction.SetColorMode(TrackColorMode.SPEED)) },
                                 label = { Text("Скорость") },
-                                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface)
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                )
                             )
                             FilterChip(
                                 selected = state.colorMode == TrackColorMode.HEART_RATE,
-                                onClick = { viewModel.onAction(WorkoutTrackAction.SetColorMode(TrackColorMode.HEART_RATE)) },
+                                onClick = { viewModel.onAction(
+                                    WorkoutTrackAction.SetColorMode(TrackColorMode.HEART_RATE)
+                                ) },
                                 label = { Text("Пульс") },
-                                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface)
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                )
                             )
                         }
                     }
@@ -225,7 +236,10 @@ private fun TrackLegend(state: WorkoutTrackState) {
                 TrackColorMode.HEART_RATE -> {
                     val zones = state.heartRateZones
                     if (zones != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             for (zone in 1..HeartRateZones.ZONE_COUNT) {
                                 Box(
                                     modifier = Modifier
@@ -236,11 +250,19 @@ private fun TrackLegend(state: WorkoutTrackState) {
                             }
                         }
                     } else {
-                        val gradient = remember { (0 until HEART_RATE_COLOR_STEPS).map { Color(heartRateLevelColor(it)) } }
+                        val gradient = remember { (0 until HEART_RATE_COLOR_STEPS).map { Color(
+                            heartRateLevelColor(it)
+                        ) } }
                         GradientBar(gradient)
                         Row(modifier = Modifier.width(168.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${state.heartRateSamples.minOf { it.bpm }}", style = MaterialTheme.typography.labelSmall)
-                            Text("${state.heartRateSamples.maxOf { it.bpm }} уд/мин", style = MaterialTheme.typography.labelSmall)
+                            Text(
+                                "${state.heartRateSamples.minOf { it.bpm }}",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                            Text(
+                                "${state.heartRateSamples.maxOf { it.bpm }} уд/мин",
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
                     }
                 }
@@ -263,7 +285,11 @@ private fun GradientBar(colors: List<Color>) {
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

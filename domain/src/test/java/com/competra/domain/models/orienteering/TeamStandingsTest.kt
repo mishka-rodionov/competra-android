@@ -30,8 +30,12 @@ class TeamStandingsTest {
         return ParticipantWithResult(
             participant,
             OrienteeringResult(
-                competitionId = "c1", groupId = group.groupId, participantId = participant.id,
-                totalTime = minutes * 60, rank = rank, status = ResultStatus.FINISHED
+                competitionId = "c1",
+                groupId = group.groupId,
+                participantId = participant.id,
+                totalTime = minutes * 60,
+                rank = rank,
+                status = ResultStatus.FINISHED
             )
         )
     }
@@ -40,20 +44,38 @@ class TeamStandingsTest {
         val participant = participant(group, team)
         return ParticipantWithResult(
             participant,
-            OrienteeringResult(competitionId = "c1", groupId = group.groupId, participantId = participant.id, status = ResultStatus.DSQ)
+            OrienteeringResult(
+                competitionId = "c1",
+                groupId = group.groupId,
+                participantId = participant.id,
+                status = ResultStatus.DSQ
+            )
         )
     }
 
     private fun groups(vararg entries: ParticipantWithResult): List<GroupWithParticipantsAndResults> =
-        listOf(m16, m21, w21).map { g -> GroupWithParticipantsAndResults(g, entries.filter { it.participant.groupId == g.groupId }) }
+        listOf(
+            m16,
+            m21,
+            w21
+        ).map { g -> GroupWithParticipantsAndResults(g, entries.filter { it.participant.groupId == g.groupId }) }
 
-    private fun points(n: Int = 2, scopes: Set<TeamOverallScope> = emptySet()) = TeamScoring(TeamScoringMethod.POINTS, n, scopes)
+    private fun points(n: Int = 2, scopes: Set<TeamOverallScope> = emptySet()) = TeamScoring(
+        TeamScoringMethod.POINTS,
+        n,
+        scopes
+    )
 
     @Test
     fun `points - sum of N best place points, extra results not counted`() {
         val standings = computeTeamStandings(
             points(n = 2),
-            groups(finished(m16, "Азимут", 1, 30), finished(m16, "Азимут", 3, 35), finished(m16, "Азимут", 5, 40), finished(m16, "Компас", 2, 32))
+            groups(
+                finished(m16, "Азимут", 1, 30),
+                finished(m16, "Азимут", 3, 35),
+                finished(m16, "Азимут", 5, 40),
+                finished(m16, "Компас", 2, 32)
+            )
         )
 
         val teams = standings.groupStandings.single().teams
@@ -76,18 +98,27 @@ class TeamStandingsTest {
         val standings = computeTeamStandings(
             points(),
             groups(
-                finished(m16, "А", 1, 30), finished(m16, "А", 40, 90),
-                finished(m16, "Б", 2, 31), finished(m16, "Б", 20, 60),
-                finished(m16, "В", 2, 31), finished(m16, "В", 20, 60),
+                finished(m16, "А", 1, 30),
+                finished(m16, "А", 40, 90),
+                finished(m16, "Б", 2, 31),
+                finished(m16, "Б", 20, 60),
+                finished(m16, "В", 2, 31),
+                finished(m16, "В", 20, 60),
             )
         )
 
-        assertEquals(listOf("А" to 1, "Б" to 2, "В" to 2), standings.groupStandings.single().teams.map { it.teamName to it.place })
+        assertEquals(
+            listOf("А" to 1, "Б" to 2, "В" to 2),
+            standings.groupStandings.single().teams.map { it.teamName to it.place }
+        )
     }
 
     @Test
     fun `points - team without any place is out of the standing`() {
-        val teams = computeTeamStandings(points(), groups(finished(m16, "А", 1, 30), dsq(m16, "Б"))).groupStandings.single().teams
+        val teams = computeTeamStandings(
+            points(),
+            groups(finished(m16, "А", 1, 30), dsq(m16, "Б"))
+        ).groupStandings.single().teams
 
         assertEquals("Б", teams.last().teamName)
         assertNull(teams.last().place)
@@ -98,9 +129,13 @@ class TeamStandingsTest {
         val standings = computeTeamStandings(
             TeamScoring(TeamScoringMethod.TIME, 2),
             groups(
-                finished(m21, "Азимут", 3, 50), finished(m21, "Азимут", 4, 55), finished(m21, "Азимут", 9, 70),
-                finished(m21, "Компас", 1, 40), finished(m21, "Компас", 2, 45),
-                finished(m21, "Ориент", 5, 60), dsq(m21, "Ориент"),
+                finished(m21, "Азимут", 3, 50),
+                finished(m21, "Азимут", 4, 55),
+                finished(m21, "Азимут", 9, 70),
+                finished(m21, "Компас", 1, 40),
+                finished(m21, "Компас", 2, 45),
+                finished(m21, "Ориент", 5, 60),
+                dsq(m21, "Ориент"),
             )
         )
 
@@ -133,16 +168,24 @@ class TeamStandingsTest {
         val standings = computeTeamStandings(
             points(n = 1, scopes = TeamOverallScope.entries.toSet()),
             groups(
-                finished(m16, "Азимут", 1, 30), finished(m16, "Компас", 2, 31),
-                finished(m21, "Компас", 1, 40), finished(m21, "Азимут", 2, 41),
+                finished(m16, "Азимут", 1, 30),
+                finished(m16, "Компас", 2, 31),
+                finished(m21, "Компас", 1, 40),
+                finished(m21, "Азимут", 2, 41),
                 finished(w21, "Азимут", 1, 50),
             )
         )
 
         val overall = standings.overallStandings.associateBy { it.scope }
         assertEquals(listOf(1, 1), overall.getValue(TeamOverallScope.MEN).teams.map { it.place })
-        assertEquals(listOf("Азимут" to 100), overall.getValue(TeamOverallScope.WOMEN).teams.map { it.teamName to it.points })
-        assertEquals(listOf("Азимут" to 280, "Компас" to 180), overall.getValue(TeamOverallScope.ALL).teams.map { it.teamName to it.points })
+        assertEquals(
+            listOf("Азимут" to 100),
+            overall.getValue(TeamOverallScope.WOMEN).teams.map { it.teamName to it.points }
+        )
+        assertEquals(
+            listOf("Азимут" to 280, "Компас" to 180),
+            overall.getValue(TeamOverallScope.ALL).teams.map { it.teamName to it.points }
+        )
     }
 
     @Test
@@ -150,9 +193,11 @@ class TeamStandingsTest {
         val standings = computeTeamStandings(
             TeamScoring(TeamScoringMethod.TIME, 2, setOf(TeamOverallScope.ALL)),
             groups(
-                finished(m16, "Азимут", 1, 30), finished(m16, "Азимут", 2, 31),
+                finished(m16, "Азимут", 1, 30),
+                finished(m16, "Азимут", 2, 31),
                 finished(m21, "Азимут", 1, 40),
-                finished(m21, "Компас", 2, 41), finished(m21, "Компас", 3, 42),
+                finished(m21, "Компас", 2, 41),
+                finished(m21, "Компас", 3, 42),
             )
         )
 
@@ -170,11 +215,17 @@ class TeamStandingsTest {
                     m16.copy(teamCountedResults = 1),
                     listOf(finished(m16, "Азимут", 1, 30), finished(m16, "Азимут", 2, 31))
                 ),
-                GroupWithParticipantsAndResults(m21, listOf(finished(m21, "Азимут", 1, 40), finished(m21, "Азимут", 2, 41))),
+                GroupWithParticipantsAndResults(
+                    m21,
+                    listOf(finished(m21, "Азимут", 1, 40), finished(m21, "Азимут", 2, 41))
+                ),
             )
         )
 
-        assertEquals(listOf(1 to 100, 2 to 180), standings.groupStandings.map { it.countedResults to it.teams.single().points })
+        assertEquals(
+            listOf(1 to 100, 2 to 180),
+            standings.groupStandings.map { it.countedResults to it.teams.single().points }
+        )
     }
 
     @Test

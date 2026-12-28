@@ -114,7 +114,14 @@ class HealthConnectWorkoutBuilderTest {
         assertEquals(11, fromTrack.trackPointsCount)
         assertEquals(11, TrackCodec.decode(fromTrack.startedAt, fromTrack.trackEncoded).size)
 
-        val aggregated = built(HcSessionData(session(route = HcRoute.Points(points)), distanceMeters = 1500.4, elevationGainMeters = 31.0))
+        val aggregated =
+            built(
+                HcSessionData(
+                    session(route = HcRoute.Points(points)),
+                    distanceMeters = 1500.4,
+                    elevationGainMeters = 31.0
+                )
+            )
         assertEquals(1500, aggregated.distanceMeters)
         assertEquals(31, aggregated.elevationGainMeters)
 
@@ -132,7 +139,11 @@ class HealthConnectWorkoutBuilderTest {
 
         val gym = built(
             HcSessionData(
-                session(type = "other_workout", title = "Спорт в зале", route = HcRoute.Points(listOf(HcRoutePoint(start, 52.0, 104.0, null)))),
+                session(
+                    type = "other_workout",
+                    title = "Спорт в зале",
+                    route = HcRoute.Points(listOf(HcRoutePoint(start, 52.0, 104.0, null)))
+                ),
                 distanceMeters = 300.0
             )
         )
@@ -155,7 +166,10 @@ class HealthConnectWorkoutBuilderTest {
                         HcLap(start + 5 * 60_000L, start + 10 * 60_000L, 1000.0)
                     )
                 ),
-                heartRate = listOf(HcHeartRateSample(start + 60_000, 150, polar), HcHeartRateSample(start + 6 * 60_000, 160, polar))
+                heartRate = listOf(
+                    HcHeartRateSample(start + 60_000, 150, polar),
+                    HcHeartRateSample(start + 6 * 60_000, 160, polar)
+                )
             )
         )
         assertEquals("Интервалы 5×1 км", laps.notes)
@@ -173,14 +187,19 @@ class HealthConnectWorkoutBuilderTest {
         assertEquals(172, run.cadenceSpm)
         assertNull(run.cadenceRpm)
         assertNull(run.powerWatts)
-        val ride = built(HcSessionData(session(type = "biking"), stepsCadence = 170.0, cyclingCadence = 88.2, powerWatts = 201.0))
+        val ride =
+            built(
+                HcSessionData(session(type = "biking"), stepsCadence = 170.0, cyclingCadence = 88.2, powerWatts = 201.0)
+            )
         assertNull(ride.cadenceSpm)
         assertEquals(88, ride.cadenceRpm)
         assertEquals(201, ride.powerWatts)
 
         val empty = HealthConnectWorkoutBuilder.build(HcSessionData(session(durationMin = 0)))
         assertEquals(HcBuildResult.Skipped("hc-1"), empty)
-        val allPaused = HealthConnectWorkoutBuilder.build(HcSessionData(session(durationMin = 10, pauses = listOf(HcInterval(start, start + 10 * 60_000L)))))
+        val allPaused = HealthConnectWorkoutBuilder.build(
+            HcSessionData(session(durationMin = 10, pauses = listOf(HcInterval(start, start + 10 * 60_000L))))
+        )
         assertTrue(allPaused is HcBuildResult.Skipped)
     }
 }

@@ -78,7 +78,9 @@ class WorkoutDetailViewModel(
         if (observedWorkoutId == workoutId) return
         observedWorkoutId = workoutId
         deviceWorkouts.observeDrafts()
-            .onEach { drafts -> updateState { copy(duplicateDraft = drafts.firstOrNull { it.duplicateOfWorkoutId == workoutId }) } }
+            .onEach { drafts -> updateState { copy(
+                duplicateDraft = drafts.firstOrNull { it.duplicateOfWorkoutId == workoutId }
+            ) } }
             .launchIn(viewModelScope)
         healthConnectState.observeRouteConsentPending()
             .onEach { updateRouteConsent(it) }
@@ -113,10 +115,16 @@ class WorkoutDetailViewModel(
         val choice = stateValue.mergeDialog ?: return
         updateState { copy(mergeDialog = null) }
         viewModelScope.launch(Dispatchers.IO) {
-            val merged = draft.device.mergeConfirmed(existing, takeDeviceTrack = choice.deviceTrack, takeDeviceHeartRate = choice.deviceHeartRate)
+            val merged = draft.device.mergeConfirmed(
+                existing,
+                takeDeviceTrack = choice.deviceTrack,
+                takeDeviceHeartRate = choice.deviceHeartRate
+            )
             interactor.updateWorkout(merged).onSuccess {
                 deviceWorkouts.deleteDraft(draft.device.link)
-                analytics.trackEvent(AnalyticsEvent.DiaryDeviceWorkoutsMerged(AnalyticsEvent.DiaryDeviceProvider.HEALTH_CONNECT))
+                analytics.trackEvent(
+                    AnalyticsEvent.DiaryDeviceWorkoutsMerged(AnalyticsEvent.DiaryDeviceProvider.HEALTH_CONNECT)
+                )
             }
             load(existing.workout.id)
         }
@@ -171,7 +179,9 @@ class WorkoutDetailViewModel(
             }
             WorkoutDetailAction.OpenPlanClick -> {
                 val planId = stateValue.plan?.id ?: return
-                viewModelScope.launch { navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(plannedSessionId = planId)) }
+                viewModelScope.launch { navigation.navigate(
+                    DiaryNavigation.PlannedSessionEditorRoute(plannedSessionId = planId)
+                ) }
             }
             WorkoutDetailAction.UnlinkPlanClick -> {
                 val workoutId = stateValue.workout?.workout?.id ?: return
@@ -198,7 +208,9 @@ class WorkoutDetailViewModel(
                 updateState { copy(linkCandidates = null) }
                 viewModelScope.launch(Dispatchers.IO) {
                     interactor.linkToPlan(workoutId, action.session.id, action.session.workoutType).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.DETAIL))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.DETAIL)
+                        )
                     }
                     load(workoutId)
                 }
@@ -210,7 +222,9 @@ class WorkoutDetailViewModel(
                 updateState { copy(isRpeSheetVisible = false) }
                 viewModelScope.launch(Dispatchers.IO) {
                     interactor.setRpe(workoutId, action.rpe).onSuccess {
-                        analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.EDITOR))
+                        analytics.trackEvent(
+                            AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.EDITOR)
+                        )
                     }
                     load(workoutId)
                 }

@@ -13,8 +13,12 @@ import retrofit2.Retrofit
 
 /** API онлайн-трекинга (бегун и зрители): отдельный Retrofit [LIVE_TRACK_RETROFIT]. */
 val liveTrackDataModule = module {
-    single<LiveTrackRemoteDataSource> { get<Retrofit>(LIVE_TRACK_RETROFIT).create(LiveTrackRemoteDataSource::class.java) }
+    single<LiveTrackRemoteDataSource> { get<Retrofit>(
+        LIVE_TRACK_RETROFIT
+    ).create(LiveTrackRemoteDataSource::class.java) }
     singleOf(::LiveTrackRemoteRepositoryImpl) bind LiveTrackRemoteRepository::class
-    single<LiveTrackViewerDataSource> { get<Retrofit>(LIVE_TRACK_RETROFIT).create(LiveTrackViewerDataSource::class.java) }
+    single<LiveTrackViewerDataSource> { get<Retrofit>(
+        LIVE_TRACK_RETROFIT
+    ).create(LiveTrackViewerDataSource::class.java) }
     singleOf(::LiveTrackViewerRepositoryImpl) bind LiveTrackViewerRepository::class
 }

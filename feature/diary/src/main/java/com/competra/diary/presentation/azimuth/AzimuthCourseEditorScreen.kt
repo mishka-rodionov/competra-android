@@ -95,7 +95,9 @@ private fun EditorContent(state: AzimuthCourseEditorState, onAction: (AzimuthCou
                     when (state.points.size) {
                         0 -> "Коснитесь карты, чтобы поставить старт"
                         1 -> "Теперь — КП. Последняя точка станет финишем"
-                        else -> "Точек: ${state.points.size} • перегонов: ${state.points.size - 1} • ${lengthText(length)}"
+                        else -> "Точек: ${state.points.size} • перегонов: ${state.points.size - 1} • ${lengthText(
+                            length
+                        )}"
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -122,12 +124,16 @@ private fun EditorContent(state: AzimuthCourseEditorState, onAction: (AzimuthCou
                 modifier = Modifier.weight(1f).height(52.dp),
                 enabled = state.points.isNotEmpty(),
                 onClick = { onAction(AzimuthCourseEditorAction.UndoLast) },
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) { Text("Отменить") }
             OutlinedButton(
                 modifier = Modifier.weight(1f).height(52.dp),
                 onClick = { onAction(AzimuthCourseEditorAction.ShowBasemapPicker) },
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) { Text("Подложка") }
             Button(
                 modifier = Modifier.weight(1f).height(52.dp),
@@ -147,7 +153,9 @@ private fun BasemapPicker(state: AzimuthCourseEditorState, onAction: (AzimuthCou
     ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp).fillMaxWidth()) {
             Text("Подложка", style = MaterialTheme.typography.titleLarge)
-            TextButton(onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(null)) }) { Text("Только OpenStreetMap") }
+            TextButton(
+                onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(null)) }
+            ) { Text("Только OpenStreetMap") }
             if (state.basemapOptions.isEmpty()) {
                 Text(
                     "Карта-растр берётся из сохранённых дистанций с картой (например, с прошедшего соревнования).",
@@ -156,7 +164,9 @@ private fun BasemapPicker(state: AzimuthCourseEditorState, onAction: (AzimuthCou
                 )
             }
             state.basemapOptions.forEach { course ->
-                TextButton(onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(course)) }) { Text("Карта: ${course.name}") }
+                TextButton(
+                    onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(course)) }
+                ) { Text("Карта: ${course.name}") }
             }
             Box(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
         }

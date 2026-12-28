@@ -60,12 +60,20 @@ class AzimuthCourseEditorViewModel(
                 copy(points = relabel(points + CoursePoint("", action.latitude, action.longitude)))
             }
             is AzimuthCourseEditorAction.PointMoved -> updateState {
-                copy(points = points.mapIndexed { i, p -> if (i == action.index) p.copy(latitude = action.latitude, longitude = action.longitude) else p })
+                copy(
+                    points = points.mapIndexed { i, p -> if (i == action.index) p.copy(
+                            latitude = action.latitude,
+                            longitude = action.longitude
+                        ) else p }
+                )
             }
             AzimuthCourseEditorAction.UndoLast -> updateState { copy(points = relabel(points.dropLast(1))) }
             AzimuthCourseEditorAction.ShowBasemapPicker -> updateState { copy(isBasemapPickerVisible = true) }
             AzimuthCourseEditorAction.HideBasemapPicker -> updateState { copy(isBasemapPickerVisible = false) }
-            is AzimuthCourseEditorAction.SelectBasemap -> updateState { copy(basemapCourse = action.course, isBasemapPickerVisible = false) }
+            is AzimuthCourseEditorAction.SelectBasemap -> updateState { copy(
+                basemapCourse = action.course,
+                isBasemapPickerVisible = false
+            ) }
             AzimuthCourseEditorAction.Save -> save()
         }
     }
@@ -92,7 +100,11 @@ class AzimuthCourseEditorViewModel(
                 .onSuccess { saved ->
                     if (editing == null) {
                         analytics.trackEvent(
-                            AnalyticsEvent.DiaryAzimuthCourseCreated(saved.source.toAnalytics(), saved.points.size, saved.map != null)
+                            AnalyticsEvent.DiaryAzimuthCourseCreated(
+                                saved.source.toAnalytics(),
+                                saved.points.size,
+                                saved.map != null
+                            )
                         )
                     }
                     navigation.back()

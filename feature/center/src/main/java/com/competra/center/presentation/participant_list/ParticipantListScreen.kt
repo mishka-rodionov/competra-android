@@ -126,7 +126,9 @@ fun ParticipantListScreen(
                     )
                 },
             protocolTeams = remember(state.participantGroupWithParticipants) {
-                protocolCommandNames(state.participantGroupWithParticipants.flatMap { it.participants }.map { it.commandName })
+                protocolCommandNames(
+                    state.participantGroupWithParticipants.flatMap { it.participants }.map { it.commandName }
+                )
             },
             // Кто уже в протоколе, не подсказываем — диалог открыт, пока вносят участников подряд.
             participantHistory = remember(state.participantHistory, state.participantGroupWithParticipants) {
@@ -338,7 +340,9 @@ fun ParticipantListContent(
                                 resultStatuses = state.resultStatuses,
                                 onDnsToggle = onDnsToggle,
                                 onEditClick = { participant ->
-                                    userAction.invoke(ParticipantListAction.ShowEditParticipantDialog(groupIndex, participant))
+                                    userAction.invoke(
+                                        ParticipantListAction.ShowEditParticipantDialog(groupIndex, participant)
+                                    )
                                 },
                                 onDeleteClick = { participant ->
                                     userAction.invoke(ParticipantListAction.ShowDeleteParticipantDialog(participant))
@@ -1596,7 +1600,9 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
                     TextButton(onClick = { userAction(ParticipantListAction.SearchLinkCandidates) }) { Text("Найти") }
                 }
                 when {
-                    state.isSearching -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                    state.isSearching -> CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
                     state.candidates.isEmpty() -> Text(
                         text = "Никого не нашли. Человек должен быть зарегистрирован в Competra — попробуйте другое написание.",
                         style = MaterialTheme.typography.bodySmall
@@ -1616,11 +1622,17 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
                                 RadioButton(
                                     selected = candidate.userId == state.selectedUserId,
                                     enabled = enabled,
-                                    onClick = { userAction(ParticipantListAction.SelectLinkCandidate(candidate.userId)) }
+                                    onClick = { userAction(
+                                        ParticipantListAction.SelectLinkCandidate(candidate.userId)
+                                    ) }
                                 )
                                 Column {
                                     Text(
-                                        text = listOfNotNull(candidate.lastName, candidate.firstName, candidate.middleName)
+                                        text = listOfNotNull(
+                                            candidate.lastName,
+                                            candidate.firstName,
+                                            candidate.middleName
+                                        )
                                             .joinToString(" "),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
@@ -1636,14 +1648,22 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
                                         candidate.eligibilityWarning
                                     }
                                     if (warning != null) {
-                                        Text(warning, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                        Text(
+                                            warning,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
                                     }
                                 }
                             }
                         }
                     }
                 }
-                state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                state.error?.let { Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                ) }
             }
         },
         confirmButton = {

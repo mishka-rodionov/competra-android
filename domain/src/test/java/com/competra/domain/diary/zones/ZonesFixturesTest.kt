@@ -24,7 +24,12 @@ class ZonesFixturesTest {
         Fixtures::class.java
     )
 
-    private val zones = HeartRateZones(maxHeartRate = 200, restingHeartRate = null, isMaxEstimated = false, bounds = fixtures.zoneBounds)
+    private val zones = HeartRateZones(
+        maxHeartRate = 200,
+        restingHeartRate = null,
+        isMaxEstimated = false,
+        bounds = fixtures.zoneBounds
+    )
 
     private fun zonesOrNull(enabled: Boolean) = zones.takeIf { enabled }
 
@@ -45,16 +50,28 @@ class ZonesFixturesTest {
     fun `presets by workout type`() {
         assertTrue(fixtures.presets.isNotEmpty())
         fixtures.presets.forEach { c ->
-            assertEquals(c.name, c.expectedMinutes, manualZonePresetMinutes(ManualZonePreset.valueOf(c.preset), c.durationSeconds))
+            assertEquals(
+                c.name,
+                c.expectedMinutes,
+                manualZonePresetMinutes(ManualZonePreset.valueOf(c.preset), c.durationSeconds)
+            )
         }
         fixtures.presetForType.forEach { c ->
-            assertEquals(c.type.toString(), c.preset?.let(ManualZonePreset::valueOf), ManualZonePreset.forType(WorkoutType.fromName(c.type)))
+            assertEquals(
+                c.type.toString(),
+                c.preset?.let(ManualZonePreset::valueOf),
+                ManualZonePreset.forType(WorkoutType.fromName(c.type))
+            )
         }
     }
 
     @Test
     fun `validation and codec`() {
-        fixtures.validation.forEach { c -> assertEquals(c.name, c.expectedError, validateManualZones(c.seconds, c.durationSeconds)) }
+        fixtures.validation.forEach { c -> assertEquals(
+            c.name,
+            c.expectedError,
+            validateManualZones(c.seconds, c.durationSeconds)
+        ) }
         fixtures.codec.forEach { c ->
             assertEquals(c.json.toString(), c.expected, decodeManualZones(c.json))
             c.expected?.let { assertEquals(c.json.toString(), it, decodeManualZones(encodeManualZones(it))) }
@@ -92,14 +109,21 @@ class ZonesFixturesTest {
     @Test
     fun `bands and target bands`() {
         fixtures.targetBands.forEach { c -> assertEquals(c.name, c.expected, targetBands(c.share)) }
-        fixtures.bandPercents.forEach { c -> assertEquals(c.secondsByZone.toString(), c.expected, bandPercents(c.secondsByZone)) }
+        fixtures.bandPercents.forEach { c -> assertEquals(
+            c.secondsByZone.toString(),
+            c.expected,
+            bandPercents(c.secondsByZone)
+        ) }
     }
 
     @Test
     fun `comparison with block target`() {
         assertTrue(fixtures.comparisons.isNotEmpty())
         fixtures.comparisons.forEach { c ->
-            val actual = compareWithTarget(zoneTimeTotals(c.workouts.map { it.toDomain() }, zonesOrNull(c.zones)), c.targetZoneShare)
+            val actual = compareWithTarget(
+                zoneTimeTotals(c.workouts.map { it.toDomain() }, zonesOrNull(c.zones)),
+                c.targetZoneShare
+            )
             val e = c.expected
             if (e == null) {
                 assertNull(c.name, actual)
@@ -109,7 +133,13 @@ class ZonesFixturesTest {
             assertEquals(c.name, e.insufficient, actual?.isInsufficient)
             assertEquals(
                 c.name,
-                e.bands.map { BandComparison(IntensityBand.valueOf(it.band), it.target, it.fact, it.deviation, PlanComplianceLevel.valueOf(it.level)) },
+                e.bands.map { BandComparison(
+                    IntensityBand.valueOf(it.band),
+                    it.target,
+                    it.fact,
+                    it.deviation,
+                    PlanComplianceLevel.valueOf(it.level)
+                ) },
                 actual?.bands
             )
             e.coveredWorkouts?.let { assertEquals(c.name, it, actual?.totals?.coveredWorkouts) }
@@ -120,7 +150,10 @@ class ZonesFixturesTest {
     @Test
     fun `hint rule - hard band above target two weeks in a row`() {
         fixtures.hint.forEach { c ->
-            fun week(list: List<FixtureWorkout>) = compareWithTarget(zoneTimeTotals(list.map { it.toDomain() }, zones), c.targetZoneShare)
+            fun week(list: List<FixtureWorkout>) = compareWithTarget(
+                zoneTimeTotals(list.map { it.toDomain() }, zones),
+                c.targetZoneShare
+            )
             assertEquals(c.name, c.expected, isHardAboveTargetTwoWeeks(week(c.previous), week(c.current)))
         }
     }
@@ -141,13 +174,23 @@ class ZonesFixturesTest {
     )
 
     private data class Defaults(
-        val durationToleranceSeconds: Int, val tempoZ2Percent: Int, val intervalsZ1Percent: Int, val intervalsZ2Percent: Int,
-        val greenMaxDeviation: Int, val yellowMaxDeviation: Int, val minCoveragePercent: Int, val hintHardExcess: Int
+        val durationToleranceSeconds: Int,
+        val tempoZ2Percent: Int,
+        val intervalsZ1Percent: Int,
+        val intervalsZ2Percent: Int,
+        val greenMaxDeviation: Int,
+        val yellowMaxDeviation: Int,
+        val minCoveragePercent: Int,
+        val hintHardExcess: Int
     )
 
     private data class FixtureWorkout(
-        val status: String, val isDeleted: Boolean, val startedAt: Long, val durationSeconds: Int?,
-        val hrEncoded: String?, val manualZoneSeconds: List<Int>?
+        val status: String,
+        val isDeleted: Boolean,
+        val startedAt: Long,
+        val durationSeconds: Int?,
+        val hrEncoded: String?,
+        val manualZoneSeconds: List<Int>?
     ) {
         fun toDomain() = Workout(
             sportType = SportType.RUNNING,
@@ -162,28 +205,62 @@ class ZonesFixturesTest {
 
     private data class PresetCase(val name: String, val preset: String, val durationSeconds: Int?, val expectedMinutes: List<Int>?)
     private data class PresetForType(val type: String?, val preset: String?)
-    private data class ValidationCase(val name: String, val seconds: List<Int>, val durationSeconds: Int?, val expectedError: String?)
+    private data class ValidationCase(
+        val name: String,
+        val seconds: List<Int>,
+        val durationSeconds: Int?,
+        val expectedError: String?
+    )
     private data class CodecCase(val json: String?, val expected: List<Int>?)
     private data class ZoneTimeExpected(val source: String, val secondsByZone: List<Long>)
-    private data class ZoneTimeCase(val name: String, val zones: Boolean, val workout: FixtureWorkout, val expected: ZoneTimeExpected?)
-    private data class TotalsExpected(
-        val secondsByZone: List<Long>, val workoutsCount: Int, val byHeartRate: Int, val manual: Int,
-        val durationSeconds: Long, val coveredDurationSeconds: Long
+    private data class ZoneTimeCase(
+        val name: String,
+        val zones: Boolean,
+        val workout: FixtureWorkout,
+        val expected: ZoneTimeExpected?
     )
-    private data class TotalsCase(val name: String, val zones: Boolean, val workouts: List<FixtureWorkout>, val expected: TotalsExpected)
+    private data class TotalsExpected(
+        val secondsByZone: List<Long>,
+        val workoutsCount: Int,
+        val byHeartRate: Int,
+        val manual: Int,
+        val durationSeconds: Long,
+        val coveredDurationSeconds: Long
+    )
+    private data class TotalsCase(
+        val name: String,
+        val zones: Boolean,
+        val workouts: List<FixtureWorkout>,
+        val expected: TotalsExpected
+    )
     private data class TargetBandsCase(val name: String, val share: List<Int>?, val expected: List<Int>?)
     private data class BandPercentsCase(val secondsByZone: List<Long>, val expected: List<Int>?)
-    private data class BandExpected(val band: String, val target: Int, val fact: Int, val deviation: Int, val level: String)
+    private data class BandExpected(
+        val band: String,
+        val target: Int,
+        val fact: Int,
+        val deviation: Int,
+        val level: String
+    )
     private data class ComparisonExpected(
-        val targetBands: List<Int>, val insufficient: Boolean, val bands: List<BandExpected>,
-        val coveredWorkouts: Int?, val workoutsCount: Int?
+        val targetBands: List<Int>,
+        val insufficient: Boolean,
+        val bands: List<BandExpected>,
+        val coveredWorkouts: Int?,
+        val workoutsCount: Int?
     )
     private data class ComparisonCase(
-        val name: String, val targetZoneShare: List<Int>?, val zones: Boolean, val workouts: List<FixtureWorkout>,
+        val name: String,
+        val targetZoneShare: List<Int>?,
+        val zones: Boolean,
+        val workouts: List<FixtureWorkout>,
         val expected: ComparisonExpected?
     )
     private data class HintCase(
-        val name: String, val targetZoneShare: List<Int>?, val previous: List<FixtureWorkout>, val current: List<FixtureWorkout>,
+        val name: String,
+        val targetZoneShare: List<Int>?,
+        val previous: List<FixtureWorkout>,
+        val current: List<FixtureWorkout>,
         val expected: Boolean
     )
 }

@@ -35,7 +35,11 @@ class LiveTrackRecorderState {
 
     fun onRecordingStopped() = _snapshot.update { it.copy(recordingSessionId = null) }
 
-    fun onFix(at: Long, accuracy: Float?) = _snapshot.update { it.copy(lastFixAt = at, lastFixAccuracy = accuracy, gpsAvailable = true) }
+    fun onFix(at: Long, accuracy: Float?) = _snapshot.update { it.copy(
+        lastFixAt = at,
+        lastFixAccuracy = accuracy,
+        gpsAvailable = true
+    ) }
 
     fun onGpsUnavailable() = _snapshot.update { it.copy(gpsAvailable = false) }
 

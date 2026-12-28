@@ -42,8 +42,14 @@ class SeasonRemoteRepositoryImpl(private val dataSource: SeasonRemoteDataSource)
         val start = runCatching { LocalDate.parse(startDate) }.getOrNull() ?: return null
         val end = runCatching { LocalDate.parse(endDate) }.getOrNull() ?: return null
         return Season(
-            remoteId = id, title = title, startDate = start, endDate = end, goal = goal,
-            isSynced = true, isDeleted = isDeleted, serverUpdatedAt = updatedAt.takeIf { it > 0L }
+            remoteId = id,
+            title = title,
+            startDate = start,
+            endDate = end,
+            goal = goal,
+            isSynced = true,
+            isDeleted = isDeleted,
+            serverUpdatedAt = updatedAt.takeIf { it > 0L }
         )
     }
 

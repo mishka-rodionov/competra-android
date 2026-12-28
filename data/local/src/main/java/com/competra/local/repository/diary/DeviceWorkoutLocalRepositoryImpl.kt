@@ -42,12 +42,20 @@ class DeviceWorkoutLocalRepositoryImpl(
     override suspend fun deleteDraftsFor(workoutId: Long) = dao.deleteDraftsFor(workoutId)
 
     override suspend fun getDismissedLinks(): Set<WorkoutSourceLink> =
-        dao.getDismissed().mapNotNull { record -> WorkoutSource.fromName(record.source)?.let { WorkoutSourceLink(it, record.externalId) } }.toSet()
+        dao.getDismissed().mapNotNull { record -> WorkoutSource.fromName(
+            record.source
+        )?.let { WorkoutSourceLink(it, record.externalId) } }.toSet()
 
     override suspend fun rememberDismissed(links: Collection<WorkoutSourceLink>) {
         if (links.isEmpty()) return
         val now = System.currentTimeMillis()
-        dao.insertDismissed(links.map { DismissedDeviceRecordEntity(source = it.source.name, externalId = it.externalId, dismissedAt = now) })
+        dao.insertDismissed(
+            links.map { DismissedDeviceRecordEntity(
+                source = it.source.name,
+                externalId = it.externalId,
+                dismissedAt = now
+            ) }
+        )
     }
 
     private fun DeviceWorkoutDraftEntity.toDomain(): DeviceWorkoutDraft? {

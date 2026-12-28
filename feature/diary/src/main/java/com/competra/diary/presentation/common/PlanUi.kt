@@ -53,7 +53,11 @@ fun rpeLabel(value: Int): String = when (value) {
 /** Название плановой: «Интервалы 3×10′ Z4» — тип и короткий заголовок; у старта — «Старт · A · Иркутская весна». */
 fun PlannedSession.titleText(): String {
     if (workoutType == WorkoutType.RACE) {
-        return listOfNotNull(workoutType.label(), racePriority?.name, title?.takeIf { it.isNotBlank() }).joinToString(" · ")
+        return listOfNotNull(
+            workoutType.label(),
+            racePriority?.name,
+            title?.takeIf { it.isNotBlank() }
+        ).joinToString(" · ")
     }
     return listOfNotNull(
         if (trainingKind == TrainingKind.AZIMUTH) "Азимут" else workoutType.label(),
@@ -143,7 +147,9 @@ internal fun PlanProgress.summaryParts(): PlanSummaryParts? {
     val done = "$doneCount из $plannedCount$skips"
     if (plannedDurationSeconds <= 0) return PlanSummaryParts("План: выполнено $done", null, "")
     return PlanSummaryParts(
-        before = "План ${formatTotalDuration(plannedDurationSeconds)} · сделано ${formatTotalDuration(doneDurationSeconds)}",
+        before = "План ${formatTotalDuration(
+            plannedDurationSeconds
+        )} · сделано ${formatTotalDuration(doneDurationSeconds)}",
         percent = percent?.let { "$it %" },
         after = " · $done"
     )

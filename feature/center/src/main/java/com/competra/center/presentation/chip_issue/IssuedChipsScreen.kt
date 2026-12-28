@@ -82,10 +82,14 @@ fun IssuedChipsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { viewModel.onAction(IssuedChipsAction.Release(row.assignment.id)) }) {
+                                TextButton(
+                                    onClick = { viewModel.onAction(IssuedChipsAction.Release(row.assignment.id)) }
+                                ) {
                                     Text("Освободить")
                                 }
-                                TextButton(onClick = { viewModel.onAction(IssuedChipsAction.StartReassign(row.assignment.id)) }) {
+                                TextButton(
+                                    onClick = { viewModel.onAction(IssuedChipsAction.StartReassign(row.assignment.id)) }
+                                ) {
                                     Text("Перепривязать")
                                 }
                             }

@@ -77,7 +77,9 @@ class ResultLinksViewModel(
                 val all = suggestions.map { it.participantId }.toSet()
                 copy(selectedIds = if (selectedIds.containsAll(all)) emptySet() else all)
             }
-            ResultLinksAction.ShowConfirm -> if (stateValue.selected.isNotEmpty()) updateState { copy(isConfirmShown = true) }
+            ResultLinksAction.ShowConfirm -> if (stateValue.selected.isNotEmpty()) updateState { copy(
+                    isConfirmShown = true
+                ) }
             ResultLinksAction.HideConfirm -> updateState { copy(isConfirmShown = false) }
             ResultLinksAction.SendRequests -> sendRequests()
             is ResultLinksAction.CancelRequest -> cancelRequest(action.request)
@@ -119,7 +121,11 @@ class ResultLinksViewModel(
                 .onSuccess {
                     selected.groupingBy { it.competitionId }.eachCount().forEach { (competitionId, count) ->
                         analytics.trackEvent(
-                            AnalyticsEvent.ResultLinkRequested(competitionId, AnalyticsEvent.ResultLinkSource.SUGGESTION, count)
+                            AnalyticsEvent.ResultLinkRequested(
+                                competitionId,
+                                AnalyticsEvent.ResultLinkSource.SUGGESTION,
+                                count
+                            )
                         )
                     }
                     updateState { copy(isSending = false, isConfirmShown = false, selectedIds = emptySet()) }

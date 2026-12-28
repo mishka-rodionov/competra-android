@@ -25,7 +25,9 @@ class UserConverter {
 
     @TypeConverter
     fun toQualifications(qualifications: String?): List<Qualification>? {
-        return if (qualifications?.isNotEmpty() == true) qualifications.split("_").map { it.toQualification() } else emptyList()
+        return if (qualifications?.isNotEmpty() == true) qualifications.split(
+                "_"
+            ).map { it.toQualification() } else emptyList()
     }
 
 }
@@ -33,5 +35,8 @@ class UserConverter {
 fun String.toQualification(): Qualification {
     val (kindOfSport, sportsCategory) = this.split(",")
 
-    return Qualification(KindOfSport.all.first { it.name == kindOfSport }, SportsCategory.entries.first { it.name == sportsCategory })
+    return Qualification(
+        KindOfSport.all.first { it.name == kindOfSport },
+        SportsCategory.entries.first { it.name == sportsCategory }
+    )
 }

@@ -55,7 +55,10 @@ data class AzimuthSummary(
                 corridorSeconds += (duration - (leg.searchSeconds ?: 0)).coerceAtLeast(0)
                 outSeconds += leg.outOfCorridorSeconds ?: 0
             }
-            val share = if (corridorSeconds > 0) (1.0 - outSeconds.toDouble() / corridorSeconds).coerceIn(0.0, 1.0) else null
+            val share = if (corridorSeconds > 0) (1.0 - outSeconds.toDouble() / corridorSeconds).coerceIn(
+                    0.0,
+                    1.0
+                ) else null
 
             return AzimuthSummary(
                 systematicDriftDeg = mean,

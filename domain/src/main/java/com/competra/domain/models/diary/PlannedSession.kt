@@ -71,6 +71,8 @@ enum class SkipReason {
 
     companion object {
         /** Причина по имени из API или Room; незнакомая — «Другое», `null` — пропуска нет (раздел 9.5 спеки). */
-        fun fromName(name: String?): SkipReason? = name?.let { value -> entries.firstOrNull { it.name == value } ?: OTHER }
+        fun fromName(
+            name: String?
+        ): SkipReason? = name?.let { value -> entries.firstOrNull { it.name == value } ?: OTHER }
     }
 }

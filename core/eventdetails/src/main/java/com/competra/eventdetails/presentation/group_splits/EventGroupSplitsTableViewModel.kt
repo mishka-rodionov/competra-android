@@ -35,10 +35,13 @@ class EventGroupSplitsTableViewModel(
     fun load(eventId: String, groupId: Long) {
         analytics.trackEvent(AnalyticsEvent.GroupSplitsTableOpened(groupId, eventId))
         viewModelScope.launch(Dispatchers.IO) {
-            val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
-            val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
+            val groupsDeferred =
+                async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }
+            val participantsDeferred =
+                async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
             val resultsDeferred = async { remoteRepository.getResultsByCompetition(eventId).getOrNull() ?: emptyList() }
-            val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
+            val distancesDeferred =
+                async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
             val competitionDeferred = async { remoteRepository.getCompetitionById(eventId).getOrNull() }
 
             val group = groupsDeferred.await().firstOrNull { it.remoteId == groupId }
@@ -74,7 +77,13 @@ class EventGroupSplitsTableViewModel(
                 direction,
             )
             updateState {
-                copy(groupTitle = group.title, table = table, direction = direction, byChoiceMode = byChoiceMode, isLoading = false)
+                copy(
+                    groupTitle = group.title,
+                    table = table,
+                    direction = direction,
+                    byChoiceMode = byChoiceMode,
+                    isLoading = false
+                )
             }
         }
     }

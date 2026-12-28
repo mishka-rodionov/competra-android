@@ -84,7 +84,12 @@ fun loadOf(workouts: Iterable<Workout>, zones: HeartRateZones? = null): LoadSumm
 }
 
 /** Нагрузка тренировок, чей день в поясе [zone] попадает в [range]. */
-fun loadIn(workouts: Iterable<Workout>, range: LocalDateRange, zone: ZoneId, zones: HeartRateZones? = null): LoadSummary =
+fun loadIn(
+    workouts: Iterable<Workout>,
+    range: LocalDateRange,
+    zone: ZoneId,
+    zones: HeartRateZones? = null
+): LoadSummary =
     loadOf(workouts.filter { w -> w.localDate(zone)?.let { it in range } == true }, zones)
 
 /**

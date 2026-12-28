@@ -30,7 +30,10 @@ class WorkoutInteractor(
     suspend fun getWorkoutsLight(): Result<List<Workout>> = localRepository.getWorkoutsLight()
 
     /** Пульс выполненных тренировок периода `[fromMs, toMs)`: id → `hrEncoded`. */
-    suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>> = localRepository.getHeartRates(fromMs, toMs)
+    suspend fun getHeartRates(fromMs: Long, toMs: Long): Result<Map<Long, String>> = localRepository.getHeartRates(
+        fromMs,
+        toMs
+    )
 
     suspend fun getWorkoutById(id: Long): Result<WorkoutWithDetails?> = localRepository.getWorkoutById(id)
 
@@ -38,7 +41,11 @@ class WorkoutInteractor(
      * Привязывает тренировку к плановой (null — отвязывает); ссылка переносится с другой тренировки. Тип
      * тренировки без своего наследуется от плана.
      */
-    suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType? = null): Result<Unit> =
+    suspend fun linkToPlan(
+        workoutId: Long,
+        plannedSessionId: Long?,
+        workoutTypeFromPlan: WorkoutType? = null
+    ): Result<Unit> =
         localRepository.linkToPlan(workoutId, plannedSessionId, workoutTypeFromPlan).onSuccess { enqueueSync() }
 
     /** Ставит RPE 1–10 (null — снять). */

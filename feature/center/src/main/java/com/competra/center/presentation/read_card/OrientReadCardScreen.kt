@@ -154,7 +154,9 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
                             state.finishControlPoint != null &&
                             state.participantResult?.readAt != null &&
                             (state.participantResult?.startTime ?: 0L) > 0L,
-                        onSetStatus = { finished -> viewModel.onAction(OrientReadCardAction.SetManualStatus(finished)) },
+                        onSetStatus = { finished -> viewModel.onAction(
+                            OrientReadCardAction.SetManualStatus(finished)
+                        ) },
                         onCreditByReadTime = { viewModel.onAction(OrientReadCardAction.CreditFinishByReadTime) },
                         onEditParticipant = { viewModel.onAction(OrientReadCardAction.ShowEditParticipant) },
                         onUnlinkChip = { viewModel.onAction(OrientReadCardAction.ShowUnlinkChip) },
@@ -209,7 +211,12 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
                 onCreate = { lastName, firstName, commandName, groupId, fromHistory, isOutOfCompetition ->
                     viewModel.onAction(
                         OrientReadCardAction.CreateParticipantFromRead(
-                            lastName, firstName, commandName, groupId, fromHistory, isOutOfCompetition
+                            lastName,
+                            firstName,
+                            commandName,
+                            groupId,
+                            fromHistory,
+                            isOutOfCompetition
                         )
                     )
                 },
@@ -228,7 +235,13 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
                 matchingGroupIds = state.assignMatchingGroupIds,
                 onSave = { lastName, firstName, commandName, groupId, isOutOfCompetition ->
                     viewModel.onAction(
-                        OrientReadCardAction.UpdateParticipantFromRead(lastName, firstName, commandName, groupId, isOutOfCompetition)
+                        OrientReadCardAction.UpdateParticipantFromRead(
+                            lastName,
+                            firstName,
+                            commandName,
+                            groupId,
+                            isOutOfCompetition
+                        )
                     )
                 },
                 onCreateGroup = { title -> viewModel.onAction(OrientReadCardAction.CreateGroupForRead(title)) },
@@ -817,7 +830,9 @@ internal fun buildSplitDisplayItems(
         return rawSplits.mapIndexed { i, s ->
             val isPreStart = i in preStartIndices
             SplitDisplayItem.Actual(
-                s, i, isExtra = false,
+                s,
+                i,
+                isExtra = false,
                 isStartPunch = !isPreStart && s.controlPoint == startControlPoint,
                 isPreStart = isPreStart,
             )
@@ -983,8 +998,16 @@ internal fun SplitsCard(
             else -> ""
         }
     }
-    val displayItems = remember(splits, expectedCpOrder, requiredCpNumbers, isByChoice, startControlPoint, participant.startTime) {
-        buildSplitDisplayItems(splits, expectedCpOrder, requiredCpNumbers, isByChoice, startControlPoint, participant.startTime)
+    val displayItems =
+        remember(splits, expectedCpOrder, requiredCpNumbers, isByChoice, startControlPoint, participant.startTime) {
+        buildSplitDisplayItems(
+            splits,
+            expectedCpOrder,
+            requiredCpNumbers,
+            isByChoice,
+            startControlPoint,
+            participant.startTime
+        )
     }
 
     Card(
@@ -1011,8 +1034,18 @@ internal fun SplitsCard(
                     modifier = Modifier.weight(0.6f)
                 )
                 Text(text = "КП", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.8f))
-                Text(text = "Сплит", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                Text(text = "Время", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                Text(
+                    text = "Сплит",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Время",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.End
+                )
             }
 
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -1054,7 +1087,9 @@ internal fun SplitsCard(
                                 .fillMaxWidth()
                                 .background(
                                     when {
-                                        item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f)
+                                        item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                            alpha = 0.08f
+                                        )
                                         item.isExtra -> Color(0xFFFFEB3B).copy(alpha = 0.25f)
                                         item.isOutOfOrder -> Color(0xFFFF9800).copy(alpha = 0.22f)
                                         item.isStartPunch -> MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
@@ -1277,7 +1312,11 @@ internal fun InfoColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start
 ) {
     Column(modifier = modifier, horizontalAlignment = horizontalAlignment) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
@@ -1295,7 +1334,9 @@ private fun EmptyReadCardView(isReadOnly: Boolean = false) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.play_arrow_24px), // Используем как символ готовности/ожидания
+            imageVector = ImageVector.vectorResource(
+                R.drawable.play_arrow_24px
+            ), // Используем как символ готовности/ожидания
             contentDescription = null,
             modifier = Modifier.size(80.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)

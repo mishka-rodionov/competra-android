@@ -81,7 +81,12 @@ class AzimuthSetupViewModel(
             AzimuthSetupAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthSetupAction.SelectMode -> updateState { copy(mode = action.mode) }
             is AzimuthSetupAction.CorridorChanged -> updateState {
-                copy(corridorHalfWidthMeters = action.meters.coerceIn(AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M, AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M))
+                copy(
+                    corridorHalfWidthMeters = action.meters.coerceIn(
+                        AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M,
+                        AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M
+                    )
+                )
             }
             is AzimuthSetupAction.SelectChannel -> {
                 updateState { copy(cueChannel = action.channel) }
@@ -132,15 +137,25 @@ class AzimuthSetupViewModel(
         val course = state.course ?: return
         if (liveTrackRecorderState.snapshot.value.recordingSessionId != null) {
             updateState {
-                copy(blockedMessage = "Сейчас идёт онлайн-трекинг на соревновании. Тренировку азимута можно начать после того, как трек будет остановлен.")
+                copy(
+                    blockedMessage = "Сейчас идёт онлайн-трекинг на соревновании. Тренировку азимута можно начать после того, как трек будет остановлен."
+                )
             }
             return
         }
         if (trackingRepository.snapshot.value != null) {
-            updateState { copy(blockedMessage = "Уже идёт другая тренировка. Завершите её, чтобы начать тренировку азимута.") }
+            updateState { copy(
+                blockedMessage = "Уже идёт другая тренировка. Завершите её, чтобы начать тренировку азимута."
+            ) }
             return
         }
-        val config = AzimuthSessionConfig(course.id, state.mode, state.corridorHalfWidthMeters, state.cueChannel, plannedSessionId)
+        val config = AzimuthSessionConfig(
+            course.id,
+            state.mode,
+            state.corridorHalfWidthMeters,
+            state.cueChannel,
+            plannedSessionId
+        )
         analytics.trackEvent(
             AnalyticsEvent.DiaryAzimuthStarted(
                 mode = state.mode.toAnalytics(),
@@ -157,7 +172,12 @@ class AzimuthSetupViewModel(
 
     private suspend fun legsOf(course: TrainingCourse): List<SetupLeg> = withContext(Dispatchers.Default) {
         val first = course.points.first()
-        val declination = GeomagneticField(first.latitude.toFloat(), first.longitude.toFloat(), 0f, System.currentTimeMillis()).declination
+        val declination = GeomagneticField(
+            first.latitude.toFloat(),
+            first.longitude.toFloat(),
+            0f,
+            System.currentTimeMillis()
+        ).declination
         course.points.zipWithNext { a, b ->
             val geometry = LegGeometry.of(a, b)
             SetupLeg(

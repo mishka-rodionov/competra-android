@@ -16,13 +16,19 @@ class HeartRateTest {
     private fun utc(year: Int, month: Int, day: Int): Long =
         LocalDate.of(year, month, day).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
 
-    private fun samples(vararg pairs: Pair<Int, Int>) = pairs.map { (sec, bpm) -> HeartRateSample(base + sec * 1000L, bpm) }
+    private fun samples(vararg pairs: Pair<Int, Int>) = pairs.map { (sec, bpm) -> HeartRateSample(
+        base + sec * 1000L,
+        bpm
+    ) }
 
     // region HeartRateCodec
 
     @Test
     fun `codec format is shared with eSport and web`() {
-        val encoded = HeartRateCodec.encode(base, listOf(HeartRateSample(base, 72), HeartRateSample(base + 1_000, 75), HeartRateSample(base + 61_500, 152)))
+        val encoded = HeartRateCodec.encode(
+            base,
+            listOf(HeartRateSample(base, 72), HeartRateSample(base + 1_000, 75), HeartRateSample(base + 61_500, 152))
+        )
 
         assertEquals("0:72;1:75;61:152", encoded)
         assertEquals(samples(0 to 72, 1 to 75, 61 to 152), HeartRateCodec.decode(base, encoded))
@@ -37,8 +43,14 @@ class HeartRateTest {
 
     @Test
     fun `aggregates are rounded mean and max`() {
-        assertEquals(HeartRateAggregates(avgBpm = 117, maxBpm = 150), HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 150)))
-        assertEquals(HeartRateAggregates(avgBpm = 101, maxBpm = 101), HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 101, 3 to 101)))
+        assertEquals(
+            HeartRateAggregates(avgBpm = 117, maxBpm = 150),
+            HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 150))
+        )
+        assertEquals(
+            HeartRateAggregates(avgBpm = 101, maxBpm = 101),
+            HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 101, 3 to 101))
+        )
         assertNull(HeartRateCodec.aggregates(emptyList()))
     }
 
@@ -57,7 +69,11 @@ class HeartRateTest {
         sampler.add(HeartRateSample(base + 3_050, 90))
 
         assertEquals(
-            listOf(HeartRateSample(base + 900, 71), HeartRateSample(base + 1_200, 72), HeartRateSample(base + 3_050, 90)),
+            listOf(
+                HeartRateSample(base + 900, 71),
+                HeartRateSample(base + 1_200, 72),
+                HeartRateSample(base + 3_050, 90)
+            ),
             sampler.samples
         )
         assertEquals("0:71;1:72;3:90", HeartRateCodec.encode(base, sampler.samples))

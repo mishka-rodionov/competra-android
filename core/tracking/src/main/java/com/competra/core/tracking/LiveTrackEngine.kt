@@ -79,7 +79,9 @@ class LiveTrackEngine(
     ): RunnerTrackSession {
         local.setConsentGiven()
         local.observeSession(competitionId).first()?.takeIf { it.isRecording }?.let { recording ->
-            analytics.trackEvent(AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = true, source = source, offline = offline))
+            analytics.trackEvent(
+                AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = true, source = source, offline = offline)
+            )
             return recording
         }
         val session = RunnerTrackSession(
@@ -96,7 +98,9 @@ class LiveTrackEngine(
             isRegistered = false
         )
         local.createLocalSession(session)
-        analytics.trackEvent(AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = false, source = source, offline = offline))
+        analytics.trackEvent(
+            AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = false, source = source, offline = offline)
+        )
         return session
     }
 
@@ -248,7 +252,10 @@ class LiveTrackEngine(
             }
             // Прочие 4xx (битый батч): выбрасываем его, иначе он будет отклоняться бесконечно.
             else -> {
-                if (dropBatchSeq != null) local.ackBatch(session.sessionId, dropBatchSeq) else local.markStopDelivered(session.sessionId)
+                if (dropBatchSeq != null) local.ackBatch(
+                        session.sessionId,
+                        dropBatchSeq
+                    ) else local.markStopDelivered(session.sessionId)
                 UploadStep.SENT
             }
         }

@@ -61,7 +61,12 @@ private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EE, d MMMM yy
 
 /** Редактор блока плана (этап 3а): фаза, недели (с — по), название, цель объёма недели, распределение по зонам, заметки. */
 @Composable
-fun BlockEditorScreen(blockId: Long?, seasonId: Long?, startDate: String?, viewModel: BlockEditorViewModel = koinViewModel()) {
+fun BlockEditorScreen(
+    blockId: Long?,
+    seasonId: Long?,
+    startDate: String?,
+    viewModel: BlockEditorViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(blockId, seasonId, startDate) { viewModel.load(blockId, seasonId, startDate) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -86,7 +91,10 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(BlockEditorAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Text(
                 if (state.blockId == null) "Новый блок" else "Блок плана",
@@ -98,7 +106,11 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
         Text("Фаза", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TrainingPhase.entries.forEach { phase ->
-                FilterChip(selected = state.phase == phase, onClick = { onAction(BlockEditorAction.SelectPhase(phase)) }, label = { Text(phase.label()) })
+                FilterChip(
+                    selected = state.phase == phase,
+                    onClick = { onAction(BlockEditorAction.SelectPhase(phase)) },
+                    label = { Text(phase.label()) }
+                )
             }
         }
 
@@ -114,10 +126,17 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
         }) { Text("С ${state.startMonday.format(DATE)}") }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BLOCK_WEEKS_RANGE.forEach { weeks ->
-                FilterChip(selected = state.weeksCount == weeks, onClick = { onAction(BlockEditorAction.ChangeWeeks(weeks)) }, label = { Text("$weeks") })
+                FilterChip(
+                    selected = state.weeksCount == weeks,
+                    onClick = { onAction(BlockEditorAction.ChangeWeeks(weeks)) },
+                    label = { Text("$weeks") }
+                )
             }
         }
-        Text("По ${state.endSunday.format(DATE)} · ${state.weeksCount} нед.", style = MaterialTheme.typography.bodySmall)
+        Text(
+            "По ${state.endSunday.format(DATE)} · ${state.weeksCount} нед.",
+            style = MaterialTheme.typography.bodySmall
+        )
 
         if (state.overlaps.isNotEmpty()) {
             Text(
@@ -162,7 +181,11 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
         Text("Распределение по зонам", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ZoneSharePreset.entries.forEach { preset ->
-                FilterChip(selected = state.zonePreset == preset, onClick = { onAction(BlockEditorAction.SelectZonePreset(preset)) }, label = { Text(preset.label) })
+                FilterChip(
+                    selected = state.zonePreset == preset,
+                    onClick = { onAction(BlockEditorAction.SelectZonePreset(preset)) },
+                    label = { Text(preset.label) }
+                )
             }
         }
         if (state.zonePreset != ZoneSharePreset.NONE) {
@@ -192,7 +215,11 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
             onValueChanged = { onAction(BlockEditorAction.ChangeNotes(it)) },
             label = { Text("Заметки") }
         )
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        state.error?.let { Text(
+            it,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall
+        ) }
 
         Spacer(Modifier.height(Dimens.SIZE_BASE.dp))
         Button(
@@ -201,7 +228,9 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
             shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
             onClick = { onAction(BlockEditorAction.Save) }
         ) {
-            if (state.isSaving) CircularProgressIndicator(modifier = Modifier.height(20.dp)) else Text("Сохранить", fontWeight = FontWeight.Bold)
+            if (state.isSaving) CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp)
+                ) else Text("Сохранить", fontWeight = FontWeight.Bold)
         }
         if (state.blockId != null) {
             OutlinedButton(
@@ -229,12 +258,17 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (state.templates.isEmpty()) Text("Шаблонов пока нет", style = MaterialTheme.typography.bodyMedium)
+                    if (state.templates.isEmpty()) Text(
+                            "Шаблонов пока нет",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     state.templates.forEach { template ->
                         Text(
                             "${template.title} · ${formatTotalDuration(template.volumeSeconds())}",
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { onAction(BlockEditorAction.FillFromTemplate(template.id)) }.padding(vertical = 10.dp)
+                            modifier = Modifier.fillMaxWidth().clickable { onAction(
+                                BlockEditorAction.FillFromTemplate(template.id)
+                            ) }.padding(vertical = 10.dp)
                         )
                     }
                 }

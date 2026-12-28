@@ -54,7 +54,10 @@ class LiveTrackEngineTest {
         }
         override suspend fun addPoint(sessionId: String, point: RunnerTrackPoint) { points += point to null }
         override suspend fun nextBatch(sessionId: String, maxPoints: Int, allowEmpty: Boolean): RunnerTrackBatch? {
-            inFlight[sessionId]?.let { seq -> return RunnerTrackBatch(seq, points.filter { it.second == seq }.map { it.first }) }
+            inFlight[sessionId]?.let { seq -> return RunnerTrackBatch(
+                seq,
+                points.filter { it.second == seq }.map { it.first }
+            ) }
             val free = points.withIndex().filter { it.value.second == null }.take(maxPoints)
             if (free.isEmpty() && !allowEmpty) return null
             val seq = sessions.getValue(sessionId).lastAckedBatchSeq + 1
@@ -70,7 +73,11 @@ class LiveTrackEngineTest {
         }
         override fun observePendingCount(sessionId: String): Flow<Int> = flowOf(points.size)
         override suspend fun hasPending(sessionId: String) = points.isNotEmpty() || inFlight[sessionId] != null
-        override suspend fun updateStatus(sessionId: String, status: LiveTrackStatus, closeReason: LiveTrackCloseReason?) {
+        override suspend fun updateStatus(
+            sessionId: String,
+            status: LiveTrackStatus,
+            closeReason: LiveTrackCloseReason?
+        ) {
             sessions[sessionId] = sessions.getValue(sessionId).copy(status = status, closeReason = closeReason)
         }
         override suspend fun markStopRequested(sessionId: String) {
@@ -103,7 +110,11 @@ class LiveTrackEngineTest {
                 LiveTrackStartResult(clientSessionId, startStatus, startReason, serverLastBatchSeq, 10, 9_999_999_999L)
             )
         }
-        override suspend fun sendPoints(sessionId: String, batchSeq: Int, points: List<RunnerTrackPoint>): Result<LiveTrackAck> {
+        override suspend fun sendPoints(
+            sessionId: String,
+            batchSeq: Int,
+            points: List<RunnerTrackPoint>
+        ): Result<LiveTrackAck> {
             failure?.let { return Result.failure(it) }
             if (batchSeq > serverLastBatchSeq) {
                 received += batchSeq to points

@@ -38,7 +38,12 @@ class LoadFixturesTest {
     fun `session RPE is rpe times minutes`() {
         assertTrue(fixtures.sessionRpe.isNotEmpty())
         fixtures.sessionRpe.forEach { c ->
-            val workout = Workout(sportType = SportType.RUNNING, status = WorkoutStatus.COMPLETED, rpe = c.rpe, durationSeconds = c.durationSeconds)
+            val workout = Workout(
+                sportType = SportType.RUNNING,
+                status = WorkoutStatus.COMPLETED,
+                rpe = c.rpe,
+                durationSeconds = c.durationSeconds
+            )
             assertEquals("${c.rpe} × ${c.durationSeconds}", c.expected, workout.sessionRpe())
         }
     }
@@ -53,9 +58,18 @@ class LoadFixturesTest {
         fixtures.status.forEach { c ->
             val session = session(1, c.plannedDate).copy(skipReason = SkipReason.fromName(c.skipReason))
             val linked = c.linked?.let {
-                Workout(sportType = SportType.RUNNING, status = WorkoutStatus.valueOf(it.status), isDeleted = it.isDeleted, plannedSessionId = 1)
+                Workout(
+                    sportType = SportType.RUNNING,
+                    status = WorkoutStatus.valueOf(it.status),
+                    isDeleted = it.isDeleted,
+                    plannedSessionId = 1
+                )
             }
-            assertEquals(c.toString(), PlannedSessionStatus.valueOf(c.expected), plannedSessionStatus(session, linked, LocalDate.parse(c.today)))
+            assertEquals(
+                c.toString(),
+                PlannedSessionStatus.valueOf(c.expected),
+                plannedSessionStatus(session, linked, LocalDate.parse(c.today))
+            )
         }
     }
 
@@ -144,8 +158,14 @@ class LoadFixturesTest {
     )
 
     private data class FixtureSession(
-        val id: Long, val plannedDate: String, val sportType: String, val workoutType: String,
-        val targetDurationSeconds: Int?, val targetDistanceMeters: Int?, val sortOrder: Int, val isDeleted: Boolean
+        val id: Long,
+        val plannedDate: String,
+        val sportType: String,
+        val workoutType: String,
+        val targetDurationSeconds: Int?,
+        val targetDistanceMeters: Int?,
+        val sortOrder: Int,
+        val isDeleted: Boolean
     ) {
         fun toDomain() = PlannedSession(
             id = id,
@@ -160,8 +180,15 @@ class LoadFixturesTest {
     }
 
     private data class FixtureWorkout(
-        val id: Long, val sportType: String, val status: String, val startedAt: Long?, val durationSeconds: Int?,
-        val distanceMeters: Int?, val rpe: Int?, val plannedSessionId: Long?, val isDeleted: Boolean
+        val id: Long,
+        val sportType: String,
+        val status: String,
+        val startedAt: Long?,
+        val durationSeconds: Int?,
+        val distanceMeters: Int?,
+        val rpe: Int?,
+        val plannedSessionId: Long?,
+        val isDeleted: Boolean
     ) {
         fun toDomain() = Workout(
             id = id,
@@ -178,28 +205,57 @@ class LoadFixturesTest {
 
     private data class RangeRef(val start: String, val end: String)
     private data class Progress(
-        val plannedCount: Int, val doneCount: Int, val plannedDurationSeconds: Long, val doneDurationSeconds: Long, val percent: Int?
+        val plannedCount: Int,
+        val doneCount: Int,
+        val plannedDurationSeconds: Long,
+        val doneDurationSeconds: Long,
+        val percent: Int?
     )
     private data class Load(val sessionRpe: Long, val workoutsWithRpe: Int, val workoutsCount: Int) {
-        fun toDomain() = LoadSummary(sessionRpe = sessionRpe, workoutsWithRpe = workoutsWithRpe, workoutsCount = workoutsCount)
+        fun toDomain() = LoadSummary(
+            sessionRpe = sessionRpe,
+            workoutsWithRpe = workoutsWithRpe,
+            workoutsCount = workoutsCount
+        )
     }
-    private data class WeekExpected(val progress: Progress, val load: Load, val previousLoad: Load, val loadChangePercent: Int?)
+    private data class WeekExpected(
+        val progress: Progress,
+        val load: Load,
+        val previousLoad: Load,
+        val loadChangePercent: Int?
+    )
     private data class WeekCase(
-        val name: String, val timeZone: String, val range: RangeRef,
-        val sessions: List<FixtureSession>, val workouts: List<FixtureWorkout>, val expected: WeekExpected
+        val name: String,
+        val timeZone: String,
+        val range: RangeRef,
+        val sessions: List<FixtureSession>,
+        val workouts: List<FixtureWorkout>,
+        val expected: WeekExpected
     )
     private data class CandidatesExpected(val promptIds: List<Long>, val linkIds: List<Long>)
     private data class CandidatesCase(
-        val name: String, val timeZone: String, val workout: FixtureWorkout, val sessions: List<FixtureSession>,
-        val otherWorkouts: List<FixtureWorkout>, val expected: CandidatesExpected
+        val name: String,
+        val timeZone: String,
+        val workout: FixtureWorkout,
+        val sessions: List<FixtureSession>,
+        val otherWorkouts: List<FixtureWorkout>,
+        val expected: CandidatesExpected
     )
     private data class PeriodRef(val type: String, val anchor: String)
     private data class BucketExpected(
-        val start: String, val end: String, val sessionRpe: Long, val workoutsWithRpe: Int,
-        val plannedDurationSeconds: Long, val plannedDistanceMeters: Long
+        val start: String,
+        val end: String,
+        val sessionRpe: Long,
+        val workoutsWithRpe: Int,
+        val plannedDurationSeconds: Long,
+        val plannedDistanceMeters: Long
     )
     private data class BucketsCase(
-        val name: String, val timeZone: String, val period: PeriodRef,
-        val sessions: List<FixtureSession>, val workouts: List<FixtureWorkout>, val expected: List<BucketExpected>
+        val name: String,
+        val timeZone: String,
+        val period: PeriodRef,
+        val sessions: List<FixtureSession>,
+        val workouts: List<FixtureWorkout>,
+        val expected: List<BucketExpected>
     )
 }

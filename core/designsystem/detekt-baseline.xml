@@ -59,8 +59,6 @@
     <ID>MagicNumber:PlanComplianceColors.kt$0xFFFF8A80</ID>
     <ID>MagicNumber:PlanComplianceColors.kt$0xFFFF9E6B</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$(frame.corner(nearestCorner) - startPos).getDistance() &lt;= handleHitRadiusPx</ID>
-    <ID>MaxLineLength:ImageCropperDialog.kt$drawRect(color = Color.Transparent, topLeft = frame.topLeft, size = frame.size, blendMode = BlendMode.Clear)</ID>
-    <ID>MaxLineLength:ImageCropperDialog.kt$drawRect(color = Color.White, topLeft = frame.topLeft, size = frame.size, style = Stroke(width = FRAME_BORDER_WIDTH.toPx()))</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$frameRect = Rect(newLeft, newTop, newLeft + currentFrame.width, newTop + currentFrame.height)</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$val signX = if (corner == Corner.TOP_RIGHT || corner == Corner.BOTTOM_RIGHT) 1f else -1f</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$val signY = if (corner == Corner.BOTTOM_LEFT || corner == Corner.BOTTOM_RIGHT) 1f else -1f</ID>

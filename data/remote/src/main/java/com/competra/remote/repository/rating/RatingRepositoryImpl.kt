@@ -34,7 +34,9 @@ class RatingRepositoryImpl(
     }
 
     override suspend fun listForClub(clubId: String): Result<List<RatingSeries>> {
-        return ratingRemoteDataSource.listForClub(clubId).mapCatching { it.result!!.map { rating -> rating.toDomain() } }
+        return ratingRemoteDataSource.listForClub(
+            clubId
+        ).mapCatching { it.result!!.map { rating -> rating.toDomain() } }
     }
 
     override suspend fun getById(ratingId: String): Result<RatingSeries> {
@@ -56,7 +58,9 @@ class RatingRepositoryImpl(
     }
 
     override suspend fun listCompetitions(ratingId: String): Result<List<RatingCompetition>> {
-        return ratingRemoteDataSource.listCompetitions(ratingId).mapCatching { it.result!!.map { competition -> competition.toDomain() } }
+        return ratingRemoteDataSource.listCompetitions(
+            ratingId
+        ).mapCatching { it.result!!.map { competition -> competition.toDomain() } }
     }
 
     override suspend fun addCompetition(ratingId: String, competitionId: String): Result<AddCompetitionToRatingResult> {

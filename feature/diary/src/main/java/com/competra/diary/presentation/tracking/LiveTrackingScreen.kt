@@ -245,7 +245,12 @@ private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackin
  * смочите электроды», «Нет связи, повтор через 10 с», «Bluetooth выключен»). Нажатие — «Мой пульсометр».
  */
 @Composable
-private fun HeartRatePlate(state: LiveTrackingState, sensorState: SensorState, onClick: () -> Unit, modifier: Modifier) {
+private fun HeartRatePlate(
+    state: LiveTrackingState,
+    sensorState: SensorState,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
     val bpm = state.heartRateBpm
     val zone = bpm?.let { state.heartRateZones?.zoneOf(it) }
     Card(
@@ -281,7 +286,11 @@ private fun HeartRatePlate(state: LiveTrackingState, sensorState: SensorState, o
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -326,7 +335,11 @@ private fun StopTrackingDialog(onDismiss: () -> Unit, onSave: () -> Unit, onDisc
                 .padding(Dimens.SIZE_BASE.dp)
                 .fillMaxWidth()
         ) {
-            Text(text = "Завершить тренировку?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                text = "Завершить тренировку?",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
             Button(
                 modifier = Modifier

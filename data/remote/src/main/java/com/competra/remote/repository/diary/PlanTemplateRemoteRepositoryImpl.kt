@@ -14,7 +14,9 @@ import com.competra.remote.request.diary.TemplateSessionDto
 import com.competra.remote.response.diary.PlanTemplateResponse
 
 /** Реализация [PlanTemplateRemoteRepository] на Retrofit. */
-class PlanTemplateRemoteRepositoryImpl(private val dataSource: PlanTemplateRemoteDataSource) : PlanTemplateRemoteRepository {
+class PlanTemplateRemoteRepositoryImpl(
+    private val dataSource: PlanTemplateRemoteDataSource
+) : PlanTemplateRemoteRepository {
 
     override suspend fun saveTemplates(templates: List<PlanTemplate>): Result<List<PlanTemplate>> =
         dataSource.saveTemplates(templates.map { it.toRequest() }).mapCatching { response ->
@@ -24,7 +26,9 @@ class PlanTemplateRemoteRepositoryImpl(private val dataSource: PlanTemplateRemot
     override suspend fun getTemplates(): Result<List<PlanTemplate>> =
         dataSource.getTemplates().mapCatching { it.result!!.map { template -> template.toDomain() } }
 
-    override suspend fun deleteTemplate(remoteId: Long): Result<Unit> = dataSource.deleteTemplate(remoteId).mapCatching { }
+    override suspend fun deleteTemplate(remoteId: Long): Result<Unit> = dataSource.deleteTemplate(
+        remoteId
+    ).mapCatching { }
 
     private fun PlanTemplate.toRequest() = PlanTemplateRequest(
         planTemplateId = remoteId,

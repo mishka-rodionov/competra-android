@@ -110,7 +110,10 @@ fun VolumeBarChart(
                         topLeft = Offset(left, size.height - h),
                         size = Size(barWidth, h),
                         cornerRadius = radius,
-                        style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)))
+                        style = Stroke(
+                            width = 1.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))
+                        )
                     )
                 }
             }

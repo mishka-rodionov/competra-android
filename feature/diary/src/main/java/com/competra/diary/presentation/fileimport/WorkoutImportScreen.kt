@@ -95,7 +95,11 @@ fun WorkoutImportScreen(uri: String?, viewModel: WorkoutImportViewModel = koinVi
 private val FILE_TYPES = arrayOf("*/*")
 
 @Composable
-private fun WorkoutImportContent(state: WorkoutImportState, onAction: (WorkoutImportAction) -> Unit, onPickFile: () -> Unit) {
+private fun WorkoutImportContent(
+    state: WorkoutImportState,
+    onAction: (WorkoutImportAction) -> Unit,
+    onPickFile: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -104,12 +108,19 @@ private fun WorkoutImportContent(state: WorkoutImportState, onAction: (WorkoutIm
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(WorkoutImportAction.Back) }) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                    contentDescription = "Назад"
+                )
             }
             Column {
                 Text("Импорт тренировки", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 state.fileName?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -141,7 +152,11 @@ private fun PickFile(onPickFile: () -> Unit, hint: String?) {
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-    Button(onClick = onPickFile, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)) {
+    Button(
+        onClick = onPickFile,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
+    ) {
         Text(if (hint == null) "Выбрать файл" else "Выбрать другой файл")
     }
 }
@@ -203,7 +218,12 @@ private fun Review(state: WorkoutImportState, onAction: (WorkoutImportAction) ->
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: Boolean, onAction: (WorkoutImportAction) -> Unit) {
+private fun SessionCard(
+    index: Int,
+    session: ImportSession,
+    showDecisionChoice: Boolean,
+    onAction: (WorkoutImportAction) -> Unit
+) {
     val draft = session.draft
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -211,8 +231,16 @@ private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-            Text(draft.startedAt.dateTimeText(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(draft.sourceText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                draft.startedAt.dateTimeText(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                draft.sourceText(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             draft.recognizedLines(session.sportType).forEach { line ->
                 Text(line, style = MaterialTheme.typography.bodyMedium)
@@ -245,7 +273,11 @@ private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: 
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
-                Text(duplicate.summaryText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    duplicate.summaryText(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     if (duplicate.source == WorkoutSource.COMPETITION) {
                         "Замена возьмёт из файла трек, пульс, каденс и круги. Время и дистанция остаются из результатов, RPE, заметка и план — как были."
@@ -270,7 +302,11 @@ private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: 
                 val keepsPlan = session.replacesDuplicate && session.duplicate?.plannedSessionId != null
                 if (session.planCandidates.isNotEmpty() && !keepsPlan) {
                     Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    Text("Это тренировка по плану?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Это тренировка по плану?",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     session.planCandidates.forEach { plan ->
                         ChoiceRow(
                             text = plan.titleText(),
@@ -286,7 +322,11 @@ private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: 
                 }
                 val keptRpe = session.duplicate?.rpe?.takeIf { session.replacesDuplicate }
                 Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                Text("Как тяжело было? (RPE)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    "Как тяжело было? (RPE)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
                 if (keptRpe != null) {
                     Text("Останется $keptRpe — оценка уже поставлена", style = MaterialTheme.typography.bodyMedium)
                 } else {

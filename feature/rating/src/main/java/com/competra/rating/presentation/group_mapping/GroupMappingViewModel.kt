@@ -42,7 +42,10 @@ class GroupMappingViewModel(
         viewModelScope.launch {
             updateState { copy(isLoading = true) }
             val ratingResult = ratingRepository.getById(stateValue.ratingId)
-            val suggestionsResult = ratingRepository.getGroupMappingSuggestions(stateValue.ratingId, stateValue.competitionId)
+            val suggestionsResult = ratingRepository.getGroupMappingSuggestions(
+                stateValue.ratingId,
+                stateValue.competitionId
+            )
 
             val failure = ratingResult.exceptionOrNull() ?: suggestionsResult.exceptionOrNull()
             if (failure != null) {

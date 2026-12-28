@@ -45,7 +45,12 @@ class AzimuthAnalysisViewModel(
             val corridor = workout?.workout?.corridorHalfWidthMeters ?: com.competra.domain.diary.azimuth.AzimuthDefaults.CORRIDOR_HALF_WIDTH_M
             val track = TrackCodec.decode(startedAt, workout?.workout?.trackEncoded)
             val smoothed = AzimuthTrackAnalysis.smooth(track)
-            val profiles = if (course != null) AzimuthTrackAnalysis.profiles(course.points, legs, smoothed, startedAt) else emptyList()
+            val profiles = if (course != null) AzimuthTrackAnalysis.profiles(
+                    course.points,
+                    legs,
+                    smoothed,
+                    startedAt
+                ) else emptyList()
             val lines = if (smoothed.size > 1) {
                 val chunks = AzimuthTrackAnalysis.coloring(smoothed, profiles, corridor)
                 listOf(ColoredLine(smoothed.map { TrackPoint(it.lat, it.lon, it.timestampMs) }, TRACK_CASING_COLOR, 11f)) +
@@ -54,7 +59,12 @@ class AzimuthAnalysisViewModel(
                 emptyList()
             }
             val declination = course?.points?.firstOrNull()?.let {
-                GeomagneticField(it.latitude.toFloat(), it.longitude.toFloat(), 0f, startedAt.takeIf { t -> t > 0 } ?: System.currentTimeMillis())
+                GeomagneticField(
+                    it.latitude.toFloat(),
+                    it.longitude.toFloat(),
+                    0f,
+                    startedAt.takeIf { t -> t > 0 } ?: System.currentTimeMillis()
+                )
                     .declination.toDouble()
             }
             updateState {

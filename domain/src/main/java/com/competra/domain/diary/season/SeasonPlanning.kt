@@ -51,7 +51,9 @@ fun TrainingBlock.weeksCount(): Int = ((ChronoUnit.DAYS.between(startDate, endDa
 operator fun TrainingBlock.contains(date: LocalDate): Boolean = !date.isBefore(startDate) && !date.isAfter(endDate)
 
 /** Блоки пересекаются. */
-fun TrainingBlock.overlaps(other: TrainingBlock): Boolean = !startDate.isAfter(other.endDate) && !other.startDate.isAfter(endDate)
+fun TrainingBlock.overlaps(
+    other: TrainingBlock
+): Boolean = !startDate.isAfter(other.endDate) && !other.startDate.isAfter(endDate)
 
 /** Id блоков, пересекающихся с другим блоком, — предупреждение в годовом графике и редакторе. */
 fun overlappingBlockIds(blocks: List<TrainingBlock>): Set<Long> {
@@ -141,7 +143,13 @@ fun seasonWeeks(
  * @property targetSeconds Цель за начавшиеся недели; `null` — цель объёма не задана.
  * @property percent `done / target`, округление половины вверх.
  */
-data class BlockProgress(val weeksPassed: Int, val weeksCount: Int, val doneSeconds: Long, val targetSeconds: Long?, val percent: Int?)
+data class BlockProgress(
+    val weeksPassed: Int,
+    val weeksCount: Int,
+    val doneSeconds: Long,
+    val targetSeconds: Long?,
+    val percent: Int?
+)
 
 /** Итог блока [block] на [today] по неделям годового графика [weeks]. */
 fun blockProgress(block: TrainingBlock, weeks: List<SeasonWeek>, today: LocalDate): BlockProgress {
