@@ -3,6 +3,14 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:AnalyticsScreen.kt$AnalyticsScreen.Companion$fun fromRoute(route: String?): AnalyticsScreen?</ID>
-    <ID>FunctionNaming:NavTracking.kt$@Composable fun TrackNavScreens( navController: NavController, tracker: AnalyticsTracker, )</ID>
+    <ID>LongMethod:AnalyticsScreen.kt$AnalyticsScreen.Companion$fun fromRoute(route: String?): AnalyticsScreen?</ID>
+    <ID>LongParameterList:AnalyticsEvent.kt$AnalyticsEvent.CreateCompetitionFinished$( competitionId: String, kindOfSport: String, format: String, teamScoring: String, isFinishRegistration: Boolean, mixedFormat: Boolean, discipline: String = "classic", runsCount: Int = 0, chipReuse: Boolean = false, mispunchPolicy: String = "disqualify", )</ID>
+    <ID>MagicNumber:AnalyticsEvent.kt$AnalyticsEvent.DiaryDeviceWorkoutsCount.Companion$5</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryAzimuthFinished$class</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryAzimuthStarted$class</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryDeviceSyncFinished$/** Синхронизация канала прошла и принесла новые тренировки. Значения пульса, координаты и содержимое не передаются. */</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryPlanLinkSource$/** Как тренировка привязана к плану; IMPORT — вопрос «Это тренировка по плану?» на экране проверки импорта файла. */</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryRpeSource$/** Где поставлен RPE: шторка после live-тренировки, поле в редакторе / карточке или экран проверки импорта файла. */</ID>
+    <ID>MaxLineLength:AnalyticsEvent.kt$AnalyticsEvent.DiaryTemplateApplied$AnalyticsEvent("diary_template_applied", mapOf("target" to target.name.lowercase(), "sessions_count" to sessionsCount))</ID>
   </CurrentIssues>
 </SmellBaseline>

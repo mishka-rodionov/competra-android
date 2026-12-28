@@ -2,7 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MagicNumber:CompetitionConverters.kt$CompetitionConverters$3</ID>
     <ID>MagicNumber:CryptoManager.kt$CryptoManager$128</ID>
+    <ID>MagicNumber:DiaryMappers.kt$10</ID>
+    <ID>MagicNumber:DiaryMappers.kt$5</ID>
+    <ID>MagicNumber:DiaryMappers.kt$7</ID>
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$27</ID>
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$28</ID>
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$32</ID>
@@ -22,16 +26,135 @@
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$46</ID>
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$47</ID>
     <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$48</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$49</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$50</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$51</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$52</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$53</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$54</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$55</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$56</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$57</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$58</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$59</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$60</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$61</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$62</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$63</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$64</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$65</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$66</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$67</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$68</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$69</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$70</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$71</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$72</ID>
+    <ID>MagicNumber:Migrations.kt$&lt;no name provided&gt;$73</ID>
     <ID>MagicNumber:TokenSerializer.kt$TokenSerializer$4</ID>
+    <ID>MagicNumber:WorkoutLocalRepositoryImpl.kt$WorkoutLocalRepositoryImpl$10</ID>
+    <ID>MaxLineLength:CompetitionConverters.kt$CompetitionConverters$"${it.groupMethod.name}|${it.groupCountedResults}|${it.overallScopes.joinToString(",") { scope -&gt; scope.name }}"</ID>
+    <ID>MaxLineLength:CompetitionRunDao.kt$CompetitionRunDao$@Query("UPDATE competition_runs SET isSynced = 1, serverUpdatedAt = :serverUpdatedAt WHERE competitionId = :competitionId AND isDeleted = 0")</ID>
     <ID>MaxLineLength:DatabaseHelper.kt$DatabaseHelper$.</ID>
+    <ID>MaxLineLength:DeviceWorkoutLocalRepositoryImpl.kt$DeviceWorkoutLocalRepositoryImpl$dao.getDismissed().mapNotNull { record -&gt; WorkoutSource.fromName(record.source)?.let { WorkoutSourceLink(it, record.externalId) } }.toSet()</ID>
+    <ID>MaxLineLength:DeviceWorkoutLocalRepositoryImpl.kt$DeviceWorkoutLocalRepositoryImpl$dao.insertDismissed(links.map { DismissedDeviceRecordEntity(source = it.source.name, externalId = it.externalId, dismissedAt = now) })</ID>
+    <ID>MaxLineLength:DeviceWorkoutLocalRepositoryImpl.kt$DeviceWorkoutLocalRepositoryImpl$override fun observeDrafts(): Flow&lt;List&lt;DeviceWorkoutDraft&gt;&gt;</ID>
+    <ID>MaxLineLength:DiaryMappers.kt$map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng)</ID>
+    <ID>MaxLineLength:DiaryMappers.kt$sessions</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$"inFlightBatchSeq = CASE WHEN inFlightBatchSeq IS NOT NULL AND inFlightBatchSeq &lt;= :batchSeq THEN NULL ELSE inFlightBatchSeq END "</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$@Query("DELETE FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NOT NULL AND batchSeq &lt;= :batchSeq")</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$@Query("SELECT * FROM live_track_runner_sessions WHERE competitionId = :competitionId ORDER BY startedAt DESC LIMIT 1")</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$@Query("SELECT id FROM live_track_runner_points WHERE sessionId = :sessionId AND batchSeq IS NULL ORDER BY id LIMIT :limit")</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$@Query("UPDATE live_track_runner_sessions SET status = :status, closeReason = :closeReason WHERE sessionId = :sessionId")</ID>
+    <ID>MaxLineLength:LiveTrackDao.kt$LiveTrackDao$suspend</ID>
+    <ID>MaxLineLength:LiveTrackLocalRepositoryImpl.kt$LiveTrackLocalRepositoryImpl$LiveTrackPointEntity(sessionId = sessionId, t = point.t, lat = point.lat, lon = point.lon, accuracy = point.accuracy, batchSeq = null)</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$"INSERT INTO planned_sessions (id, remoteId, plannedDate, sportType, workoutType, trainingKind, sortOrder, "</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$"INSERT INTO workouts (id, remoteId, sportType, status, startedAt, isSynced, lastModified, isDeleted, rpe, plannedSessionId) "</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$"isSynced, lastModified, isDeleted) VALUES (3, 601, '2026-12-03', 'ORIENTEERING', 'RACE', 'REGULAR', 0, 1, 10, 0)"</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$MigrationSnapshots</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$MigrationSnapshots.query(connection, "SELECT racePriority FROM planned_sessions WHERE sourceCompetitionId = 'c-1'") { it.getString(1) }</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$listOf("UPDATE planned_sessions SET racePriority = 'A', sourceCompetitionId = 'c-1', sourceDay = 0 WHERE id = 3")</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$val planColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(planned_sessions)") { it.getString("name") }</ID>
+    <ID>MaxLineLength:Migration66To67Test.kt$Migration66To67Test$val workoutColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(workouts)") { it.getString("name") }</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$"INSERT INTO planned_sessions (id, plannedDate, sportType, workoutType, trainingKind, sortOrder, isSynced, "</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$"INSERT INTO seasons (title, startDate, endDate, isSynced, lastModified, isDeleted) VALUES ('Сезон 2027', '2026-11-01', '2027-10-31', 0, 1, 0)"</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$"INSERT INTO training_blocks (seasonId, startDate, endDate, phase, targetZoneShare, isSynced, lastModified, isDeleted) "</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$"idx_seasons_unsynced"</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$"lastModified, isDeleted, racePriority) VALUES (1, '2027-06-14', 'ORIENTEERING', 'RACE', 'REGULAR', 0, 1, 10, 0, 'A')"</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$assertEquals(listOf("A"), MigrationSnapshots.query(connection, "SELECT racePriority FROM planned_sessions") { it.getString(1) })</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$assertEquals(listOf("BASE"), MigrationSnapshots.query(connection, "SELECT phase FROM training_blocks WHERE seasonId = 1") { it.getString(1) })</ID>
+    <ID>MaxLineLength:Migration67To68Test.kt$Migration67To68Test$val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$"INSERT INTO planned_sessions (id, remoteId, plannedDate, sportType, workoutType, trainingKind, sortOrder, isSynced, "</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$"INSERT INTO seasons (title, startDate, endDate, isSynced, lastModified, isDeleted) VALUES ('Сезон 2027', '2026-11-01', '2027-10-31', 1, 1, 0)"</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$assertEquals</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$listOf("id", "remoteId", "title", "sessionsJson", "isSynced", "lastModified", "isDeleted", "serverUpdatedAt", "syncError")</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }</ID>
+    <ID>MaxLineLength:Migration68To69Test.kt$Migration68To69Test$val planColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(planned_sessions)") { it.getString("name") }</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$"INSERT INTO workout_laps (workoutId, lapIndex, startOffsetSeconds, endOffsetSeconds, distanceMeters, isManual) VALUES (1, 0, 0, 400, 1200, 1)"</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$"INSERT INTO workout_laps (workoutId, lapIndex, startOffsetSeconds, endOffsetSeconds, isManual) VALUES (1, 1, 400, 900, 0)"</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$"INSERT INTO workouts (id, remoteId, sportType, status, startedAt, durationSeconds, trainingKind, source, isSynced, "</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$"lastModified, isDeleted) VALUES (1, 701, 'RUNNING', 'COMPLETED', 1781416800000, 1200, 'REGULAR', 'APP', 1, 10, 0)"</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$assertEquals(0, MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM workout_laps") { it.getInt(1) }.single())</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$assertEquals(listOf(701L, 0L), MigrationSnapshots.query(connection, "SELECT COALESCE(remoteId, 0) FROM workouts ORDER BY id") { it.getLong(1) })</ID>
+    <ID>MaxLineLength:Migration69To70Test.kt$Migration69To70Test$val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$"INSERT INTO workouts (id, remoteId, sportType, status, startedAt, durationSeconds, trainingKind, source, externalId, "</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$"INSERT INTO workouts (id, sportType, status, trainingKind, source, isSynced, lastModified, isDeleted) "</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$"sourceCompetitionId, isSynced, lastModified, isDeleted) VALUES (1, 701, 'ORIENTEERING', 'COMPLETED', 1781416800000, "</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$assertEquals(listOf(701L, 0L), MigrationSnapshots.query(connection, "SELECT COALESCE(remoteId, 0) FROM workouts ORDER BY id") { it.getLong(1) })</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$listOf("INSERT OR REPLACE INTO workout_source_links (workoutId, source, externalId) VALUES (2, 'COMPETITION', 'participant-1')")</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$val indices = MigrationSnapshots.query(connection, "SELECT name FROM sqlite_master WHERE type = 'index'") { it.getString(1) }</ID>
+    <ID>MaxLineLength:Migration70To71Test.kt$Migration70To71Test$val workoutColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(workouts)") { it.getString("name") }</ID>
+    <ID>MaxLineLength:Migration71To72Test.kt$Migration71To72Test$"INSERT INTO workouts (id, remoteId, sportType, status, startedAt, durationSeconds, trainingKind, rpe, sourceApp, "</ID>
+    <ID>MaxLineLength:Migration71To72Test.kt$Migration71To72Test$"isSynced, lastModified, isDeleted) VALUES (1, 701, 'RUNNING', 'COMPLETED', 1781416800000, 2400, 'REGULAR', 4, "</ID>
+    <ID>MaxLineLength:Migration71To72Test.kt$Migration71To72Test$MigrationSnapshots.execute(connection, listOf("UPDATE workouts SET manualZoneSeconds = '[0,1800,600,0,0]' WHERE id = 1"))</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$"CREATE TABLE orienteering_results (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId TEXT NOT NULL, "</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$"INSERT INTO chip_assignments (id, competitionId, chipNumber, participantId, runId, issuedAt, issuedWhere) "</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$"INSERT INTO orienteering_results (competitionId, participantId, status) VALUES ('c1', 'p1', 'FINISHED')"</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$"SELECT discipline, runsAggregation, mispunchPolicy, IFNULL(mispunchPenaltySeconds, 0), chipReuse FROM orienteering_competitions"</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$MigrationSnapshots.query(connection, "SELECT counted, isSynced FROM competition_runs") { "${it.getInt(1)}|${it.getInt(2)}" }</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$assertEquals(listOf(0), MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM chip_assignments") { it.getInt(1) })</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$assertEquals(listOf(0), MigrationSnapshots.query(connection, "SELECT COUNT(*) FROM run_group_distances") { it.getInt(1) })</ID>
+    <ID>MaxLineLength:Migration72To73Test.kt$Migration72To73Test$val resultColumns = MigrationSnapshots.query(connection, "PRAGMA table_info(orienteering_results)") { it.getString("name") }</ID>
+    <ID>MaxLineLength:MigrationSnapshots.kt$MigrationSnapshots$fun execute(connection: Connection, sql: List&lt;String&gt;)</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$"INSERT INTO workouts (id, remoteId, sportType, status, scheduledDate, isSynced, lastModified, isDeleted) VALUES "</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$"lastModified INTEGER NOT NULL, isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)"</ID>
+    <ID>MaxLineLength:Migrations.kt$"CREATE INDEX IF NOT EXISTS index_chip_assignments_competitionId_chipNumber ON chip_assignments (competitionId, chipNumber)"</ID>
+    <ID>MaxLineLength:Migrations.kt$"CREATE INDEX IF NOT EXISTS index_device_workout_drafts_duplicateOfWorkoutId ON device_workout_drafts (duplicateOfWorkoutId)"</ID>
+    <ID>MaxLineLength:Migrations.kt$"CREATE TABLE IF NOT EXISTS chip_assignments (id TEXT NOT NULL, competitionId TEXT NOT NULL, chipNumber INTEGER NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"CREATE TABLE IF NOT EXISTS competition_runs (id TEXT NOT NULL, competitionId TEXT NOT NULL, orderIndex INTEGER NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"CREATE TABLE IF NOT EXISTS run_group_distances (runId TEXT NOT NULL, groupId INTEGER NOT NULL, distanceId INTEGER NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"FOREIGN KEY(competitionId) REFERENCES orienteering_competitions(competitionId) ON UPDATE NO ACTION ON DELETE CASCADE)"</ID>
+    <ID>MaxLineLength:Migrations.kt$"duplicateOfWorkoutId INTEGER NOT NULL, createdAt INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(source, externalId))"</ID>
+    <ID>MaxLineLength:Migrations.kt$"id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, title TEXT NOT NULL, sessionsJson TEXT NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, remoteId INTEGER, title TEXT NOT NULL, startDate TEXT NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"isSynced INTEGER NOT NULL, lastModified INTEGER NOT NULL, isDeleted INTEGER NOT NULL, serverUpdatedAt INTEGER, syncError TEXT)"</ID>
+    <ID>MaxLineLength:Migrations.kt$"participantId TEXT NOT NULL, runId TEXT, issuedAt INTEGER NOT NULL, issuedWhere TEXT NOT NULL, releasedAt INTEGER, "</ID>
+    <ID>MaxLineLength:Migrations.kt$"releaseReason TEXT, resultId TEXT, isSynced INTEGER NOT NULL DEFAULT 0, serverUpdatedAt INTEGER, PRIMARY KEY(id), "</ID>
+    <ID>MaxLineLength:Migrations.kt$"workoutId INTEGER NOT NULL, lapIndex INTEGER NOT NULL, stepIndex INTEGER, startOffsetSeconds INTEGER NOT NULL, "</ID>
+    <ID>MaxLineLength:Migrations.kt$&lt;no name provided&gt;$"workoutId INTEGER NOT NULL, legIndex INTEGER NOT NULL, fromLabel TEXT NOT NULL, toLabel TEXT NOT NULL, "</ID>
     <ID>MaxLineLength:Migrations.kt$&lt;no name provided&gt;$db.execSQL("CREATE INDEX IF NOT EXISTS index_orienteering_results_competitionId ON orienteering_results(competitionId)")</ID>
     <ID>MaxLineLength:Migrations.kt$&lt;no name provided&gt;$db.execSQL("CREATE INDEX IF NOT EXISTS index_orienteering_results_participantId ON orienteering_results(participantId)")</ID>
     <ID>MaxLineLength:Migrations.kt$&lt;no name provided&gt;$db.execSQL("INSERT INTO users_new SELECT id, firstName, lastName, middleName, birthDate, gender, photo, phoneNumber, email, qualification FROM users")</ID>
+    <ID>MaxLineLength:MyStartsRepositoryImpl.kt$MyStartsRepositoryImpl$return remote.getRegisteredCompetitions().map { competitions -&gt; dao.replaceAll(competitions.map { it.toEntity() }) }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionDao.kt$OrienteeringCompetitionDao$@Query("UPDATE orienteering_competitions SET isDeleted = 1, isSynced = 0, lastModified = :now WHERE competitionId = :competitionId")</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl$orienteeringResultDao.getResultsForCompetitionGroupDirect(competitionId = competitionId, groupId = groupId).map { it.toDomain() }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl$override suspend</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl$val prepared = if (markUnsynced) orienteeringCompetition.map { it.applyUnsynced() } else orienteeringCompetition</ID>
+    <ID>MaxLineLength:OrienteeringParticipantDao.kt$OrienteeringParticipantDao$@Query("SELECT * FROM orienteering_participants WHERE competitionId = :competitionId AND chipNumber = :chipNumber AND isDeleted = 0")</ID>
+    <ID>MaxLineLength:OrienteeringParticipantDao.kt$OrienteeringParticipantDao$@Query("UPDATE orienteering_participants SET isDeleted = 1, isSynced = 0, syncError = NULL, lastModified = :now WHERE id = :id")</ID>
+    <ID>MaxLineLength:OrienteeringResultDao.kt$OrienteeringResultDao$@Query("SELECT * FROM orienteering_results WHERE participantId = :participantId ORDER BY (runId IS NOT NULL), id LIMIT 1")</ID>
+    <ID>MaxLineLength:PairedSensorRepositoryImpl.kt$PairedSensorRepositoryImpl$override suspend fun updateBattery(address: String, batteryPercent: Int)</ID>
+    <ID>MaxLineLength:PlanTemplateLocalRepositoryImpl.kt$PlanTemplateLocalRepositoryImpl$override fun observeActive(): Flow&lt;List&lt;PlanTemplate&gt;&gt;</ID>
+    <ID>MaxLineLength:PlanTemplateLocalRepositoryImpl.kt$PlanTemplateLocalRepositoryImpl$val toSave = if (markUnsynced) template.copy(isSynced = false, lastModified = System.currentTimeMillis(), syncError = null) else template</ID>
+    <ID>MaxLineLength:SeasonLocalRepositoryImpl.kt$SeasonLocalRepositoryImpl$override fun observeBlocks(): Flow&lt;List&lt;TrainingBlock&gt;&gt;</ID>
+    <ID>MaxLineLength:SeasonLocalRepositoryImpl.kt$SeasonLocalRepositoryImpl$override fun observeSeasons(): Flow&lt;List&lt;Season&gt;&gt;</ID>
+    <ID>MaxLineLength:TrainingCourseLocalRepositoryImpl.kt$TrainingCourseLocalRepositoryImpl$override fun observeCourses(): Flow&lt;List&lt;TrainingCourse&gt;&gt;</ID>
     <ID>MaxLineLength:UserConverter.kt$UserConverter$return if (qualifications?.isNotEmpty() == true) qualifications.split("_").map { it.toQualification() } else emptyList()</ID>
     <ID>MaxLineLength:UserConverter.kt$return Qualification(KindOfSport.all.first { it.name == kindOfSport }, SportsCategory.entries.first { it.name == sportsCategory })</ID>
+    <ID>MaxLineLength:WorkoutDao.kt$WorkoutDao$/** Ставит ручные зоны (JSON, null — снять) и помечает тренировку к выгрузке — шторка RPE после сохранения (этап 4е). */</ID>
+    <ID>MaxLineLength:WorkoutDao.kt$WorkoutDao$@Query("UPDATE workouts SET manualZoneSeconds = :json, isSynced = 0, lastModified = :now, syncError = NULL WHERE id = :id")</ID>
+    <ID>MaxLineLength:WorkoutEntity.kt$WorkoutEntity$// Источник (этап 3в, watch-sync И1): APP / MANUAL / FILE / COMPETITION / HEALTH_CONNECT / POLAR, внешний id и соревнование тренировки-старта</ID>
+    <ID>MaxLineLength:WorkoutLocalRepositoryImpl.kt$WorkoutLocalRepositoryImpl$override suspend</ID>
     <ID>NewLineAtEndOfFile:DatabaseHelper.kt$com.competra.local.database.DatabaseHelper.kt</ID>
     <ID>NewLineAtEndOfFile:DatabaseModule.kt$com.competra.local.di.DatabaseModule.kt</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.local.ExampleUnitTest.kt</ID>
@@ -45,20 +168,37 @@
     <ID>NewLineAtEndOfFile:UserDao.kt$com.competra.local.dao.UserDao.kt</ID>
     <ID>NewLineAtEndOfFile:UserRepositoryImpl.kt$com.competra.local.repository.user.UserRepositoryImpl.kt</ID>
     <ID>NewLineAtEndOfFile:localModule.kt$com.competra.local.di.localModule.kt</ID>
+    <ID>ReturnCount:DeviceWorkoutLocalRepositoryImpl.kt$DeviceWorkoutLocalRepositoryImpl$private fun DeviceWorkoutDraftEntity.toDomain(): DeviceWorkoutDraft?</ID>
+    <ID>ReturnCount:DiaryMappers.kt$fun PlannedSessionEntity.toDomain(): PlannedSession?</ID>
+    <ID>ReturnCount:DiaryMappers.kt$fun SeasonEntity.toDomain(): Season?</ID>
+    <ID>ReturnCount:DiaryMappers.kt$fun TrainingBlockEntity.toDomain(): TrainingBlock?</ID>
+    <ID>ReturnCount:LiveTrackDao.kt$LiveTrackDao$@Transaction suspend fun nextBatch(sessionId: String, maxPoints: Int, allowEmpty: Boolean): Pair&lt;Int, List&lt;LiveTrackPointEntity&gt;&gt;?</ID>
+    <ID>ReturnCount:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl$private fun OrienteeringCompetition.isOlderThan(local: OrienteeringCompetition): Boolean</ID>
     <ID>SwallowedException:ControlPointConverters.kt$ControlPointConverters$e: Exception</ID>
     <ID>SwallowedException:TokenSerializer.kt$TokenSerializer$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ControlPointConverters.kt$ControlPointConverters$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TokenSerializer.kt$TokenSerializer$e: Exception</ID>
     <ID>TooGenericExceptionCaught:UserRepositoryImpl.kt$UserRepositoryImpl$e: Exception</ID>
     <ID>TooGenericExceptionThrown:UserRepositoryImpl.kt$UserRepositoryImpl$throw Exception("User not authorized")</ID>
+    <ID>TooManyFunctions:CompetitionConverters.kt$CompetitionConverters</ID>
     <ID>TooManyFunctions:CompetitionMappers.kt$com.competra.local.mappers.CompetitionMappers.kt</ID>
+    <ID>TooManyFunctions:CompetitionRunDao.kt$CompetitionRunDao</ID>
+    <ID>TooManyFunctions:CompetitionRunLocalRepositoryImpl.kt$CompetitionRunLocalRepositoryImpl : CompetitionRunLocalRepository</ID>
+    <ID>TooManyFunctions:CompetraDatabase.kt$CompetraDatabase : RoomDatabase</ID>
+    <ID>TooManyFunctions:DeviceSyncDao.kt$DeviceSyncDao</ID>
+    <ID>TooManyFunctions:DiaryMappers.kt$com.competra.local.mappers.DiaryMappers.kt</ID>
+    <ID>TooManyFunctions:LiveTrackDao.kt$LiveTrackDao</ID>
+    <ID>TooManyFunctions:LiveTrackLocalRepositoryImpl.kt$LiveTrackLocalRepositoryImpl : LiveTrackLocalRepository</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionDao.kt$OrienteeringCompetitionDao</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl : OrienteeringCompetitionLocalRepository</ID>
     <ID>TooManyFunctions:OrienteeringParticipantDao.kt$OrienteeringParticipantDao</ID>
     <ID>TooManyFunctions:OrienteeringResultDao.kt$OrienteeringResultDao</ID>
     <ID>TooManyFunctions:ParticipantGroupDao.kt$ParticipantGroupDao</ID>
+    <ID>TooManyFunctions:SeasonDao.kt$SeasonDao</ID>
+    <ID>TooManyFunctions:SeasonLocalRepositoryImpl.kt$SeasonLocalRepositoryImpl : SeasonLocalRepository</ID>
     <ID>TooManyFunctions:WorkoutDao.kt$WorkoutDao</ID>
     <ID>TooManyFunctions:WorkoutLocalRepositoryImpl.kt$WorkoutLocalRepositoryImpl : WorkoutLocalRepository</ID>
+    <ID>UnusedPrivateProperty:PlannedSessionLocalRepositoryImpl.kt$PlannedSessionLocalRepositoryImpl$private val workoutDao: WorkoutDao</ID>
     <ID>UseCheckOrError:OrienteeringCompetitionLocalRepositoryImpl.kt$OrienteeringCompetitionLocalRepositoryImpl$throw IllegalStateException("Failed to fetch saved competition with id = ${toSave.competitionId}")</ID>
     <ID>UseCheckOrError:WorkoutLocalRepositoryImpl.kt$WorkoutLocalRepositoryImpl$throw IllegalStateException("Failed to fetch saved workout with id = $workoutId")</ID>
     <ID>WildcardImport:ExampleUnitTest.kt$import org.junit.Assert.*</ID>

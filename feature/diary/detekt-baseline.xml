@@ -2,36 +2,170 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:DiaryCalendar.kt$dayWorkouts.isEmpty() &amp;&amp; dayStarts.isEmpty() &amp;&amp; dayPlanned.isEmpty() &amp;&amp; isPast</ID>
+    <ID>ComplexCondition:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$(minutes != null &amp;&amp; minutes !in 1..24 * 60) || (km != null &amp;&amp; (km &lt;= 0.0 || km &gt; 1000.0))</ID>
+    <ID>CyclomaticComplexMethod:AzimuthAnalysisScreen.kt$@Composable private fun LegRow(leg: AzimuthLegResult, selected: Boolean, onClick: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:AzimuthCourseMap.kt$private fun render( mapView: MapView, points: List&lt;CoursePoint&gt;, map: DistanceMap?, raster: Bitmap?, trackLines: List&lt;ColoredLine&gt;, highlightLeg: Int?, draggable: Boolean, onMoved: (Int, Double, Double) -&gt; Unit, fallbackCenter: GeoPoint? )</ID>
+    <ID>CyclomaticComplexMethod:BlockEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAction) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:BlockEditorViewModel.kt$BlockEditorViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:BlockEditorViewModel.kt$BlockEditorViewModel$private fun save()</ID>
+    <ID>CyclomaticComplexMethod:DeviceConnectionsScreen.kt$@Composable fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewModel())</ID>
+    <ID>CyclomaticComplexMethod:DeviceConnectionsScreen.kt$@Composable private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceConnectionsAction) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:DiaryListScreen.kt$@Composable fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel())</ID>
+    <ID>CyclomaticComplexMethod:DiaryListViewModel.kt$DiaryListViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:FormScreen.kt$@Composable private fun FormChart( series: List&lt;FormDay&gt;, forecast: List&lt;FormDay&gt;, races: List&lt;PlannedSession&gt;, onSelect: (FormDay?) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:PlanComponents.kt$@Composable internal fun PlannedSessionCard( session: PlannedSession, status: PlannedSessionStatus, linked: Workout?, onClick: () -&gt; Unit, onAction: (PlanCardAction) -&gt; Unit, modifier: Modifier = Modifier, resultLine: String? = null, compliance: PlanCompliance? = null )</ID>
+    <ID>CyclomaticComplexMethod:PlannedSessionEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onAction: (PlannedSessionEditorAction) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$private fun save()</ID>
+    <ID>CyclomaticComplexMethod:SeasonScreen.kt$@Composable private fun AnnualChart(weeks: List&lt;SeasonWeek&gt;, today: LocalDate, onSelect: (SeasonWeek) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:SeasonViewModel.kt$SeasonViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:SensorsScreen.kt$@Composable fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel())</ID>
+    <ID>CyclomaticComplexMethod:SensorsViewModel.kt$SensorsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:StatsCharts.kt$@Composable fun VolumeBarChart( buckets: List&lt;VolumeBucket&gt;, periodType: DiaryPeriodType, metric: VolumeMetric, modifier: Modifier = Modifier, planned: List&lt;Long&gt; = emptyList() )</ID>
+    <ID>CyclomaticComplexMethod:StatsScreen.kt$@Composable private fun StatsContent(state: StatsState, onAction: (StatsAction) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:WorkoutDetailScreen.kt$@Composable fun WorkoutDetailScreen( workoutId: Long, viewModel: WorkoutDetailViewModel = koinViewModel() )</ID>
+    <ID>CyclomaticComplexMethod:WorkoutDetailScreen.kt$@Composable private fun WorkoutDetailBody(workout: WorkoutWithDetails)</ID>
+    <ID>CyclomaticComplexMethod:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$fun load(workoutId: Long?, date: String? = null, status: String? = null, plannedSessionId: Long? = null)</ID>
     <ID>CyclomaticComplexMethod:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$override fun onAction(action: BaseAction)</ID>
-    <ID>FunctionNaming:DeleteConfirmationDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DeleteConfirmationDialog( title: String, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable fun DiaryListScreen(viewModel: DiaryListViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable private fun EmptyDiaryView()</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable private fun InProgressBanner( workout: WorkoutWithDetails, isAlive: Boolean, onAction: (DiaryListAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable private fun WorkoutCard( workout: WorkoutWithDetails, onAction: (DiaryListAction) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@Composable private fun WorkoutList(workouts: List&lt;WorkoutWithDetails&gt;, onAction: (DiaryListAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:DiaryListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun SportPickerDialog(onDismiss: () -&gt; Unit, onSelected: (SportType) -&gt; Unit)</ID>
-    <ID>FunctionNaming:LiveTrackingScreen.kt$@Composable fun LiveTrackingScreen( sportType: SportType, viewModel: LiveTrackingViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:LiveTrackingScreen.kt$@Composable private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackingAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:LiveTrackingScreen.kt$@Composable private fun StatColumn(label: String, value: String)</ID>
-    <ID>FunctionNaming:LiveTrackingScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun StopTrackingDialog(onDismiss: () -&gt; Unit, onSave: () -&gt; Unit, onDiscard: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:WorkoutDetailScreen.kt$@Composable fun WorkoutDetailScreen( workoutId: Long, viewModel: WorkoutDetailViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:WorkoutDetailScreen.kt$@Composable private fun DetailRow(label: String, value: String)</ID>
-    <ID>FunctionNaming:WorkoutDetailScreen.kt$@Composable private fun WorkoutDetailBody(workout: WorkoutWithDetails)</ID>
-    <ID>FunctionNaming:WorkoutEditorScreen.kt$@Composable fun WorkoutEditorScreen( workoutId: Long?, viewModel: WorkoutEditorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:WorkoutEditorScreen.kt$@Composable private fun SportSpecificFields(state: WorkoutEditorState, onAction: (WorkoutEditorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:WorkoutEditorScreen.kt$@Composable private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEditorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:WorkoutTrackScreen.kt$@Composable fun WorkoutTrackScreen( workoutId: Long, viewModel: WorkoutTrackViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:WorkoutTrackScreen.kt$@Composable private fun FullTrackMap(startedAtMs: Long, trackEncoded: String)</ID>
-    <ID>FunctionNaming:WorkoutTrackScreen.kt$@Composable private fun StatColumn(label: String, value: String)</ID>
+    <ID>CyclomaticComplexMethod:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$private fun save()</ID>
+    <ID>CyclomaticComplexMethod:WorkoutImportScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: Boolean, onAction: (WorkoutImportAction) -&gt; Unit)</ID>
+    <ID>ForEachOnRange:PlanComponents.kt$(1..10).chunked(5)</ID>
+    <ID>ForEachOnRange:PlanComponents.kt$1..10</ID>
+    <ID>LongMethod:AzimuthAnalysisScreen.kt$@Composable private fun AnalysisContent(state: AzimuthAnalysisState, onAction: (AzimuthAnalysisAction) -&gt; Unit)</ID>
+    <ID>LongMethod:AzimuthCourseEditorScreen.kt$@Composable private fun EditorContent(state: AzimuthCourseEditorState, onAction: (AzimuthCourseEditorAction) -&gt; Unit)</ID>
+    <ID>LongMethod:AzimuthSessionScreen.kt$@Composable private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSessionAction) -&gt; Unit)</ID>
+    <ID>LongMethod:AzimuthSetupScreen.kt$@Composable private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction) -&gt; Unit)</ID>
+    <ID>LongMethod:BlockEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAction) -&gt; Unit)</ID>
+    <ID>LongMethod:DeviceConnectionsScreen.kt$@Composable fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewModel())</ID>
+    <ID>LongMethod:DeviceConnectionsScreen.kt$@Composable private fun HealthConnectCard(state: DeviceConnectionsState, onAction: (DeviceConnectionsAction) -&gt; Unit)</ID>
+    <ID>LongMethod:DiaryCalendar.kt$@Composable internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) -&gt; Unit)</ID>
+    <ID>LongMethod:DiaryCalendar.kt$@Composable private fun DayCell( date: LocalDate, inMonth: Boolean, isToday: Boolean, isSelected: Boolean, workouts: List&lt;Workout&gt;, planned: List&lt;Pair&lt;PlannedSession, PlannedSessionStatus&gt;&gt;, hasStart: Boolean, compliance: List&lt;PlanCompliance&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:DiaryGraph.kt$fun NavGraphBuilder.diaryGraph()</ID>
+    <ID>LongMethod:DiaryListScreen.kt$@Composable internal fun WorkoutCard( workout: Workout, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:DiaryListScreen.kt$@Composable private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) -&gt; Unit)</ID>
+    <ID>LongMethod:DiaryListViewModel.kt$DiaryListViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>LongMethod:FormScreen.kt$@Composable private fun FormContent(state: FormState, onAction: (FormAction) -&gt; Unit)</ID>
     <ID>LongMethod:LiveTrackingScreen.kt$@Composable private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackingAction) -&gt; Unit)</ID>
+    <ID>LongMethod:PlanComponents.kt$@Composable internal fun PlannedSessionCard( session: PlannedSession, status: PlannedSessionStatus, linked: Workout?, onClick: () -&gt; Unit, onAction: (PlanCardAction) -&gt; Unit, modifier: Modifier = Modifier, resultLine: String? = null, compliance: PlanCompliance? = null )</ID>
+    <ID>LongMethod:PlannedSessionEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PlannedSessionEditorContent(state: PlannedSessionEditorState, onAction: (PlannedSessionEditorAction) -&gt; Unit)</ID>
+    <ID>LongMethod:SeasonScreen.kt$@Composable private fun AnnualChart(weeks: List&lt;SeasonWeek&gt;, today: LocalDate, onSelect: (SeasonWeek) -&gt; Unit)</ID>
+    <ID>LongMethod:SeasonScreen.kt$@Composable private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -&gt; Unit)</ID>
+    <ID>LongMethod:SensorsScreen.kt$@Composable fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel())</ID>
+    <ID>LongMethod:StatsCharts.kt$@Composable fun VolumeBarChart( buckets: List&lt;VolumeBucket&gt;, periodType: DiaryPeriodType, metric: VolumeMetric, modifier: Modifier = Modifier, planned: List&lt;Long&gt; = emptyList() )</ID>
+    <ID>LongMethod:StatsScreen.kt$@Composable private fun StatsContent(state: StatsState, onAction: (StatsAction) -&gt; Unit)</ID>
+    <ID>LongMethod:WeekPlanDialogs.kt$@Composable internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List&lt;PlanTemplate&gt;, onAction: (DiaryListAction) -&gt; Unit)</ID>
     <ID>LongMethod:WorkoutDetailScreen.kt$@Composable fun WorkoutDetailScreen( workoutId: Long, viewModel: WorkoutDetailViewModel = koinViewModel() )</ID>
+    <ID>LongMethod:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:WorkoutEditorScreen.kt$@Composable private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEditorAction) -&gt; Unit)</ID>
+    <ID>LongMethod:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$private fun save()</ID>
+    <ID>LongMethod:WorkoutImportScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun SessionCard(index: Int, session: ImportSession, showDecisionChoice: Boolean, onAction: (WorkoutImportAction) -&gt; Unit)</ID>
     <ID>LongMethod:WorkoutTrackScreen.kt$@Composable fun WorkoutTrackScreen( workoutId: Long, viewModel: WorkoutTrackViewModel = koinViewModel() )</ID>
+    <ID>LongParameterList:AzimuthCourseMap.kt$( mapView: MapView, points: List&lt;CoursePoint&gt;, map: DistanceMap?, raster: Bitmap?, trackLines: List&lt;ColoredLine&gt;, highlightLeg: Int?, draggable: Boolean, onMoved: (Int, Double, Double) -&gt; Unit, fallbackCenter: GeoPoint? )</ID>
+    <ID>LongParameterList:AzimuthCourseMap.kt$( points: List&lt;CoursePoint&gt;, map: DistanceMap?, mapFilePath: String?, modifier: Modifier = Modifier, trackLines: List&lt;ColoredLine&gt; = emptyList(), highlightLeg: Int? = null, onMapTap: ((Double, Double) -&gt; Unit)? = null, onPointMoved: ((Int, Double, Double) -&gt; Unit)? = null, fallbackCenter: GeoPoint? = null )</ID>
+    <ID>LongParameterList:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$( private val interactor: TrainingCourseInteractor, private val mapStorage: AzimuthMapStorage, private val navigation: Navigation, private val analytics: AnalyticsTracker, private val controller: WorkoutTrackingController, private val trackingRepository: WorkoutTrackingRepository, private val liveTrackRecorderState: LiveTrackRecorderState, private val cuePreview: AzimuthCuePreview )</ID>
+    <ID>LongParameterList:DiaryCalendar.kt$( date: LocalDate, inMonth: Boolean, isToday: Boolean, isSelected: Boolean, workouts: List&lt;Workout&gt;, planned: List&lt;Pair&lt;PlannedSession, PlannedSessionStatus&gt;&gt;, hasStart: Boolean, compliance: List&lt;PlanCompliance&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:DiaryListViewModel.kt$DiaryListViewModel$( private val interactor: WorkoutInteractor, private val planInteractor: PlannedSessionInteractor, private val trackingRepository: WorkoutTrackingRepository, private val myStartsRepository: MyStartsRepository, private val raceResultRepository: RaceResultRemoteRepository, private val templateInteractor: PlanTemplateInteractor, private val viewPreferences: DiaryViewPreferences, private val navigation: Navigation, private val analytics: AnalyticsTracker, private val healthConnectRunner: HealthConnectSyncRunner, private val healthConnectState: HealthConnectStateRepository, private val healthConnectSource: HealthConnectSource, private val seasonInteractor: SeasonInteractor, private val userRepository: UserRepository )</ID>
+    <ID>LongParameterList:ManualZonesUi.kt$( inputs: List&lt;String&gt;, onChange: (List&lt;String&gt;) -&gt; Unit, durationSeconds: Int?, workoutType: WorkoutType?, error: String?, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:PlanComponents.kt$( onSelect: (rpe: Int, manualZoneSeconds: List&lt;Int&gt;?) -&gt; Unit, onSkip: (manualZoneSeconds: List&lt;Int&gt;?) -&gt; Unit, title: String = "Как тяжело было?", subtitle: String? = null, onLater: (() -&gt; Unit)? = null, zones: ManualZonesPromptInfo? = null )</ID>
+    <ID>LongParameterList:PlanComponents.kt$( session: PlannedSession, status: PlannedSessionStatus, linked: Workout?, onClick: () -&gt; Unit, onAction: (PlanCardAction) -&gt; Unit, modifier: Modifier = Modifier, resultLine: String? = null, compliance: PlanCompliance? = null )</ID>
+    <ID>LongParameterList:SeasonViewModel.kt$SeasonViewModel$( private val seasonInteractor: SeasonInteractor, private val planInteractor: PlannedSessionInteractor, private val workoutInteractor: WorkoutInteractor, private val templateInteractor: PlanTemplateInteractor, private val navigation: Navigation, private val analytics: AnalyticsTracker, private val userRepository: UserRepository )</ID>
+    <ID>LongParameterList:StatsCharts.kt$( current: List&lt;Long&gt;, previous: List&lt;Long&gt;, currentDays: Int, metric: VolumeMetric, currentLabel: String, previousLabel: String, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$( private val interactor: WorkoutInteractor, private val planInteractor: PlannedSessionInteractor, private val navigation: Navigation, private val analytics: AnalyticsTracker, private val userRepository: UserRepository, private val deviceWorkouts: DeviceWorkoutLocalRepository, private val healthConnectState: HealthConnectStateRepository, private val healthConnectRunner: HealthConnectSyncRunner )</ID>
+    <ID>LoopWithTooManyJumpStatements:DiaryListViewModel.kt$DiaryListViewModel$while</ID>
+    <ID>MagicNumber:AzimuthAnalysisScreen.kt$0.05</ID>
+    <ID>MagicNumber:AzimuthAnalysisScreen.kt$100</ID>
+    <ID>MagicNumber:AzimuthAnalysisScreen.kt$100.0</ID>
+    <ID>MagicNumber:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$11f</ID>
+    <ID>MagicNumber:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$7f</ID>
+    <ID>MagicNumber:AzimuthCourseEditorScreen.kt$37.61556</ID>
+    <ID>MagicNumber:AzimuthCourseEditorScreen.kt$55.75222</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$1.4f</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$12</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$16.0</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$3</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$30</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$5f</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$64</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$8f</ID>
+    <ID>MagicNumber:AzimuthCourseMap.kt$9</ID>
+    <ID>MagicNumber:AzimuthFormat.kt$1000</ID>
+    <ID>MagicNumber:AzimuthFormat.kt$1000.0</ID>
+    <ID>MagicNumber:AzimuthFormat.kt$360</ID>
+    <ID>MagicNumber:AzimuthFormat.kt$3600</ID>
+    <ID>MagicNumber:AzimuthFormat.kt$60</ID>
+    <ID>MagicNumber:AzimuthMapStorage.kt$AzimuthMapStorage$16</ID>
+    <ID>MagicNumber:AzimuthMapStorage.kt$AzimuthMapStorage$200</ID>
+    <ID>MagicNumber:AzimuthMapStorage.kt$AzimuthMapStorage$299</ID>
+    <ID>MagicNumber:AzimuthSessionScreen.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:AzimuthSessionScreen.kt$0xFFC62828</ID>
+    <ID>MagicNumber:AzimuthSessionScreen.kt$7f</ID>
+    <ID>MagicNumber:AzimuthSetupScreen.kt$0.8f</ID>
+    <ID>MagicNumber:AzimuthSetupScreen.kt$5</ID>
+    <ID>MagicNumber:AzimuthSetupScreen.kt$5f</ID>
+    <ID>MagicNumber:BlockEditorViewModel.kt$BlockEditorViewModel$100</ID>
+    <ID>MagicNumber:BlockEditorViewModel.kt$BlockEditorViewModel$24</ID>
+    <ID>MagicNumber:BlockEditorViewModel.kt$BlockEditorViewModel$3600</ID>
+    <ID>MagicNumber:BlockEditorViewModel.kt$BlockEditorViewModel$3600.0</ID>
+    <ID>MagicNumber:BlockEditorViewModel.kt$BlockEditorViewModel$7</ID>
+    <ID>MagicNumber:DeviationProfileChart.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:DeviationProfileChart.kt$0xFF9E9E9E</ID>
+    <ID>MagicNumber:DeviationProfileChart.kt$1.1</ID>
+    <ID>MagicNumber:DeviationProfileChart.kt$10f</ID>
+    <ID>MagicNumber:DeviationProfileChart.kt$8f</ID>
+    <ID>MagicNumber:DeviceConnectionsScreen.kt$10</ID>
+    <ID>MagicNumber:DeviceConnectionsScreen.kt$100</ID>
+    <ID>MagicNumber:DeviceConnectionsScreen.kt$11</ID>
+    <ID>MagicNumber:DeviceConnectionsScreen.kt$14</ID>
+    <ID>MagicNumber:DeviceConnectionsScreen.kt$4</ID>
+    <ID>MagicNumber:DiaryCalendar.kt$0.4f</ID>
+    <ID>MagicNumber:DiaryCalendar.kt$12</ID>
+    <ID>MagicNumber:DiaryCalendar.kt$180f</ID>
+    <ID>MagicNumber:DiaryCalendar.kt$2000</ID>
+    <ID>MagicNumber:DiaryFormat.kt$10</ID>
+    <ID>MagicNumber:DiaryFormat.kt$100</ID>
+    <ID>MagicNumber:DiaryFormat.kt$100.0</ID>
+    <ID>MagicNumber:DiaryFormat.kt$11</ID>
+    <ID>MagicNumber:DiaryFormat.kt$12</ID>
+    <ID>MagicNumber:DiaryFormat.kt$14</ID>
+    <ID>MagicNumber:DiaryFormat.kt$3600</ID>
+    <ID>MagicNumber:DiaryFormat.kt$4</ID>
+    <ID>MagicNumber:DiaryFormat.kt$60</ID>
     <ID>MagicNumber:DiaryListScreen.kt$1000.0</ID>
     <ID>MagicNumber:DurationFormat.kt$3600</ID>
     <ID>MagicNumber:DurationFormat.kt$60</ID>
+    <ID>MagicNumber:FormScreen.kt$0.15f</ID>
+    <ID>MagicNumber:FormScreen.kt$0.62f</ID>
+    <ID>MagicNumber:FormScreen.kt$0.7f</ID>
+    <ID>MagicNumber:FormScreen.kt$0xFF1C7ED6</ID>
+    <ID>MagicNumber:FormScreen.kt$0xFF2F9E44</ID>
+    <ID>MagicNumber:FormScreen.kt$0xFFE03131</ID>
+    <ID>MagicNumber:FormScreen.kt$0xFFE8590C</ID>
+    <ID>MagicNumber:FormScreen.kt$1.4f</ID>
+    <ID>MagicNumber:FormScreen.kt$10f</ID>
+    <ID>MagicNumber:FormScreen.kt$14f</ID>
+    <ID>MagicNumber:FormScreen.kt$4f</ID>
+    <ID>MagicNumber:FormScreen.kt$7f</ID>
+    <ID>MagicNumber:FormScreen.kt$8f</ID>
+    <ID>MagicNumber:FormUi.kt$0xFF1C7ED6</ID>
+    <ID>MagicNumber:FormUi.kt$0xFF2F9E44</ID>
+    <ID>MagicNumber:FormUi.kt$0xFF868E96</ID>
+    <ID>MagicNumber:FormUi.kt$0xFFE03131</ID>
+    <ID>MagicNumber:FormUi.kt$0xFFF59F00</ID>
+    <ID>MagicNumber:FormViewModel.kt$FormViewModel$180</ID>
+    <ID>MagicNumber:FormViewModel.kt$FormViewModel$7L</ID>
+    <ID>MagicNumber:FormViewModel.kt$FormViewModel$90L</ID>
+    <ID>MagicNumber:HeartRateCharts.kt$100</ID>
+    <ID>MagicNumber:HeartRateCharts.kt$1000</ID>
+    <ID>MagicNumber:HeartRateCharts.kt$5</ID>
+    <ID>MagicNumber:HeartRateCharts.kt$60</ID>
+    <ID>MagicNumber:LapsUi.kt$0.6f</ID>
+    <ID>MagicNumber:LapsUi.kt$1000.0</ID>
+    <ID>MagicNumber:LapsUi.kt$3600</ID>
+    <ID>MagicNumber:LapsUi.kt$3600.0</ID>
+    <ID>MagicNumber:LapsUi.kt$60</ID>
     <ID>MagicNumber:LiveTrackingScreen.kt$1000.0</ID>
     <ID>MagicNumber:LiveTrackingScreen.kt$17.0</ID>
     <ID>MagicNumber:LiveTrackingScreen.kt$3.6</ID>
@@ -39,6 +173,79 @@
     <ID>MagicNumber:LiveTrackingScreen.kt$37.61556</ID>
     <ID>MagicNumber:LiveTrackingScreen.kt$55.75222</ID>
     <ID>MagicNumber:LiveTrackingScreen.kt$60</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$10</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$100</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$11</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$30</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$4</ID>
+    <ID>MagicNumber:ManualZonesUi.kt$60</ID>
+    <ID>MagicNumber:PlanComponents.kt$10</ID>
+    <ID>MagicNumber:PlanComponents.kt$5</ID>
+    <ID>MagicNumber:PlanComponents.kt$500</ID>
+    <ID>MagicNumber:PlanUi.kt$3</ID>
+    <ID>MagicNumber:PlanUi.kt$4</ID>
+    <ID>MagicNumber:PlanUi.kt$5</ID>
+    <ID>MagicNumber:PlanUi.kt$6</ID>
+    <ID>MagicNumber:PlanUi.kt$7</ID>
+    <ID>MagicNumber:PlanUi.kt$8</ID>
+    <ID>MagicNumber:PlanUi.kt$9</ID>
+    <ID>MagicNumber:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$1000</ID>
+    <ID>MagicNumber:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$1000.0</ID>
+    <ID>MagicNumber:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$24</ID>
+    <ID>MagicNumber:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$60</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0.18f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0.64f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0.7f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0xFF1C7ED6</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0xFF868E96</ID>
+    <ID>MagicNumber:SeasonScreen.kt$0xFFE03131</ID>
+    <ID>MagicNumber:SeasonScreen.kt$10f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$12f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$16f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$24f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$3</ID>
+    <ID>MagicNumber:SeasonScreen.kt$30f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$3600L</ID>
+    <ID>MagicNumber:SeasonScreen.kt$4f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$6f</ID>
+    <ID>MagicNumber:SeasonScreen.kt$8f</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFF1C7ED6</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFF2F9E44</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFF868E96</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFF9C36B5</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFFE03131</ID>
+    <ID>MagicNumber:SeasonUi.kt$0xFFF08C00</ID>
+    <ID>MagicNumber:SeasonUi.kt$10</ID>
+    <ID>MagicNumber:SeasonUi.kt$100</ID>
+    <ID>MagicNumber:SeasonUi.kt$11</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.POLARIZED$10</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.POLARIZED$35</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.POLARIZED$45</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.POLARIZED$5</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.PYRAMID$10</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.PYRAMID$30</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.PYRAMID$4</ID>
+    <ID>MagicNumber:SeasonUi.kt$ZoneSharePreset.PYRAMID$55</ID>
+    <ID>MagicNumber:SeasonViewModel.kt$SeasonViewModel$7</ID>
+    <ID>MagicNumber:SensorsScreen.kt$60</ID>
+    <ID>MagicNumber:SensorsScreen.kt$80</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF0C8599</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF1971C2</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF2F9E44</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF66A80F</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF868E96</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFF9C36B5</ID>
+    <ID>MagicNumber:SportTypeUi.kt$0xFFF76707</ID>
+    <ID>MagicNumber:StatsCharts.kt$0.75f</ID>
+    <ID>MagicNumber:StatsCharts.kt$0.7f</ID>
+    <ID>MagicNumber:StatsCharts.kt$4f</ID>
+    <ID>MagicNumber:StatsCharts.kt$6f</ID>
+    <ID>MagicNumber:StatsCharts.kt$8f</ID>
+    <ID>MagicNumber:StatsScreen.kt$0.3f</ID>
+    <ID>MagicNumber:StatsScreen.kt$100.0</ID>
+    <ID>MagicNumber:StatsScreen.kt$180f</ID>
+    <ID>MagicNumber:WeekPlanDialogs.kt$200</ID>
+    <ID>MagicNumber:WorkoutDetailScreen.kt$100.0</ID>
     <ID>MagicNumber:WorkoutDetailScreen.kt$1000.0</ID>
     <ID>MagicNumber:WorkoutEditorState.kt$3600</ID>
     <ID>MagicNumber:WorkoutEditorState.kt$60</ID>
@@ -46,16 +253,444 @@
     <ID>MagicNumber:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$1000.0</ID>
     <ID>MagicNumber:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$3600</ID>
     <ID>MagicNumber:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$60</ID>
+    <ID>MagicNumber:WorkoutImportScreen.kt$1000.0</ID>
+    <ID>MagicNumber:WorkoutImportScreen.kt$59</ID>
+    <ID>MagicNumber:WorkoutImportViewModel.kt$WorkoutImportViewModel$1024</ID>
+    <ID>MagicNumber:WorkoutImportViewModel.kt$WorkoutImportViewModel$64</ID>
+    <ID>MagicNumber:WorkoutTrackColoring.kt$0.9f</ID>
+    <ID>MagicNumber:WorkoutTrackColoring.kt$11f</ID>
+    <ID>MagicNumber:WorkoutTrackColoring.kt$120f</ID>
+    <ID>MagicNumber:WorkoutTrackColoring.kt$7f</ID>
     <ID>MagicNumber:WorkoutTrackScreen.kt$1000.0</ID>
     <ID>MagicNumber:WorkoutTrackScreen.kt$64</ID>
+    <ID>MagicNumber:WorkoutTrackScreen.kt$8f</ID>
+    <ID>MaxLineLength:AzimuthAnalysisContract.kt$AzimuthAnalysisState$val</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$"Вне коридора: ${leg.outOfCorridorSeconds?.let { clockText(it) } ?: "—"}${outShare?.let { " ($it%)" } ?: ""} • поиск КП: ${leg.searchSeconds?.let { clockText(it) } ?: "—"}"</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$"Макс.: ${deviationText(leg.maxDeviationMeters)} • среднее: ${deviationText(leg.meanDeviationMeters)} • СКО: ${leg.rmsDeviationMeters?.let { "$it м" } ?: "—"}"</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$"Профиль перегона ${leg?.let { "${it.fromLabel} → ${it.toLabel}" } ?: profile.legIndex + 1}"</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$"Увод совпадает со склонением (%.1f°) — проверьте, что ориентируете карту по магнитным линиям.".format(declination)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$LegRow(leg, selected = leg.legIndex == state.selectedLeg) { onAction(AzimuthAnalysisAction.SelectLeg(leg.legIndex)) }</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$OutlinedButton</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Row</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("${leg.fromLabel} → ${leg.toLabel}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("КП пропущен", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("Неточный GPS на перегоне", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("Ни один перегон не начат.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("Промах у КП: ${deviationText(leg.finishMissMeters)} • ${angleText(leg.angularErrorDeg)}", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$Text("Точность GPS (медиана): %.0f м".format(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$val container = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant</ID>
+    <ID>MaxLineLength:AzimuthAnalysisScreen.kt$val outShare = leg.durationSeconds?.takeIf { it &gt; 0 }?.let { d -&gt; leg.outOfCorridorSeconds?.let { (it * 100.0 / d).roundToInt() } }</ID>
+    <ID>MaxLineLength:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$GeomagneticField(it.latitude.toFloat(), it.longitude.toFloat(), 0f, startedAt.takeIf { t -&gt; t &gt; 0 } ?: System.currentTimeMillis())</ID>
+    <ID>MaxLineLength:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$listOf(ColoredLine(smoothed.map { TrackPoint(it.lat, it.lon, it.timestampMs) }, TRACK_CASING_COLOR, 11f))</ID>
+    <ID>MaxLineLength:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$val corridor = workout?.workout?.corridorHalfWidthMeters ?: com.competra.domain.diary.azimuth.AzimuthDefaults.CORRIDOR_HALF_WIDTH_M</ID>
+    <ID>MaxLineLength:AzimuthAnalysisViewModel.kt$AzimuthAnalysisViewModel$val profiles = if (course != null) AzimuthTrackAnalysis.profiles(course.points, legs, smoothed, startedAt) else emptyList()</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorScreen.kt$TextButton(onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(course)) }) { Text("Карта: ${course.name}") }</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorScreen.kt$TextButton(onClick = { onAction(AzimuthCourseEditorAction.SelectBasemap(null)) }) { Text("Только OpenStreetMap") }</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorScreen.kt$colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorScreen.kt$else -&gt; "Точек: ${state.points.size} • перегонов: ${state.points.size - 1} • ${lengthText(length)}"</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorScreen.kt$val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorViewModel.kt$AzimuthCourseEditorViewModel$AnalyticsEvent.DiaryAzimuthCourseCreated(saved.source.toAnalytics(), saved.points.size, saved.map != null)</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorViewModel.kt$AzimuthCourseEditorViewModel$copy(points = points.mapIndexed { i, p -&gt; if (i == action.index) p.copy(latitude = action.latitude, longitude = action.longitude) else p })</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorViewModel.kt$AzimuthCourseEditorViewModel$is AzimuthCourseEditorAction.SelectBasemap -&gt; updateState { copy(basemapCourse = action.course, isBasemapPickerVisible = false) }</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorViewModel.kt$AzimuthCourseEditorViewModel$name = editing?.name ?: "Тренировка ${SimpleDateFormat("d MMMM", Locale.forLanguageTag("ru")).format(Date())}"</ID>
+    <ID>MaxLineLength:AzimuthCourseEditorViewModel.kt$AzimuthCourseEditorViewModel$val</ID>
+    <ID>MaxLineLength:AzimuthCourseMap.kt$&lt;no name provided&gt;$override fun onMarkerDragEnd(marker: Marker)</ID>
+    <ID>MaxLineLength:AzimuthCourseMap.kt$mapView.controller.setCenter(points.firstOrNull()?.let { GeoPoint(it.latitude, it.longitude) } ?: fallbackCenter)</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$"Бегите с картой и компасом, телефон в кармане. Приложение сравнит ваш путь с прямой между КП и подскажет, если уводит."</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$Row</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$Text("Мои тренировочные дистанции", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$Text("С картой", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthCoursesScreen.kt$state.isLoading -&gt; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }</ID>
+    <ID>MaxLineLength:AzimuthCoursesViewModel.kt$AzimuthCoursesViewModel$interactor.observeCourses().collect { courses -&gt; updateState { copy(courses = courses, isLoading = false) } }</ID>
+    <ID>MaxLineLength:AzimuthCoursesViewModel.kt$AzimuthCoursesViewModel$viewModelScope.launch { navigation.navigate(DiaryNavigation.AzimuthSetupRoute(action.course.id, plannedSessionId)) }</ID>
+    <ID>MaxLineLength:AzimuthFormat.kt$AzimuthMode.COACH -&gt; "Проверка направления сразу после ухода с КП, предупреждение до выхода из коридора, сигнал чаще с ростом отклонения."</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$(if (engine.controlIndex == 0) "На старте" else "КП ${label ?: ""} взят") to "Уходите на перегон ${engine.controlIndex + 1}"</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$AzimuthPhase.SEARCHING_CONTROL -&gt; "Ищите КП ${labels.getOrNull((engine.legIndex ?: 0) + 1).orEmpty()}" to "Промах зафиксирован — найдите КП или пропустите его"</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Button(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = { onAction(AzimuthSessionAction.ConfirmSave) }) { Text("Сохранить и открыть разбор") }</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Button(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.Pause) }) { Text("Пауза") }</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Button(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.Resume) }) { Text("Продолжить") }</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$OutlinedButton(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = { onAction(AzimuthSessionAction.CancelFinish) }) { Text("Продолжить") }</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$OutlinedButton(modifier = Modifier.weight(1f).height(56.dp), onClick = { onAction(AzimuthSessionAction.ShowMap) }) { Text("Карта") }</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Text(azimuth?.courseName ?: "Тренировка азимута", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Text(clockText(state.elapsedSeconds), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Text(gpsText(engine.gpsStatus), style = MaterialTheme.typography.bodyMedium, color = if (engine.gpsStatus == AzimuthGpsStatus.POOR) OUTSIDE_COLOR else MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$enabled = state.status == WorkoutTrackingStatus.RUNNING &amp;&amp; phase != null &amp;&amp; phase != AzimuthPhase.WAITING_START &amp;&amp; phase != AzimuthPhase.FINISHED</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$if (engine.phase == AzimuthPhase.ON_LEG &amp;&amp; !state.isBlind) CorridorBadge(engine.deviationMeters, engine.isOutOfCorridor, azimuth.corridorHalfWidthMeters)</ID>
+    <ID>MaxLineLength:AzimuthSessionScreen.kt$modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(Dimens.SIZE_BASE.dp).height(56.dp)</ID>
+    <ID>MaxLineLength:AzimuthSessionViewModel.kt$AzimuthSessionViewModel$AzimuthSessionAction.ShowMap -&gt; if (stateValue.status == WorkoutTrackingStatus.PAUSED) updateState { copy(isMapVisible = true) }</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$"Азимут — магнитный, как покажет компас. Во время бега номер, азимут и длину перегона приложение не объявляет."</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$"Телефон лучше держать на плече или на руке, а не в рюкзаке: так GPS точнее. Телефоны с двухчастотным GPS (L5) точнее остальных."</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$FilterChip(selected = state.cueChannel == channel, onClick = { onAction(AzimuthSetupAction.SelectChannel(channel)) }, label = { Text(channel.label()) })</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$FilterChip(selected = state.mode == mode, onClick = { onAction(AzimuthSetupAction.SelectMode(mode)) }, label = { Text(mode.label()) })</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$OfflineMapStatus.FAILED -&gt; "Карту не удалось сохранить. Тренироваться можно и без неё — подложка нужна только для разбора" to true</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Row</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Text("${leg.fromLabel} → ${leg.toLabel}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Text(lengthText(leg.lengthMeters), modifier = Modifier.weight(0.8f), style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Text(state.mode.description(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$confirmButton = { TextButton(onClick = { viewModel.onAction(AzimuthSetupAction.DismissBlocked) }) { Text("Понятно") } }</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$fun</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$hints.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$steps = (AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M - AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M) / 5 - 1</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$val observer = LifecycleEventObserver { _, event -&gt; if (event == Lifecycle.Event.ON_RESUME) viewModel.load(courseId, plannedSessionId) }</ID>
+    <ID>MaxLineLength:AzimuthSetupScreen.kt$valueRange = AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M.toFloat()..AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M.toFloat()</ID>
+    <ID>MaxLineLength:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$copy(blockedMessage = "Сейчас идёт онлайн-трекинг на соревновании. Тренировку азимута можно начать после того, как трек будет остановлен.")</ID>
+    <ID>MaxLineLength:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$copy(corridorHalfWidthMeters = action.meters.coerceIn(AzimuthDefaults.MIN_CORRIDOR_HALF_WIDTH_M, AzimuthDefaults.MAX_CORRIDOR_HALF_WIDTH_M))</ID>
+    <ID>MaxLineLength:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$updateState { copy(blockedMessage = "Уже идёт другая тренировка. Завершите её, чтобы начать тренировку азимута.") }</ID>
+    <ID>MaxLineLength:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$val config = AzimuthSessionConfig(course.id, state.mode, state.corridorHalfWidthMeters, state.cueChannel, plannedSessionId)</ID>
+    <ID>MaxLineLength:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$val declination = GeomagneticField(first.latitude.toFloat(), first.longitude.toFloat(), 0f, System.currentTimeMillis()).declination</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$"Длительности подстраиваются под цель блока (округление до 5 минут). Сначала сохраните цель недели."</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$/** Редактор блока плана (этап 3а): фаза, недели (с — по), название, цель объёма недели, распределение по зонам, заметки. */</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$FilterChip(selected = state.phase == phase, onClick = { onAction(BlockEditorAction.SelectPhase(phase)) }, label = { Text(phase.label()) })</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$FilterChip(selected = state.weeksCount == weeks, onClick = { onAction(BlockEditorAction.ChangeWeeks(weeks)) }, label = { Text("$weeks") })</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$FilterChip(selected = state.zonePreset == preset, onClick = { onAction(BlockEditorAction.SelectZonePreset(preset)) }, label = { Text(preset.label) })</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$Text("По ${state.endSunday.format(DATE)} · ${state.weeksCount} нед.", style = MaterialTheme.typography.bodySmall)</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$fun</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$if (state.isSaving) CircularProgressIndicator(modifier = Modifier.height(20.dp)) else Text("Сохранить", fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$if (state.templates.isEmpty()) Text("Шаблонов пока нет", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$modifier = Modifier.fillMaxWidth().clickable { onAction(BlockEditorAction.FillFromTemplate(template.id)) }.padding(vertical = 10.dp)</ID>
+    <ID>MaxLineLength:BlockEditorScreen.kt$state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$copy(zonePreset = action.preset, customZones = action.preset.shares?.map { it.toString() } ?: customZones, error = null)</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$is BlockEditorAction.ChangeStart -&gt; { updateState { copy(startMonday = mondayOf(action.date)) }; refreshOverlaps() }</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$is BlockEditorAction.ChangeTargetHours -&gt; updateState { copy(targetHoursInput = action.value, error = null) }</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$is BlockEditorAction.ChangeWeeks -&gt; { updateState { copy(weeksCount = action.weeks.coerceIn(BLOCK_WEEKS_RANGE)) }; refreshOverlaps() }</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$return if (hours == hours.toInt().toDouble()) hours.toInt().toString() else "%.1f".format(hours).replace('.', ',')</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$val created = planInteractor.apply(WeekPlanChange(mondays.flatMap { sessionsFromTemplate(template, it, scale) }, toDelete))</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$val hours = s.targetHoursInput.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$val mondays = generateSequence(block.startDate) { it.plusWeeks(1) }.takeWhile { !it.isAfter(block.endDate) }.toList()</ID>
+    <ID>MaxLineLength:BlockEditorViewModel.kt$BlockEditorViewModel$val next = stateValue.overlaps.filter { !it.startDate.isBefore(stateValue.startMonday) }.minByOrNull { it.startDate }</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$Text("±${corridor} м — коридор", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$Text("КП — ${lengthText(profile.lengthMeters)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$Text("слева ↓ • 0 м", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$Text("справа ↑", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$drawRect(bandColor, topLeft = Offset(0f, y(corridor.toDouble())), size = Size(size.width, y(-corridor.toDouble()) - y(corridor.toDouble())))</ID>
+    <ID>MaxLineLength:DeviationProfileChart.kt$if (last != null) search.moveTo(x(last.progressMeters), y(last.deviationMeters)) else search.moveTo(px, py)</ID>
+    <ID>MaxLineLength:DeviceConnectionsContract.kt$DeviceConnectionsState$*</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$"Будет удалено тренировок: ${state.deviceWorkoutsCount} — на телефоне и на сайте. Из Health Connect они снова не придут."</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$"В приложении часов (Garmin Connect, Polar Flow, Samsung Health) включите передачу тренировок в Health Connect."</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$"Все подключения часов и сервисов отключатся. Полученные тренировки останутся — удалить их можно отдельной кнопкой."</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$"Согласие на получение тренировок, пульса и маршрутов дано ${syncTime(state.consentAt ?: 0L)}. Их видите только вы."</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Card</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Column</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$ErrorLine</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$ErrorLine("Нет разрешения на пульс", "Разрешить") { onAction(DeviceConnectionsAction.PermissionsClick) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$ErrorLine("Нет разрешения на тренировки", "Разрешить") { onAction(DeviceConnectionsAction.PermissionsClick) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = null)</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$OutlinedButton</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$SoonCard(title = "Polar Flow", text = "Тренировки с часов Polar напрямую — видны и на сайте. Скоро; пока — через Health Connect")</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$SoonCard(title = "Suunto · Garmin · Coros", text = "Скоро. Пока — через Health Connect или «Импорт из файла»")</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Text("Garmin, Polar, Samsung и другие через телефон. Установите или обновите Health Connect из Google Play.")</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Text("Health Connect", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Text("Скоро", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Text("Удалить тренировки, полученные с часов (${state.deviceWorkoutsCount})", color = MaterialTheme.colorScheme.error)</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$Text(text = "Часы и сервисы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$TextButton(onClick = { onAction(DeviceConnectionsAction.ShowDialog(DeviceDialog.REVOKE_CONSENT)) }) { Text("Отозвать согласие") }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$confirmButton = { TextButton(onClick = { viewModel.onAction(DeviceConnectionsAction.ConfirmDialog) }) { Text(confirm) } }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$dismissButton = { TextButton(onClick = { viewModel.onAction(DeviceConnectionsAction.ShowDialog(null)) }) { Text("Отмена") } }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$state.availability == HealthConnectAvailability.AVAILABLE -&gt; HealthConnectCard(state, viewModel::onAction)</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$text = "Подключите часы один раз — тренировки будут сами появляться в дневнике, без файлов и «Поделиться»."</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$val</ID>
+    <ID>MaxLineLength:DeviceConnectionsScreen.kt$val uri = Uri.parse("market://details?id=${HealthConnectSourceImpl.PROVIDER_PACKAGE}&amp;url=healthconnect%3A%2F%2Fonboarding")</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$.</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$DeviceConnectionsAction.BackgroundClick -&gt; updateState { copy(permissionRequest = PermissionRequest.BACKGROUND) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$DeviceConnectionsAction.PermissionsClick -&gt; updateState { copy(permissionRequest = PermissionRequest.CONNECT) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$updateState { copy(isSyncing = false, message = if (tracks &gt; 0) "Маршрут добавлен: $tracks ${workoutsWord(tracks)}" else message) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$updateState { copy(isSyncing = false, message = if (tracks &gt; 0) "Маршрут добавлен: ${tracks} ${workoutsWord(tracks)}" else null) }</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$updateState { copy(openSettings = true, message = "Health Connect не показал запрос — в его настройках для Competra $hint") }</ID>
+    <ID>MaxLineLength:DeviceConnectionsViewModel.kt$DeviceConnectionsViewModel$val workouts = interactor.getWorkoutsLight().getOrNull().orEmpty().filter { it.source == WorkoutSource.HEALTH_CONNECT }</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"Health Connect: время, вид спорта, длительность, дистанцию, набор высоты, круги, маршрут, пульс во "</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"«Часы и сервисы» → «Отключить» или «Отозвать согласие»: новые тренировки перестанут приходить. Полученные "</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"В вашем дневнике на телефоне и на сервере Competra в России — чтобы тренировки были видны на сайте и не "</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"Только вы. Пульс и маршрут — сведения о состоянии здоровья: в публичные результаты и профиль они не попадают "</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"Тренировки, записанные часами и приложениями (Garmin Connect, Polar Flow, Samsung Health и другие), через "</ID>
+    <ID>MaxLineLength:DeviceConsentScreen.kt$"удаляются кнопкой «Удалить тренировки, полученные с часов» или вместе с аккаунтом. Доступ также можно "</ID>
+    <ID>MaxLineLength:DeviceSourceUi.kt$if (links.any { it.source == WorkoutSource.HEALTH_CONNECT } &amp;&amp; app != null) "$base · есть в Health Connect ($app)" else base</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$.</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$HorizontalPager</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$TextButton</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface</ID>
+    <ID>MaxLineLength:DiaryCalendar.kt$state.selectedWeekPlan.load.summaryText(state.selectedWeekPlan.loadChange)?.let { AnnotatedString(it) }</ID>
+    <ID>MaxLineLength:DiaryFormat.kt$fun day(d: LocalDate, year: Boolean)</ID>
+    <ID>MaxLineLength:DiaryGraph.kt$PlannedSessionEditorScreen(plannedSessionId = route.plannedSessionId, date = route.date, fromCalendar = route.fromCalendar)</ID>
     <ID>MaxLineLength:DiaryListScreen.kt$DiaryContentMode.LOADING</ID>
-    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$interactor.updateWorkout(workout.copy(workout = workout.workout.copy(status = WorkoutStatus.COMPLETED)))</ID>
+    <ID>MaxLineLength:DiaryListScreen.kt$Text("Подробнее", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)</ID>
+    <ID>MaxLineLength:DiaryListScreen.kt$Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DiaryListScreen.kt$if (device.total &gt; 1) "Новые тренировки с часов: ${device.index} из ${device.total}" else "Новая тренировка с часов"</ID>
+    <ID>MaxLineLength:DiaryListScreen.kt$internal</ID>
+    <ID>MaxLineLength:DiaryListScreen.kt$resultLine = linked?.raceResultLine() ?: session.sourceCompetitionId?.let { state.raceResults[it]?.resultLine }</ID>
+    <ID>MaxLineLength:DiaryListState.kt$AfterWorkoutPrompt.Rpe$*</ID>
+    <ID>MaxLineLength:DiaryListState.kt$WeekDialog.Copy$data</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$*</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$?:</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$AnalyticsEvent.DiaryPlannedSessionStarted(session.sportType.toAnalytics(), session.workoutType.toAnalytics())</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$DiaryListAction.OpenDeviceConnections -&gt; viewModelScope.launch { navigation.navigate(DiaryNavigation.DeviceConnectionsRoute) }</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$DiaryListAction.PostponeDeviceWorkouts -&gt; updateState { copy(afterWorkout = null, deviceQueue = emptyList()) }</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$DiaryNavigation.WorkoutEditorRoute(date = s.selectedDate.toString(), status = WorkoutStatus.COMPLETED.name)</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$PlanCardAction.RECORD -&gt; navigation.navigate(DiaryNavigation.WorkoutEditorRoute(plannedSessionId = session.id))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$PlanCardAction.UNSKIP -&gt; launch(Dispatchers.IO) { planInteractor.save(session.copy(skipReason = null, skipNote = null)) }</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$action.manualZoneSeconds?.takeIf { prompt.zones != null }?.let { interactor.setManualZones(prompt.workoutId, it) }</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$analytics.trackEvent(AnalyticsEvent.DiaryPlannedSessionSkipped(AnalyticsEvent.DiarySkipReason.valueOf(action.reason.name)))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWeekCopied(AnalyticsEvent.DiaryWeekCopyMode.valueOf(dialog.mode.name), created))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.AFTER_SAVE))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$analytics.trackScreen(if (mode == DiaryViewMode.CALENDAR) AnalyticsScreen.DiaryCalendar else AnalyticsScreen.DiaryList)</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(date = s.selectedDate.toString(), fromCalendar = true))</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$private</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$session.trainingKind == TrainingKind.AZIMUTH -&gt; DiaryNavigation.AzimuthCoursesRoute(session.id)</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$val change = copyWeek(planInteractor.getActive(), dialog.monday, dialog.target, dialog.mode, stateValue.linkedWorkouts.keys)</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$val rates = interactor.getHeartRates(week.startMillis(zone), week.endMillisExclusive(zone)).getOrNull().orEmpty()</ID>
+    <ID>MaxLineLength:DiaryListViewModel.kt$DiaryListViewModel$val weekWorkouts = workoutsIn(s.workouts, week, zone).map { w -&gt; rates[w.id]?.let { w.copy(hrEncoded = it) } ?: w }</ID>
+    <ID>MaxLineLength:FormScreen.kt$"По ${state.workoutsWithRpe} из ${state.workoutsCount} тренировок — оценка спортсмена, остальные — по типу тренировки."</ID>
+    <ID>MaxLineLength:FormScreen.kt$Box</ID>
+    <ID>MaxLineLength:FormScreen.kt$Box(modifier = Modifier.size(10.dp).padding(end = 4.dp)) { Canvas(Modifier.size(10.dp)) { drawCircle(color) } }</ID>
+    <ID>MaxLineLength:FormScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:FormScreen.kt$Text("пунктир — прогноз", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:FormScreen.kt$Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:FormScreen.kt$append(": нагрузка ${roundHalfUp(day.load)} · фитнес ${roundHalfUp(day.ctl)} · усталость ${roundHalfUp(day.atl)}")</ID>
+    <ID>MaxLineLength:FormScreen.kt$append("К старту ${forecast.race.plannedDate.format(DAY_FORMAT)}$priority: свежесть ${forecast.day.freshnessText() ?: "—"}")</ID>
+    <ID>MaxLineLength:FormScreen.kt$drawPath(path(tail.map { it.first to it.second.atl }), ATL_COLOR, style = Stroke(width = 2f, pathEffect = dashed))</ID>
+    <ID>MaxLineLength:FormScreen.kt$drawPath(path(tail.map { it.first to it.second.ctl }), CTL_COLOR, style = Stroke(width = 4f, pathEffect = dashed))</ID>
+    <ID>MaxLineLength:FormScreen.kt$drawRect(color, topLeft = Offset(i * step + step * 0.15f, top), size = Size(step * 0.7f, kotlin.math.abs(h)))</ID>
+    <ID>MaxLineLength:FormViewModel.kt$FormViewModel$ChronoUnit.DAYS.between(java.time.Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate(), s.todayDate)</ID>
+    <ID>MaxLineLength:FormViewModel.kt$FormViewModel$FormRange.SEASON -&gt; season?.let { ChronoUnit.DAYS.between(it.startDate, today) + 1 }?.coerceAtLeast(7L) ?: 90L</ID>
+    <ID>MaxLineLength:FormViewModel.kt$FormViewModel$RaceForecast(race, raceDay, needsTaper = raceZone != null &amp;&amp; raceZone.ordinal &lt; FreshnessZone.FRESH.ordinal)</ID>
+    <ID>MaxLineLength:FormViewModel.kt$FormViewModel$forecast(snapshot.series, plan.filter { it.plannedDate.isAfter(today) }, r.plannedDate, snapshot.calibration)</ID>
+    <ID>MaxLineLength:GpxExporter.kt$GpxExporter$appendLine("""&lt;gpx version="1.1" creator="Competra" xmlns="http://www.topografix.com/GPX/1/1"$hrNamespace&gt;""")</ID>
+    <ID>MaxLineLength:GpxExporter.kt$GpxExporter$fun</ID>
+    <ID>MaxLineLength:HeartRateCharts.kt$Text(formatWorkoutDuration((duration / 1000).toInt()), style = MaterialTheme.typography.labelSmall, color = axisColor)</ID>
+    <ID>MaxLineLength:HeartRateCharts.kt$Text(listOfNotNull(heartRateZoneLabel(zone), range).joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:HeartRateCharts.kt$val gap = i &gt; 0 &amp;&amp; sample.timestampMs - samples[i - 1].timestampMs &gt; MAX_HEART_RATE_SAMPLE_GAP_SEC * 1000</ID>
+    <ID>MaxLineLength:LapsUi.kt$lap.avgPaceSecPerKm?.let { pace -&gt; if (sportType == SportType.CYCLING) speedText(pace) else formatLapTime(pace) } ?: "—"</ID>
     <ID>MaxLineLength:LiveTrackingScreen.kt$Text(text = "Завершить тренировку?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)</ID>
     <ID>MaxLineLength:LiveTrackingScreen.kt$Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:LiveTrackingScreen.kt$private</ID>
+    <ID>MaxLineLength:LiveTrackingViewModel.kt$LiveTrackingViewModel$LiveTrackingAction.HeartRateClick -&gt; viewModelScope.launch { navigation.navigate(DiaryNavigation.SensorsRoute) }</ID>
+    <ID>MaxLineLength:ManualZonesUi.kt$seconds?.takeIf { it.size == HeartRateZones.ZONE_COUNT }?.map { if (it == 0) "" else Math.floorDiv(it + 30, 60).toString() }</ID>
+    <ID>MaxLineLength:PlanComponents.kt$)</ID>
+    <ID>MaxLineLength:PlanComponents.kt$.</ID>
+    <ID>MaxLineLength:PlanComponents.kt$FilterChip(selected = reason == r, onClick = { reason = r }, label = { Text(r.label().replaceFirstChar { it.uppercase() }) })</ID>
+    <ID>MaxLineLength:PlanComponents.kt$ManualZonesPromptInfo$/** Блок ручных зон в шторке RPE — у тренировки без пульса: длительность для проверки и заготовок, тип — первая заготовка. */</ID>
+    <ID>MaxLineLength:PlanComponents.kt$ModalBottomSheet</ID>
+    <ID>MaxLineLength:PlanComponents.kt$OutlinedTextField(value = note, onValueChange = { note = it.take(500) }, label = { Text("Заметка (необязательно)") })</ID>
+    <ID>MaxLineLength:PlanComponents.kt$PlanCardAction.RECORD -&gt; OutlinedButton(onClick = { onAction(PlanCardAction.RECORD) }) { Text("Записать") }</ID>
+    <ID>MaxLineLength:PlanComponents.kt$PlannedSessionStatus.SKIPPED -&gt; TextButton(onClick = { onAction(PlanCardAction.UNSKIP) }) { Text("Отменить пропуск") }</ID>
+    <ID>MaxLineLength:PlanComponents.kt$Row</ID>
+    <ID>MaxLineLength:PlanComponents.kt$confirmButton = { TextButton(onClick = { onConfirm(reason, note.trim().ifEmpty { null }) }) { Text("Пропущу") } }</ID>
+    <ID>MaxLineLength:PlanComponents.kt$internal</ID>
+    <ID>MaxLineLength:PlanComponents.kt$listOf("${session.plannedDate.dayOfMonth}.${"%02d".format(session.plannedDate.monthValue)}", session.sportType.label(), session.targetsText())</ID>
+    <ID>MaxLineLength:PlanComponents.kt$listOf(session.titleText(), session.targetsText()).filter { it.isNotEmpty() }.joinToString(" · ")</ID>
+    <ID>MaxLineLength:PlanComponents.kt$session.description?.takeIf { it.isNotBlank() &amp;&amp; linked == null &amp;&amp; resultLine == null }?.let { PlanLine(it, maxLines = 2) }</ID>
+    <ID>MaxLineLength:PlanComponents.kt$status == PlannedSessionStatus.MISSED -&gt; if (session.workoutType == WorkoutType.RACE) colors.skipped else colors.missed</ID>
+    <ID>MaxLineLength:PlanComponents.kt$text = selected?.let { "$it — ${rpeLabel(it)}" } ?: "1 — очень легко · 5 — тяжеловато · 7 — тяжело · 10 — максимум"</ID>
+    <ID>MaxLineLength:PlanComponents.kt$title = { Text(if (single != null) "Это тренировка по плану «${single.titleText()}»?" else "Это тренировка по плану?") }</ID>
+    <ID>MaxLineLength:PlanUi.kt$before = "План ${formatTotalDuration(plannedDurationSeconds)} · сделано ${formatTotalDuration(doneDurationSeconds)}"</ID>
+    <ID>MaxLineLength:PlanUi.kt$return listOfNotNull(workoutType.label(), racePriority?.name, title?.takeIf { it.isNotBlank() }).joinToString(" · ")</ID>
+    <ID>MaxLineLength:PlannedSessionEditorContract.kt$PlannedSessionEditorState$*</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$CircularProgressIndicator(modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$Switch(checked = state.isAzimuth, onCheckedChange = { onAction(PlannedSessionEditorAction.SetAzimuth(it)) })</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$Text("$it — ${rpeLabel(it)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$label = { Text(if (state.intensityKind == IntensityKind.HEART_RATE_ZONE) "Z$value" else "$value") }</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$listOf(IntensityKind.NONE to "Не задана", IntensityKind.HEART_RATE_ZONE to "Зона пульса", IntensityKind.RPE to "RPE")</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt$private</ID>
+    <ID>MaxLineLength:PlannedSessionEditorScreen.kt${ _, year, month, day -&gt; onAction(PlannedSessionEditorAction.ChangeDate(LocalDate.of(year, month + 1, day))) }</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$IntensityKind.HEART_RATE_ZONE -&gt; intensityValue?.takeIf { it in TargetIntensity.ZONE_RANGE } ?: 2</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$copy(isAzimuth = action.enabled, workoutType = if (action.enabled) WorkoutType.TECHNIQUE else workoutType)</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$is PlannedSessionEditorAction.ChangeDistance -&gt; updateState { copy(distanceKmInput = action.value, error = null) }</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$is PlannedSessionEditorAction.ChangeDuration -&gt; updateState { copy(durationMinutesInput = action.value, error = null) }</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$val</ID>
+    <ID>MaxLineLength:PlannedSessionEditorViewModel.kt$PlannedSessionEditorViewModel$val km = s.distanceKmInput.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: -1.0 }</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$"${season.startDate.format(FULL_FORMAT)} — ${season.endDate.format(FULL_FORMAT)}" + (season.goal?.let { " · $it" } ?: "")</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$"${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(template.volumeSeconds())}"</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$"Заливка — факт, пунктир — план, черта — цель блока, полоса — фаза, флажки — старты (A крупный красный), линия — фитнес."</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$"Разметьте сезон блоками по 1–8 недель с фазой и целевым объёмом — годовой график покажет план и факт по неделям."</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$"Сохраните неделю как шаблон в «Дневнике» (долгое нажатие на заголовок недели или «Неделя…» в календаре)."</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$(block.targetWeeklyDurationSeconds?.let { " · цель ${formatTotalDuration(it.toLong())} в неделю" } ?: "")</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Box(Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Box(modifier = Modifier.size(width = 6.dp, height = 40.dp).background(block.phase.color(), RoundedCornerShape(3.dp)))</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$DatePickerDialog(context, { _, y, m, d -&gt; onPicked(LocalDate.of(y, m + 1, d)) }, date.year, date.monthValue - 1, date.dayOfMonth).show()</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$FilterChip(selected = s.id == season.id, onClick = { onAction(SeasonAction.SelectSeason(s.id)) }, label = { Text(s.title) })</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$OutlinedButton</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Row</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Text("Блоки", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Text("Блоков пока нет", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Text("Пересекается с другим блоком", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Text("Сезон", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$Text(block.title ?: block.phase.label(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$TextButton(onClick = { onAction(SeasonAction.AskDeleteSeason) }) { Text("Удалить", color = MaterialTheme.colorScheme.error) }</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$draft.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$drawLine(Color.Black.copy(alpha = 0.7f), Offset(i * weekPx + 2f, ty), Offset((i + 1) * weekPx - 2f, ty), strokeWidth = 3f)</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$drawLine(todayLine, Offset(i * weekPx, flagsTop), Offset(i * weekPx, barsBottom), strokeWidth = 1.5f)</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$drawRect(outline, topLeft = Offset(left, top), size = Size(width, barsBottom - top), style = Stroke(2f, pathEffect = dashed))</ID>
+    <ID>MaxLineLength:SeasonScreen.kt$if (currentIndex &gt;= 0) scroll.scrollTo((currentIndex * weekPx - scroll.viewportSize / 2f + weekPx / 2).toInt().coerceAtLeast(0))</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$b.seasonId == season.id || (b.seasonId == null &amp;&amp; !b.endDate.isBefore(season.startDate) &amp;&amp; !b.startDate.isAfter(season.endDate))</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$combine</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$draft.endDate.isAfter(draft.startDate.plusYears(2)) -&gt; return updateState { copy(draft = draft.copy(error = "Сезон не длиннее двух лет")) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$draft.endDate.isBefore(draft.startDate) -&gt; return updateState { copy(draft = draft.copy(error = "Конец сезона раньше начала")) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$is SeasonAction.DeleteTemplate -&gt; viewModelScope.launch(Dispatchers.IO) { templateInteractor.delete(action.templateId) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$is SeasonAction.OpenBlock -&gt; viewModelScope.launch { navigation.navigate(DiaryNavigation.BlockEditorRoute(blockId = action.blockId)) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$navigation.navigate(DiaryNavigation.BlockEditorRoute(seasonId = s.selectedSeasonId, startDate = start.toString()))</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$updateState { copy(draft = SeasonDraft(season.id, season.title, season.startDate, season.endDate, season.goal.orEmpty())) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$updateState { copy(draft = SeasonDraft(title = base.title, startDate = base.startDate, endDate = base.endDate)) }</ID>
+    <ID>MaxLineLength:SeasonViewModel.kt$SeasonViewModel$val blockZones = blocks.mapNotNull { b -&gt; blockZoneComparison(b, withHeartRate, heartRateZones, today, zone)?.let { b.id to it } }.toMap()</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$"Данные пульса сохраняются в вашей тренировке и синхронизируются с аккаунтом. Их видите только вы. "</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$"а также часы в режиме трансляции пульса. При старте тренировки приложение подключится к нему само."</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Column</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = null)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$OutlinedButton</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$OutlinedButton(modifier = Modifier.weight(1f), onClick = { onAction(SensorsAction.CancelTestClick) }) { Text("Отмена") }</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Text(text = " уд/мин", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 6.dp))</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Text(text = "Мой пульсометр", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Text(text = it.joinToString(" • "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Text(text = signalText(sensor.rssi), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$Text(text = testState?.let { sensorStateText(it, bpm = null) } ?: "Подключение…", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$confirmButton = { TextButton(onClick = { viewModel.onAction(SensorsAction.ConsentAcceptClick) }) { Text("Согласен") } }</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$dismissButton = { TextButton(onClick = { viewModel.onAction(SensorsAction.ConsentDismiss) }) { Text("Отмена") } }</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$listOfNotNull(state.testManufacturer, state.testBattery?.let { "батарея $it %" }).takeIf { it.isNotEmpty() }</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$state.savedSensor?.let { SavedSensorCard(it, state, onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }) }</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$text</ID>
+    <ID>MaxLineLength:SensorsScreen.kt$val</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$analytics.trackEvent(AnalyticsEvent.DiarySensorPairFailed(AnalyticsEvent.DiarySensorPairFailReason.NOT_FOUND))</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$analytics.trackEvent(AnalyticsEvent.DiarySensorPairFailed(AnalyticsEvent.DiarySensorPairFailReason.NO_PERMISSION))</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$copy(liveState = sensorState, liveBpm = liveBpm.takeIf { sensorState is SensorState.Connected })</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$if (repository.isHeartRateConsentGiven()) save() else updateState { copy(isConsentDialogVisible = true) }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$info[sensor.address]?.let { updateState { copy(testManufacturer = it.manufacturer, testBattery = it.batteryPercent) } }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$info[source.sensor.address]?.batteryPercent?.let { updateState { copy(liveBattery = it) } }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$repository.observeSensor(SensorType.HEART_RATE).collect { sensor -&gt; updateState { copy(savedSensor = sensor) } }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$snapshot?.let { updateState { copy(liveState = it.sensorState, liveBpm = it.heartRateBpm) } }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$updateState { copy(isSearching = true, searchFinished = false, discovered = emptyList(), error = null, isBluetoothOff = false) }</ID>
+    <ID>MaxLineLength:SensorsViewModel.kt$SensorsViewModel$updateState { copy(liveState = null, liveBpm = null, liveBattery = null, isLiveFromWorkout = source is LiveSource.Workout) }</ID>
+    <ID>MaxLineLength:StatsCharts.kt$if (index == 0 || buckets[index - 1].range.start.monthValue != month) MONTH_LETTERS[month - 1] else ""</ID>
+    <ID>MaxLineLength:StatsCharts.kt$style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)))</ID>
+    <ID>MaxLineLength:StatsScreen.kt$Box</ID>
+    <ID>MaxLineLength:StatsScreen.kt$FilterChip(selected = state.sportFilter == null, onClick = { onAction(StatsAction.SelectSport(null)) }, label = { Text("Все") })</ID>
+    <ID>MaxLineLength:StatsScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:StatsScreen.kt$LoadBarChart(buckets = state.loadBuckets, periodType = state.period.type, modifier = Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:StatsScreen.kt$Row</ID>
+    <ID>MaxLineLength:StatsScreen.kt$Section</ID>
+    <ID>MaxLineLength:StatsScreen.kt$SportLegend(summary.bySport.keys.toList(), labelOf = { it.shortLabel() }, modifier = Modifier.padding(top = 4.dp))</ID>
+    <ID>MaxLineLength:StatsScreen.kt$Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:StatsScreen.kt$TextButton(onClick = { onAction(StatsAction.ConfigureZonesClick) }) { Text("Настроить зоны пульса") }</ID>
+    <ID>MaxLineLength:StatsScreen.kt$current = if (state.volumeMetric == VolumeMetric.TIME) cumulative.durationSeconds else cumulative.distanceMeters</ID>
+    <ID>MaxLineLength:StatsScreen.kt$listOf(VolumeMetric.TIME to "Время", VolumeMetric.DISTANCE to "Км")</ID>
+    <ID>MaxLineLength:StatsScreen.kt$percentChange(current.elevationGainMeters, previous.elevationGainMeters)</ID>
+    <ID>MaxLineLength:StatsScreen.kt$percentChange(current.workoutsCount.toLong(), previous.workoutsCount.toLong())</ID>
+    <ID>MaxLineLength:StatsScreen.kt$previous = if (state.volumeMetric == VolumeMetric.TIME) previousCumulative.durationSeconds else previousCumulative.distanceMeters</ID>
+    <ID>MaxLineLength:StatsScreen.kt$text = "TRIMP по пульсу: $trimp · по ${load.workoutsWithHeartRate} из ${workoutsCountText(load.workoutsCount)} с пульсом"</ID>
+    <ID>MaxLineLength:StatsScreen.kt$val options = listOf(DiaryPeriodType.WEEK to "Неделя", DiaryPeriodType.MONTH to "Месяц", DiaryPeriodType.YEAR to "Год")</ID>
+    <ID>MaxLineLength:StatsScreen.kt$val share = if (totalDuration &gt; 0) " · ${(totals.durationSeconds * 100.0 / totalDuration).roundToInt()} %" else ""</ID>
+    <ID>MaxLineLength:StatsViewModel.kt$StatsViewModel$StatsAction.ConfigureZonesClick -&gt; viewModelScope.launch { navigation.navigate(ProfileNavigation.ProfileEditorRoute) }</ID>
+    <ID>MaxLineLength:StatsViewModel.kt$StatsViewModel$previousCumulative = if (isYear) cumulativeVolume(bySport, period.range.start.year - 1, zone) else null</ID>
+    <ID>MaxLineLength:StatsViewModel.kt$StatsViewModel$val available = (inPeriod.map { it.sportType } + listOfNotNull(sport)).distinct().sortedBy { it.ordinal }</ID>
+    <ID>MaxLineLength:StatsViewModel.kt$StatsViewModel$val heartRates = interactor.getHeartRates(period.range.startMillis(zone), period.range.endMillisExclusive(zone)).getOrNull().orEmpty()</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$"${template.title} · ${template.sessions.size} трен. · ${formatTotalDuration(template.volumeSeconds())}"</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$"Сохранить неделю как шаблон" to WeekDialog.SaveTemplate(dialog.monday, "Неделя ${dialog.monday.format(WEEK_FORMAT)}")</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$FilterChip(selected = mode == WeekCopyMode.APPEND, onClick = { onSelect(WeekCopyMode.APPEND) }, label = { Text("Добавить к плану") })</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$FilterChip(selected = mode == WeekCopyMode.REPLACE, onClick = { onSelect(WeekCopyMode.REPLACE) }, label = { Text("Заменить план недели") })</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$Text("Шаблонов пока нет — сохраните неделю как шаблон.", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$TextButton(enabled = dialog.target != dialog.monday, onClick = { onAction(DiaryListAction.ConfirmCopyWeek) }) { Text("Копировать") }</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$TextButton(enabled = dialog.title.isNotBlank(), onClick = { onAction(DiaryListAction.ConfirmSaveTemplate) }) { Text("Сохранить") }</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.minusWeeks(1)))) }) { Text("‹") }</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$TextButton(onClick = { onAction(DiaryListAction.ShowWeekDialog(dialog.copy(target = dialog.target.plusWeeks(1)))) }) { Text("›") }</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$modifier = Modifier.fillMaxWidth().clickable { onAction(DiaryListAction.ConfirmFillTemplate(template.id)) }.padding(vertical = 10.dp)</ID>
+    <ID>MaxLineLength:WeekPlanDialogs.kt$modifier = Modifier.fillMaxWidth().clickable { onAction(DiaryListAction.ShowWeekDialog(next)) }.padding(vertical = 12.dp)</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$DetailRow(label = "План → факт", value = "$targets → ${workout.factText()}${planZoneShare(state).orEmpty()}")</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$HeartRateSection(state, onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) })</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$LapsTable(laps = workout.laps, sportType = workout.workout.sportType, modifier = Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$MergeOption</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$Text("Есть маршрут", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$Text("Есть такая же тренировка с часов ($appName)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$Text(text = "Время по зонам", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$Text(text = "Как тяжело было? (RPE)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
     <ID>MaxLineLength:WorkoutDetailScreen.kt$Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$TextButton(onClick = { onAction(WorkoutDetailAction.RpeClick) }) { Text(if (workout.rpe == null) "Поставить" else "Изменить") }</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$TextButton(onClick = { uriHandler.openUri(competitionResultsUrl(competitionId)) }) { Text("Результаты соревнования") }</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$TimeInZones(secondsByZone = listOf(0L) + manualZones.map { it.toLong() }, zones = null, modifier = Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)</ID>
+    <ID>MaxLineLength:WorkoutDetailScreen.kt$private</ID>
+    <ID>MaxLineLength:WorkoutDetailState.kt$MergeChoice$*</ID>
+    <ID>MaxLineLength:WorkoutDetailState.kt$WorkoutDetailState$*</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$.</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$analytics.trackEvent(AnalyticsEvent.DiaryDeviceWorkoutsMerged(AnalyticsEvent.DiaryDeviceProvider.HEALTH_CONNECT))</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.DETAIL))</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(action.rpe, AnalyticsEvent.DiaryRpeSource.EDITOR))</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$val merged = draft.device.mergeConfirmed(existing, takeDeviceTrack = choice.deviceTrack, takeDeviceHeartRate = choice.deviceHeartRate)</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$val phonePoints = existing.workout.trackEncoded?.let { TrackCodec.decode(existing.workout.startedAt ?: 0L, it).size } ?: 0</ID>
+    <ID>MaxLineLength:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$viewModelScope.launch { navigation.navigate(DiaryNavigation.PlannedSessionEditorRoute(plannedSessionId = planId)) }</ID>
     <ID>MaxLineLength:WorkoutEditorScreen.kt$CircularProgressIndicator(modifier = Modifier.height(20.dp), color = MaterialTheme.colorScheme.onPrimary)</ID>
+    <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.SAVE_PROMPT))</ID>
+    <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutLinkedToPlan(AnalyticsEvent.DiaryPlanLinkSource.STARTED_FROM_PLAN))</ID>
+    <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$distanceMeters = s.distanceKmInput.toDoubleOrNull()?.times(1000)?.toInt()?.takeIf { s.sportType.hasDistance }</ID>
     <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$durationMinutesInput = details.workout.durationSeconds?.let { (it % 3600 / 60).toString() }.orEmpty()</ID>
+    <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$is WorkoutEditorAction.ChangeManualZones -&gt; updateState { copy(manualZoneInputs = action.inputs, manualZonesError = null) }</ID>
+    <ID>MaxLineLength:WorkoutEditorViewModel.kt$WorkoutEditorViewModel$val</ID>
+    <ID>MaxLineLength:WorkoutImportContract.kt$WorkoutImportState$/** Есть что сохранить; тренировка мультиспорта без выбранного вида спорта (плавание и т. п.) просто не сохраняется. */</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$"Замена возьмёт из файла трек, пульс, каденс и круги. Время и дистанция остаются из результатов, RPE, заметка и план — как были."</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$"Замена возьмёт из файла трек, пульс, каденс, круги, длительность и дистанцию. RPE, заметка и план останутся."</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$"Файл FIT, GPX или TCX с часов: Garmin Connect, Polar Flow, Suunto, Coros, Strava («Экспорт исходного файла»). "</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Button</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text("Как тяжело было? (RPE)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text("Это тренировка по плану?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text(draft.sourceText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text(draft.startedAt.dateTimeText(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text(duplicate.summaryText(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$if (elapsedSeconds &gt; durationSeconds + 59) " (всего ${formatWorkoutDuration(elapsedSeconds)} с паузами)" else ""</ID>
+    <ID>MaxLineLength:WorkoutImportScreen.kt$private</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$error = if (error is FileTooLargeException) "Файл слишком большой — больше 64 МБ" else "Не удалось открыть файл"</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$if (rpeSet) session.rpe?.let { analytics.trackEvent(AnalyticsEvent.DiaryWorkoutRpeSet(it, AnalyticsEvent.DiaryRpeSource.IMPORT)) }</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$if (sport == null) return copy(sportType = null, duplicate = null, planCandidates = emptyList(), plannedSessionId = null)</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$is WorkoutImportAction.SaveWithDecision -&gt; save(stateValue.sessions.map { it.copy(decision = action.decision) })</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$is WorkoutImportAction.SelectPlan -&gt; updateSession(action.index) { copy(plannedSessionId = action.plannedSessionId) }</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$sourceApp?.let { app -&gt; AnalyticsEvent.DiaryImportSourceApp.entries.firstOrNull { it.name.equals(app, ignoreCase = true) } }</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$updateState { WorkoutImportState(stage = ImportStage.REVIEW, fileName = name, format = result.format, sessions = sessions) }</ID>
+    <ID>MaxLineLength:WorkoutImportViewModel.kt$WorkoutImportViewModel$val sessions = result.workouts.map { draft -&gt; ImportSession(draft = draft, sportType = null).withSport(draft.sportType) }</ID>
+    <ID>MaxLineLength:WorkoutInteractor.kt$WorkoutInteractor$suspend</ID>
+    <ID>MaxLineLength:WorkoutTrackColoring.kt$android.graphics.Color.HSVToColor(floatArrayOf(120f * (1f - level.toFloat() / (HEART_RATE_COLOR_STEPS - 1)), 0.9f, 0.9f))</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$Row</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$Text("${state.heartRateSamples.maxOf { it.bpm }} уд/мин", style = MaterialTheme.typography.labelSmall)</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$Text("${state.heartRateSamples.minOf { it.bpm }}", style = MaterialTheme.typography.labelSmall)</ID>
     <ID>MaxLineLength:WorkoutTrackScreen.kt$Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$heartRateTrackColoring(points, state.heartRateSamples, state.heartRateZones)?.let { heartRateLines(points, it) } ?: plain</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$onClick = { viewModel.onAction(WorkoutTrackAction.SetColorMode(TrackColorMode.HEART_RATE)) }</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$val gradient = remember { (0 until HEART_RATE_COLOR_STEPS).map { Color(heartRateLevelColor(it)) } }</ID>
+    <ID>MaxLineLength:WorkoutTrackScreen.kt$val lines = remember(state.points, state.heartRateSamples, state.heartRateZones, state.colorMode) { trackLines(state) }</ID>
+    <ID>MaxLineLength:WorkoutTypePickerScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:WorkoutTypePickerViewModel.kt$WorkoutTypePickerViewModel$analytics.trackEvent(AnalyticsEvent.DiaryWorkoutTypeSelected(sportType.toAnalytics(), trainingKind.toAnalytics()))</ID>
+    <ID>ReturnCount:AzimuthCourseMap.kt$private fun frameBounds(points: List&lt;CoursePoint&gt;, map: DistanceMap?, highlightLeg: Int?): BoundingBox?</ID>
+    <ID>ReturnCount:AzimuthSessionScreen.kt$private fun phaseTexts(state: AzimuthSessionState, labels: List&lt;String&gt;): Pair&lt;String, String?&gt;</ID>
+    <ID>ReturnCount:AzimuthSetupViewModel.kt$AzimuthSetupViewModel$private fun start()</ID>
+    <ID>ReturnCount:DiaryListViewModel.kt$DiaryListViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>ReturnCount:DiaryListViewModel.kt$DiaryListViewModel$private suspend fun deviceHintVisible(workouts: List&lt;Workout&gt;): Boolean</ID>
+    <ID>ReturnCount:DiaryListViewModel.kt$DiaryListViewModel$private suspend fun promptDeviceWorkouts(workouts: List&lt;Workout&gt;)</ID>
+    <ID>ReturnCount:DiaryListViewModel.kt$DiaryListViewModel$private suspend fun syncHealthConnectIfDue()</ID>
+    <ID>ReturnCount:PlanUi.kt$fun LoadSummary.summaryText(change: Int?, previousLabel: String = "к прошлой"): String?</ID>
+    <ID>ReturnCount:PlanUi.kt$internal fun PlanProgress.summaryParts(): PlanSummaryParts?</ID>
+    <ID>ReturnCount:SeasonViewModel.kt$SeasonViewModel$private fun saveDraft()</ID>
+    <ID>ReturnCount:WorkoutDetailScreen.kt$private fun planZoneShare(state: WorkoutDetailState): String?</ID>
     <ID>ReturnCount:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>ReturnCount:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$private fun confirmMerge()</ID>
+    <ID>ReturnCount:WorkoutDetailViewModel.kt$WorkoutDetailViewModel$private fun onRouteConsent(granted: Boolean)</ID>
+    <ID>ReturnCount:WorkoutImportViewModel.kt$WorkoutImportViewModel$private suspend fun saveSession(session: ImportSession, format: ImportFormat): Long?</ID>
+    <ID>ReturnCount:WorkoutTrackScreen.kt$private fun trackLines(state: WorkoutTrackState): List&lt;ColoredLine&gt;</ID>
+    <ID>TooManyFunctions:DiaryListScreen.kt$com.competra.diary.presentation.list.DiaryListScreen.kt</ID>
+    <ID>TooManyFunctions:DiaryListViewModel.kt$DiaryListViewModel : BaseViewModel</ID>
+    <ID>TooManyFunctions:ManualZonesUi.kt$com.competra.diary.presentation.common.ManualZonesUi.kt</ID>
+    <ID>TooManyFunctions:PlanUi.kt$com.competra.diary.presentation.common.PlanUi.kt</ID>
+    <ID>TooManyFunctions:WorkoutImportScreen.kt$com.competra.diary.presentation.fileimport.WorkoutImportScreen.kt</ID>
+    <ID>TooManyFunctions:WorkoutInteractor.kt$WorkoutInteractor</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -2,17 +2,55 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$private suspend fun pushUnsynced(): Boolean</ID>
+    <ID>InstanceOfCheckForException:HealthConnectSyncWorker.kt$HealthConnectSyncWorker$e is kotlinx.coroutines.CancellationException</ID>
+    <ID>LongParameterList:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$( private val context: Context, private val importer: HealthConnectImporter, private val source: HealthConnectSource, private val state: HealthConnectStateRepository, private val remote: DeviceConnectionRemoteRepository, private val analytics: AnalyticsTracker, private val clock: () -&gt; Long = System::currentTimeMillis )</ID>
+    <ID>LongParameterList:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$( private val localRepository: WorkoutLocalRepository, private val remoteRepository: WorkoutRemoteRepository, private val courseSync: TrainingCourseSyncOrchestrator, private val courseLocalRepository: TrainingCourseLocalRepository, private val plannedSessionSync: PlannedSessionSyncOrchestrator, private val plannedSessionLocalRepository: PlannedSessionLocalRepository, private val seasonSync: SeasonSyncOrchestrator, private val templateSync: PlanTemplateSyncOrchestrator, private val deviceWorkouts: DeviceWorkoutLocalRepository )</ID>
+    <ID>LoopWithTooManyJumpStatements:SyncOrchestrator.kt$SyncOrchestrator$for</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$/** Согласие на данные с часов (экран согласия, раздел 8); на сервер уходит сразу или при следующей синхронизации. */</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$analytics.trackEvent(AnalyticsEvent.DiaryDeviceDisconnected(PROVIDER, AnalyticsEvent.DiaryDeviceDisconnectedBy.USER))</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$if (failure != previousError) analytics.trackEvent(AnalyticsEvent.DiaryDeviceSyncFailed(PROVIDER, failure.toAnalytics()))</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$if (report.createdIds.isNotEmpty() || report.updatedCount &gt; 0 || tracks &gt; 0) WorkoutSyncBootstrap.enqueue(context)</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$state.update { it.copy(isConnected = false, connectedAt = null, changesToken = null, lastError = null, lastSyncAt = null) }</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$state.update { it.copy(isConnected = true, connectedAt = it.connectedAt ?: clock(), changesToken = null, lastError = null) }</ID>
+    <ID>MaxLineLength:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$suspend</ID>
+    <ID>MaxLineLength:HealthConnectSyncWorker.kt$HealthConnectSyncWorker$*</ID>
+    <ID>MaxLineLength:PlanTemplateSyncOrchestrator.kt$PlanTemplateSyncOrchestrator$if (saved.isDeleted) localRepository.purge(saved.id) else localRepository.save(saved, markUnsynced = false)</ID>
+    <ID>MaxLineLength:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$Log.w(TAG, "Permanent delete error for planned session ${session.id}: ${error.message} — purging locally")</ID>
+    <ID>MaxLineLength:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$if (saved.isDeleted) localRepository.purge(saved.id) else localRepository.save(saved, markUnsynced = false)</ID>
+    <ID>MaxLineLength:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }</ID>
+    <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$if (saved.isDeleted) localRepository.purgeBlock(saved.id) else localRepository.saveBlock(saved, markUnsynced = false)</ID>
+    <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$if (saved.isDeleted) localRepository.purgeSeason(saved.id) else localRepository.saveSeason(saved, markUnsynced = false)</ID>
+    <ID>MaxLineLength:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$localRepository.saveBlock(remote.copy(id = existing?.id ?: 0L, seasonId = seasonId), markUnsynced = false)</ID>
     <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$groups.forEach { localRepository.updateParticipantGroup(it.copy(syncError = msg), markUnsynced = false) }</ID>
-    <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$listOf(result.copy(isSynced = true, syncError = null, serverUpdatedAt = server.serverUpdatedAt))</ID>
+    <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$val</ID>
+    <ID>MaxLineLength:SyncOrchestrator.kt$SyncOrchestrator$val result = localRepository.getResultByParticipantAndRun(assignment.participantId, assignment.runId).getOrNull()</ID>
+    <ID>MaxLineLength:TrainingCourseSyncOrchestrator.kt$TrainingCourseSyncOrchestrator$val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }</ID>
+    <ID>MaxLineLength:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$*</ID>
     <ID>MaxLineLength:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$Log.w(TAG, "Permanent delete error for workout ${workout.workout.id}: ${error.message} — purging locally")</ID>
+    <ID>NestedBlockDepth:PlanTemplateSyncOrchestrator.kt$PlanTemplateSyncOrchestrator$private suspend fun pull(): Boolean</ID>
+    <ID>NestedBlockDepth:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$private suspend fun pullRemote(): Boolean</ID>
+    <ID>NestedBlockDepth:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$private suspend fun pullBlocks(): Boolean</ID>
+    <ID>NestedBlockDepth:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$private suspend fun pullSeasons(): Boolean</ID>
+    <ID>NestedBlockDepth:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$private suspend fun pullRemote(): Boolean</ID>
     <ID>ReturnCount:ConflictResolver.kt$ConflictResolver$private fun &lt;T&gt; parseResult(payload: String?, clazz: Class&lt;T&gt;): T?</ID>
+    <ID>ReturnCount:HealthConnectSyncRunner.kt$HealthConnectSyncRunner$private suspend fun reloadRouteLocked(externalId: String): Boolean</ID>
+    <ID>ReturnCount:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$private suspend fun PlannedSession.withCourseRemoteIdOrNull(): PlannedSession?</ID>
+    <ID>ReturnCount:PlannedSessionSyncOrchestrator.kt$PlannedSessionSyncOrchestrator$private suspend fun pushUnsynced(): Boolean</ID>
+    <ID>ReturnCount:SeasonSyncOrchestrator.kt$SeasonSyncOrchestrator$private suspend fun TrainingBlock.withSeasonRemoteIdOrNull(): TrainingBlock?</ID>
     <ID>ReturnCount:SyncOrchestrator.kt$SyncOrchestrator$private suspend fun syncDistances(): Boolean</ID>
     <ID>ReturnCount:SyncOrchestrator.kt$SyncOrchestrator$private suspend fun syncGroups(): Boolean</ID>
     <ID>ReturnCount:SyncOrchestrator.kt$SyncOrchestrator$private suspend fun syncParticipants(): Boolean</ID>
     <ID>ReturnCount:SyncOrchestrator.kt$SyncOrchestrator$private suspend fun syncResults(): Boolean</ID>
+    <ID>ReturnCount:TrainingCourseSyncOrchestrator.kt$TrainingCourseSyncOrchestrator$private suspend fun pushUnsynced(): Boolean</ID>
+    <ID>ReturnCount:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$private suspend fun WorkoutWithDetails.withCourseLocalId(): WorkoutWithDetails</ID>
+    <ID>ReturnCount:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$private suspend fun WorkoutWithDetails.withCourseRemoteIdOrNull(): WorkoutWithDetails?</ID>
+    <ID>ReturnCount:WorkoutSyncOrchestrator.kt$WorkoutSyncOrchestrator$private suspend fun WorkoutWithDetails.withPlanRemoteIdOrNull(): WorkoutWithDetails?</ID>
     <ID>TooGenericExceptionCaught:ConflictResolver.kt$ConflictResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HealthConnectSyncWorker.kt$HealthConnectSyncWorker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SyncCenterWorker.kt$SyncCenterWorker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WorkoutSyncWorker.kt$WorkoutSyncWorker$e: Exception</ID>
+    <ID>TooManyFunctions:HealthConnectSyncRunner.kt$HealthConnectSyncRunner</ID>
     <ID>TooManyFunctions:SyncOrchestrator.kt$SyncOrchestrator</ID>
     <ID>UnusedPrivateProperty:SyncTriggerImpl.kt$SyncTriggerImpl$signal</ID>
   </CurrentIssues>

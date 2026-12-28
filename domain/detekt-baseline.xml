@@ -2,21 +2,365 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:SplitsTableBuilder.kt$fun buildSplitsTable(group: GroupWithParticipantsAndResults, distance: Distance? = null): SplitsTable</ID>
+    <ID>ComplexCondition:DistanceMap.kt$DistanceMap.Companion$url.isNullOrBlank() || topLeftLat == null || topLeftLng == null || bottomRightLat == null || bottomRightLng == null</ID>
+    <ID>ComplexCondition:GroupEligibility.kt$(min != null &amp;&amp; age &lt; min) || (max != null &amp;&amp; age &gt; max)</ID>
+    <ID>ComplexCondition:LineFollowEngine.kt$LineFollowEngine$prevS != null &amp;&amp; prevD != null &amp;&amp; prevS &lt; length &amp;&amp; s != prevS</ID>
+    <ID>CyclomaticComplexMethod:FitDecoder.kt$FitDecoder$private fun decodeData(bytes: ByteArray, start: Int, end: Int, wanted: Set&lt;Int&gt;, handler: (Message) -&gt; Unit): Boolean</ID>
+    <ID>CyclomaticComplexMethod:FitDecoder.kt$FitDecoder$private fun readValue(bytes: ByteArray, pos: Int, size: Int, base: Int, bigEndian: Boolean): Long?</ID>
+    <ID>CyclomaticComplexMethod:FitWorkoutParser.kt$FitWorkoutParser$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>CyclomaticComplexMethod:HealthConnectImporter.kt$HealthConnectImporter$private suspend fun apply(sessions: List&lt;HcSessionData&gt;): HealthConnectSyncReport</ID>
+    <ID>CyclomaticComplexMethod:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$fun build(data: HcSessionData): HcBuildResult</ID>
+    <ID>CyclomaticComplexMethod:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$fun build(raw: RawActivity, fileSizeBytes: Long): ImportedWorkout?</ID>
+    <ID>CyclomaticComplexMethod:IofCourseXmlParser.kt$IofCourseXmlParser$fun parse(input: InputStream, competitionId: String, useStartStation: Boolean): List&lt;Distance&gt;</ID>
+    <ID>CyclomaticComplexMethod:LineFollowEngine.kt$LineFollowEngine$private fun coachChecks(run: LegRun, s: Double, d: Double, nowMs: Long, events: MutableList&lt;AzimuthEvent&gt;)</ID>
+    <ID>CyclomaticComplexMethod:SplitsTableBuilder.kt$fun buildSplitsTable( group: GroupWithParticipantsAndResults, distance: Distance? = null, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, ): SplitsTable</ID>
+    <ID>CyclomaticComplexMethod:WorkoutImportMerge.kt$fun DeviceWorkout.fillInto(existing: WorkoutWithDetails): WorkoutWithDetails</ID>
+    <ID>CyclomaticComplexMethod:WorkoutImportMerge.kt$fun DeviceWorkout.mergeConfirmed(existing: WorkoutWithDetails, takeDeviceTrack: Boolean, takeDeviceHeartRate: Boolean): WorkoutWithDetails</ID>
+    <ID>CyclomaticComplexMethod:WorkoutImportMerge.kt$fun DeviceWorkout.updateLinked(existing: WorkoutWithDetails): WorkoutWithDetails</ID>
+    <ID>CyclomaticComplexMethod:WorkoutImportMerge.kt$fun ImportedWorkout.replaceInto( existing: WorkoutWithDetails, rpe: Int?, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType? ): WorkoutWithDetails</ID>
+    <ID>ForbiddenComment:PunchingSystem.kt$PunchingSystem.SFR$// TODO: задать стандартные коды стартовой/финишной станций SFR и SPORTIDENT.</ID>
+    <ID>InstanceOfCheckForException:HealthConnectImporter.kt$HealthConnectImporter$e is CancellationException</ID>
+    <ID>LongMethod:FitDecoder.kt$FitDecoder$private fun decodeData(bytes: ByteArray, start: Int, end: Int, wanted: Set&lt;Int&gt;, handler: (Message) -&gt; Unit): Boolean</ID>
+    <ID>LongMethod:FitWorkoutParser.kt$FitWorkoutParser$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>LongMethod:IofCourseXmlParser.kt$IofCourseXmlParser$fun parse(input: InputStream, competitionId: String, useStartStation: Boolean): List&lt;Distance&gt;</ID>
+    <ID>LongMethod:SplitsTableBuilder.kt$fun buildSplitsTable( group: GroupWithParticipantsAndResults, distance: Distance? = null, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, ): SplitsTable</ID>
+    <ID>LongParameterList:AuthRepository.kt$AuthRepository$(firstName: String, lastName: String, bdate: Long, gender: Gender, email: String, privacyAccepted: Boolean)</ID>
+    <ID>LongParameterList:AzimuthSummaryTest.kt$AzimuthSummaryTest$(index: Int, length: Int, angular: Double?, skipped: Boolean = false, duration: Int = 100, out: Int = 0, search: Int = 0)</ID>
+    <ID>LongParameterList:ChipAssignment.kt$( id: String, competitionId: String, chipNumber: Long, participantId: String, runId: String?, now: Long, where: ChipIssuedWhere, )</ID>
+    <ID>LongParameterList:CyclicEventDetailsRepository.kt$CyclicEventDetailsRepository$( eventId: String, groupId: String, firstName: String, lastName: String, commandName: String? = null, teamId: String? = null )</ID>
+    <ID>LongParameterList:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$( id: Long, source: WorkoutSource?, sport: SportType = SportType.RUNNING, startedAt: Long = start + 60_000, duration: Int = 3500, points: Int = 0, samples: Int = 0, links: List&lt;WorkoutSourceLink&gt; = emptyList(), isDeleted: Boolean = false, rpe: Int? = null, notes: String? = null )</ID>
+    <ID>LongParameterList:DistanceMap.kt$DistanceMap.Companion$( url: String?, topLeftLat: Double?, topLeftLng: Double?, topRightLat: Double?, topRightLng: Double?, bottomRightLat: Double?, bottomRightLng: Double? )</ID>
+    <ID>LongParameterList:FitDecoder.kt$FitDecoder$( bytes: ByteArray, start: Int, end: Int, definition: Definition, values: LongArray, present: BooleanArray, message: Message, wanted: Set&lt;Int&gt; )</ID>
+    <ID>LongParameterList:FitWorkoutParser.kt$FitWorkoutParser.Session$( val startMs: Long, val endMs: Long, val sport: Int?, val subSport: Int?, val elapsedSeconds: Double?, val timerSeconds: Double?, val distanceMeters: Double?, val ascentMeters: Double?, val avgCadence: Int?, val avgPower: Int?, val profileName: String? )</ID>
+    <ID>LongParameterList:GroupEligibility.kt$( groupTitle: String, groupGender: String?, minAge: Int?, maxAge: Int?, userGender: Gender?, userBirthDate: Long?, competitionYear: Int, )</ID>
+    <ID>LongParameterList:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$( type: String = "running", title: String? = "Бег", durationMin: Int = 60, pauses: List&lt;HcInterval&gt; = emptyList(), laps: List&lt;HcLap&gt; = emptyList(), route: HcRoute = HcRoute.None, notes: String? = null )</ID>
+    <ID>LongParameterList:LineFollowEngine.kt$LineFollowEngine$(run: LegRun, lat: Double, lon: Double, nowMs: Long, radius: Double, events: MutableList&lt;AzimuthEvent&gt;)</ID>
+    <ID>LongParameterList:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$( id: String, participant: String, startedAt: Long, status: LiveTrackStatus, lastPointAt: Long?, vararg t: Long )</ID>
+    <ID>LongParameterList:ParticipantHistoryTest.kt$ParticipantHistoryTest$( first: String, last: String, date: Long, userId: String = "", command: String = "", group: String = "М21", id: String = "$last-$first-$date" )</ID>
+    <ID>LongParameterList:SeasonPlanning.kt$( season: Season, workouts: List&lt;Workout&gt;, plan: List&lt;PlannedSession&gt;, blocks: List&lt;TrainingBlock&gt;, form: List&lt;FormDay&gt;, zone: ZoneId, illnessSkipsByWeek: Map&lt;LocalDate, Int&gt; = emptyMap() )</ID>
+    <ID>LongParameterList:ServerMergePlan.kt$( local: List&lt;L&gt;, server: List&lt;S&gt;, localKey: (L) -&gt; K?, serverKey: (S) -&gt; K, isLocalSynced: (L) -&gt; Boolean, isLocalOnServer: (L) -&gt; Boolean )</ID>
+    <ID>LongParameterList:TrainingForm.kt$( from: LocalDate, to: LocalDate, ctl: Double, atl: Double, isForecast: Boolean, loadOf: (LocalDate) -&gt; Double )</ID>
+    <ID>LongParameterList:UserProfileRepository.kt$UserProfileRepository$( firstName: String, lastName: String, middleName: String?, phoneNumber: String?, gender: Gender, maxHeartRate: Int?, restingHeartRate: Int? )</ID>
+    <ID>LongParameterList:WorkoutImportMerge.kt$WorkoutImportDuplicates$( startedAt: Long, durationSeconds: Int, elapsedSeconds: Int, sport: SportType, candidate: Workout, sameSport: (SportType, SportType) -&gt; Boolean = { a, b -&gt; a == b } )</ID>
+    <ID>LoopWithTooManyJumpStatements:HealthConnectImporter.kt$HealthConnectImporter$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$for</ID>
+    <ID>LoopWithTooManyJumpStatements:IofCourseXmlParser.kt$IofCourseXmlParser$for</ID>
+    <ID>MagicNumber:AzimuthGeometry.kt$180.0</ID>
+    <ID>MagicNumber:AzimuthGeometry.kt$360.0</ID>
+    <ID>MagicNumber:AzimuthGeometry.kt$LegGeometry$360.0</ID>
+    <ID>MagicNumber:AzimuthTrackAnalysis.kt$AzimuthTrackAnalysis$1000L</ID>
+    <ID>MagicNumber:ConstantVelocityKalman.kt$ConstantVelocityKalman$1000.0</ID>
+    <ID>MagicNumber:ConstantVelocityKalman.kt$ConstantVelocityKalman.Axis$4.0</ID>
+    <ID>MagicNumber:ControlTime.kt$60L</ID>
+    <ID>MagicNumber:DiaryPeriod.kt$6</ID>
+    <ID>MagicNumber:DiaryStats.kt$100.0</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x03</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x20</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x40</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x7FFFFFFFL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x7FFFL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x7FL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0x80</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0xFF</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0xFFFFFFE0L</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0xFFFFL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$0xFFL</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$10</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$1000L</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$11</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$12</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$14</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$16</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$256</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$3</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$4</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$5</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$8</ID>
+    <ID>MagicNumber:FitDecoder.kt$FitDecoder$9</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$100.0</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$1000</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$1000.0</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$110</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$15</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$18</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$20</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$22</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$24</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$25</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$3</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$4</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$5</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$5.0</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$500.0</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$6</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$7</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$78</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$8</ID>
+    <ID>MagicNumber:FitWorkoutParser.kt$FitWorkoutParser$9</ID>
+    <ID>MagicNumber:GroupEligibility.kt$12</ID>
+    <ID>MagicNumber:GroupEligibility.kt$3600</ID>
+    <ID>MagicNumber:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$1000.0</ID>
+    <ID>MagicNumber:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$1000L</ID>
+    <ID>MagicNumber:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$180.0</ID>
+    <ID>MagicNumber:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$90.0</ID>
+    <ID>MagicNumber:HeartRateCodec.kt$HeartRateCodec$1000L</ID>
+    <ID>MagicNumber:HeartRateCodec.kt$HeartRateSampler$1000L</ID>
+    <ID>MagicNumber:HeartRateZones.kt$1000L</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$10</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$100</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$2080</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$5</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$50</ID>
+    <ID>MagicNumber:HeartRateZones.kt$HeartRateZones.Companion$7</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$10</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$11</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$12</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$123</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$13</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$14</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$15</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$16</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$17</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$18</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$19</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$21</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$23</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$265</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$294</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$3</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$30</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$31</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$32</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$35</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$37</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$4</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$41</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$5</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$6</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$62</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$7</ID>
+    <ID>MagicNumber:ImportMapping.kt$ImportMapping$8</ID>
+    <ID>MagicNumber:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$1000</ID>
+    <ID>MagicNumber:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$1000.0</ID>
+    <ID>MagicNumber:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$1000L</ID>
+    <ID>MagicNumber:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$180.0</ID>
+    <ID>MagicNumber:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$90.0</ID>
+    <ID>MagicNumber:IntensityBands.kt$100</ID>
+    <ID>MagicNumber:IntensityBands.kt$100.0</ID>
+    <ID>MagicNumber:IntensityBands.kt$3</ID>
+    <ID>MagicNumber:IntensityBands.kt$4</ID>
+    <ID>MagicNumber:IntensityBands.kt$5</ID>
+    <ID>MagicNumber:LineFollowEngine.kt$LineFollowEngine.Companion$10.0</ID>
+    <ID>MagicNumber:LineFollowEngine.kt$LineFollowEngine.LegRun$1000L</ID>
+    <ID>MagicNumber:LiveTrackViewer.kt$30</ID>
+    <ID>MagicNumber:LiveTrackViewer.kt$60</ID>
+    <ID>MagicNumber:ManualZones.kt$100</ID>
+    <ID>MagicNumber:ManualZones.kt$30</ID>
+    <ID>MagicNumber:ManualZones.kt$50</ID>
+    <ID>MagicNumber:ManualZones.kt$60</ID>
+    <ID>MagicNumber:Mispunch.kt$60</ID>
+    <ID>MagicNumber:MyStart.kt$6</ID>
+    <ID>MagicNumber:MyStart.kt$60</ID>
+    <ID>MagicNumber:PlanAndFact.kt$100.0</ID>
+    <ID>MagicNumber:PlanCompliance.kt$100.0</ID>
+    <ID>MagicNumber:SeasonPlanning.kt$100.0</ID>
+    <ID>MagicNumber:SeasonPlanning.kt$31</ID>
+    <ID>MagicNumber:SeasonPlanning.kt$53</ID>
+    <ID>MagicNumber:SeasonPlanning.kt$7</ID>
+    <ID>MagicNumber:SeasonPlanning.kt$8</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$1000.0</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$1000L</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$3</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$4</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$5</ID>
+    <ID>MagicNumber:SplitsTableBuilder.kt$6</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$60.0</ID>
+    <ID>MagicNumber:SplitsTableBuilder.kt$60L</ID>
     <ID>MagicNumber:SplitsTableBuilder.kt$9</ID>
+    <ID>MagicNumber:TeamScoring.kt$100</ID>
+    <ID>MagicNumber:TeamScoring.kt$33</ID>
+    <ID>MagicNumber:TeamScoring.kt$35</ID>
+    <ID>MagicNumber:TeamScoring.kt$37</ID>
+    <ID>MagicNumber:TeamScoring.kt$40</ID>
+    <ID>MagicNumber:TeamScoring.kt$41</ID>
+    <ID>MagicNumber:TeamScoring.kt$45</ID>
+    <ID>MagicNumber:TeamScoring.kt$50</ID>
+    <ID>MagicNumber:TeamScoring.kt$60</ID>
+    <ID>MagicNumber:TeamScoring.kt$80</ID>
     <ID>MagicNumber:TrackCodec.kt$TrackCodec$1000L</ID>
     <ID>MagicNumber:TrackCodec.kt$TrackCodec$3</ID>
-    <ID>MatchingDeclarationName:OrganizeRole.kt$OrganizerRole</ID>
+    <ID>MagicNumber:TrackSpeed.kt$1000.0</ID>
+    <ID>MagicNumber:TrackSpeed.kt$20</ID>
+    <ID>MagicNumber:TrainingForm.kt$0.5</ID>
+    <ID>MagicNumber:TrainingForm.kt$10</ID>
+    <ID>MagicNumber:TrainingForm.kt$10.0</ID>
+    <ID>MagicNumber:TrainingForm.kt$100.0</ID>
+    <ID>MagicNumber:TrainingForm.kt$25.0</ID>
+    <ID>MagicNumber:TrainingForm.kt$3</ID>
+    <ID>MagicNumber:TrainingForm.kt$30.0</ID>
+    <ID>MagicNumber:TrainingForm.kt$4</ID>
+    <ID>MagicNumber:TrainingForm.kt$5</ID>
+    <ID>MagicNumber:TrainingForm.kt$6</ID>
+    <ID>MagicNumber:TrainingForm.kt$60.0</ID>
+    <ID>MagicNumber:TrainingForm.kt$7</ID>
+    <ID>MagicNumber:TrainingForm.kt$8</ID>
+    <ID>MagicNumber:TrainingForm.kt$9</ID>
+    <ID>MagicNumber:TrainingLoad.kt$10</ID>
+    <ID>MagicNumber:TrainingLoad.kt$60.0</ID>
+    <ID>MagicNumber:WeekPlanning.kt$300</ID>
+    <ID>MagicNumber:WeekPlanning.kt$6</ID>
+    <ID>MagicNumber:WorkoutImportMerge.kt$10</ID>
+    <ID>MagicNumber:WorkoutImportMerge.kt$1000L</ID>
+    <ID>MagicNumber:WorkoutImportMerge.kt$ShiftedMeasurements$1000L</ID>
+    <ID>MagicNumber:WorkoutImportMerge.kt$WorkoutImportDuplicates$1000L</ID>
+    <ID>MagicNumber:XmlWorkoutParsers.kt$TcxWorkoutParser$1000.0</ID>
+    <ID>MagicNumber:XmlWorkoutParsers.kt$TcxWorkoutParser.&lt;no name provided&gt;$1000</ID>
+    <ID>MatchingDeclarationName:Manufacturer.kt$SensorManufacturer</ID>
+    <ID>MatchingDeclarationName:RunTotals.kt$RunTotal</ID>
     <ID>MaxLineLength:AuthRepository.kt$AuthRepository$suspend</ID>
+    <ID>MaxLineLength:AzimuthEvents.kt$AzimuthEvent.DirectionWarning$data</ID>
+    <ID>MaxLineLength:AzimuthEvents.kt$AzimuthEvent.OutOfCorridorReminder$data</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$ExpectedProfile(p.legIndex, p.lengthMeters, p.points.map { ExpectedPoint(it.trackIndex, it.progressMeters, it.deviationMeters, it.isSearch) })</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$assertEquals</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$assertEquals(case.name, expected.summary.driftSpreadDeg ?: Double.NaN, actual.summary.driftSpreadDeg ?: Double.NaN, 1e-9)</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$assertEquals(case.name, expected.summary.inCorridorShare ?: Double.NaN, actual.summary.inCorridorShare ?: Double.NaN, 1e-9)</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$assertEquals(case.name, expected.summary.systematicDriftDeg ?: Double.NaN, actual.summary.systematicDriftDeg ?: Double.NaN, 1e-9)</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$private</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$private fun shift(path: List&lt;Triple&lt;Int, Double, Double&gt;&gt;, lastSec: Int)</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$t.walk(listOf(60.0 to 380.0, 200.0 to 470.0, 440.0 to 545.0, 420.0 to 520.0), 3.8, 0).let { shift(it, lastSec = 0) }</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest$val points = listOf(t.point("С", 0.0, 0.0), t.point("1", -200.0, 300.0), t.point("2", 100.0, 600.0), t.point("Ф", 0.0, 750.0))</ID>
+    <ID>MaxLineLength:AzimuthFixturesTest.kt$AzimuthFixturesTest.Companion$val EMPTY = Expected(emptyList(), emptyList(), emptyList(), ExpectedSummary(null, null, 0, null, 0, 0, 0, false))</ID>
+    <ID>MaxLineLength:AzimuthSummary.kt$AzimuthSummary.Companion$val share = if (corridorSeconds &gt; 0) (1.0 - outSeconds.toDouble() / corridorSeconds).coerceIn(0.0, 1.0) else null</ID>
+    <ID>MaxLineLength:AzimuthSummaryTest.kt$AzimuthSummaryTest$durationSeconds = duration</ID>
+    <ID>MaxLineLength:AzimuthSummaryTest.kt$AzimuthSummaryTest$private</ID>
+    <ID>MaxLineLength:AzimuthTestTracks.kt$AzimuthTestTracks$fun</ID>
+    <ID>MaxLineLength:AzimuthTrackAnalysis.kt$AzimuthTrackAnalysis$fun</ID>
+    <ID>MaxLineLength:ChipAssignment.kt$val reason = if (chipHolder.participantId == participantId) ChipReleaseReason.MANUAL else ChipReleaseReason.REASSIGNED</ID>
+    <ID>MaxLineLength:ChipAssignmentTest.kt$ChipAssignmentTest$ChipAssignment("1", "c", 17, "a", "r1", issuedAt = 100, releasedAt = 200, releaseReason = ChipReleaseReason.READ)</ID>
+    <ID>MaxLineLength:ChipAssignmentTest.kt$ChipAssignmentTest$private val previous = listOf(SplitTime(240, 1_000), SplitTime(31, 1_050), SplitTime(240, 1_100), SplitTime(32, 1_200), SplitTime(245, 1_300))</ID>
+    <ID>MaxLineLength:ChipAssignmentTest.kt$ChipAssignmentTest$val chip = listOf(SplitTime(240, 1_000), SplitTime(240, 1_100), SplitTime(32, 1_200), SplitTime(245, 1_300), SplitTime(240, 6_000))</ID>
+    <ID>MaxLineLength:ChipAssignmentTest.kt$ChipAssignmentTest$val issue = emptyList&lt;ChipAssignment&gt;().issueChip("1", "c", 5, "a", null, now = 10, where = ChipIssuedWhere.START)</ID>
+    <ID>MaxLineLength:CompetitionCreationHelpersTest.kt$CompetitionCreationHelpersTest$Distance(competitionId = "c1", name = "M 21", lengthMeters = 0, climbMeters = 0, controlsCount = 0, controlPoints = emptyList())</ID>
+    <ID>MaxLineLength:ComplianceFixturesTest.kt$ComplianceFixturesTest$CaseLinked</ID>
+    <ID>MaxLineLength:ComplianceFixturesTest.kt$ComplianceFixturesTest$if (e.ratio == null) assertNull(c.name, actual?.ratio) else assertEquals(c.name, e.ratio, actual!!.ratio!!, 1e-9)</ID>
+    <ID>MaxLineLength:ComplianceFixturesTest.kt$ComplianceFixturesTest.SessionCase$val name: String</ID>
+    <ID>MaxLineLength:CourseFormat.kt$/** Политика КВ для дистанции заданного вида: по баллам — [OrienteeringCompetition.scoreOvertimePolicy], иначе по времени. */</ID>
+    <ID>MaxLineLength:CourseFormatTest.kt$CourseFormatTest$assertFalse(listOf(distance(1, OrienteeringDirection.FORWARD, ByChoiceMode.MIN_CONTROLS)).isMixedFormat(forward))</ID>
+    <ID>MaxLineLength:CourseFormatTest.kt$CourseFormatTest$val (time, _) = resolveOvertimePolicies(null, OvertimePolicy.SCORE_PENALTY, null, competitionRanksByScore = false)</ID>
+    <ID>MaxLineLength:CourseFormatTest.kt$CourseFormatTest$val (time, score) = resolveOvertimePolicies(OvertimePolicy.DISQUALIFY, null, null, competitionRanksByScore = false)</ID>
+    <ID>MaxLineLength:CourseFormatTest.kt$CourseFormatTest$val (time, score) = resolveOvertimePolicies(OvertimePolicy.SCORE_PENALTY, null, null, competitionRanksByScore = true)</ID>
+    <ID>MaxLineLength:CourseFormatTest.kt$CourseFormatTest$val formats = GroupFormats.of(null, listOf(group(1, NO_DISTANCE_ID)), listOf(distance(1, OrienteeringDirection.MARKING)))</ID>
     <ID>MaxLineLength:CyclicEventDetailsRepository.kt$CyclicEventDetailsRepository$*</ID>
+    <ID>MaxLineLength:DeviceSync.kt$HealthConnectState$*</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP).let { it.copy(workout = it.workout.copy(status = WorkoutStatus.IN_PROGRESS)) }))</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$assertEquals(DeviceMergeDecision.CreateNew, decide(existing(1, WorkoutSource.APP, startedAt = start + 4 * 60_000)))</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$assertEquals(DeviceMergeDecision.Dismissed, decide(existing(1, WorkoutSource.HEALTH_CONNECT, links = listOf(link), isDeleted = true)))</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$assertEquals(start, TrackCodec.decode(filled.workout.startedAt!!, filled.workout.trackEncoded).first().timestampMs)</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$assertTrue(decide(existing(1, WorkoutSource.APP, sport = SportType.ORIENTEERING)) is DeviceMergeDecision.AskUser)</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$durationSeconds = duration</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$elevationGainMeters = 50</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$fun</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$hrEncoded = if (samples &gt; 0) heartRate(startedAt, samples) else null</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$laps = listOf(WorkoutLap(0, startOffsetSeconds = 0, endOffsetSeconds = 1800), WorkoutLap(1, startOffsetSeconds = 1800, endOffsetSeconds = 3600))</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$val otherPhone = existing(7, WorkoutSource.HEALTH_CONNECT, links = listOf(WorkoutSourceLink(WorkoutSource.HEALTH_CONNECT, "hc-other")))</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$val own = device().toNewWorkout().let { it.copy(workout = it.workout.copy(id = 1, rpe = 7, notes = "Моя заметка", sportType = SportType.ORIENTEERING)) }</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$val race = existing(5, WorkoutSource.COMPETITION, sport = SportType.ORIENTEERING, startedAt = start + 20 * 60_000, duration = 2400)</ID>
+    <ID>MaxLineLength:DeviceWorkoutMergeTest.kt$DeviceWorkoutMergeTest$val race = existing(5, WorkoutSource.COMPETITION, sport = SportType.ORIENTEERING, startedAt = start + 20 * 60_000, duration = 2400, points = 30)</ID>
+    <ID>MaxLineLength:DiaryStats.kt$val (upcoming, past) = dated.partition { it.status == WorkoutStatus.PLANNED &amp;&amp; !it.localDate(zone)!!.isBefore(today) }</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$Change</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals("$current vs $previous", expected?.toInt(), percentChange(current!!.toLong(), previous!!.toLong()))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.date, LocalDateRange(LocalDate.parse(c.start), LocalDate.parse(c.end)), weekOf(LocalDate.parse(c.date)))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.month, c.weekStarts.map { LocalDate.parse(it) }, monthGrid(YearMonth.parse(c.month)).map { it.start })</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.name, e.change.distanceMeters, percentChange(summary.distanceMeters, previous.distanceMeters))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.name, e.change.durationSeconds, percentChange(summary.durationSeconds, previous.durationSeconds))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.name, e.change.elevationGainMeters, percentChange(summary.elevationGainMeters, previous.elevationGainMeters))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest$assertEquals(c.name, e.change.workoutsCount, percentChange(summary.workoutsCount.toLong(), previous.workoutsCount.toLong()))</ID>
+    <ID>MaxLineLength:DiaryStatsFixturesTest.kt$DiaryStatsFixturesTest.Totals$private data</ID>
+    <ID>MaxLineLength:DiaryStatsTest.kt$DiaryStatsTest$Workout(id = id, sportType = sport, status = WorkoutStatus.COMPLETED, startedAt = startedAt, durationSeconds = duration, distanceMeters = distance)</ID>
+    <ID>MaxLineLength:DiaryStatsTest.kt$DiaryStatsTest$private</ID>
+    <ID>MaxLineLength:DiaryStatsTest.kt$DiaryStatsTest$val planned = Workout(id = 1, sportType = SportType.SKIING, status = WorkoutStatus.PLANNED, scheduledDate = at("2026-12-03T12:00", moscow))</ID>
+    <ID>MaxLineLength:DiaryStatsTest.kt$DiaryStatsTest$val withHr = completed(2, start, 600).copy(hrEncoded = "0:130;5:130", manualZoneSeconds = listOf(0, 0, 0, 600, 0))</ID>
+    <ID>MaxLineLength:Distance.kt$ControlPoint(number = startControlPoint ?: 0, role = ControlPointRole.START, latitude = it.latitude, longitude = it.longitude)</ID>
     <ID>MaxLineLength:EventsFilter.kt$EventsFilter$*</ID>
+    <ID>MaxLineLength:FitDecoder.kt$FitDecoder$/** Размеры базовых типов по номеру (0x00…0x10): enum, sint8, uint8, sint16, uint16, sint32, uint32, string, float32, float64, uint8z, uint16z, uint32z, byte, sint64, uint64, uint64z. */</ID>
+    <ID>MaxLineLength:FitDecoder.kt$FitDecoder$Definition</ID>
+    <ID>MaxLineLength:FitDecoder.kt$FitDecoder$private</ID>
+    <ID>MaxLineLength:FitWorkoutParser.kt$FitWorkoutParser$if (fileType != null &amp;&amp; fileType != FILE_TYPE_ACTIVITY) return WorkoutImportResult.Failure(ImportFailure.NO_ACTIVITY)</ID>
+    <ID>MaxLineLength:FitWorkoutParser.kt$FitWorkoutParser$setOf(FitDecoder.MESSAGE_FILE_ID, FitDecoder.MESSAGE_SESSION, FitDecoder.MESSAGE_LAP, FitDecoder.MESSAGE_RECORD)</ID>
+    <ID>MaxLineLength:FitWorkoutParser.kt$FitWorkoutParser$val startMs = m.long(2)?.let(FitDecoder::toUnixMs) ?: m.long(FitDecoder.FIELD_TIMESTAMP)?.let(FitDecoder::toUnixMs) ?: return null</ID>
+    <ID>MaxLineLength:FormFixturesTest.kt$FormFixturesTest$assertEquals(type, value.asDouble, calibration.estimate(if (type == "NONE") null else WorkoutType.valueOf(type)), 1e-9)</ID>
+    <ID>MaxLineLength:FormFixturesTest.kt$FormFixturesTest$if (ratio == null) assertNull(freshnessRatio(day.copy(ctl = 0.0))) else assertEquals(case.toString(), ratio.toLong(), roundHalfUp(freshnessRatio(day)!!))</ID>
+    <ID>MaxLineLength:FormFixturesTest.kt$FormFixturesTest$listOf("load" to actual.load, "ctl" to actual.ctl, "atl" to actual.atl, "tsb" to actual.tsb)</ID>
+    <ID>MaxLineLength:FormFixturesTest.kt$FormFixturesTest$val medians = expected.getAsJsonObject("medians").entrySet().associate { (k, v) -&gt; WorkoutType.valueOf(k) to v.asDouble }</ID>
+    <ID>MaxLineLength:FormFixturesTest.kt$FormFixturesTest$val series = formSeries(dailyLoads(workouts, zone, calibration), LocalDate.parse(base.str("from")), LocalDate.parse(base.str("to")))</ID>
+    <ID>MaxLineLength:GroupEligibility.kt$"Группа $groupTitle — для участников ${birthYearsRange(min, max, competitionYear)}, ваш год рождения — $born"</ID>
+    <ID>MaxLineLength:GroupEligibilityTest.kt$GroupEligibilityTest$val moscowMidnight = LocalDate.parse("2012-01-01").atStartOfDay(ZoneId.of("Europe/Moscow")).toInstant().toEpochMilli()</ID>
     <ID>MaxLineLength:GroupWithParticipantsAndResults.kt$GroupWithParticipantsAndResults$*</ID>
+    <ID>MaxLineLength:HealthConnectImporter.kt$HealthConnectImporter$devices.saveDraft(DeviceWorkoutDraft(device = device, duplicateOfWorkoutId = decision.existing.workout.id, createdAt = clock()))</ID>
+    <ID>MaxLineLength:HealthConnectImporter.kt$HealthConnectImporter$if (device.routeConsentRequired &amp;&amp; decision.existing.workout.trackEncoded == null) routePending += device.link.externalId</ID>
+    <ID>MaxLineLength:HealthConnectImporter.kt$HealthConnectImporter$if (replace(existing, decision.existing, device.mergeFromOtherChannel(decision.existing, decision.replaceData))) updated++</ID>
+    <ID>MaxLineLength:HealthConnectImporter.kt$HealthConnectImporter$private suspend</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest$Workout(id = 5, sportType = SportType.RUNNING, status = WorkoutStatus.COMPLETED, startedAt = start + 30_000, durationSeconds = 3550, source = WorkoutSource.APP)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest$assertTrue(workouts.stored.values.all { it.workout.source == WorkoutSource.HEALTH_CONNECT &amp;&amp; !it.workout.isSynced })</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest$fun</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest$source.sessions = listOf(session("a"), session("b", startMs = start + 86_400_000L), session("empty", minutes = 0))</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest$source.sessions = listOf(session("a").let { it.copy(session = it.session.copy(route = HcRoute.ConsentRequired)) })</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeDevices$override suspend fun deleteDraft(link: WorkoutSourceLink)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeDevices$override suspend fun deleteDraftsFor(workoutId: Long)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeState$override suspend fun addRouteConsentPending(externalIds: Collection&lt;String&gt;)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeState$override suspend fun update(transform: (HealthConnectState) -&gt; HealthConnectState)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeWorkouts$override suspend</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeWorkouts$override suspend fun linkToPlan(workoutId: Long, plannedSessionId: Long?, workoutTypeFromPlan: WorkoutType?)</ID>
+    <ID>MaxLineLength:HealthConnectImporterTest.kt$HealthConnectImporterTest.FakeWorkouts$override suspend fun updateWorkout(workout: WorkoutWithDetails, markUnsynced: Boolean): Result&lt;Any&gt;</ID>
+    <ID>MaxLineLength:HealthConnectMapping.kt$HealthConnectMapping$private val STRENGTH = setOf("strength_training", "weightlifting", "calisthenics", "high_intensity_interval_training")</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$.</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$private</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilder.kt$HealthConnectWorkoutBuilder$val cadenceSpm = data.stepsCadence?.takeIf { it &gt; 0 &amp;&amp; (sport == SportType.RUNNING || sport == SportType.ORIENTEERING) }</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$heartRate = listOf(HcHeartRateSample(start + 60_000, 150, polar), HcHeartRateSample(start + 6 * 60_000, 160, polar))</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$session(type = "other_workout", title = "Спорт в зале", route = HcRoute.Points(listOf(HcRoutePoint(start, 52.0, 104.0, null))))</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$val aggregated = built(HcSessionData(session(route = HcRoute.Points(points)), distanceMeters = 1500.4, elevationGainMeters = 31.0))</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$val allPaused = HealthConnectWorkoutBuilder.build(HcSessionData(session(durationMin = 10, pauses = listOf(HcInterval(start, start + 10 * 60_000L)))))</ID>
+    <ID>MaxLineLength:HealthConnectWorkoutBuilderTest.kt$HealthConnectWorkoutBuilderTest$val ride = built(HcSessionData(session(type = "biking"), stepsCadence = 170.0, cyclingCadence = 88.2, powerWatts = 201.0))</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$// 90 → ниже зон 1 с; 110 → Z1 1+1 с; 150 → Z3 — до следующего 27 с, но не больше 5; 190 → Z5 1 с; 130 → Z2 последний 1 с.</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$assertEquals(HeartRateAggregates(avgBpm = 101, maxBpm = 101), HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 101, 3 to 101)))</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$assertEquals(HeartRateAggregates(avgBpm = 117, maxBpm = 150), HeartRateCodec.aggregates(samples(0 to 100, 1 to 101, 2 to 150)))</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$listOf(HeartRateSample(base + 900, 71), HeartRateSample(base + 1_200, 72), HeartRateSample(base + 3_050, 90))</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$private fun samples(vararg pairs: Pair&lt;Int, Int&gt;)</ID>
+    <ID>MaxLineLength:HeartRateTest.kt$HeartRateTest$val encoded = HeartRateCodec.encode(base, listOf(HeartRateSample(base, 72), HeartRateSample(base + 1_000, 75), HeartRateSample(base + 61_500, 152)))</ID>
+    <ID>MaxLineLength:HeartRateZones.kt$HeartRateZones.Companion$/** Оценка ЧСС макс по возрасту (Танака): `208 − 0,7 × возраст`, округление до целого. `null` — нет даты рождения. */</ID>
+    <ID>MaxLineLength:ImportMapping.kt$ImportMapping$/** Номера `sport` FIT, которые сопоставляются (профиль FIT: 1 running, 2 cycling, 10 training, 12 cross_country_skiing). */</ID>
+    <ID>MaxLineLength:ImportMapping.kt$ImportMapping$6 to "basketball"</ID>
+    <ID>MaxLineLength:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$?:</ID>
+    <ID>MaxLineLength:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$private</ID>
+    <ID>MaxLineLength:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$private fun List&lt;Int&gt;.averageRounded(): Int?</ID>
+    <ID>MaxLineLength:IntensityBands.kt$*</ID>
+    <ID>MaxLineLength:IntensityBands.kt$ZoneTargetComparison$/** Данные по зонам есть меньше чем у половины времени периода — сравнение не показывается: «Мало данных по зонам». */</ID>
+    <ID>MaxLineLength:LineFollowEngine.kt$LineFollowEngine$AzimuthPhase.ON_LEG, AzimuthPhase.SEARCHING_CONTROL -&gt; leg?.let { onLegFix(it, lat, lon, nowMs, radius, events) }</ID>
+    <ID>MaxLineLength:LineFollowEngine.kt$LineFollowEngine$events += AzimuthEvent.DirectionWarning(run.index, DeviationSide.of(d), DirectionWarningReason.EARLY_CHECK)</ID>
+    <ID>MaxLineLength:LineFollowEngine.kt$LineFollowEngine$private</ID>
+    <ID>MaxLineLength:LineFollowEngineTest.kt$LineFollowEngineTest$private</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$acc.applySnapshot(LiveTrackSnapshot("e:2", reset = false, serverTime = 10, sessions = listOf(track("a", t = longArrayOf(1_000, 3_000)))))</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$acc.applySnapshot(LiveTrackSnapshot("e:4", reset = false, serverTime = 20, sessions = listOf(track("a", t = longArrayOf(2_000, 3_000)))))</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$acc.applySnapshot(LiveTrackSnapshot("f:9", reset = true, serverTime = 0, sessions = listOf(track("a", t = longArrayOf(6, 5)))))</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$session("other", "q", startedAt = 0, status = LiveTrackStatus.FINISHED, lastPointAt = 5_000, t = longArrayOf(5_000))</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$session("s1", "p", startedAt = 0, status = LiveTrackStatus.STOPPED, lastPointAt = 10_000, t = longArrayOf(0, 10_000))</ID>
+    <ID>MaxLineLength:LiveTrackAccumulatorTest.kt$LiveTrackAccumulatorTest$session("s2", "p", startedAt = 100_000, status = LiveTrackStatus.STOPPED, lastPointAt = 110_000, t = longArrayOf(100_000, 110_000))</ID>
+    <ID>MaxLineLength:LiveTrackViewer.kt$ViewerTrack$if (current == null || point.t - current.last().t &gt; gapMs) result += mutableListOf(point) else current += point</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest$WeekExpected</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest$Workout(sportType = SportType.RUNNING, status = WorkoutStatus.valueOf(it.status), isDeleted = it.isDeleted, plannedSessionId = 1)</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest$assertEquals(c.toString(), PlannedSessionStatus.valueOf(c.expected), plannedSessionStatus(session, linked, LocalDate.parse(c.today)))</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest$val workout = Workout(sportType = SportType.RUNNING, status = WorkoutStatus.COMPLETED, rpe = c.rpe, durationSeconds = c.durationSeconds)</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest.Load$fun toDomain()</ID>
+    <ID>MaxLineLength:LoadFixturesTest.kt$LoadFixturesTest.Progress$val plannedCount: Int</ID>
+    <ID>MaxLineLength:ManualZones.kt$ManualZonePreset.TEMPO -&gt; share(ManualZoneDefaults.TEMPO_Z2_PERCENT).let { z2 -&gt; listOf(0, z2, total - z2, 0, 0) }</ID>
+    <ID>MaxLineLength:MyStart.kt$MyStart$return generateSequence(firstDay) { it.plusDays(1) }.takeWhile { !it.isAfter(lastDay) }.take(MAX_LOCAL_DAYS).toList()</ID>
+    <ID>MaxLineLength:MyStart.kt$MyStart$val controlTime = controlTimeMinutes?.takeIf { it &gt; 0 }?.let { TimeUnit.MINUTES.toMillis(it.toLong()) + CONTROL_TIME_GRACE_MS } ?: 0L</ID>
+    <ID>MaxLineLength:MyStart.kt$MyStart$val lastDay = endDate?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }?.takeIf { it &gt;= firstDay } ?: firstDay</ID>
+    <ID>MaxLineLength:MyStartTest.kt$MyStartTest$private fun at(day: Int, hour: Int)</ID>
+    <ID>MaxLineLength:MyStartTest.kt$MyStartTest$timeZoneId = "Europe/Moscow"</ID>
+    <ID>MaxLineLength:OrienteeringCompetition.kt$OrienteeringCompetition$*</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun saveCompetition(orienteeringCompetition: OrienteeringCompetition, markUnsynced: Boolean = true): Result&lt;OrienteeringCompetition&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun saveCompetitions(orienteeringCompetition: List&lt;OrienteeringCompetition&gt;, markUnsynced: Boolean = true): Result&lt;List&lt;OrienteeringCompetition&gt;&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun saveParticipant(participant: OrienteeringParticipant, markUnsynced: Boolean = true): Result&lt;OrienteeringParticipant?&gt;</ID>
@@ -24,29 +368,140 @@
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun updateCompetition(orienteeringCompetition: OrienteeringCompetition, markUnsynced: Boolean = true): Result&lt;Any&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun updateParticipants(participants: List&lt;OrienteeringParticipant&gt;, markUnsynced: Boolean = true) : Result&lt;Any&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository$suspend fun updateParticipantsGroups(competitionId: String, participantGroups: List&lt;ParticipantGroup&gt;, markUnsynced: Boolean = true): Result&lt;Any&gt;</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionRemoteRepository.kt$OrienteeringCompetitionRemoteRepository$*</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteRepository.kt$OrienteeringCompetitionRemoteRepository$suspend fun createParticipantsGroupsForCompetition(competitionId: String, participantGroups: List&lt;ParticipantGroup&gt;): Result&lt;List&lt;ParticipantGroup&gt;&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteRepository.kt$OrienteeringCompetitionRemoteRepository$suspend fun publishGroupsForCompetition(competitionId: String, participantGroups: List&lt;ParticipantGroup&gt;): Result&lt;List&lt;ParticipantGroup&gt;&gt;</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteRepository.kt$OrienteeringCompetitionRemoteRepository$suspend fun updateCompetitionParticipantsGroups(competitionId: String, participantGroups: List&lt;ParticipantGroup&gt;): Result&lt;List&lt;ParticipantGroup&gt;&gt;</ID>
+    <ID>MaxLineLength:ParticipantHistoryTest.kt$ParticipantHistoryTest$assertEquals(listOf("Иванов", "Петров"), ParticipantHistory.search(history, "Ив петр").map { it.lastName }.sorted())</ID>
+    <ID>MaxLineLength:PlanAndFact.kt$.</ID>
+    <ID>MaxLineLength:PlanAndFact.kt$fun</ID>
+    <ID>MaxLineLength:PlanCompliance.kt$*</ID>
+    <ID>MaxLineLength:PlanCompliance.kt$/* * Цвет выполнения плана (спека `training-plan-stages-3-4.md`, этап 4д, раздел 13.2). Только показ: API и Room не * меняются. Порт в вебе — `src/lib/planCompliance.ts`, общие примеры — `src/test/resources/diary/compliance-fixtures.json`. */</ID>
+    <ID>MaxLineLength:PlanCompliance.kt$PlanComplianceLevel.NEUTRAL$/** Выполнена, но доли нет (у плановой нет цели или у тренировки нет нужного факта) — цвет вида спорта, как раньше. */</ID>
+    <ID>MaxLineLength:PlannedSession.kt$PlannedSession$*</ID>
+    <ID>MaxLineLength:PlannedSession.kt$SkipReason.Companion$fun</ID>
+    <ID>MaxLineLength:PlannedSessionRemoteRepository.kt$PlannedSessionRemoteRepository$/** Все плановые пользователя, включая удалённые (`isDeleted`); дистанция — в [PlannedSession.trainingCourseRemoteId]. */</ID>
+    <ID>MaxLineLength:PushKind.kt$PushKind$/** Организатору: спортсмен просит привязать вручную внесённый результат (eSport: ParticipantLinkRequestService.kt). */</ID>
     <ID>MaxLineLength:RatingGroupMappingSuggestion.kt$RatingGroupMappingSuggestion$/** Авто-подсказка соответствия группы соревнования канонической группе рейтинга — требует подтверждения организатором. */</ID>
     <ID>MaxLineLength:RatingRepository.kt$RatingRepository$/** Возвращает добавленное соревнование вместе с авто-подсказкой маппинга его групп на канонические группы рейтинга. */</ID>
     <ID>MaxLineLength:RatingRepository.kt$RatingRepository$/** Рейтинги соревнований работают только online — без offline-first/`:core:sync`, ошибки сети — обычный [Result.failure]. */</ID>
     <ID>MaxLineLength:RatingRepository.kt$RatingRepository$suspend</ID>
+    <ID>MaxLineLength:RunTotals.kt$status = if (countedRunIds.isEmpty()) ResultStatus.DNS else aggregateRunStatus(countedRunIds.map { own[it]?.status })</ID>
+    <ID>MaxLineLength:SeasonPlanning.kt$BlockProgress$data</ID>
+    <ID>MaxLineLength:SeasonPlanning.kt$fun</ID>
+    <ID>MaxLineLength:SplitsTableBuilder.kt$private</ID>
+    <ID>MaxLineLength:SplitsTableBuilder.kt$result += ScoreGraphPoint(p.elapsedSeconds, (p.cumulativeScore - deductionAt(p.elapsedSeconds)).coerceAtLeast(0))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$result("A", ResultStatus.FINISHED, totalTime = 300, splits = listOf(SplitTime(33, 100_000), SplitTime(31, 200_000), SplitTime(100, 300_000)))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$result("B", ResultStatus.FINISHED, totalTime = 200, splits = listOf(SplitTime(32, 150_000), SplitTime(100, 200_000)))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$splits = listOf(SplitTime(100, start - 60_000), SplitTime(31, start + 90_000), SplitTime(100, start + 400_000))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$splits = listOf(SplitTime(31, 100_000), SplitTime(32, 200_000), SplitTime(33, 300_000), SplitTime(100, 400_000))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$splits = listOf(SplitTime(31, 100_000), SplitTime(45, 150_000), SplitTime(32, 200_000), SplitTime(100, 300_000))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$splits = listOf(SplitTime(31, 110_000), SplitTime(32, 220_000), SplitTime(33, 330_000), SplitTime(100, 420_000))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$splits = listOf(SplitTime(31, start + 100_000), SplitTime(32, start + 200_000), SplitTime(100, start + 300_000))</ID>
+    <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$val a = ParticipantWithResult(participant("A"), result("A", ResultStatus.FINISHED, totalTime = 900, splits = splits))</ID>
     <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$val finishedFast = ParticipantWithResult(participant("fast"), result("fast", ResultStatus.FINISHED, totalTime = 300))</ID>
     <ID>MaxLineLength:SplitsTableBuilderTest.kt$SplitsTableBuilderTest$val finishedSlow = ParticipantWithResult(participant("slow"), result("slow", ResultStatus.FINISHED, totalTime = 500))</ID>
+    <ID>MaxLineLength:SportType.kt$SportType$/** Вид записывается с телефона живым трекингом — плитка в «Какая тренировка?» (бег, велосипед, лыжи, ориентирование). */</ID>
+    <ID>MaxLineLength:TeamStandings.kt$*</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$GroupWithParticipantsAndResults(m21, listOf(finished(m21, "Азимут", 1, 40), finished(m21, "Азимут", 2, 41)))</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$OrienteeringResult(competitionId = "c1", groupId = group.groupId, participantId = participant.id, status = ResultStatus.DSQ)</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$assertEquals(listOf("А" to 1, "Б" to 2, "В" to 2), standings.groupStandings.single().teams.map { it.teamName to it.place })</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$assertEquals(listOf("Азимут" to 100), overall.getValue(TeamOverallScope.WOMEN).teams.map { it.teamName to it.points })</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$assertEquals(listOf("Азимут" to 280, "Компас" to 180), overall.getValue(TeamOverallScope.ALL).teams.map { it.teamName to it.points })</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$assertEquals(listOf(1 to 100, 2 to 180), standings.groupStandings.map { it.countedResults to it.teams.single().points })</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$groups(finished(m16, "Азимут", 1, 30), finished(m16, "Азимут", 3, 35), finished(m16, "Азимут", 5, 40), finished(m16, "Компас", 2, 32))</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$listOf(m16, m21, w21).map { g -&gt; GroupWithParticipantsAndResults(g, entries.filter { it.participant.groupId == g.groupId }) }</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$private fun points(n: Int = 2, scopes: Set&lt;TeamOverallScope&gt; = emptySet())</ID>
+    <ID>MaxLineLength:TeamStandingsTest.kt$TeamStandingsTest$val teams = computeTeamStandings(points(), groups(finished(m16, "А", 1, 30), dsq(m16, "Б"))).groupStandings.single().teams</ID>
     <ID>MaxLineLength:Token.kt$Token$*</ID>
-    <ID>NewLineAtEndOfFile:CompetitionStatus.kt$com.competra.domain.models.orienteering.CompetitionStatus.kt</ID>
+    <ID>MaxLineLength:TrackReplay.kt$ReplayTrack$ReplayPosition(ViewerTrackPoint(t, a.lat + (b.lat - a.lat) * k, a.lon + (b.lon - a.lon) * k), ReplayRunnerState.RUNNING)</ID>
+    <ID>MaxLineLength:TrackReplay.kt$if (current == null || point.t - current.last().t &gt; TRACK_GAP_MS) result += mutableListOf(point) else current += point</ID>
+    <ID>MaxLineLength:TrackSpeedTest.kt$TrackSpeedTest$private</ID>
+    <ID>MaxLineLength:TrainingCourseFactory.kt$TrainingCourseFactory$val controls = distance.controlPoints.filter { it.role != ControlPointRole.OBSERVATION &amp;&amp; it.role != ControlPointRole.START }</ID>
+    <ID>MaxLineLength:TrainingCourseFactoryTest.kt$TrainingCourseFactoryTest$assertNull(TrainingCourseFactory.fromDistance(distance(listOf(ControlPoint(31, latitude = 1.0, longitude = 2.0)), start = null), null))</ID>
+    <ID>MaxLineLength:TrainingCourseFactoryTest.kt$TrainingCourseFactoryTest$distance(listOf(ControlPoint(31, latitude = 55.001, longitude = 37.001), ControlPoint(32, latitude = 55.002, longitude = 37.002)))</ID>
+    <ID>MaxLineLength:TrainingCourseFactoryTest.kt$TrainingCourseFactoryTest$private</ID>
+    <ID>MaxLineLength:TrainingForm.kt$fun</ID>
+    <ID>MaxLineLength:TrainingLoad.kt$fun</ID>
+    <ID>MaxLineLength:WeekPlanning.kt$val deleted = if (mode == WeekCopyMode.REPLACE) copyableSessions(sessions, to).filterNot { it.id in linkedPlanIds } else emptyList()</ID>
+    <ID>MaxLineLength:WeekPlanningTest.kt$WeekPlanningTest$assertTrue(change.toCreate.all { it.id == 0L &amp;&amp; it.remoteId == null &amp;&amp; it.skipReason == null &amp;&amp; it.sourceCompetitionId == null &amp;&amp; !it.isSynced })</ID>
+    <ID>MaxLineLength:WeekPlanningTest.kt$WeekPlanningTest$private</ID>
+    <ID>MaxLineLength:WeekPlanningTest.kt$WeekPlanningTest$val progress = planProgress(sessions, emptyList(), com.competra.domain.diary.stats.LocalDateRange(monday, monday.plusDays(6)), java.time.ZoneId.of("UTC"))</ID>
+    <ID>MaxLineLength:WeekPlanningTest.kt$WeekPlanningTest$val sessions = listOf(plan(1, 1, 60, skip = SkipReason.ILLNESS), plan(2, 3, 45), plan(3, 6, null, competition = "c-1"), plan(4, 8, 30))</ID>
+    <ID>MaxLineLength:WeekPlanningTest.kt$WeekPlanningTest$val template = templateFromWeek("Базовая", listOf(plan(1, 0, 60), plan(2, 2, 45), plan(3, 5, 90), plan(4, 6, null, competition = "c")), monday)</ID>
+    <ID>MaxLineLength:WorkoutDetails.kt$WorkoutWithDetails$*</ID>
+    <ID>MaxLineLength:WorkoutFileImporterTest.kt$WorkoutFileImporterTest$assertEquals(10.0, ImportedWorkoutBuilder.elevationGain(listOf(100.0, 101.0, 102.0, 103.0, 106.0, 110.0, 108.0))!!, 1e-9)</ID>
+    <ID>MaxLineLength:WorkoutFileImporterTest.kt$WorkoutFileImporterTest$assertEquals(WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT), WorkoutFileImporter.parse("&lt;kml&gt;&lt;/kml&gt;".toByteArray()))</ID>
+    <ID>MaxLineLength:WorkoutFileImporterTest.kt$WorkoutFileImporterTest$assertEquals(WorkoutImportResult.Failure(ImportFailure.UNSUPPORTED_FORMAT), WorkoutFileImporter.parse("hello".toByteArray()))</ID>
+    <ID>MaxLineLength:WorkoutFileImporterTest.kt$WorkoutFileImporterTest$val large = ImportedWorkoutBuilder.build(raw.copy(points = points.take(1000)), fileSizeBytes = ImportDefaults.MAX_FILE_BYTES + 1)!!</ID>
+    <ID>MaxLineLength:WorkoutFileImporterTest.kt$WorkoutFileImporterTest$val xxe = """&lt;?xml version="1.0"?&gt;&lt;!DOCTYPE gpx [&lt;!ENTITY x SYSTEM "file:///etc/passwd"&gt;]&gt;&lt;gpx&gt;&lt;trk&gt;&lt;name&gt;&amp;x;&lt;/name&gt;&lt;/trk&gt;&lt;/gpx&gt;"""</ID>
+    <ID>MaxLineLength:WorkoutImportFixturesTest.kt$WorkoutImportFixturesTest$private val root: JsonObject = JsonParser.parseString(resource("import/expectations.json").decodeToString()).asJsonObject</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$// Набор — как его даёт источник: нет записи — пусто (так сбрасывается и набор, посчитанный раньше по высотам GPS).</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$DeviceWorkoutMerge$DeviceMergeDecision.OtherChannel(duplicate, replaceData = device.measuredPoints() &gt; duplicate.measuredPoints())</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$DeviceWorkoutMerge$a == b || (a == SportType.RUNNING || a == SportType.ORIENTEERING) &amp;&amp; (b == SportType.RUNNING || b == SportType.ORIENTEERING)</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$DeviceWorkoutMerge$device.startedAt</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$DeviceWorkoutMerge$fun</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$DeviceWorkoutMerge$return if (linked.workout.isDeleted) DeviceMergeDecision.Dismissed else DeviceMergeDecision.UpdateLinked(linked)</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$ShiftedMeasurements$it.copy(startOffsetSeconds = it.startOffsetSeconds + shiftSeconds, endOffsetSeconds = it.endOffsetSeconds + shiftSeconds)</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$ShiftedMeasurements$val heartRate: String? = device.heartRateEncoded?.let { HeartRateCodec.encode(start, HeartRateCodec.decode(device.startedAt, it)) }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$WorkoutImportDuplicates$/** Ближайший по началу дубль среди [existing] для черновика с выбранным видом спорта [sport]; `null` — дубля нет. */</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$cadenceSpm?.takeIf { sport == SportType.RUNNING || sport == SportType.ORIENTEERING }?.let { RunDetails(workoutId = workoutId, cadenceSpm = it) }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$distanceMeters = if (!withDistance) old.distanceMeters else if (isRace) old.distanceMeters ?: distanceMeters else distanceMeters ?: old.distanceMeters</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$distanceMeters = if (useTrack &amp;&amp; !isRace) distanceMeters ?: old.distanceMeters else old.distanceMeters ?: distanceMeters.takeIf { withDistance }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$elevationGainMeters = if (!withDistance) old.elevationGainMeters else if (isRace) old.elevationGainMeters ?: elevationGainMeters else elevationGainMeters ?: old.elevationGainMeters</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$elevationGainMeters = if (useTrack &amp;&amp; !isRace) elevationGainMeters ?: old.elevationGainMeters else old.elevationGainMeters ?: elevationGainMeters.takeIf { withDistance }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$elevationGainMeters = if (withDistance) old.elevationGainMeters ?: elevationGainMeters else old.elevationGainMeters</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$fun</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$hrEncoded = heartRateEncoded ?: old.hrEncoded?.let { HeartRateCodec.encode(startedAt, HeartRateCodec.decode(old.startedAt ?: startedAt, it)) }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$it.copy(startOffsetSeconds = it.startOffsetSeconds + lapShift, endOffsetSeconds = it.endOffsetSeconds + lapShift)</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$it.copy(startOffsetSeconds = it.startOffsetSeconds + shiftSeconds, endOffsetSeconds = it.endOffsetSeconds + shiftSeconds)</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$private fun DeviceWorkout.heartRateSamplesCount(): Int</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$runDetails = cadenceFor(SportType.RUNNING)?.takeIf { sport == SportType.RUNNING }?.let { RunDetails(workoutId = 0, cadenceSpm = it) }</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$trackEncoded = if (withDistance) trackEncoded ?: old.trackEncoded?.let { TrackCodec.encode(startedAt, TrackCodec.decode(old.startedAt ?: startedAt, it)) } else old.trackEncoded</ID>
+    <ID>MaxLineLength:WorkoutImportMerge.kt$val track = trackEncoded?.takeIf { withDistance }?.let { TrackCodec.encode(start, TrackCodec.decode(startedAt, it)) }</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$*</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$WorkoutLap(lapIndex = 0, startOffsetSeconds = 0, endOffsetSeconds = 500, distanceMeters = 1500, isManual = true)</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$assertEquals(listOf(start, start + 10_000), HeartRateCodec.decode(raceStart, w.hrEncoded).map { it.timestampMs })</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$draft(sport, imported.get("startedAt").asLong, imported.get("durationSeconds").asInt, imported.get("elapsedSeconds").asInt)</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$durationSeconds = 2535</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$id = 7</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$val replaced = draft().replaceInto(existing, rpe = 3, plannedSessionId = 99, workoutTypeFromPlan = WorkoutType.EASY)</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$val replaced = draft(duration = 3300).replaceInto(existing, rpe = 8, plannedSessionId = null, workoutTypeFromPlan = null)</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$val root = JsonParser.parseString(javaClass.classLoader!!.getResource("import/duplicate-fixtures.json")!!.readText()).asJsonObject</ID>
+    <ID>MaxLineLength:WorkoutImportMergeTest.kt$WorkoutImportMergeTest$val workout = draft().toNewWorkout(SportType.RUNNING, rpe = 6, plannedSessionId = 3, workoutType = WorkoutType.EASY)</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$GpxWorkoutParser$return WorkoutImportResult.Failure(if (sawTrackPoint || sawRoutePoint) ImportFailure.NO_TIME else ImportFailure.NO_ACTIVITY)</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$GpxWorkoutParser.&lt;no name provided&gt;$name == "power" || name == "PowerInWatts" -&gt; power = text.toDoubleOrNull()?.let { Math.round(it).toInt() }</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser$.</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser$return WorkoutImportResult.Failure(if (activities.isEmpty() &amp;&amp; !sawTrackpoint) ImportFailure.NO_ACTIVITY else ImportFailure.NO_TIME)</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser$val start = acc.laps.minOfOrNull { it.startMs } ?: acc.id ?: acc.points.minOfOrNull { it.timeMs } ?: return@mapNotNull null</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser.&lt;no name provided&gt;$name == "Cadence" || name == "RunCadence" -&gt; cad = text.toDoubleOrNull()?.let { Math.round(it).toInt() }</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser.&lt;no name provided&gt;$name == "Value" &amp;&amp; parent == "HeartRateBpm" -&gt; hr = text.toDoubleOrNull()?.let { Math.round(it).toInt() }</ID>
+    <ID>MaxLineLength:XmlWorkoutParsers.kt$TcxWorkoutParser.&lt;no name provided&gt;$time = null</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$BandExpected</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$PresetCase</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$TotalsCase</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$ValidationCase</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$ZoneTimeCase</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$assertEquals(c.name, c.expectedMinutes, manualZonePresetMinutes(ManualZonePreset.valueOf(c.preset), c.durationSeconds))</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$assertEquals(c.type.toString(), c.preset?.let(ManualZonePreset::valueOf), ManualZonePreset.forType(WorkoutType.fromName(c.type)))</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$e.bands.map { BandComparison(IntensityBand.valueOf(it.band), it.target, it.fact, it.deviation, PlanComplianceLevel.valueOf(it.level)) }</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$fixtures.bandPercents.forEach { c -&gt; assertEquals(c.secondsByZone.toString(), c.expected, bandPercents(c.secondsByZone)) }</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$fixtures.validation.forEach { c -&gt; assertEquals(c.name, c.expectedError, validateManualZones(c.seconds, c.durationSeconds)) }</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$fun week(list: List&lt;FixtureWorkout&gt;)</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$private val zones = HeartRateZones(maxHeartRate = 200, restingHeartRate = null, isMaxEstimated = false, bounds = fixtures.zoneBounds)</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest$val actual = compareWithTarget(zoneTimeTotals(c.workouts.map { it.toDomain() }, zonesOrNull(c.zones)), c.targetZoneShare)</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest.Defaults$val durationToleranceSeconds: Int</ID>
+    <ID>MaxLineLength:ZonesFixturesTest.kt$ZonesFixturesTest.HintCase$val name: String</ID>
+    <ID>NestedBlockDepth:FitDecoder.kt$FitDecoder$private fun decodeData(bytes: ByteArray, start: Int, end: Int, wanted: Set&lt;Int&gt;, handler: (Message) -&gt; Unit): Boolean</ID>
+    <ID>NestedBlockDepth:FitDecoder.kt$FitDecoder$private fun readMessage( bytes: ByteArray, start: Int, end: Int, definition: Definition, values: LongArray, present: BooleanArray, message: Message, wanted: Set&lt;Int&gt; ): Int?</ID>
     <ID>NewLineAtEndOfFile:ControlPointRole.kt$com.competra.domain.models.orienteering.ControlPointRole.kt</ID>
-    <ID>NewLineAtEndOfFile:EventStatus.kt$com.competra.domain.models.events.EventStatus.kt</ID>
     <ID>NewLineAtEndOfFile:EventType.kt$com.competra.domain.models.events.EventType.kt</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.domain.ExampleUnitTest.kt</ID>
     <ID>NewLineAtEndOfFile:Gender.kt$com.competra.domain.models.Gender.kt</ID>
     <ID>NewLineAtEndOfFile:KindOfSport.kt$com.competra.domain.models.KindOfSport.kt</ID>
-    <ID>NewLineAtEndOfFile:OrganizeRole.kt$com.competra.domain.models.orienteering.OrganizeRole.kt</ID>
-    <ID>NewLineAtEndOfFile:OrienteeringCompetitionRemoteRepository.kt$com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository.kt</ID>
+    <ID>NewLineAtEndOfFile:OrganizerRole.kt$com.competra.domain.models.orienteering.OrganizerRole.kt</ID>
     <ID>NewLineAtEndOfFile:OrienteeringDirection.kt$com.competra.domain.models.orienteering.OrienteeringDirection.kt</ID>
     <ID>NewLineAtEndOfFile:ParticipantGroup.kt$com.competra.domain.models.ParticipantGroup.kt</ID>
-    <ID>NewLineAtEndOfFile:PunchingSystem.kt$com.competra.domain.models.orienteering.PunchingSystem.kt</ID>
-    <ID>NewLineAtEndOfFile:ResultStatus.kt$com.competra.domain.models.ResultStatus.kt</ID>
     <ID>NewLineAtEndOfFile:ResultsStatus.kt$com.competra.domain.models.orienteering.ResultsStatus.kt</ID>
     <ID>NewLineAtEndOfFile:SportsCategory.kt$com.competra.domain.models.SportsCategory.kt</ID>
     <ID>NewLineAtEndOfFile:StartTimeMode.kt$com.competra.domain.models.orienteering.StartTimeMode.kt</ID>
@@ -55,10 +510,76 @@
     <ID>NewLineAtEndOfFile:UserRepository.kt$com.competra.domain.repository.user.UserRepository.kt</ID>
     <ID>PackageNaming:CyclicEventDetails.kt$package com.competra.domain.models.cyclic_event</ID>
     <ID>PackageNaming:EventParticipantGroup.kt$package com.competra.domain.models.cyclic_event</ID>
+    <ID>PackageNaming:GroupEligibility.kt$package com.competra.domain.models.cyclic_event</ID>
+    <ID>PackageNaming:GroupEligibilityTest.kt$package com.competra.domain.models.cyclic_event</ID>
+    <ID>PackageNaming:ParticipantLink.kt$package com.competra.domain.models.participant_link</ID>
+    <ID>PackageNaming:ParticipantLinkRepository.kt$package com.competra.domain.repository.participant_link</ID>
+    <ID>PackageNaming:RegistrationTeam.kt$package com.competra.domain.models.cyclic_event</ID>
+    <ID>PackageNaming:RegistrationTeamTest.kt$package com.competra.domain.models.cyclic_event</ID>
+    <ID>ReturnCount:ChipAssignment.kt$fun punchesForAssignment(chipSplits: List&lt;SplitTime&gt;, previousSplits: List&lt;SplitTime&gt;): ChipPunches</ID>
+    <ID>ReturnCount:FitDecoder.kt$FitDecoder$private fun decodeData(bytes: ByteArray, start: Int, end: Int, wanted: Set&lt;Int&gt;, handler: (Message) -&gt; Unit): Boolean</ID>
+    <ID>ReturnCount:FitDecoder.kt$FitDecoder$private fun isHeaderAt(bytes: ByteArray, pos: Int): Boolean</ID>
+    <ID>ReturnCount:FitDecoder.kt$FitDecoder$private fun readMessage( bytes: ByteArray, start: Int, end: Int, definition: Definition, values: LongArray, present: BooleanArray, message: Message, wanted: Set&lt;Int&gt; ): Int?</ID>
+    <ID>ReturnCount:FitDecoder.kt$FitDecoder$private fun readValue(bytes: ByteArray, pos: Int, size: Int, base: Int, bigEndian: Boolean): Long?</ID>
+    <ID>ReturnCount:FitWorkoutParser.kt$FitWorkoutParser$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>ReturnCount:GroupEligibility.kt$fun checkGroupEligibility( groupTitle: String, groupGender: String?, minAge: Int?, maxAge: Int?, userGender: Gender?, userBirthDate: Long?, competitionYear: Int, ): GroupEligibility</ID>
+    <ID>ReturnCount:GroupMatchByPunches.kt$fun matchingGroupIdsByPunches( splits: List&lt;SplitTime&gt;, groups: List&lt;ParticipantGroup&gt;, distances: List&lt;Distance&gt;, ): Set&lt;Long&gt;</ID>
+    <ID>ReturnCount:HealthConnectImporter.kt$HealthConnectImporter$private suspend fun read(mode: Mode, token: String?, now: Long): Pair&lt;List&lt;HcSessionData&gt;, String?&gt;</ID>
+    <ID>ReturnCount:HealthConnectImporter.kt$HealthConnectImporter$private suspend fun replace(existing: MutableList&lt;WorkoutWithDetails&gt;, old: WorkoutWithDetails, merged: WorkoutWithDetails): Boolean</ID>
+    <ID>ReturnCount:HealthConnectImporter.kt$HealthConnectImporter$suspend fun sync(mode: Mode = Mode.INCREMENTAL): HealthConnectSyncReport</ID>
+    <ID>ReturnCount:HealthConnectMapping.kt$HealthConnectMapping$fun sportType(exerciseType: String, title: String?): SportType</ID>
+    <ID>ReturnCount:HeartRateZones.kt$HeartRateProfileValidation$fun validate(maxHeartRate: Int?, restingHeartRate: Int?): String?</ID>
+    <ID>ReturnCount:HeartRateZones.kt$HeartRateZones$fun zoneOf(bpm: Int): Int</ID>
+    <ID>ReturnCount:HeartRateZones.kt$fun level(bpm: Int?): Int?</ID>
+    <ID>ReturnCount:ImportMapping.kt$ImportMapping$fun fitSportName(sport: Int?, subSport: Int?): String?</ID>
+    <ID>ReturnCount:ImportMapping.kt$ImportMapping$fun sportType(name: String?, profileName: String? = null): SportType?</ID>
+    <ID>ReturnCount:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$fun build(raw: RawActivity, fileSizeBytes: Long): ImportedWorkout?</ID>
+    <ID>ReturnCount:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder$private fun RawPoint.hasPosition(): Boolean</ID>
+    <ID>ReturnCount:IntensityBands.kt$fun compareWithTarget(totals: ZoneTimeTotals, targetZoneShare: List&lt;Int&gt;?): ZoneTargetComparison?</ID>
+    <ID>ReturnCount:IntensityBands.kt$fun weekZoneComparison( week: LocalDateRange, blocks: List&lt;TrainingBlock&gt;, workouts: List&lt;Workout&gt;, zones: HeartRateZones?, zone: ZoneId ): ZoneTargetComparison?</ID>
+    <ID>ReturnCount:LineFollowEngine.kt$LineFollowEngine$fun onFix(fix: AzimuthFix): List&lt;AzimuthEvent&gt;</ID>
+    <ID>ReturnCount:LineFollowEngine.kt$LineFollowEngine$fun skipControl(nowMs: Long): List&lt;AzimuthEvent&gt;</ID>
+    <ID>ReturnCount:ManualZones.kt$fun validateManualZones(seconds: List&lt;Int&gt;, durationSeconds: Int?): String?</ID>
+    <ID>ReturnCount:PlanAndFact.kt$fun planPromptCandidates( workout: Workout, sessions: Iterable&lt;PlannedSession&gt;, workouts: Iterable&lt;Workout&gt;, zone: ZoneId ): List&lt;PlannedSession&gt;</ID>
     <ID>ReturnCount:SplitsTableBuilder.kt$fun controlPointDistanceMeters(from: ControlPoint?, to: ControlPoint?): Double?</ID>
+    <ID>ReturnCount:SplitsTableBuilder.kt$fun isRankableLeg(matched: List&lt;SplitTime?&gt;, i: Int, startTs: Long): Boolean</ID>
+    <ID>ReturnCount:SplitsTableBuilder.kt$private fun courseSequence(participants: List&lt;ParticipantWithResult&gt;, distance: Distance?): List&lt;Int&gt;</ID>
+    <ID>ReturnCount:StandardGroups.kt$StandardGroups$fun parseTitle(title: String): GroupTitleInfo?</ID>
+    <ID>ReturnCount:TrainingCourseFactory.kt$TrainingCourseFactory$fun pointsOf(distance: Distance): List&lt;CoursePoint&gt;?</ID>
+    <ID>ReturnCount:TrainingForm.kt$fun formSeries(loads: DailyLoads, from: LocalDate, to: LocalDate): List&lt;FormDay&gt;</ID>
+    <ID>ReturnCount:TrainingForm.kt$fun freshnessZone(day: FormDay): FreshnessZone?</ID>
+    <ID>ReturnCount:TrainingLoad.kt$fun Workout.sessionRpe(): Int?</ID>
+    <ID>ReturnCount:TrainingLoad.kt$fun Workout.trimp(zones: HeartRateZones?): Int?</ID>
+    <ID>ReturnCount:WeekPlanning.kt$fun scaledDuration(seconds: Int?, scale: Double): Int?</ID>
+    <ID>ReturnCount:WorkoutFileImporter.kt$WorkoutFileImporter$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>ReturnCount:WorkoutImportFixturesTest.kt$WorkoutImportFixturesTest$private fun JsonObject.value(name: String): Any?</ID>
+    <ID>ReturnCount:WorkoutImportMerge.kt$DeviceWorkoutMerge$fun decide(device: DeviceWorkout, existing: List&lt;WorkoutWithDetails&gt;, dismissed: Set&lt;WorkoutSourceLink&gt;): DeviceMergeDecision</ID>
+    <ID>ReturnCount:WorkoutImportMerge.kt$WorkoutImportDuplicates$fun isDuplicate( startedAt: Long, durationSeconds: Int, elapsedSeconds: Int, sport: SportType, candidate: Workout, sameSport: (SportType, SportType) -&gt; Boolean = { a, b -&gt; a == b } ): Boolean</ID>
+    <ID>ReturnCount:XmlWorkoutParsers.kt$GpxWorkoutParser$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>ReturnCount:XmlWorkoutParsers.kt$TcxWorkoutParser$fun parse(bytes: ByteArray): WorkoutImportResult</ID>
+    <ID>ReturnCount:XmlWorkoutParsers.kt$XmlWorkoutParsers$fun parseTime(text: String?): Long?</ID>
+    <ID>ReturnCount:ZoneTime.kt$fun zoneTimeOf(workout: Workout, zones: HeartRateZones?): WorkoutZoneTime?</ID>
+    <ID>SwallowedException:GroupEligibility.kt$e: DateTimeException</ID>
+    <ID>TooGenericExceptionCaught:HealthConnectImporter.kt$HealthConnectImporter$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:XmlWorkoutParsers.kt$XmlWorkoutParsers$e: Exception</ID>
+    <ID>TooManyFunctions:CompetitionRunLocalRepository.kt$CompetitionRunLocalRepository</ID>
+    <ID>TooManyFunctions:CourseFormat.kt$com.competra.domain.models.orienteering.CourseFormat.kt</ID>
+    <ID>TooManyFunctions:DeviceSyncRepositories.kt$HealthConnectStateRepository</ID>
+    <ID>TooManyFunctions:DiaryStats.kt$com.competra.domain.diary.stats.DiaryStats.kt</ID>
+    <ID>TooManyFunctions:ImportedWorkoutBuilder.kt$ImportedWorkoutBuilder</ID>
+    <ID>TooManyFunctions:LineFollowEngine.kt$LineFollowEngine</ID>
+    <ID>TooManyFunctions:LiveTrackLocalRepository.kt$LiveTrackLocalRepository</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionLocalRepository.kt$OrienteeringCompetitionLocalRepository</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionRemoteRepository.kt$OrienteeringCompetitionRemoteRepository</ID>
     <ID>TooManyFunctions:RatingRepository.kt$RatingRepository</ID>
+    <ID>TooManyFunctions:SeasonPlanning.kt$com.competra.domain.diary.season.SeasonPlanning.kt</ID>
+    <ID>TooManyFunctions:SeasonRepositories.kt$SeasonLocalRepository</ID>
+    <ID>TooManyFunctions:SplitsTableBuilder.kt$com.competra.domain.models.orienteering.SplitsTableBuilder.kt</ID>
+    <ID>TooManyFunctions:TeamStandings.kt$com.competra.domain.models.orienteering.TeamStandings.kt</ID>
+    <ID>TooManyFunctions:TrainingForm.kt$com.competra.domain.diary.form.TrainingForm.kt</ID>
+    <ID>TooManyFunctions:WorkoutImportMerge.kt$com.competra.domain.diary.fileimport.WorkoutImportMerge.kt</ID>
+    <ID>TooManyFunctions:WorkoutLocalRepository.kt$WorkoutLocalRepository</ID>
+    <ID>UnusedParameter:SplitsTableBuilder.kt$i: Int</ID>
     <ID>WildcardImport:ExampleUnitTest.kt$import org.junit.Assert.*</ID>
   </CurrentIssues>
 </SmellBaseline>

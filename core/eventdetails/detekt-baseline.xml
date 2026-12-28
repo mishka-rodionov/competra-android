@@ -2,56 +2,33 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:EventDetailsScreen.kt$@Composable private fun EventOrganizerInfo( eventDetails: CyclicEventDetails, organizerClubName: String? )</ID>
+    <ID>CyclomaticComplexMethod:EventDetailsViewModel.kt$EventDetailsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:EventParticipantGroupScreen.kt$@Composable private fun DistanceInfoBlock(group: EventParticipantGroup)</ID>
+    <ID>CyclomaticComplexMethod:EventResultsScreen.kt$@Composable fun EventResultsScreen( eventId: String, viewModel: EventResultsViewModel = koinViewModel() )</ID>
+    <ID>CyclomaticComplexMethod:EventResultsViewModel.kt$EventResultsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:LiveTrackRunnerScreen.kt$private fun statusTexts(state: LiveTrackRunnerState, session: RunnerTrackSession): Pair&lt;String, String?&gt;</ID>
     <ID>EmptyFunctionBlock:EventGroupSplitsTableViewModel.kt$EventGroupSplitsTableViewModel${}</ID>
     <ID>EmptyFunctionBlock:EventRaceGraphViewModel.kt$EventRaceGraphViewModel${}</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Composable fun ScrollableColumnScreenWithImageAnimation( state: EventDetailsState, onAction: (EventDetailsAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Composable private fun EventActionButtons( state: EventDetailsState, onAction: (EventDetailsAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Composable private fun ParticipantGroupItem( group: EventParticipantGroup, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Composable private fun ParticipantGroupsList( groups: List&lt;EventParticipantGroup&gt;, onGroupClick: (EventParticipantGroup) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Composable private fun Spacer(modifier: Modifier)</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EventDetailsScreen( idEvent: String, viewModel: EventDetailsViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RegistrationBottomSheet( state: EventDetailsState, sheetState: SheetState, onAction: (EventDetailsAction) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Preview(showBackground = true, name = "Регистрация") @Composable private fun EventDetailsRegistrationPreview()</ID>
-    <ID>FunctionNaming:EventDetailsScreen.kt$@Preview(showBackground = true, name = "Результаты") @Composable private fun EventDetailsResultsPreview()</ID>
-    <ID>FunctionNaming:EventGroupSplitsTableScreen.kt$@Composable fun EventGroupSplitsTableScreen( eventId: String, groupId: Long, viewModel: EventGroupSplitsTableViewModel = koinViewModel(), )</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable fun EventParticipantGroupScreen( eventId: String, participantGroup: EventParticipantGroup, viewModel: EventParticipantGroupViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable private fun DistanceInfoBlock(group: EventParticipantGroup)</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable private fun EventParticipantGroupContent( participantGroup: EventParticipantGroup, state: EventParticipantGroupState, onAction: (BaseAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable private fun RegistrationButton( isUserRegistered: Boolean, isRegistering: Boolean, onAction: (BaseAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable private fun StartProtocolHeader()</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Composable private fun StartProtocolRow(participant: OrienteeringParticipant)</ID>
-    <ID>FunctionNaming:EventParticipantGroupScreen.kt$@Preview(showBackground = true) @Composable private fun EventParticipantGroupScreenPreview()</ID>
-    <ID>FunctionNaming:EventRaceGraphScreen.kt$@Composable fun EventRaceGraphScreen( eventId: String, groupId: Long, viewModel: EventRaceGraphViewModel = koinViewModel(), )</ID>
-    <ID>FunctionNaming:EventResultsScreen.kt$@Composable fun EventResultsScreen( eventId: String, viewModel: EventResultsViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:EventResultsScreen.kt$@Composable private fun ResultItem( item: ParticipantWithResult, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventResultsScreen.kt$@Composable private fun ResultsHeader()</ID>
-    <ID>FunctionNaming:EventResultsScreen.kt$@Composable private fun ResultsList( participants: List&lt;ParticipantWithResult&gt;, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, onParticipantClick: (ParticipantWithResult) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventResultsScreen.kt$@Preview(showBackground = true) @Composable private fun EventResultsPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Composable fun LiveResultsScreen( eventId: String, viewModel: LiveResultsViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Composable private fun LiveResultRow( item: ParticipantWithResult, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Composable private fun LiveResultsHeader(lastUpdated: Long?)</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Composable private fun LiveResultsList( participants: List&lt;ParticipantWithResult&gt;, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, onParticipantClick: (ParticipantWithResult) -&gt; Unit )</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Composable private fun SplitsTable(participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;)</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Заголовок — без времени") @Composable private fun LiveResultsHeaderNoTimePreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Заголовок — с временем обновления") @Composable private fun LiveResultsHeaderPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Загрузка") @Composable private fun LiveResultsLoadingPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Пустое состояние") @Composable private fun LiveResultsEmptyPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Список результатов") @Composable private fun LiveResultsListPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Строка результата — 1 место") @Composable private fun LiveResultRowFinishedPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Строка результата — на дистанции") @Composable private fun LiveResultRowStartedPreview()</ID>
-    <ID>FunctionNaming:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Экран с группами") @Composable private fun LiveResultsWithGroupsPreview()</ID>
-    <ID>FunctionNaming:SplitsBottomSheet.kt$@Composable internal fun SplitsTable(participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;)</ID>
-    <ID>FunctionNaming:SplitsBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SplitsBottomSheet( participantWithResult: ParticipantWithResult, onDismiss: () -&gt; Unit )</ID>
+    <ID>EmptyFunctionBlock:EventScoreGraphViewModel.kt$EventScoreGraphViewModel${}</ID>
+    <ID>LongMethod:CompetitionLinkRequestsScreen.kt$@Composable private fun ApplicantCard( requests: List&lt;CompetitionLinkRequest&gt;, state: CompetitionLinkRequestsState, onAction: (CompetitionLinkRequestsAction) -&gt; Unit )</ID>
+    <ID>LongMethod:CompetitionLinkRequestsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CompetitionLinkRequestsScreen( competitionId: String, viewModel: CompetitionLinkRequestsViewModel = koinViewModel() )</ID>
+    <ID>LongMethod:EventDetailsScreen.kt$@Composable fun ScrollableColumnScreenWithImageAnimation( state: EventDetailsState, onAction: (EventDetailsAction) -&gt; Unit )</ID>
     <ID>LongMethod:EventDetailsScreen.kt$@Composable private fun EventActionButtons( state: EventDetailsState, onAction: (EventDetailsAction) -&gt; Unit )</ID>
-    <ID>LongMethod:EventDetailsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RegistrationBottomSheet( state: EventDetailsState, sheetState: SheetState, onAction: (EventDetailsAction) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
+    <ID>LongMethod:EventDetailsScreen.kt$@Composable private fun EventOrganizerInfo( eventDetails: CyclicEventDetails, organizerClubName: String? )</ID>
+    <ID>LongMethod:EventDetailsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RegistrationBottomSheet( state: EventDetailsState, teamState: RegistrationTeamState, sheetState: SheetState, onAction: (EventDetailsAction) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
+    <ID>LongMethod:EventParticipantGroupScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun GroupRegistrationBottomSheet( groupTitle: String, isRegistering: Boolean, teamState: RegistrationTeamState, onAction: (BaseAction) -&gt; Unit )</ID>
     <ID>LongMethod:EventResultsScreen.kt$@Composable fun EventResultsScreen( eventId: String, viewModel: EventResultsViewModel = koinViewModel() )</ID>
     <ID>LongMethod:LiveResultsScreen.kt$@Composable fun LiveResultsScreen( eventId: String, viewModel: LiveResultsViewModel = koinViewModel() )</ID>
-    <ID>LongMethod:SplitsBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SplitsBottomSheet( participantWithResult: ParticipantWithResult, onDismiss: () -&gt; Unit )</ID>
-    <ID>LongParameterList:EventDetailsViewModel.kt$EventDetailsViewModel$( private val cyclicEventDetailsRepository: CyclicEventDetailsRepository, private val userRepository: UserRepository, private val navigation: Navigation, private val pendingRegistrationRepository: PendingRegistrationRepository, private val networkErrorRepository: NetworkErrorRepository, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker, )</ID>
-    <ID>MagicNumber:EventDetailsScreen.kt$100</ID>
+    <ID>LongMethod:RegistrationTeamField.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RegistrationTeamField( state: RegistrationTeamState, onCommandNameChange: (String) -&gt; Unit, onSuggestionSelect: (TeamSuggestion) -&gt; Unit, onOpenClub: (String) -&gt; Unit )</ID>
+    <ID>LongMethod:ResultLinksScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ResultLinksScreen(viewModel: ResultLinksViewModel = koinViewModel())</ID>
+    <ID>LongMethod:SplitsBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SplitsBottomSheet( participantWithResult: ParticipantWithResult, onDismiss: () -&gt; Unit, /** Блок под именем участника — например, привязка результата к аккаунту (экран результатов). */ footer: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:EventDetailsViewModel.kt$EventDetailsViewModel$( private val cyclicEventDetailsRepository: CyclicEventDetailsRepository, private val userRepository: UserRepository, private val navigation: Navigation, private val pendingRegistrationRepository: PendingRegistrationRepository, private val networkErrorRepository: NetworkErrorRepository, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker, private val clubRepository: ClubRepository, private val liveTrackLocalRepository: LiveTrackLocalRepository, private val liveTrackStarter: LiveTrackStarter, private val myStartsRepository: MyStartsRepository, private val liveTrackViewerRepository: LiveTrackViewerRepository, private val pendingTabNavigationRepository: PendingTabNavigationRepository, private val competitionRepository: OrienteeringCompetitionRemoteRepository, private val trainOnDistanceLauncher: TrainOnDistanceLauncher, )</ID>
+    <ID>LongParameterList:EventParticipantGroupViewModel.kt$EventParticipantGroupViewModel$( private val repository: CyclicEventDetailsRepository, private val userRepository: UserRepository, private val navigation: Navigation, private val pendingRegistrationRepository: PendingRegistrationRepository, private val networkErrorRepository: NetworkErrorRepository, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker, private val pendingTabNavigationRepository: PendingTabNavigationRepository )</ID>
+    <ID>LoopWithTooManyJumpStatements:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$while</ID>
     <ID>MagicNumber:EventDetailsScreen.kt$1000</ID>
     <ID>MagicNumber:EventDetailsScreen.kt$1000.0</ID>
-    <ID>MagicNumber:EventDetailsScreen.kt$45</ID>
     <ID>MagicNumber:EventParticipantGroupScreen.kt$0.12f</ID>
     <ID>MagicNumber:EventParticipantGroupScreen.kt$0.33f</ID>
     <ID>MagicNumber:EventParticipantGroupScreen.kt$0.55f</ID>
@@ -74,17 +51,73 @@
     <ID>MagicNumber:LiveResultsScreen.kt$3_723_000</ID>
     <ID>MagicNumber:LiveResultsScreen.kt$4015L</ID>
     <ID>MagicNumber:LiveResultsScreen.kt$720_000</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$0.38f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$0.62f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$0.9f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$0x00FFFFFF</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$10</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$1000</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$11f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$12</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$120f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$150</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$22.0</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$24</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$255</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$30</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$30.0</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$32.0</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$3600</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$48</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$5f</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$60</ID>
+    <ID>MagicNumber:LiveTrackMapScreen.kt$7f</ID>
+    <ID>MagicNumber:LiveTrackMapViewModel.kt$10</ID>
+    <ID>MagicNumber:LiveTrackMapViewModel.kt$30</ID>
+    <ID>MagicNumber:LiveTrackMapViewModel.kt$5</ID>
+    <ID>MagicNumber:LiveTrackMapViewModel.kt$60</ID>
+    <ID>MagicNumber:LiveTrackRunnerScreen.kt$1000</ID>
+    <ID>MagicNumber:LiveTrackRunnerScreen.kt$30</ID>
+    <ID>MagicNumber:LiveTrackRunnerScreen.kt$3600</ID>
+    <ID>MagicNumber:LiveTrackRunnerScreen.kt$60</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$.</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$Text("Комментарий: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$TextButton</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$add("Заявитель уже есть в протоколе этого соревнования. Удалите лишнюю запись в стартовом протоколе, затем одобрите заявку")</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsScreen.kt$if (r.competingRequests &gt; 0) add("На этот результат есть ещё заявки от других пользователей: ${r.competingRequests}")</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsViewModel.kt$CompetitionLinkRequestsViewModel$AnalyticsEvent.ResultUnlinked(stateValue.competitionId, AnalyticsEvent.ResultUnlinkedBy.ORGANIZER)</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsViewModel.kt$CompetitionLinkRequestsViewModel$analytics.trackEvent(AnalyticsEvent.ResultLinkRequestReviewed(stateValue.competitionId, approve))</ID>
+    <ID>MaxLineLength:CompetitionLinkRequestsViewModel.kt$CompetitionLinkRequestsViewModel$is CompetitionLinkRequestsAction.AskUnlink -&gt; updateState { copy(unlinkingParticipantId = action.participantId) }</ID>
+    <ID>MaxLineLength:EventDetailsScreen.kt$.</ID>
+    <ID>MaxLineLength:EventDetailsScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:EventDetailsScreen.kt$Text("Тренироваться на дистанции", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)</ID>
+    <ID>MaxLineLength:EventDetailsScreen.kt$text = "Регистрация откроется ${DateTimeFormat.transformLongToDisplayDate(eventDetails.registrationStartDate)}"</ID>
+    <ID>MaxLineLength:EventDetailsViewModel.kt$EventDetailsViewModel$if (currentUser == null || !details.hasStarted || details.eventType != EventType.CyclicEvent.Orienteering) return</ID>
+    <ID>MaxLineLength:EventDetailsViewModel.kt$EventDetailsViewModel$session != null &amp;&amp; (session.isRecording || (session.stopRequested &amp;&amp; !session.stopDelivered)) -&gt; LiveTrackEntry.RECORDING</ID>
+    <ID>MaxLineLength:EventGroupSplitsTableViewModel.kt$EventGroupSplitsTableViewModel$copy(groupTitle = group.title, table = table, direction = direction, byChoiceMode = byChoiceMode, isLoading = false)</ID>
     <ID>MaxLineLength:EventGroupSplitsTableViewModel.kt$EventGroupSplitsTableViewModel$val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventGroupSplitsTableViewModel.kt$EventGroupSplitsTableViewModel$val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventGroupSplitsTableViewModel.kt$EventGroupSplitsTableViewModel$val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventParticipantGroupScreen.kt$startNumber = "101"</ID>
     <ID>MaxLineLength:EventParticipantGroupScreen.kt$startNumber = "102"</ID>
     <ID>MaxLineLength:EventParticipantGroupScreen.kt$startNumber = "103"</ID>
-    <ID>MaxLineLength:EventParticipantGroupViewModel.kt$EventParticipantGroupViewModel$updateState { copy(isRegistering = false, isUserRegistered = false, isUserRegisteredInEvent = false) }</ID>
+    <ID>MaxLineLength:EventParticipantGroupViewModel.kt$EventParticipantGroupViewModel$is EventParticipantGroupAction.OpenProfile -&gt; viewModelScope.launch { navigation.switchTab(TabRoutes.PROFILE) }</ID>
+    <ID>MaxLineLength:EventParticipantGroupViewModel.kt$EventParticipantGroupViewModel$is EventParticipantGroupAction.SelectTeamSuggestion -&gt; registrationTeam.changeCommandName(action.suggestion.label)</ID>
     <ID>MaxLineLength:EventRaceGraphViewModel.kt$EventRaceGraphViewModel$val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventRaceGraphViewModel.kt$EventRaceGraphViewModel$val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
+    <ID>MaxLineLength:EventResultsScreen.kt$EventResultsAction.OpenRaceGraph(eventId = eventId, groupId = groupRemoteId)</ID>
+    <ID>MaxLineLength:EventResultsScreen.kt$EventResultsAction.OpenScoreGraph(eventId = eventId, groupId = groupRemoteId)</ID>
+    <ID>MaxLineLength:EventResultsScreen.kt$ResultItem(item = item, direction = direction, byChoiceMode = byChoiceMode, onClick = { onParticipantClick(item) })</ID>
+    <ID>MaxLineLength:EventResultsScreen.kt$onClick = { onAction(EventResultsAction.RequestLink(LinkTarget(participant.id, label, LinkRequestSource.MANUAL))) }</ID>
+    <ID>MaxLineLength:EventResultsScreen.kt$text = { Text("Результат пропадёт из вашего профиля. Чтобы привязать его снова, понадобится новая заявка организатору.") }</ID>
+    <ID>MaxLineLength:EventResultsViewModel.kt$EventResultsViewModel$val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventResultsViewModel.kt$EventResultsViewModel$val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:EventResultsViewModel.kt$EventResultsViewModel$val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
+    <ID>MaxLineLength:EventResultsViewModel.kt$EventResultsViewModel$val resultsByParticipant = data.results.filter { it.runId == runId &amp;&amp; !it.isDeleted }.associateBy { it.participantId }</ID>
+    <ID>MaxLineLength:EventScoreGraphViewModel.kt$EventScoreGraphViewModel$val distancesDeferred = async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
+    <ID>MaxLineLength:EventScoreGraphViewModel.kt$EventScoreGraphViewModel$val groupsDeferred = async { remoteRepository.getCompetitionParticipantsGroups(eventId).getOrNull() ?: emptyList() }</ID>
+    <ID>MaxLineLength:EventScoreGraphViewModel.kt$EventScoreGraphViewModel$val participantsDeferred = async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }</ID>
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = "Время", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)</ID>
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = "КП", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)</ID>
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = "Место", modifier = Modifier.weight(0.15f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)</ID>
@@ -95,6 +128,44 @@
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = split.controlPoint.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)</ID>
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = splitMs.toSplitTime(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary)</ID>
     <ID>MaxLineLength:LiveResultsScreen.kt$Text(text = totalMs.toSplitTime(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$.</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$/** Изменилось ли что-то, кроме позиции и скорости воспроизведения. Списки сравниваются сначала по ссылке — это дёшево. */</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$LandscapeLayout(state, viewModel.focus, sidePanelWidth = (maxWidth * 0.4f).coerceIn(280.dp, 400.dp), onAction)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$Text(profile?.let { paceText(it.slowSpeed) } ?: "медленнее", style = MaterialTheme.typography.labelSmall)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$color = if (track.isActive &amp;&amp; !stale) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$icon = holder.cachedMarkerIcon(mapView.context, markerColor, markerLabel(track), faded = position.state == ReplayRunnerState.FINISHED)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$if (points.size &lt; 2) null else trackLine(mapView, points.map { GeoPoint(it.lat, it.lon) }, speedColor(chunk.level), 7f)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$if (points.size &lt; 2) null else trackLine(mapView, points.toGeoPoints(), withAlpha(speedColor(chunk.level), FAINT_TRACK_ALPHA), 5f)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$mapView.zoomToBoundingBox(BoundingBox.fromGeoPoints(track.points.map { GeoPoint(it.lat, it.lon) }), true, 48)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$private</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$track.segments(since = since).filter { it.size &gt; 1 }.map { segment -&gt; trackLine(mapView, segment.map { GeoPoint(it.lat, it.lon) }, color, 7f) }</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$val minutes = TimeUnit.MILLISECONDS.toMinutes(serverTime - (track.lastPointAt ?: track.startedAt)).coerceAtLeast(1)</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$val points = chunk.points.filter { it.t &gt; now - REPLAY_TAIL_MS &amp;&amp; it.t &lt;= now &amp;&amp; it.t &gt;= replayTrack.startAt }</ID>
+    <ID>MaxLineLength:LiveTrackMapScreen.kt$val tracks = if (state.replay) state.visibleTracks.filter { it.sessionId in state.replayTracks } else state.visibleTracks</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$copy(checkedSessionIds = if (id in checkedSessionIds) checkedSessionIds - id else checkedSessionIds + id)</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$copy(selectedGroups = if (action.group in selectedGroups) selectedGroups - action.group else selectedGroups + action.group)</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$is LiveTrackMapAction.ToggleSpeedMode -&gt; updateState { copy(speedMode = !speedMode, selectedSessionId = null) }</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$resultTimes = results.associate { it.participantId to (it.startTime?.takeIf { t -&gt; t &gt; 0 } to it.finishTime?.takeIf { t -&gt; t &gt; 0 }) }</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$updateState { copy(replayMode = action.mode).let { it.copy(replayPosition = it.replayRange?.first ?: 0) } }</ID>
+    <ID>MaxLineLength:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$val mode = if (accumulator.hasActive()) AnalyticsEvent.LiveTrackMapMode.LIVE else AnalyticsEvent.LiveTrackMapMode.ARCHIVE</ID>
+    <ID>MaxLineLength:LiveTrackRunnerScreen.kt$"Ваш трек видят зрители соревнования. Карту и своё положение во время забега вы не видите — таковы правила."</ID>
+    <ID>MaxLineLength:LiveTrackRunnerScreen.kt$confirmButton = { TextButton(onClick = { viewModel.onAction(LiveTrackRunnerAction.ConfirmStop) }) { Text("Остановить") } }</ID>
+    <ID>MaxLineLength:LiveTrackRunnerScreen.kt$dismissButton = { TextButton(onClick = { viewModel.onAction(LiveTrackRunnerAction.DismissStop) }) { Text("Продолжить запись") } }</ID>
+    <ID>MaxLineLength:LiveTrackRunnerScreen.kt$state.isInterrupted -&gt; "Запись прервана" to "Телефон остановил приложение. Нажмите «Продолжить запись», если вы ещё на дистанции."</ID>
+    <ID>MaxLineLength:LiveTrackRunnerScreen.kt$text = { Text("Запись прекратится, уже записанные точки будут отправлены. Включить трек заново можно на странице соревнования или в карточке «Сегодня старт».") }</ID>
+    <ID>MaxLineLength:LiveTrackStartUi.kt$ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED</ID>
+    <ID>MaxLineLength:LiveTracksScreen.kt$"Пока никто не включил онлайн-трек. Треки появятся, когда участники включат их в приложении перед стартом."</ID>
+    <ID>MaxLineLength:LiveTracksScreen.kt$Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")</ID>
+    <ID>MaxLineLength:LiveTracksScreen.kt$state.isLoading -&gt; Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }</ID>
+    <ID>MaxLineLength:LiveTracksViewModel.kt$LiveTracksViewModel$mapByDistance = distances.mapNotNull { d -&gt; d.remoteId?.let { it to (d.name to (d.map != null)) } }.toMap()</ID>
+    <ID>MaxLineLength:LiveTracksViewModel.kt$LiveTracksViewModel$navigation.navigate(EventsNavigation.LiveTrackMapRoute(eventId = id, distanceId = action.distanceId))</ID>
+    <ID>MaxLineLength:LiveTracksViewModel.kt$LiveTracksViewModel$trainable = trainOnDistanceLauncher.trainable(distances).mapNotNull { d -&gt; d.remoteId?.let { it to d } }.toMap()</ID>
+    <ID>MaxLineLength:RegistrationTeamDelegate.kt$RegistrationTeamDelegate$commandName = if (it.isCommandNameEdited) it.commandName else options.suggestedCommandName.orEmpty()</ID>
+    <ID>MaxLineLength:ResultLinksScreen.kt$"и рейтинги. Найдите такие результаты и отправьте заявку — организатор соревнования её проверит."</ID>
+    <ID>MaxLineLength:ResultLinksScreen.kt$Text(suggestion.competitionTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)</ID>
+    <ID>MaxLineLength:ResultLinksViewModel.kt$ResultLinksViewModel$AnalyticsEvent.ResultLinkRequested(competitionId, AnalyticsEvent.ResultLinkSource.SUGGESTION, count)</ID>
+    <ID>MaxLineLength:ResultLinksViewModel.kt$ResultLinksViewModel$ResultLinksAction.ShowConfirm -&gt; if (stateValue.selected.isNotEmpty()) updateState { copy(isConfirmShown = true) }</ID>
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = "Время", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)</ID>
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = "КП", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)</ID>
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = "Место", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
@@ -105,6 +176,8 @@
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = split.controlPoint.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)</ID>
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = splitMs.toSplitTime(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.secondary)</ID>
     <ID>MaxLineLength:SplitsBottomSheet.kt$Text(text = totalMs.toSplitTime(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End)</ID>
+    <ID>PackageNaming:CompetitionLinkRequestsScreen.kt$package com.competra.eventdetails.presentation.link_requests</ID>
+    <ID>PackageNaming:CompetitionLinkRequestsViewModel.kt$package com.competra.eventdetails.presentation.link_requests</ID>
     <ID>PackageNaming:EventGroupSplitsTableScreen.kt$package com.competra.eventdetails.presentation.group_splits</ID>
     <ID>PackageNaming:EventGroupSplitsTableState.kt$package com.competra.eventdetails.presentation.group_splits</ID>
     <ID>PackageNaming:EventGroupSplitsTableViewModel.kt$package com.competra.eventdetails.presentation.group_splits</ID>
@@ -114,12 +187,36 @@
     <ID>PackageNaming:EventRaceGraphScreen.kt$package com.competra.eventdetails.presentation.race_graph</ID>
     <ID>PackageNaming:EventRaceGraphState.kt$package com.competra.eventdetails.presentation.race_graph</ID>
     <ID>PackageNaming:EventRaceGraphViewModel.kt$package com.competra.eventdetails.presentation.race_graph</ID>
+    <ID>PackageNaming:EventScoreGraphScreen.kt$package com.competra.eventdetails.presentation.score_graph</ID>
+    <ID>PackageNaming:EventScoreGraphState.kt$package com.competra.eventdetails.presentation.score_graph</ID>
+    <ID>PackageNaming:EventScoreGraphViewModel.kt$package com.competra.eventdetails.presentation.score_graph</ID>
     <ID>PackageNaming:LiveResultsScreen.kt$package com.competra.eventdetails.presentation.live_results</ID>
     <ID>PackageNaming:LiveResultsViewModel.kt$package com.competra.eventdetails.presentation.live_results</ID>
+    <ID>PackageNaming:LiveTrackMapScreen.kt$package com.competra.eventdetails.presentation.live_tracks</ID>
+    <ID>PackageNaming:LiveTrackMapViewModel.kt$package com.competra.eventdetails.presentation.live_tracks</ID>
+    <ID>PackageNaming:LiveTrackRunnerScreen.kt$package com.competra.eventdetails.presentation.live_track_runner</ID>
+    <ID>PackageNaming:LiveTrackRunnerViewModel.kt$package com.competra.eventdetails.presentation.live_track_runner</ID>
+    <ID>PackageNaming:LiveTrackStartUi.kt$package com.competra.eventdetails.presentation.live_track_runner</ID>
+    <ID>PackageNaming:LiveTracksScreen.kt$package com.competra.eventdetails.presentation.live_tracks</ID>
+    <ID>PackageNaming:LiveTracksViewModel.kt$package com.competra.eventdetails.presentation.live_tracks</ID>
+    <ID>PackageNaming:ParticipantLinkFormat.kt$package com.competra.eventdetails.presentation.result_links</ID>
+    <ID>PackageNaming:ResultLinksScreen.kt$package com.competra.eventdetails.presentation.result_links</ID>
+    <ID>PackageNaming:ResultLinksViewModel.kt$package com.competra.eventdetails.presentation.result_links</ID>
+    <ID>ReturnCount:EventDetailsScreen.kt$private fun buildStartTimeText(eventDetails: CyclicEventDetails): String?</ID>
     <ID>ReturnCount:EventDetailsViewModel.kt$EventDetailsViewModel$private fun confirmRegistration()</ID>
+    <ID>ReturnCount:EventDetailsViewModel.kt$EventDetailsViewModel$private fun isLiveTrackAvailable(details: CyclicEventDetails): Boolean</ID>
+    <ID>ReturnCount:EventParticipantGroupViewModel.kt$EventParticipantGroupViewModel$private fun confirmRegistration()</ID>
+    <ID>ReturnCount:EventResultsScreen.kt$private fun linkFooter( selected: ParticipantWithResult, allParticipants: List&lt;OrienteeringParticipant&gt;, link: ResultLinkState, onAction: (EventResultsAction) -&gt; Unit ): (@Composable () -&gt; Unit)?</ID>
+    <ID>ReturnCount:LiveTrackMapViewModel.kt$LiveTrackMapViewModel$private fun focusTrack(sessionId: String)</ID>
+    <ID>ReturnCount:LiveTrackRunnerScreen.kt$private fun gpsText(recorder: LiveTrackRecorderSnapshot, now: Long): String</ID>
+    <ID>ReturnCount:ParticipantLinkFormat.kt$internal fun LinkResultSummary?.label(): String?</ID>
+    <ID>ReturnCount:RegistrationTeamDelegate.kt$RegistrationTeamDelegate$private fun scheduleClubMatch()</ID>
     <ID>TooManyFunctions:EventDetailsScreen.kt$com.competra.eventdetails.presentation.details.EventDetailsScreen.kt</ID>
     <ID>TooManyFunctions:EventDetailsViewModel.kt$EventDetailsViewModel : BaseViewModel</ID>
+    <ID>TooManyFunctions:EventParticipantGroupScreen.kt$com.competra.eventdetails.presentation.participant_group.EventParticipantGroupScreen.kt</ID>
+    <ID>TooManyFunctions:EventResultsViewModel.kt$EventResultsViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:LiveResultsScreen.kt$com.competra.eventdetails.presentation.live_results.LiveResultsScreen.kt</ID>
+    <ID>TooManyFunctions:LiveTrackMapScreen.kt$com.competra.eventdetails.presentation.live_tracks.LiveTrackMapScreen.kt</ID>
     <ID>UnusedPrivateMember:EventDetailsScreen.kt$@Preview(showBackground = true, name = "Регистрация") @Composable private fun EventDetailsRegistrationPreview()</ID>
     <ID>UnusedPrivateMember:EventDetailsScreen.kt$@Preview(showBackground = true, name = "Результаты") @Composable private fun EventDetailsResultsPreview()</ID>
     <ID>UnusedPrivateMember:EventParticipantGroupScreen.kt$@Preview(showBackground = true) @Composable private fun EventParticipantGroupScreenPreview()</ID>
@@ -133,6 +230,8 @@
     <ID>UnusedPrivateMember:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Строка результата — 1 место") @Composable private fun LiveResultRowFinishedPreview()</ID>
     <ID>UnusedPrivateMember:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Строка результата — на дистанции") @Composable private fun LiveResultRowStartedPreview()</ID>
     <ID>UnusedPrivateMember:LiveResultsScreen.kt$@Preview(showBackground = true, name = "Экран с группами") @Composable private fun LiveResultsWithGroupsPreview()</ID>
+    <ID>UnusedPrivateMember:LiveTrackRunnerScreen.kt$@Preview(showBackground = true) @Composable private fun LiveTrackRunnerRecordingPreview()</ID>
+    <ID>UnusedPrivateMember:LiveTracksScreen.kt$@Preview(showBackground = true) @Composable private fun LiveTracksPreview()</ID>
     <ID>WildcardImport:LiveResultsScreen.kt$import androidx.compose.foundation.layout.*</ID>
   </CurrentIssues>
 </SmellBaseline>

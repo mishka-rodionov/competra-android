@@ -2,15 +2,24 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FunctionNaming:GroupSplitsTable.kt$@Composable fun GroupSplitsTableContent(groupTitle: String, table: SplitsTable)</ID>
-    <ID>FunctionNaming:GroupSplitsTable.kt$@Composable private fun HeaderCell(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Center)</ID>
-    <ID>FunctionNaming:GroupSplitsTable.kt$@Composable private fun ParticipantCell(row: SplitsTableRow, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:GroupSplitsTable.kt$@Composable private fun SplitCell(cell: SplitsTableCell, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:RaceGraphChart.kt$@Composable fun RaceGraphChart( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:RaceGraphChart.kt$@Composable private fun RaceGraphLegendRow( series: RaceGraphSeries, color: Color, isVisible: Boolean, isHighlighted: Boolean, onToggleVisibility: () -&gt; Unit, onToggleHighlight: () -&gt; Unit, )</ID>
     <ID>LongMethod:RaceGraphChart.kt$@Composable fun RaceGraphChart( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ScoreGraphChart.kt$@Composable fun ScoreGraphChart( data: ScoreGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:RaceGraphChart.kt$( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:RaceGraphChart.kt$( series: RaceGraphSeries, color: Color, isVisible: Boolean, isHighlighted: Boolean, onToggleVisibility: () -&gt; Unit, onToggleHighlight: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:RaceGraphChart.kt$( zoom: Float, panFraction: Float, onZoomIn: () -&gt; Unit, onZoomOut: () -&gt; Unit, onPanUp: () -&gt; Unit, onPanDown: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ScoreGraphChart.kt$( data: ScoreGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ScoreGraphChart.kt$( series: ScoreGraphSeries, color: Color, isVisible: Boolean, isHighlighted: Boolean, onToggleVisibility: () -&gt; Unit, onToggleHighlight: () -&gt; Unit, )</ID>
+    <ID>MagicNumber:CountdownTick.kt$1000L</ID>
+    <ID>MagicNumber:GroupSplitsTable.kt$1000.0</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFF1E88E5</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFF43A047</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFF90A4AE</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFFCFD8DC</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFFE53935</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$0xFFFB8C00</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$3</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$4</ID>
+    <ID>MagicNumber:HeartRateZonesView.kt$5</ID>
     <ID>MagicNumber:RaceGraphChart.kt$0xFF00BCD4</ID>
     <ID>MagicNumber:RaceGraphChart.kt$0xFF2196F3</ID>
     <ID>MagicNumber:RaceGraphChart.kt$0xFF3F51B5</ID>
@@ -23,6 +32,20 @@
     <ID>MagicNumber:RaceGraphChart.kt$0xFFFF5722</ID>
     <ID>MagicNumber:RaceGraphChart.kt$0xFFFF9800</ID>
     <ID>MagicNumber:RaceGraphChart.kt$0xFFFFC107</ID>
+    <ID>MagicNumber:ScoreGraphChart.kt$0xFFE65100</ID>
+    <ID>MagicNumber:ScoreGraphChart.kt$10.0</ID>
+    <ID>MagicNumber:ScoreGraphChart.kt$5.0</ID>
+    <ID>MaxLineLength:GroupSplitsTable.kt$ParticipantCell(row = row, isByChoice = isByChoice, showsScore = showsScore, modifier = Modifier.width(NAME_COLUMN_WIDTH))</ID>
+    <ID>MaxLineLength:GroupSplitsTable.kt$SplitCell(cell = cell, isByChoice = isByChoice, modifier = Modifier.width(SPLIT_COLUMN_WIDTH))</ID>
+    <ID>MaxLineLength:GroupSplitsTable.kt$private</ID>
+    <ID>MaxLineLength:GroupSplitsTable.kt$text = if (isByChoice) "#${column.positionIndex}" else "#${column.positionIndex} (КП${column.controlPoint})"</ID>
+    <ID>MaxLineLength:HeartRateZonesView.kt$Text(heartRateZoneLabel(zone), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:RaceGraphChart.kt$HorizontalDivider(modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp), color = MaterialTheme.colorScheme.outlineVariant)</ID>
+    <ID>MaxLineLength:RaceGraphChart.kt$val placeText = if (series.participant.isOutOfCompetition) "Вне конкурса" else series.result?.rank?.let { "Место $it" }</ID>
+    <ID>MaxLineLength:RunStandingsContent.kt$text = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status)</ID>
+    <ID>MaxLineLength:ScoreGraphChart.kt$/** "Круглый" шаг для оси очков — 1/2/5 * 10^n, ближайший к range/targetTicks. Тот же алгоритм, что и в web-версии графика. */</ID>
+    <ID>MaxLineLength:ScoreGraphChart.kt$val placeText = if (series.participant.isOutOfCompetition) "Вне конкурса" else series.result?.rank?.let { "Место $it" }</ID>
+    <ID>MaxLineLength:TeamStandingsContent.kt$Text(text = group.group.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)</ID>
     <ID>NewLineAtEndOfFile:BaseStateEffectAction.kt$com.competra.ui.BaseStateEffectAction.kt</ID>
     <ID>NewLineAtEndOfFile:BaseViewModel.kt$com.competra.ui.viewmodel.BaseViewModel.kt</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.ui.ExampleUnitTest.kt</ID>

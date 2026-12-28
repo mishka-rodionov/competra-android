@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:LiveTrackEngine.kt$10_000L</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$120_000L</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$20_000L</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$30</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$40_000L</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$80_000L</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$LiveTrackEngine$10</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$LiveTrackEngine$403</ID>
+    <ID>MagicNumber:LiveTrackEngine.kt$LiveTrackEngine$404</ID>
+    <ID>MaxLineLength:CompetitionTrackingController.kt$CompetitionTrackingControllerImpl$override suspend fun startRecording(sessionId: String)</ID>
+    <ID>MaxLineLength:CompetitionTrackingController.kt$CompetitionTrackingControllerImpl$override suspend fun stopRecording(sessionId: String)</ID>
+    <ID>MaxLineLength:LiveTrackEngine.kt$LiveTrackEngine$analytics.trackEvent(AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = false, source = source, offline = offline))</ID>
+    <ID>MaxLineLength:LiveTrackEngine.kt$LiveTrackEngine$analytics.trackEvent(AnalyticsEvent.LiveTrackStarted(competitionId, isResumed = true, source = source, offline = offline))</ID>
+    <ID>MaxLineLength:LiveTrackEngine.kt$LiveTrackEngine$if</ID>
+    <ID>MaxLineLength:LiveTrackEngine.kt$LiveTrackEngine$if (dropBatchSeq != null) local.ackBatch(session.sessionId, dropBatchSeq) else local.markStopDelivered(session.sessionId)</ID>
+    <ID>MaxLineLength:LiveTrackEngineTest.kt$LiveTrackEngineTest$fun</ID>
+    <ID>MaxLineLength:LiveTrackEngineTest.kt$LiveTrackEngineTest.FakeLocal$inFlight[sessionId]?.let { seq -&gt; return RunnerTrackBatch(seq, points.filter { it.second == seq }.map { it.first }) }</ID>
+    <ID>MaxLineLength:LiveTrackEngineTest.kt$LiveTrackEngineTest.FakeLocal$override suspend</ID>
+    <ID>MaxLineLength:LiveTrackEngineTest.kt$LiveTrackEngineTest.FakeRemote$override suspend</ID>
+    <ID>MaxLineLength:LiveTrackFlushWorker.kt$LiveTrackFlushWorker$else -&gt; if (local.getSession(session.sessionId)?.isRecording == true) Result.success() else Result.retry()</ID>
+    <ID>MaxLineLength:LiveTrackRecorderState.kt$LiveTrackRecorderState$fun onFix(at: Long, accuracy: Float?)</ID>
+    <ID>ReturnCount:LiveTrackEngineTest.kt$LiveTrackEngineTest.FakeLocal$override suspend fun nextBatch(sessionId: String, maxPoints: Int, allowEmpty: Boolean): RunnerTrackBatch?</ID>
+    <ID>ReturnCount:LiveTrackStarter.kt$LiveTrackStarter$private fun isOnline(): Boolean</ID>
+    <ID>SwallowedException:GpsLocationSource.kt$GpsLocationSource$e: SecurityException</ID>
+    <ID>TooGenericExceptionCaught:LiveTrackFlushWorker.kt$LiveTrackFlushWorker$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

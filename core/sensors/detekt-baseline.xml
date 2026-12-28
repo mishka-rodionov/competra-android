@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BleGattSession.kt$BleGattSession$@SuppressLint("MissingPermission") fun events(): Flow&lt;GattEvent&gt;</ID>
+    <ID>CyclomaticComplexMethod:BleSensorHub.kt$BleSensorHub$override fun connect(sensor: PairedSensor): Flow&lt;SensorState&gt;</ID>
+    <ID>MagicNumber:BleGattSession.kt$BleGattSession$0xFF</ID>
+    <ID>MagicNumber:BleGattSession.kt$BleGattSession.&lt;no name provided&gt;$0xFF</ID>
+    <ID>MagicNumber:BleSensorHub.kt$BleSensorHub$1_000</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x180A</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x180D</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x180F</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x2902</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x2A19</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x2A29</ID>
+    <ID>MagicNumber:GattUuids.kt$GattUuids$0x2A37</ID>
+    <ID>MagicNumber:HeartRateMeasurementParser.kt$HeartRateMeasurement$1000.0</ID>
+    <ID>MagicNumber:HeartRateMeasurementParser.kt$HeartRateMeasurementParser$0xFF</ID>
+    <ID>MagicNumber:HeartRateMeasurementParser.kt$HeartRateMeasurementParser$8</ID>
+    <ID>MaxLineLength:BleGattSession.kt$BleGattSession$gatt.characteristic(GattUuids.DEVICE_INFORMATION_SERVICE, GattUuids.MANUFACTURER_NAME)</ID>
+    <ID>MaxLineLength:BleGattSession.kt$BleGattSession.&lt;no name provided&gt;$completePending(characteristic.uuid, characteristic.value.takeIf { status == BluetoothGatt.GATT_SUCCESS })</ID>
+    <ID>MaxLineLength:BleGattSession.kt$BleGattSession.&lt;no name provided&gt;$override</ID>
+    <ID>MaxLineLength:HeartRateMeasurementParserTest.kt$HeartRateMeasurementParserTest$assertEquals(listOf(0x0340), HeartRateMeasurementParser.parse(bytes(0x10, 0x48, 0x40, 0x03, 0x05))!!.rrIntervals)</ID>
+    <ID>ReturnCount:BleGattSession.kt$BleGattSession$@SuppressLint("MissingPermission") private suspend fun enableNotifications(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic): Boolean</ID>
+    <ID>ReturnCount:HeartRateMeasurementParser.kt$HeartRateMeasurementParser$fun parse(data: ByteArray): HeartRateMeasurement?</ID>
+    <ID>SwallowedException:BleGattSession.kt$BleGattSession$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:BleGattSession.kt$BleGattSession$e: SecurityException</ID>
+    <ID>SwallowedException:BleGattSession.kt$BleGattSession$e: kotlinx.coroutines.TimeoutCancellationException</ID>
+    <ID>SwallowedException:BleScanner.kt$BleScanner$e: SecurityException</ID>
+    <ID>SwallowedException:BleSensorHub.kt$BleSensorHub$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BleSensorHub.kt$BleSensorHub$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

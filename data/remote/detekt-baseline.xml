@@ -5,20 +5,58 @@
     <ID>ComplexCondition:Competition.kt$x == null || y == null || width == null || height == null</ID>
     <ID>ComplexCondition:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$x == null || y == null || width == null || height == null</ID>
     <ID>CyclomaticComplexMethod:MockInterceptor.kt$MockInterceptor$private fun getOrienteeringCompetitionsResponse(request: Request): Response</ID>
+    <ID>LongMethod:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$override suspend fun getEventDetails(eventId: String, userId: String?): Result&lt;CyclicEventDetails?&gt;</ID>
     <ID>LongMethod:MockInterceptor.kt$MockInterceptor$private fun getOrienteeringCompetitionsResponse(request: Request): Response</ID>
     <ID>LongMethod:MockInterceptor.kt$MockInterceptor$private fun mockEvents(request: Request): Response</ID>
     <ID>LongParameterList:EventsRemoteDataSource.kt$EventsRemoteDataSource$( @Query("kind_of_sports") kindOfSports: List&lt;String&gt; = emptyList(), @Query("statuses") statuses: List&lt;String&gt; = emptyList(), @Query("date_from") dateFrom: Long? = null, @Query("date_to") dateTo: Long? = null, @Query("includeTest") includeTest: Boolean = false, @Query("page") page: Int = 0, @Query("limit") limit: Int = 20, @Query("query") query: String? = null )</ID>
+    <ID>MagicNumber:Diary.kt$10</ID>
+    <ID>MagicNumber:Diary.kt$100</ID>
+    <ID>MagicNumber:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$400</ID>
+    <ID>MagicNumber:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$499</ID>
+    <ID>MagicNumber:LiveTrackViewerRepositoryImpl.kt$3</ID>
     <ID>MagicNumber:MockInterceptor.kt$MockInterceptor$200</ID>
+    <ID>MagicNumber:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$7</ID>
     <ID>MatchingDeclarationName:AuthInterceptors.kt$AuthInterceptor : Interceptor</ID>
     <ID>MaxLineLength:CyclicEventDetailsRemoteDataSource.kt$CyclicEventDetailsRemoteDataSource$suspend</ID>
     <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$imageCropRect = toCropRect(dto.coverCropX, dto.coverCropY, dto.coverCropWidth, dto.coverCropHeight)</ID>
+    <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$response.result.orEmpty().map { ClubMatch(id = it.id, name = it.name, allowJoinRequests = it.allowJoinRequests) }</ID>
+    <ID>MaxLineLength:CyclicEventDetailsRepositoryImpl.kt$val direction = OrienteeringDirection.entries.firstOrNull { it.name == group.direction } ?: return dto.overtimePolicy</ID>
     <ID>MaxLineLength:Diary.kt$bikeDetails = bikeDetails?.let { BikeDetails(workoutId = 0, cadenceRpm = it.cadenceRpm, powerWatts = it.powerWatts) }</ID>
+    <ID>MaxLineLength:Diary.kt$map = DistanceMap.fromFields(mapUrl, mapTopLeftLat, mapTopLeftLng, mapTopRightLat, mapTopRightLng, mapBottomRightLat, mapBottomRightLng)</ID>
+    <ID>MaxLineLength:Diary.kt$private</ID>
+    <ID>MaxLineLength:Diary.kt$source = source?.let { runCatching { TrainingCourseSource.valueOf(it) }.getOrNull() } ?: TrainingCourseSource.MANUAL</ID>
+    <ID>MaxLineLength:Diary.kt$trainingKind = trainingKind?.let { runCatching { TrainingKind.valueOf(it) }.getOrNull() } ?: TrainingKind.REGULAR</ID>
+    <ID>MaxLineLength:DistanceRequest.kt$DistanceRequest$/** Направление дистанции (FORWARD / BY_CHOICE / MARKING), [INHERIT_FORMAT] — как у соревнования; null — не менять. */</ID>
+    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$override suspend</ID>
+    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$override suspend fun stop(sessionId: String): Result&lt;LiveTrackAck&gt;</ID>
+    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$response.code() in 400..499 -&gt; Result.failure(LiveTrackRejectedException(response.code(), response.errorMessage()))</ID>
+    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$private fun String.toStatus(): LiveTrackStatus</ID>
+    <ID>MaxLineLength:LiveTrackRemoteRepositoryImpl.kt$private fun String?.toCloseReason(): LiveTrackCloseReason?</ID>
+    <ID>MaxLineLength:LiveTrackViewerRepositoryImpl.kt$private fun String.toStatus(): LiveTrackStatus</ID>
+    <ID>MaxLineLength:LiveTrackViewerRepositoryImpl.kt$private fun String?.toCloseReason(): LiveTrackCloseReason?</ID>
+    <ID>MaxLineLength:LiveTrackViewerRepositoryImplTest.kt$LiveTrackViewerRepositoryImplTest.&lt;no name provided&gt;$gson.fromJson&lt;CommonModel&lt;List&lt;ArchivedTrackDto&gt;&gt;&gt;(tracksJson, object : TypeToken&lt;CommonModel&lt;List&lt;ArchivedTrackDto&gt;&gt;&gt;() {}.type)</ID>
+    <ID>MaxLineLength:LiveTrackViewerRepositoryImplTest.kt$LiveTrackViewerRepositoryImplTest.&lt;no name provided&gt;$gson.fromJson&lt;CommonModel&lt;LiveSnapshotDto&gt;&gt;(liveJson, object : TypeToken&lt;CommonModel&lt;LiveSnapshotDto&gt;&gt;() {}.type)</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteDataSource.kt$OrienteeringCompetitionRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionRemoteRepositoryImpl.kt$OrienteeringCompetitionRemoteRepositoryImpl$orienteeringCompetitionRemoteDataSource.saveRuns(runs.toRequest(competitionId)).mapCatching { it.result!!.toDomain() }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionRemoteRepositoryImpl.kt$OrienteeringCompetitionRemoteRepositoryImpl$override suspend</ID>
+    <ID>MaxLineLength:ParticipantLinkRemoteDataSource.kt$ParticipantLinkRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:PlanTemplateRemoteDataSource.kt$PlanTemplateRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$class</ID>
+    <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$it.targetDurationSeconds</ID>
+    <ID>MaxLineLength:PlanTemplateRemoteRepositoryImpl.kt$PlanTemplateRemoteRepositoryImpl$override suspend fun deleteTemplate(remoteId: Long): Result&lt;Unit&gt;</ID>
+    <ID>MaxLineLength:PlannedSessionRemoteDataSource.kt$PlannedSessionRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:PlannedSessionRemoteRepositoryImpl.kt$PlannedSessionRemoteRepositoryImpl$server.toDomain()?.copy(id = local.id, trainingCourseId = local.trainingCourseId.takeIf { server.trainingCourseId != null })</ID>
     <ID>MaxLineLength:RatingRemoteDataSource.kt$RatingRemoteDataSource$suspend</ID>
     <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$override suspend</ID>
     <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$return ratingRemoteDataSource.listCompetitions(ratingId).mapCatching { it.result!!.map { competition -&gt; competition.toDomain() } }</ID>
     <ID>MaxLineLength:RatingRepositoryImpl.kt$RatingRepositoryImpl$return ratingRemoteDataSource.listForClub(clubId).mapCatching { it.result!!.map { rating -&gt; rating.toDomain() } }</ID>
+    <ID>MaxLineLength:Runs.kt$runs = row.runs.map { RunStandingCell(it.runId, statusOf(it.status), it.totalTime, it.penaltyTime, it.rank) }</ID>
+    <ID>MaxLineLength:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$remoteId = id</ID>
+    <ID>MaxLineLength:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$server.toDomain()?.copy(id = local.id, seasonId = local.seasonId.takeIf { server.seasonId != null }) ?: local</ID>
+    <ID>MaxLineLength:TrainingCourseRemoteDataSource.kt$TrainingCourseRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:WorkoutRemoteDataSource.kt$WorkoutRemoteDataSource$suspend</ID>
+    <ID>MaxLineLength:liveTrackDataModule.kt$single&lt;LiveTrackRemoteDataSource&gt; { get&lt;Retrofit&gt;(LIVE_TRACK_RETROFIT).create(LiveTrackRemoteDataSource::class.java) }</ID>
+    <ID>MaxLineLength:liveTrackDataModule.kt$single&lt;LiveTrackViewerDataSource&gt; { get&lt;Retrofit&gt;(LIVE_TRACK_RETROFIT).create(LiveTrackViewerDataSource::class.java) }</ID>
     <ID>NewLineAtEndOfFile:Auth.kt$com.competra.remote.response.mappers.Auth.kt</ID>
     <ID>NewLineAtEndOfFile:AuthRemoteDataSource.kt$com.competra.remote.datasource.auth.AuthRemoteDataSource.kt</ID>
     <ID>NewLineAtEndOfFile:AuthRepositoryImpl.kt$com.competra.remote.repository.auth.AuthRepositoryImpl.kt</ID>
@@ -30,7 +68,6 @@
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.remote.ExampleUnitTest.kt</ID>
     <ID>NewLineAtEndOfFile:KindOfSportAdapter.kt$com.competra.remote.network.adapters.KindOfSportAdapter.kt</ID>
     <ID>NewLineAtEndOfFile:Orienteering.kt$com.competra.remote.request.mappers.Orienteering.kt</ID>
-    <ID>NewLineAtEndOfFile:OrienteeringCompetitionRemoteDataSource.kt$com.competra.remote.datasource.orienteering.OrienteeringCompetitionRemoteDataSource.kt</ID>
     <ID>NewLineAtEndOfFile:Qualification.kt$com.competra.remote.response.mappers.Qualification.kt</ID>
     <ID>NewLineAtEndOfFile:QualificationResponse.kt$com.competra.remote.response.user.QualificationResponse.kt</ID>
     <ID>NewLineAtEndOfFile:ResultCall.kt$com.competra.remote.network.retrofit.ResultCall.kt</ID>
@@ -41,17 +78,24 @@
     <ID>NewLineAtEndOfFile:koin.kt$com.competra.remote.extension.koin.kt</ID>
     <ID>NewLineAtEndOfFile:orienteeringModule.kt$com.competra.remote.di.orienteeringModule.kt</ID>
     <ID>NewLineAtEndOfFile:retrofitModule.kt$com.competra.remote.di.retrofitModule.kt</ID>
+    <ID>ReturnCount:Diary.kt$fun PlannedSessionResponse.toDomain(): PlannedSession?</ID>
+    <ID>ReturnCount:Diary.kt$fun WorkoutResponse.toDomain(): WorkoutWithDetails?</ID>
+    <ID>ReturnCount:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$private fun SeasonResponse.toDomain(): Season?</ID>
+    <ID>ReturnCount:SeasonRemoteRepositoryImpl.kt$SeasonRemoteRepositoryImpl$private fun TrainingBlockResponse.toDomain(): TrainingBlock?</ID>
     <ID>ReturnCount:User.kt$private fun UserResponse.toAvatarCropRect(): CropRect?</ID>
     <ID>SwallowedException:Competition.kt$e: Exception</ID>
+    <ID>SwallowedException:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl$e: IllegalArgumentException</ID>
     <ID>SwallowedException:MockInterceptor.kt$MockInterceptor$e: Exception</ID>
     <ID>SwallowedException:Orienteering.kt$e: Exception</ID>
     <ID>SwallowedException:Rating.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Competition.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LiveTrackRemoteRepositoryImpl.kt$LiveTrackRemoteRepositoryImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MockInterceptor.kt$MockInterceptor$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Orienteering.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Rating.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ResultCall.kt$ResultCall$exception: Throwable</ID>
     <ID>TooManyFunctions:ClubRemoteDataSource.kt$ClubRemoteDataSource</ID>
+    <ID>TooManyFunctions:CyclicEventDetailsRepositoryImpl.kt$CyclicEventDetailsRepositoryImpl : CyclicEventDetailsRepository</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionRemoteDataSource.kt$OrienteeringCompetitionRemoteDataSource</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionRemoteRepositoryImpl.kt$OrienteeringCompetitionRemoteRepositoryImpl : OrienteeringCompetitionRemoteRepository</ID>
     <ID>TooManyFunctions:RatingRemoteDataSource.kt$RatingRemoteDataSource</ID>

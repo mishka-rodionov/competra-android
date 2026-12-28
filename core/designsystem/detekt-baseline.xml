@@ -3,16 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ImageCropperDialog.kt$@Composable fun ImageCropperDialog( uri: Uri, aspectRatio: Float, onConfirm: (FractionalRect) -&gt; Unit, onCancel: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:DSBottomDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DSBottomDialog( sheetState: SheetState, sheetContent: @Composable () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:DSButton.kt$@Composable fun DSButton( text: CharSequence, modifier: Modifier = Modifier, isEnabled: Boolean = true, isLoading: Boolean = false, @DrawableRes iconLeft: Int = 0, @DrawableRes iconRight: Int = 0, onClick: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:DSTextInput.kt$@Composable fun DSTextInput( modifier: Modifier = Modifier, text: String = "", onValueChanged: (String) -&gt; Unit = {}, enabled: Boolean = true, readOnly: Boolean = false, label: @Composable (() -&gt; Unit)? = null, placeholder: @Composable (() -&gt; Unit)? = null, leadingIcon: @Composable (() -&gt; Unit)? = null, trailingIcon: @Composable (() -&gt; Unit)? = null, prefix: @Composable (() -&gt; Unit)? = null, suffix: @Composable (() -&gt; Unit)? = null, supportingText: @Composable (() -&gt; Unit)? = null, singleLine: Boolean = false, isError: Boolean = false, interactionSource: MutableInteractionSource? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, visualTransformation: VisualTransformation = VisualTransformation.None )</ID>
-    <ID>FunctionNaming:ExposedDropdownMenuOutlined.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun &lt;T&gt; ExposedDropdownMenuOutlined( modifier: Modifier = Modifier, label: String, items: List&lt;T&gt;, selectedItem: T?, onItemSelected: (T) -&gt; Unit, itemToString: (T) -&gt; String = { it.toString() } // Функция для отображения элемента как строки )</ID>
-    <ID>FunctionNaming:ExposedDropdownMenuOutlined.kt$@Preview(showBackground = true) @Composable fun ExposedDropdownMenuOutlinedPreview()</ID>
-    <ID>FunctionNaming:FullscreenImageViewer.kt$@Composable fun FullscreenImageViewer( url: String, contentDescription: String?, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ImageCropperDialog.kt$@Composable fun ImageCropperDialog( uri: Uri, aspectRatio: Float, onConfirm: (FractionalRect) -&gt; Unit, onCancel: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:NetworkImage.kt$@Composable fun NetworkImage( url: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop, contentDescription: String? = null, fullscreenOnClick: Boolean = true, cropRect: FractionalRect? = null )</ID>
-    <ID>FunctionNaming:NetworkImage.kt$@Composable private fun CroppedNetworkImage( url: String, cropRect: FractionalRect, contentDescription: String?, modifier: Modifier )</ID>
-    <ID>FunctionNaming:TimePickerDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TimePickerDialog( onDismissRequest: () -&gt; Unit, onConfirm: (hour: Int, minute: Int) -&gt; Unit, initialHour: Int = 12, initialMinute: Int = 0, is24Hour: Boolean = true, title: String = "Выберите время" )</ID>
     <ID>LongMethod:FullscreenImageViewer.kt$@Composable fun FullscreenImageViewer( url: String, contentDescription: String?, onDismiss: () -&gt; Unit )</ID>
     <ID>LongMethod:ImageCropperDialog.kt$@Composable fun ImageCropperDialog( uri: Uri, aspectRatio: Float, onConfirm: (FractionalRect) -&gt; Unit, onCancel: () -&gt; Unit )</ID>
     <ID>LongParameterList:DSButton.kt$( text: CharSequence, modifier: Modifier = Modifier, isEnabled: Boolean = true, isLoading: Boolean = false, @DrawableRes iconLeft: Int = 0, @DrawableRes iconRight: Int = 0, onClick: () -&gt; Unit = {}, )</ID>
@@ -57,6 +47,17 @@
     <ID>MagicNumber:LightColors.kt$LightColors$0xFFB8B8B8</ID>
     <ID>MagicNumber:LightColors.kt$LightColors$0xFFFFFFFF</ID>
     <ID>MagicNumber:NetworkImage.kt$0.5f</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0.5f</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFF256B2B</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFF7A5800</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFF7E877C</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFF81C784</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFF899389</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFFB23C0A</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFFB71C1C</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFFE6C25A</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFFFF8A80</ID>
+    <ID>MagicNumber:PlanComplianceColors.kt$0xFFFF9E6B</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$(frame.corner(nearestCorner) - startPos).getDistance() &lt;= handleHitRadiusPx</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$drawRect(color = Color.Transparent, topLeft = frame.topLeft, size = frame.size, blendMode = BlendMode.Clear)</ID>
     <ID>MaxLineLength:ImageCropperDialog.kt$drawRect(color = Color.White, topLeft = frame.topLeft, size = frame.size, style = Stroke(width = FRAME_BORDER_WIDTH.toPx()))</ID>

@@ -2,218 +2,143 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:OrientReadCardScreen.kt$hasOutOfOrder || hasExtra || hasMissed || hasPreStart</ID>
     <ID>ComplexCondition:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$!isStrictMode || !isAtStartMode || !timeReached || base.status != CompetitionStatus.REGISTRATION_OPEN</ID>
+    <ID>ComplexCondition:OrienteeringEventControlScreen.kt$!state.isFinished &amp;&amp; !state.isCompetitionRunning &amp;&amp; state.participantGroups.isNotEmpty() &amp;&amp; !isByStartStation</ID>
+    <ID>ComplexCondition:ParticipantListViewModel.kt$ParticipantListViewModel$isDrawConducted &amp;&amp; !isByStartStation &amp;&amp; stateValue.competition?.chipReuse != true &amp;&amp; stateValue.competition?.punchingSystem == PunchingSystem.SPORTIDUINO</ID>
+    <ID>CyclomaticComplexMethod:CompetitionRunsViewModel.kt$CompetitionRunsViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>CyclomaticComplexMethod:DistanceEditor.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DistanceEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
-    <ID>CyclomaticComplexMethod:GetOrienteeringChipScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun GetOrienteeringChipScreen( competitionId: String, viewModel: GetOrienteeringChipViewModel = koinViewModel() )</ID>
-    <ID>CyclomaticComplexMethod:OrientReadCardScreen.kt$@Composable internal fun SplitsCard( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, prevTimestamp: Long) -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:FinishRegistrationComponents.kt$@Composable private fun ParticipantForm( formKey: String, groups: List&lt;ParticipantGroup&gt;, history: List&lt;KnownParticipant&gt;, createdGroupId: Long?, matchingGroupIds: Set&lt;Long&gt;, submitText: String, onSubmit: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit, onCreateGroup: (title: String) -&gt; Unit, initial: OrienteeringParticipant? = null, modifier: Modifier = Modifier, header: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardScreen.kt$@Composable internal fun SplitsCard( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, distanceOrdinal: Int) -&gt; Unit)? = null, )</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardScreen.kt$@Composable private fun ReadCardContent( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, isPendingSave: Boolean = false, isReadOnly: Boolean = false, statusMessage: String? = null, isFinishRegistration: Boolean = false, canCredit: Boolean = false, canCreditByReadTime: Boolean = false, onSetStatus: (finished: Boolean) -&gt; Unit = {}, onCreditByReadTime: () -&gt; Unit = {}, /** «Изменить участника» (режим «Регистрация на финише»). */ onEditParticipant: () -&gt; Unit = {}, /** «Отвязать чип» (режим «Регистрация на финише»). */ onUnlinkChip: () -&gt; Unit = {}, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, distanceOrdinal: Int) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel())</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardScreen.kt$internal fun buildSplitDisplayItems( rawSplits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt;, requiredCpNumbers: Set&lt;Int&gt; = emptySet(), isByChoice: Boolean = false, startControlPoint: Int? = null, startTime: Long? = null, ): List&lt;SplitDisplayItem&gt;</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardViewModel.kt$OrientReadCardViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun updateParticipantFromRead(action: OrientReadCardAction.UpdateParticipantFromRead)</ID>
+    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsScreen.kt$@Composable fun ResultParticipantCard( result: ParticipantWithResult, onEditClick: () -&gt; Unit, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, onCardClick: (() -&gt; Unit)? = null )</ID>
     <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrienteeringCompetitionResultsScreen( viewModel: OrienteeringCompetitionResultsViewModel = koinViewModel() )</ID>
     <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$override fun onAction(action: BaseAction)</ID>
-    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildCsvContent(title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;): String</ID>
-    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildHtmlContent(title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;): String</ID>
-    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildPdfBytes(title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;): ByteArray</ID>
+    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildCsvContent( title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;, formats: GroupFormats, distancesByGroupId: Map&lt;Long, Distance?&gt;, ): String</ID>
+    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildHtmlContent( title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;, formats: GroupFormats = GroupFormats(), distancesByGroupId: Map&lt;Long, Distance?&gt; = emptyMap() ): String</ID>
+    <ID>CyclomaticComplexMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildPdfBytes( title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;, formats: GroupFormats, distancesByGroupId: Map&lt;Long, Distance?&gt;, ): ByteArray</ID>
     <ID>CyclomaticComplexMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$fun initialize(competitionId: String?)</ID>
     <ID>CyclomaticComplexMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>CyclomaticComplexMethod:OrienteeringEventControlScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun OrienteeringEventControlScreenContent( state: OrienteeringEventControlState, onAction: (OrientEventControlAction) -&gt; Unit )</ID>
     <ID>CyclomaticComplexMethod:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>CyclomaticComplexMethod:ParticipantGroupCreator.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ParticipantGroupEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
-    <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$@Composable fun CreateParticipantDialogContent( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant? )</ID>
-    <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$@Composable fun ParticipantCard( participant: OrienteeringParticipant, displayIndex: Int, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$@Composable fun ParticipantCard( participant: OrienteeringParticipant, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, isDeletionLocked: Boolean = false, resultStatus: ResultStatus? = null, onDnsToggle: (Boolean) -&gt; Unit = {}, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit, /** null — без действия «Привязать к аккаунту». */ onLinkClick: (() -&gt; Unit)? = null )</ID>
     <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun ParticipantListContent( userAction: (BaseAction) -&gt; Unit, state: ParticipantListState, onSave: () -&gt; Unit = {} )</ID>
+    <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CreateParticipantDialogContent( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant?, lateEntry: LateEntryPreview? = null, protocolTeams: List&lt;String&gt; = emptyList(), participantHistory: List&lt;KnownParticipant&gt; = emptyList(), groupChange: GroupChangeOptions? = null )</ID>
     <ID>CyclomaticComplexMethod:ParticipantListScreen.kt$private fun parseTimeInput(timeStr: String, baseDateMs: Long): Long?</ID>
     <ID>CyclomaticComplexMethod:ParticipantListViewModel.kt$ParticipantListViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:ParticipantListViewModel.kt$ParticipantListViewModel$private fun buildNewParticipant( groups: List&lt;ParticipantGroupParticipants&gt;, groupIndex: Int, firstName: String, lastName: String, commandName: String, placement: LateEntryPlacement, manualStartTime: Long? ): OrienteeringParticipant?</ID>
     <ID>CyclomaticComplexMethod:ResultsHtmlParser.kt$fun buildResultsDiff( parsedRows: List&lt;ParsedResultRow&gt;, groups: List&lt;GroupWithParticipantsAndResults&gt;, competitionId: String, ): ImportResultsDiff</ID>
     <ID>CyclomaticComplexMethod:StartGridScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun StartGridContent( state: StartGridState, onAction: (BaseAction) -&gt; Unit )</ID>
-    <ID>CyclomaticComplexMethod:WriteChipViewModel.kt$WriteChipViewModel$override fun onAction(action: BaseAction)</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:WriteChipScreen.kt$val (containerColor, contentColor, icon, text) = when { isWaiting -&gt; listOf( MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, null, "Приложите чип к устройству" ) result is WriteChipOperationResult.Success -&gt; listOf( Color(0xFF4CAF50).copy(alpha = 0.15f), Color(0xFF2E7D32), R.drawable.ic_check_24px, result.message ) else -&gt; listOf( MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, R.drawable.close_24px, (result as? WriteChipOperationResult.Error)?.message ?: "Ошибка" ) }</ID>
+    <ID>CyclomaticComplexMethod:StationToolsViewModel.kt$StationToolsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>CyclomaticComplexMethod:WriteTabs.kt$@Composable internal fun NfcStatusCard( state: StationToolsState, modifier: Modifier = Modifier )</ID>
     <ID>EmptyFunctionBlock:CenterViewModel.kt$CenterViewModel${ }</ID>
     <ID>EmptyFunctionBlock:GroupSplitsTableViewModel.kt$GroupSplitsTableViewModel${}</ID>
     <ID>EmptyFunctionBlock:ParticipantSplitsViewModel.kt$ParticipantSplitsViewModel${}</ID>
     <ID>EmptyFunctionBlock:RaceGraphViewModel.kt$RaceGraphViewModel${}</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable fun CenterScreen(viewModel: CenterViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun AuthorizedCenterContent(state: CenterState, handleEffects: (CenterEffects) -&gt; Unit)</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun CenterScreenContent(state: CenterState, handleEffects: (CenterEffects) -&gt; Unit)</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun ControlledEventsList(state: CenterState, userAction: (CenterEffects) -&gt; Unit)</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun EmptyControlledEventsView()</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun EventControlCard( competition: Competition, eventId: String, orienteeringCompetition: OrienteeringCompetition, userAction: (CenterEffects) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Composable private fun UnauthorizedCenterView()</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun DeleteCompetitionDialog( competition: OrienteeringCompetition, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:CenterScreen.kt$@Preview(showBackground = true) @Composable private fun CenterScreenAuthPreview()</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable fun CommonCompetitionFieldScreen( competitionId: String? = null, viewModel: OrienteeringCreatorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable fun NavigationButtons( onBack: () -&gt; Unit, onNext: () -&gt; Unit, nextEnabled: Boolean = true, nextText: String = "Далее" )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable internal fun FieldDescription(text: String)</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun CommonCompetitionFieldContent( state: OrienteeringCreatorState, onAction: (OrienteeringCreatorAction) -&gt; Unit, onTitleChanged: (String) -&gt; Unit, onAddressChanged: (String) -&gt; Unit, onDescriptionChanged: (String) -&gt; Unit, onOpenMap: () -&gt; Unit, onBack: () -&gt; Unit, onNext: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun DebugTestToolsBlock( state: OrienteeringCreatorState, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun OrienteeringCompetitionDirection( state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun PunchingSystemSelector( state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun StageDatePicker(index: Int, date: Long, userAction: (OrienteeringCreatorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun StageTimePicker(index: Int, date: Long, userAction: (OrienteeringCreatorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun StartIntervalSelector( state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Composable private fun StartTimeModeSelector( state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable private fun TimeZonePicker( selectedZoneId: String, onSelect: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Preview(showBackground = true, name = "Empty state") @Composable private fun CommonCompetitionFieldPreview()</ID>
-    <ID>FunctionNaming:CommonCompetitionFieldScreen.kt$@Preview(showBackground = true, name = "Filled state") @Composable private fun CommonCompetitionFieldFilledPreview()</ID>
-    <ID>FunctionNaming:CreateDistanceScreen.kt$@Composable fun CreateDistanceScreen( competitionId: String, viewModel: OrienteeringCreatorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:CreateDistanceScreen.kt$@Composable private fun CreateDistanceContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CreateDistanceScreen.kt$@Preview(showBackground = true, name = "Empty list") @Composable private fun CreateDistanceEmptyPreview()</ID>
-    <ID>FunctionNaming:CreateDistanceScreen.kt$@Preview(showBackground = true, name = "With distances") @Composable private fun CreateDistanceFilledPreview()</ID>
-    <ID>FunctionNaming:CreateParticipantGroupScreen.kt$@Composable fun CreateParticipantGroupScreen( competitionId: String, viewModel: OrienteeringCreatorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:CreateParticipantGroupScreen.kt$@Composable private fun CreateParticipantGroupContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:CreateParticipantGroupScreen.kt$@Preview(showBackground = true, name = "Empty list") @Composable private fun CreateParticipantGroupEmptyPreview()</ID>
-    <ID>FunctionNaming:CreateParticipantGroupScreen.kt$@Preview(showBackground = true, name = "With groups") @Composable private fun CreateParticipantGroupFilledPreview()</ID>
-    <ID>FunctionNaming:DistanceEditor.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DistanceEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
-    <ID>FunctionNaming:DrawParticipantsScreen.kt$@Composable private fun DistanceDrawDialog( onDismiss: () -&gt; Unit, onConfirm: (corridors: Int, gap: Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:DrawParticipantsScreen.kt$@Composable private fun DrawModeCard( icon: ImageVector, title: String, description: String, accentColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:DrawParticipantsScreen.kt$@Composable private fun EmptyDrawView()</ID>
-    <ID>FunctionNaming:DrawParticipantsScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:GetOrienteeringChipScreen.kt$@Composable private fun EmptyPlaceholder(message: String)</ID>
-    <ID>FunctionNaming:GetOrienteeringChipScreen.kt$@Composable private fun LoadingPlaceholder()</ID>
-    <ID>FunctionNaming:GetOrienteeringChipScreen.kt$@Composable private fun ParticipantChipCard( participant: OrienteeringParticipant, onChipNumberChanged: (String) -&gt; Unit, onChipGivenChanged: (Boolean) -&gt; Unit )</ID>
-    <ID>FunctionNaming:GetOrienteeringChipScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun GetOrienteeringChipScreen( competitionId: String, viewModel: GetOrienteeringChipViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:GroupSplitsTableScreen.kt$@Composable fun GroupSplitsTableScreen( groupId: Long, competitionId: String, viewModel: GroupSplitsTableViewModel = koinViewModel(), )</ID>
-    <ID>FunctionNaming:KindOfSportScreen.kt$@Composable fun KindOfSportScreen(viewModel: CenterViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:KindOfSportScreen.kt$@Composable private fun KindOfSportCard( kindOfSport: KindOfSport, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:KindOfSportScreen.kt$@Preview(showBackground = true) @Composable private fun KindOfSportScreenPreview()</ID>
-    <ID>FunctionNaming:MapPickerScreen.kt$@Composable fun MapPickerScreen( initLat: Double = 0.0, initLon: Double = 0.0, onConfirm: (lat: Double, lon: Double) -&gt; Unit )</ID>
-    <ID>FunctionNaming:OrganizatorCompetitionFieldScreen.kt$@Composable fun OrganizatorCompetitionFieldScreen( competitionId: String, viewModel: OrienteeringCreatorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:OrganizatorCompetitionFieldScreen.kt$@Composable private fun OrganizatorCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMapUrl: (String) -&gt; Unit, onUpdateContactPhone: (String) -&gt; Unit, onUpdateContactEmail: (String) -&gt; Unit, onUpdateWebsite: (String) -&gt; Unit, onUpdateOrganizingClubId: (String?) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:OrganizatorCompetitionFieldScreen.kt$@Composable private fun OrganizingClubPicker( clubs: List&lt;Club&gt;, selectedClubId: String?, onSelect: (String?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:OrganizatorCompetitionFieldScreen.kt$@Preview(showBackground = true) @Composable private fun OrganizatorCompetitionFieldPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable internal fun InfoColumn( label: String, value: String, modifier: Modifier = Modifier, horizontalAlignment: Alignment.Horizontal = Alignment.Start )</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable internal fun ParticipantInfoCard(participant: OrienteeringParticipant)</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable internal fun RaceSummaryCard( participant: OrienteeringParticipant, result: OrienteeringResult, groupRank: Int? = null, groupTotalFinished: Int = 0 )</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable internal fun SplitsCard( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, prevTimestamp: Long) -&gt; Unit)? = null, )</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable private fun DistanceCpSequenceCard(expectedCpOrder: List&lt;Int&gt;)</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable private fun EmptyReadCardView(isReadOnly: Boolean = false)</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable private fun ReadCardContent( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), isPendingSave: Boolean = false, isReadOnly: Boolean = false, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, prevTimestamp: Long) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable private fun ReadOnlyBanner()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Composable private fun SplitsLegendItem(color: Color, label: String)</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EditSplitBottomSheet( split: SplitTime, sheetState: SheetState, onDismiss: () -&gt; Unit, onSave: (newTimestamp: Long) -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Баннер «только просмотр»", showBackground = true) @Composable private fun ReadOnlyBannerPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Карточка итогового времени", showBackground = true) @Composable private fun RaceSummaryCardPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Карточка участника", showBackground = true) @Composable private fun ParticipantInfoCardPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Ожидание чипа — соревнование завершено", showBackground = true) @Composable private fun EmptyReadCardReadOnlyPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Ожидание чипа", showBackground = true) @Composable private fun EmptyReadCardPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Результат без сплитов", showBackground = true) @Composable private fun ReadCardContentNoSplitsPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Результат участника", showBackground = true) @Composable private fun ReadCardContentPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Сплиты — бабочка (повторы КП)", showBackground = true) @Composable private fun SplitsCardButterflyPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Сплиты — лишний КП + пропуск", showBackground = true) @Composable private fun SplitsCardDsqPreview()</ID>
-    <ID>FunctionNaming:OrientReadCardScreen.kt$@Preview(name = "Сплиты", showBackground = true) @Composable private fun SplitsCardPreview()</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionCreator.kt$@Composable fun DatePicker(state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionCreator.kt$@Composable fun TimePicker(state: OrienteeringCreatorState, userAction: (OrienteeringCreatorAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionResultsScreen.kt$@Composable fun ResultParticipantCard( result: ParticipantWithResult, onEditClick: () -&gt; Unit, onCardClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionResultsScreen.kt$@Composable private fun EmptyResultsView()</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EditResultBottomSheet( participantWithResult: ParticipantWithResult, sheetState: SheetState, onDismiss: () -&gt; Unit, onSave: (startTime: Long?, finishTime: Long?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ImportResultsPreviewBottomSheet( competitionTitle: String, diff: ImportResultsDiff, sheetState: SheetState, isImporting: Boolean, onDismiss: () -&gt; Unit, onConfirm: (List&lt;ImportResultRow&gt;) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrienteeringCompetitionResultsScreen( viewModel: OrienteeringCompetitionResultsViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable fun OrienteeringEventControlContent(userAction: (OrientEventControlAction) -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable fun OrienteeringEventControlScreen( viewModel: OrienteeringEventControlViewModel = koinViewModel(), windowSizeClass: WindowSizeClass )</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun AllParticipantsFinishedBanner()</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun CompetitionStartedBanner()</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun ControlActionButton(text: String, icon: Int, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun ScanChipButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun CountdownBanner(countdownMillis: Long, onCancel: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun NavigationRow(text: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun SectionHeader(title: String)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun StartConfirmContent(onConfirm: () -&gt; Unit, onCancel: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun StopConfirmContent(onConfirm: () -&gt; Unit, onCancel: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Composable private fun StopwatchBanner(elapsedMillis: Long)</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun OrienteeringEventControlScreenContent( state: OrienteeringEventControlState, onAction: (OrientEventControlAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Preview(name = "Compact", showBackground = true) @Composable fun OrienteeringEventControlScreenPreviewCompact()</ID>
-    <ID>FunctionNaming:OrienteeringEventControlScreen.kt$@Preview(showBackground = true) @Composable fun OrienteeringEventControlScreenPreview()</ID>
-    <ID>FunctionNaming:ParticipantGroupCreator.kt$@Composable private fun DistanceSelectCard( distance: Distance, isSelected: Boolean, onSelect: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ParticipantGroupCreator.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ParticipantGroupEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable fun CreateParticipantDialogContent( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant? )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable fun ParticipantCard( participant: OrienteeringParticipant, displayIndex: Int, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable fun ParticipantList( participants: List&lt;OrienteeringParticipant&gt;, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: (OrienteeringParticipant) -&gt; Unit, onDeleteClick: (OrienteeringParticipant) -&gt; Unit )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable fun ParticipantListScreen( onSave: () -&gt; Unit = {}, viewModel: ParticipantListViewModel = koinViewModel(), )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable private fun EmptyParticipantsView(message: String)</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Composable private fun StopwatchBanner(elapsedMillis: Long, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun ParticipantListContent( userAction: (BaseAction) -&gt; Unit, state: ParticipantListState, onSave: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CreateParticipantDialog( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant? )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DeleteParticipantDialog( participant: OrienteeringParticipant, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ParticipantListScreen.kt$@Preview(showBackground = true) @Composable fun ParticipantListScreenPreview()</ID>
-    <ID>FunctionNaming:ParticipantSplitsScreen.kt$@Composable fun ParticipantSplitsScreen( participantId: String, competitionId: String, viewModel: ParticipantSplitsViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:RaceGraphScreen.kt$@Composable fun RaceGraphScreen( groupId: Long, competitionId: String, viewModel: RaceGraphViewModel = koinViewModel(), )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Composable fun RegistrationCompetitionFieldScreen( competitionId: String, viewModel: OrienteeringCreatorViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMaxParticipants: (String) -&gt; Unit, onUpdateFeeEnabled: (Boolean) -&gt; Unit, onUpdateFeeAmount: (String) -&gt; Unit, onUpdateRegulationUrl: (String) -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationDatePicker( displayDate: Long?, zoneId: ZoneId, isError: Boolean = false, onDateSelected: (Long) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationEndModeOption( label: String, selected: Boolean, onSelect: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationTimePicker( displayTime: String, isError: Boolean = false, onTimeSelected: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RegistrationCompetitionFieldScreen.kt$@Preview(showBackground = true) @Composable private fun RegistrationCompetitionFieldPreview()</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable fun StartGridScreen( viewModel: StartGridViewModel = koinViewModel() )</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable private fun EmptyView(message: String)</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable private fun SlotHeader( slot: StartSlot, currentTimeMs: Long, isCompetitionRunning: Boolean )</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable private fun StartGridParticipantCard(participant: OrienteeringParticipant)</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable private fun StartSlotParticipantList(participants: List&lt;OrienteeringParticipant&gt;)</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@Composable private fun StopwatchBanner( elapsedMillis: Long, isRunning: Boolean, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:StartGridScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun StartGridContent( state: StartGridState, onAction: (BaseAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable fun WriteChipScreen(viewModel: WriteChipViewModel = koinViewModel())</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun ClearChipTab( isWaiting: Boolean, onClear: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun NfcStatusCard( isWaiting: Boolean, result: WriteChipOperationResult?, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun PasswordByteField( label: String, value: Int, modifier: Modifier = Modifier, onChanged: (Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun PasswordInputRow( password: Triple&lt;Int, Int, Int&gt;, onChanged: (Int, Int, Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun SleepTimePicker( wakeUpMs: Long, onTimeChanged: (Long) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun StationButton(text: String, enabled: Boolean, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun StationCard( title: String, content: @Composable ColumnScope.() -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun StationTab( state: WriteChipState, onAction: (WriteChipAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun WriteChipContent( state: WriteChipState, onAction: (WriteChipAction) -&gt; Unit )</ID>
-    <ID>FunctionNaming:WriteChipScreen.kt$@Composable private fun WriteNumberTab( state: WriteChipState, onAction: (WriteChipAction) -&gt; Unit )</ID>
+    <ID>EmptyFunctionBlock:ScoreGraphViewModel.kt$ScoreGraphViewModel${}</ID>
     <ID>ImplicitDefaultLocale:ParticipantListScreen.kt$String.format("%02d:%02d", h, m)</ID>
     <ID>ImplicitDefaultLocale:ParticipantListScreen.kt$String.format("%02d:%02d:%02d", h, m, s)</ID>
-    <ID>ImplicitDefaultLocale:WriteChipScreen.kt$String.format( "%02d.%02d.%04d %02d:%02d", calendar.get(java.util.Calendar.DAY_OF_MONTH), calendar.get(java.util.Calendar.MONTH) + 1, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.HOUR_OF_DAY), calendar.get(java.util.Calendar.MINUTE) )</ID>
+    <ID>ImplicitDefaultLocale:WriteTabs.kt$String.format( "%02d.%02d.%04d %02d:%02d", calendar.get(java.util.Calendar.DAY_OF_MONTH), calendar.get(java.util.Calendar.MONTH) + 1, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.HOUR_OF_DAY), calendar.get(java.util.Calendar.MINUTE) )</ID>
+    <ID>LargeClass:OrientReadCardViewModel.kt$OrientReadCardViewModel : BaseViewModel</ID>
+    <ID>LargeClass:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor</ID>
+    <ID>LargeClass:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel : BaseViewModel</ID>
+    <ID>LargeClass:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel : BaseViewModel</ID>
     <ID>LongMethod:CenterNavigation.kt$fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController: NavController)</ID>
     <ID>LongMethod:CenterScreen.kt$@Composable private fun EventControlCard( competition: Competition, eventId: String, orienteeringCompetition: OrienteeringCompetition, userAction: (CenterEffects) -&gt; Unit )</ID>
+    <ID>LongMethod:ChipIssueScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ChipIssueScreen( competitionId: String, viewModel: ChipIssueViewModel = koinViewModel() )</ID>
     <ID>LongMethod:CommonCompetitionFieldScreen.kt$@Composable private fun CommonCompetitionFieldContent( state: OrienteeringCreatorState, onAction: (OrienteeringCreatorAction) -&gt; Unit, onTitleChanged: (String) -&gt; Unit, onAddressChanged: (String) -&gt; Unit, onDescriptionChanged: (String) -&gt; Unit, onOpenMap: () -&gt; Unit, onBack: () -&gt; Unit, onNext: () -&gt; Unit )</ID>
     <ID>LongMethod:CommonCompetitionFieldScreen.kt$@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable private fun TimeZonePicker( selectedZoneId: String, onSelect: (String) -&gt; Unit )</ID>
+    <ID>LongMethod:CompetitionRunsScreen.kt$@Composable fun CompetitionRunsScreen( competitionId: String, fromWizard: Boolean, viewModel: CompetitionRunsViewModel = koinViewModel() )</ID>
+    <ID>LongMethod:CompetitionRunsScreen.kt$@Composable private fun RunCard( run: CompetitionRun, isFirst: Boolean, isLast: Boolean, hasResults: Boolean, state: CompetitionRunsState, onAction: (CompetitionRunsAction) -&gt; Unit )</ID>
     <ID>LongMethod:CreateDistanceScreen.kt$@Composable private fun CreateDistanceContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
+    <ID>LongMethod:CreateParticipantGroupScreen.kt$@Composable private fun CreateParticipantGroupContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
     <ID>LongMethod:DistanceEditor.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DistanceEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
     <ID>LongMethod:DrawParticipantsScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel())</ID>
+    <ID>LongMethod:FinishRegistrationComponents.kt$@Composable private fun ParticipantForm( formKey: String, groups: List&lt;ParticipantGroup&gt;, history: List&lt;KnownParticipant&gt;, createdGroupId: Long?, matchingGroupIds: Set&lt;Long&gt;, submitText: String, onSubmit: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit, onCreateGroup: (title: String) -&gt; Unit, initial: OrienteeringParticipant? = null, modifier: Modifier = Modifier, header: @Composable () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:GetOrienteeringChipScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun GetOrienteeringChipScreen( competitionId: String, viewModel: GetOrienteeringChipViewModel = koinViewModel() )</ID>
+    <ID>LongMethod:IssuedChipsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun IssuedChipsScreen( competitionId: String, viewModel: IssuedChipsViewModel = koinViewModel() )</ID>
     <ID>LongMethod:MapPickerScreen.kt$@Composable fun MapPickerScreen( initLat: Double = 0.0, initLon: Double = 0.0, onConfirm: (lat: Double, lon: Double) -&gt; Unit )</ID>
-    <ID>LongMethod:OrganizatorCompetitionFieldScreen.kt$@Composable private fun OrganizatorCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMapUrl: (String) -&gt; Unit, onUpdateContactPhone: (String) -&gt; Unit, onUpdateContactEmail: (String) -&gt; Unit, onUpdateWebsite: (String) -&gt; Unit, onUpdateOrganizingClubId: (String?) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit = {} )</ID>
-    <ID>LongMethod:OrientReadCardScreen.kt$@Composable internal fun RaceSummaryCard( participant: OrienteeringParticipant, result: OrienteeringResult, groupRank: Int? = null, groupTotalFinished: Int = 0 )</ID>
-    <ID>LongMethod:OrientReadCardScreen.kt$@Composable internal fun SplitsCard( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, prevTimestamp: Long) -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:OrientReadCardScreen.kt$@Composable private fun ReadCardContent( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), isPendingSave: Boolean = false, isReadOnly: Boolean = false, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, prevTimestamp: Long) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun createParticipantResult( participant: OrienteeringParticipant, finishTime: Long, totalTime: Long, result: CheckResult, rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList() )</ID>
-    <ID>LongMethod:OrienteeringCompetitionResultsScreen.kt$@Composable fun ResultParticipantCard( result: ParticipantWithResult, onEditClick: () -&gt; Unit, onCardClick: () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:OrganizatorCompetitionFieldScreen.kt$@Composable private fun OrganizatorCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMapUrl: (String) -&gt; Unit, onUpdateContactPhone: (String) -&gt; Unit, onUpdateContactEmail: (String) -&gt; Unit, onUpdateWebsite: (String) -&gt; Unit, onUpdateOrganizingClubId: (String?) -&gt; Unit = {}, onUpdateOrganizerName: (String) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit = {} )</ID>
+    <ID>LongMethod:OrientReadCardScreen.kt$@Composable internal fun RaceSummaryCard( participant: OrienteeringParticipant, result: OrienteeringResult, groupRank: Int? = null, groupTotalFinished: Int = 0, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, )</ID>
+    <ID>LongMethod:OrientReadCardScreen.kt$@Composable internal fun SplitsCard( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, distanceOrdinal: Int) -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:OrientReadCardScreen.kt$@Composable private fun ReadCardContent( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, isPendingSave: Boolean = false, isReadOnly: Boolean = false, statusMessage: String? = null, isFinishRegistration: Boolean = false, canCredit: Boolean = false, canCreditByReadTime: Boolean = false, onSetStatus: (finished: Boolean) -&gt; Unit = {}, onCreditByReadTime: () -&gt; Unit = {}, /** «Изменить участника» (режим «Регистрация на финише»). */ onEditParticipant: () -&gt; Unit = {}, /** «Отвязать чип» (режим «Регистрация на финише»). */ onUnlinkChip: () -&gt; Unit = {}, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, distanceOrdinal: Int) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:OrientReadCardScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel())</ID>
+    <ID>LongMethod:OrientReadCardScreen.kt$internal fun buildSplitDisplayItems( rawSplits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt;, requiredCpNumbers: Set&lt;Int&gt; = emptySet(), isByChoice: Boolean = false, startControlPoint: Int? = null, startTime: Long? = null, ): List&lt;SplitDisplayItem&gt;</ID>
+    <ID>LongMethod:OrientReadCardViewModel.kt$OrientReadCardViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>LongMethod:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun createParticipantResult( participant: OrienteeringParticipant, startTime: Long, finishTime: Long, totalTime: Long, result: CheckResult, rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, readAt: Long? = null, replaceExisting: Boolean = false )</ID>
+    <ID>LongMethod:OrienteeringCompetitionResultsScreen.kt$@Composable fun ResultParticipantCard( result: ParticipantWithResult, onEditClick: () -&gt; Unit, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, onCardClick: (() -&gt; Unit)? = null )</ID>
     <ID>LongMethod:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EditResultBottomSheet( participantWithResult: ParticipantWithResult, sheetState: SheetState, onDismiss: () -&gt; Unit, onSave: (startTime: Long?, finishTime: Long?) -&gt; Unit )</ID>
     <ID>LongMethod:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ImportResultsPreviewBottomSheet( competitionTitle: String, diff: ImportResultsDiff, sheetState: SheetState, isImporting: Boolean, onDismiss: () -&gt; Unit, onConfirm: (List&lt;ImportResultRow&gt;) -&gt; Unit, )</ID>
     <ID>LongMethod:OrienteeringCompetitionResultsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OrienteeringCompetitionResultsScreen( viewModel: OrienteeringCompetitionResultsViewModel = koinViewModel() )</ID>
-    <ID>LongMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildHtmlContent(title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;): String</ID>
-    <ID>LongMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildPdfBytes(title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;): ByteArray</ID>
+    <ID>LongMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildHtmlContent( title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;, formats: GroupFormats = GroupFormats(), distancesByGroupId: Map&lt;Long, Distance?&gt; = emptyMap() ): String</ID>
+    <ID>LongMethod:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private fun buildPdfBytes( title: String, groups: List&lt;GroupWithParticipantsAndResults&gt;, formats: GroupFormats, distancesByGroupId: Map&lt;Long, Distance?&gt;, ): ByteArray</ID>
+    <ID>LongMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$fun finishCreation()</ID>
     <ID>LongMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$fun initialize(competitionId: String?)</ID>
     <ID>LongMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>LongMethod:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$private fun importCoursesXml(uri: android.net.Uri)</ID>
+    <ID>LongMethod:OrienteeringEventControlScreen.kt$@Composable private fun StopConfirmContent( unassignedReadsCount: Int = 0, notReturnedChips: Int = 0, onConfirm: () -&gt; Unit, onReview: () -&gt; Unit = {}, onCancel: () -&gt; Unit )</ID>
     <ID>LongMethod:OrienteeringEventControlScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun OrienteeringEventControlScreenContent( state: OrienteeringEventControlState, onAction: (OrientEventControlAction) -&gt; Unit )</ID>
     <ID>LongMethod:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:ParticipantGroupCreator.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ParticipantGroupEditor( userAction: (OrienteeringCreatorAction) -&gt; Unit, state: OrienteeringCreatorState, )</ID>
-    <ID>LongMethod:ParticipantListScreen.kt$@Composable fun CreateParticipantDialogContent( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant? )</ID>
-    <ID>LongMethod:ParticipantListScreen.kt$@Composable fun ParticipantCard( participant: OrienteeringParticipant, displayIndex: Int, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit )</ID>
+    <ID>LongMethod:ParticipantListScreen.kt$@Composable fun ParticipantCard( participant: OrienteeringParticipant, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, isDeletionLocked: Boolean = false, resultStatus: ResultStatus? = null, onDnsToggle: (Boolean) -&gt; Unit = {}, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit, /** null — без действия «Привязать к аккаунту». */ onLinkClick: (() -&gt; Unit)? = null )</ID>
+    <ID>LongMethod:ParticipantListScreen.kt$@Composable fun ParticipantListScreen( onSave: () -&gt; Unit = {}, viewModel: ParticipantListViewModel = koinViewModel(), )</ID>
+    <ID>LongMethod:ParticipantListScreen.kt$@Composable private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseAction) -&gt; Unit)</ID>
     <ID>LongMethod:ParticipantListScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun ParticipantListContent( userAction: (BaseAction) -&gt; Unit, state: ParticipantListState, onSave: () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:ParticipantListScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CreateParticipantDialogContent( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant?, lateEntry: LateEntryPreview? = null, protocolTeams: List&lt;String&gt; = emptyList(), participantHistory: List&lt;KnownParticipant&gt; = emptyList(), groupChange: GroupChangeOptions? = null )</ID>
+    <ID>LongMethod:ParticipantListScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun HistoryBulkSelectDialog( groupName: String, history: List&lt;KnownParticipant&gt;, lateEntry: LateEntryPreview?, onBack: () -&gt; Unit, onAdd: (List&lt;KnownParticipant&gt;, LateEntryPlacement) -&gt; Unit )</ID>
     <ID>LongMethod:ParticipantListViewModel.kt$ParticipantListViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:ParticipantSplitsScreen.kt$@Composable fun ParticipantSplitsScreen( participantId: String, competitionId: String, viewModel: ParticipantSplitsViewModel = koinViewModel() )</ID>
-    <ID>LongMethod:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMaxParticipants: (String) -&gt; Unit, onUpdateFeeEnabled: (Boolean) -&gt; Unit, onUpdateFeeAmount: (String) -&gt; Unit, onUpdateRegulationUrl: (String) -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
+    <ID>LongMethod:RegistrationCompetitionFieldScreen.kt$@Composable private fun RegistrationCompetitionFieldContent( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMaxParticipants: (String) -&gt; Unit, onUpdateFeeEnabled: (Boolean) -&gt; Unit, onUpdateFeeAmount: (String) -&gt; Unit, onUpdateRegulationUrl: (String) -&gt; Unit, onUpdateFeeCurrency: (String) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
+    <ID>LongMethod:StandardGroupsDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun StandardGroupsDialog( distances: List&lt;Distance&gt;, existingTitles: List&lt;String&gt;, titles: List&lt;String&gt; = StandardGroups.TITLES, preselectAll: Boolean = false, showDistance: Boolean = true, onDismiss: () -&gt; Unit, onConfirm: (titles: List&lt;String&gt;, defaultDistanceId: Long) -&gt; Unit )</ID>
     <ID>LongMethod:StartGridScreen.kt$@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class) @Composable fun StartGridContent( state: StartGridState, onAction: (BaseAction) -&gt; Unit )</ID>
-    <ID>LongMethod:WriteChipScreen.kt$@Composable private fun StationTab( state: WriteChipState, onAction: (WriteChipAction) -&gt; Unit )</ID>
-    <ID>LongMethod:WriteChipViewModel.kt$WriteChipViewModel$override fun onAction(action: BaseAction)</ID>
-    <ID>LongParameterList:CenterViewModel.kt$CenterViewModel$( private val userRepository: UserRepository, private val navigation: Navigation, private val orienteeringCompetitionRemoteRepository: OrienteeringCompetitionRemoteRepository, private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor, private val networkErrorRepository: NetworkErrorRepository, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker )</ID>
+    <ID>LongMethod:StationToolsViewModel.kt$StationToolsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>LongMethod:TeamScoringBlock.kt$@Composable internal fun TeamScoringBlock( teamScoring: TeamScoring?, isScoreO: Boolean, onChange: (TeamScoring?) -&gt; Unit )</ID>
+    <ID>LongMethod:WriteTabs.kt$@Composable internal fun NfcStatusCard( state: StationToolsState, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:WriteTabs.kt$@Composable internal fun StationTab( state: StationToolsState, onAction: (StationToolsAction) -&gt; Unit )</ID>
+    <ID>LongParameterList:CenterViewModel.kt$CenterViewModel$( private val userRepository: UserRepository, private val navigation: Navigation, private val orienteeringCompetitionRemoteRepository: OrienteeringCompetitionRemoteRepository, private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor, private val networkErrorRepository: NetworkErrorRepository, private val analytics: AnalyticsTracker, private val networkAvailabilityRepository: NetworkAvailabilityRepository )</ID>
     <ID>LongParameterList:CommonCompetitionFieldScreen.kt$( state: OrienteeringCreatorState, onAction: (OrienteeringCreatorAction) -&gt; Unit, onTitleChanged: (String) -&gt; Unit, onAddressChanged: (String) -&gt; Unit, onDescriptionChanged: (String) -&gt; Unit, onOpenMap: () -&gt; Unit, onBack: () -&gt; Unit, onNext: () -&gt; Unit )</ID>
-    <ID>LongParameterList:DrawParticipantsScreen.kt$( icon: ImageVector, title: String, description: String, accentColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:CompetitionRunsScreen.kt$( label: String, selected: Distance?, distances: List&lt;Distance&gt;, noneText: String, placeholder: String, onSelect: (Long?) -&gt; Unit )</ID>
+    <ID>LongParameterList:CompetitionRunsScreen.kt$( run: CompetitionRun, isFirst: Boolean, isLast: Boolean, hasResults: Boolean, state: CompetitionRunsState, onAction: (CompetitionRunsAction) -&gt; Unit )</ID>
+    <ID>LongParameterList:DrawParticipantsScreen.kt$( icon: ImageVector, title: String, description: String, accentColor: Color, onClick: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true )</ID>
     <ID>LongParameterList:DrawViewModel.kt$( participants: List&lt;OrienteeringParticipant&gt;, groupDistanceMap: Map&lt;Long, Long&gt;, punchingSystem: PunchingSystem?, competitionStartTime: Long, intervalMs: Long, corridors: Int, gap: Int )</ID>
-    <ID>LongParameterList:OrganizatorCompetitionFieldScreen.kt$( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMapUrl: (String) -&gt; Unit, onUpdateContactPhone: (String) -&gt; Unit, onUpdateContactEmail: (String) -&gt; Unit, onUpdateWebsite: (String) -&gt; Unit, onUpdateOrganizingClubId: (String?) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit = {} )</ID>
-    <ID>LongParameterList:OrientReadCardScreen.kt$( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), isPendingSave: Boolean = false, isReadOnly: Boolean = false, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, prevTimestamp: Long) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:OrientReadCardScreen.kt$( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, prevTimestamp: Long) -&gt; Unit)? = null, )</ID>
-    <ID>LongParameterList:OrientReadCardViewModel.kt$OrientReadCardViewModel$( participant: OrienteeringParticipant, finishTime: Long, totalTime: Long, result: CheckResult, rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList() )</ID>
+    <ID>LongParameterList:FinishRegistrationComponents.kt$( formKey: String, groups: List&lt;ParticipantGroup&gt;, history: List&lt;KnownParticipant&gt;, createdGroupId: Long?, matchingGroupIds: Set&lt;Long&gt;, submitText: String, onSubmit: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit, onCreateGroup: (title: String) -&gt; Unit, initial: OrienteeringParticipant? = null, modifier: Modifier = Modifier, header: @Composable () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:FinishRegistrationComponents.kt$( participant: OrienteeringParticipant, groups: List&lt;ParticipantGroup&gt;, createdGroupId: Long?, matchingGroupIds: Set&lt;Long&gt;, onSave: (lastName: String, firstName: String, commandName: String, groupId: Long, isOutOfCompetition: Boolean) -&gt; Unit, onCreateGroup: (title: String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FinishRegistrationComponents.kt$( read: UnassignedChipRead, groups: List&lt;ParticipantGroup&gt;, candidates: List&lt;OrienteeringParticipant&gt;, history: List&lt;KnownParticipant&gt;, createdGroupId: Long?, /** Группы, подходящие по отметкам чипа. */ matchingGroupIds: Set&lt;Long&gt;, startStationCode: Int?, finishStationCode: Int?, onCreate: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit, onAssign: (participantId: String) -&gt; Unit, onCreateGroup: (title: String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FinishRegistrationComponents.kt$( read: UnassignedChipRead, startStationCode: Int?, finishStationCode: Int?, matchingGroups: List&lt;String&gt;, onClick: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:FinishRegistrationComponents.kt$( reads: List&lt;UnassignedChipRead&gt;, startStationCode: Int?, finishStationCode: Int?, /** Подходящие по отметкам группы по номеру чипа. */ matchingGroups: Map&lt;Int, List&lt;String&gt;&gt;, onOpen: (chipNumber: Int) -&gt; Unit, onDelete: (chipNumber: Int) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:OrganizatorCompetitionFieldScreen.kt$( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMapUrl: (String) -&gt; Unit, onUpdateContactPhone: (String) -&gt; Unit, onUpdateContactEmail: (String) -&gt; Unit, onUpdateWebsite: (String) -&gt; Unit, onUpdateOrganizingClubId: (String?) -&gt; Unit = {}, onUpdateOrganizerName: (String) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit = {} )</ID>
+    <ID>LongParameterList:OrientReadCardScreen.kt$( participant: OrienteeringParticipant, result: OrienteeringResult, groupRank: Int? = null, groupTotalFinished: Int = 0, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, )</ID>
+    <ID>LongParameterList:OrientReadCardScreen.kt$( participant: OrienteeringParticipant, result: OrienteeringResult?, rawSplits: List&lt;SplitTime&gt;? = null, groupRank: Int? = null, groupTotalFinished: Int = 0, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, isPendingSave: Boolean = false, isReadOnly: Boolean = false, statusMessage: String? = null, isFinishRegistration: Boolean = false, canCredit: Boolean = false, canCreditByReadTime: Boolean = false, onSetStatus: (finished: Boolean) -&gt; Unit = {}, onCreditByReadTime: () -&gt; Unit = {}, /** «Изменить участника» (режим «Регистрация на финише»). */ onEditParticipant: () -&gt; Unit = {}, /** «Отвязать чип» (режим «Регистрация на финише»). */ onUnlinkChip: () -&gt; Unit = {}, onEditSplit: (index: Int) -&gt; Unit = {}, onCreditCp: (cpNumber: Int, distanceOrdinal: Int) -&gt; Unit = { _, _ -&gt; }, onSaveResult: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:OrientReadCardScreen.kt$( participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, startPoint: ControlPoint? = null, competitionDirection: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, onEditSplit: ((index: Int) -&gt; Unit)? = null, onCreditCp: ((cpNumber: Int, distanceOrdinal: Int) -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:OrientReadCardScreen.kt$( rawSplits: List&lt;SplitTime&gt;, expectedCpOrder: List&lt;Int&gt;, requiredCpNumbers: Set&lt;Int&gt; = emptySet(), isByChoice: Boolean = false, startControlPoint: Int? = null, startTime: Long? = null, )</ID>
+    <ID>LongParameterList:OrientReadCardViewModel.kt$( rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt;, cpNumber: Int, distanceOrdinal: Int, startTime: Long?, startControlPoint: Int? = null, )</ID>
+    <ID>LongParameterList:OrientReadCardViewModel.kt$OrientReadCardViewModel$( participant: OrienteeringParticipant, startTime: Long, finishTime: Long, totalTime: Long, result: CheckResult, rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, readAt: Long? = null, replaceExisting: Boolean = false )</ID>
+    <ID>LongParameterList:OrientReadCardViewModel.kt$OrientReadCardViewModel$( private val sportiduinoHelper: SportiduinoHelper, private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor, private val resultConflictRepository: ResultConflictRepository, private val unassignedChipReadRepository: UnassignedChipReadRepository, private val localRepository: OrienteeringCompetitionLocalRepository, private val navigation: Navigation, private val analytics: AnalyticsTracker, )</ID>
     <ID>LongParameterList:OrienteeringCompetitionResultsScreen.kt$( competitionTitle: String, diff: ImportResultsDiff, sheetState: SheetState, isImporting: Boolean, onDismiss: () -&gt; Unit, onConfirm: (List&lt;ImportResultRow&gt;) -&gt; Unit, )</ID>
     <ID>LongParameterList:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$( val navigation: Navigation, private val resourceProvider: ResourceProvider, private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor, private val userRepository: UserRepository, private val networkErrorRepository: NetworkErrorRepository, private val uploadRepository: UploadRepository, private val context: Context, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker, private val clubRepository: ClubRepository, )</ID>
+    <ID>LongParameterList:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$( private val navigation: Navigation, private val orienteeringCompetitionInteractor: OrienteeringCompetitionInteractor, private val serviceController: CompetitionServiceController, private val startTimeRepository: CompetitionStartTimeRepository, private val networkErrorRepository: NetworkErrorRepository, private val loadingRepository: LoadingRepository, private val analytics: AnalyticsTracker, private val participantLinkRepository: ParticipantLinkRepository, private val networkAvailabilityRepository: NetworkAvailabilityRepository, private val unassignedChipReadRepository: UnassignedChipReadRepository )</ID>
     <ID>LongParameterList:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$( title: String, competition: com.competra.domain.models.orienteering.OrienteeringCompetition, groups: List&lt;com.competra.domain.models.ParticipantGroup&gt; = emptyList(), allChipsDistributed: Boolean = true, allParticipantsFinished: Boolean = false, isDrawConducted: Boolean = false )</ID>
-    <ID>LongParameterList:ParticipantListScreen.kt$( participant: OrienteeringParticipant, displayIndex: Int, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit )</ID>
-    <ID>LongParameterList:ParticipantListScreen.kt$( participants: List&lt;OrienteeringParticipant&gt;, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, onEditClick: (OrienteeringParticipant) -&gt; Unit, onDeleteClick: (OrienteeringParticipant) -&gt; Unit )</ID>
-    <ID>LongParameterList:RegistrationCompetitionFieldScreen.kt$( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMaxParticipants: (String) -&gt; Unit, onUpdateFeeEnabled: (Boolean) -&gt; Unit, onUpdateFeeAmount: (String) -&gt; Unit, onUpdateRegulationUrl: (String) -&gt; Unit, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
+    <ID>LongParameterList:ParticipantListScreen.kt$( participant: OrienteeringParticipant, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, isDeletionLocked: Boolean = false, resultStatus: ResultStatus? = null, onDnsToggle: (Boolean) -&gt; Unit = {}, onEditClick: () -&gt; Unit, onDeleteClick: () -&gt; Unit, /** null — без действия «Привязать к аккаунту». */ onLinkClick: (() -&gt; Unit)? = null )</ID>
+    <ID>LongParameterList:ParticipantListScreen.kt$( participants: List&lt;OrienteeringParticipant&gt;, showGroupName: Boolean = false, currentTimeMs: Long = 0L, isCompetitionRunning: Boolean = false, isDeletionLocked: Boolean = false, resultStatuses: Map&lt;String, ResultStatus&gt; = emptyMap(), onDnsToggle: (OrienteeringParticipant, Boolean) -&gt; Unit = { _, _ -&gt; }, onEditClick: (OrienteeringParticipant) -&gt; Unit, onDeleteClick: (OrienteeringParticipant) -&gt; Unit, /** null — без действия «Привязать к аккаунту». */ onLinkClick: ((OrienteeringParticipant) -&gt; Unit)? = null )</ID>
+    <ID>LongParameterList:ParticipantListScreen.kt$( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant?, /** Варианты стартового времени дозаявки после жеребьёвки (null — жеребьёвки не было). */ lateEntry: LateEntryPreview? = null, /** Подписи команд из протокола соревнования — для подсказок ([protocolCommandNames]). */ protocolTeams: List&lt;String&gt; = emptyList(), /** Люди из прошлых соревнований организатора, которых ещё нет в протоколе. */ participantHistory: List&lt;KnownParticipant&gt; = emptyList(), /** Смена группы при редактировании (режим «Регистрация на финише»); null — группа не меняется. */ groupChange: GroupChangeOptions? = null )</ID>
+    <ID>LongParameterList:ParticipantListScreen.kt$( userAction: (BaseAction) -&gt; Unit, group: Int, groupName: String, editingParticipant: OrienteeringParticipant?, lateEntry: LateEntryPreview? = null, protocolTeams: List&lt;String&gt; = emptyList(), participantHistory: List&lt;KnownParticipant&gt; = emptyList(), groupChange: GroupChangeOptions? = null )</ID>
+    <ID>LongParameterList:ParticipantListViewModel.kt$ParticipantListViewModel$( groups: List&lt;ParticipantGroupParticipants&gt;, groupIndex: Int, firstName: String, lastName: String, commandName: String, placement: LateEntryPlacement, manualStartTime: Long? )</ID>
+    <ID>LongParameterList:RegistrationCompetitionFieldScreen.kt$( state: OrienteeringCreatorState, onBack: () -&gt; Unit, onNext: () -&gt; Unit, onUpdateMaxParticipants: (String) -&gt; Unit, onUpdateFeeEnabled: (Boolean) -&gt; Unit, onUpdateFeeAmount: (String) -&gt; Unit, onUpdateRegulationUrl: (String) -&gt; Unit, onUpdateFeeCurrency: (String) -&gt; Unit = {}, onAction: (OrienteeringCreatorAction) -&gt; Unit )</ID>
+    <ID>LongParameterList:StandardGroupsDialog.kt$( distances: List&lt;Distance&gt;, existingTitles: List&lt;String&gt;, titles: List&lt;String&gt; = StandardGroups.TITLES, preselectAll: Boolean = false, showDistance: Boolean = true, onDismiss: () -&gt; Unit, onConfirm: (titles: List&lt;String&gt;, defaultDistanceId: Long) -&gt; Unit )</ID>
+    <ID>LoopWithTooManyJumpStatements:OrientReadCardViewModel.kt$OrientReadCardViewModel$for</ID>
     <ID>LoopWithTooManyJumpStatements:ResultsHtmlParser.kt$for</ID>
+    <ID>MagicNumber:ChipIssueScreen.kt$60_000</ID>
+    <ID>MagicNumber:ChipIssueViewModel.kt$ChipIssueViewModel$30_000</ID>
     <ID>MagicNumber:CommonCompetitionFieldScreen.kt$20</ID>
+    <ID>MagicNumber:CommonCompetitionFieldScreen.kt$4</ID>
     <ID>MagicNumber:CommonCompetitionFieldScreen.kt$60</ID>
     <ID>MagicNumber:CommonCompetitionFieldScreen.kt$9</ID>
+    <ID>MagicNumber:CompetitionRunsViewModel.kt$CompetitionRunsViewModel$60</ID>
     <ID>MagicNumber:DrawParticipantsScreen.kt$12f</ID>
     <ID>MagicNumber:DrawParticipantsScreen.kt$3</ID>
     <ID>MagicNumber:DrawParticipantsScreen.kt$8f</ID>
@@ -221,6 +146,16 @@
     <ID>MagicNumber:DrawViewModel.kt$0.5</ID>
     <ID>MagicNumber:DrawViewModel.kt$DrawViewModel$1000L</ID>
     <ID>MagicNumber:DrawViewModel.kt$DrawViewModel$60L</ID>
+    <ID>MagicNumber:FinishRegistrationComponents.kt$1000L</ID>
+    <ID>MagicNumber:InspectTab.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:InspectTab.kt$0xFFE65100</ID>
+    <ID>MagicNumber:InspectTab.kt$10</ID>
+    <ID>MagicNumber:InspectTab.kt$100</ID>
+    <ID>MagicNumber:InspectTab.kt$11</ID>
+    <ID>MagicNumber:InspectTab.kt$14</ID>
+    <ID>MagicNumber:InspectTab.kt$4</ID>
+    <ID>MagicNumber:IssuedChipsViewModel.kt$IssuedChipsViewModel$30_000</ID>
+    <ID>MagicNumber:IssuedChipsViewModel.kt$IssuedChipsViewModel$60_000</ID>
     <ID>MagicNumber:MapPickerScreen.kt$15.0</ID>
     <ID>MagicNumber:MapPickerScreen.kt$17</ID>
     <ID>MagicNumber:MapPickerScreen.kt$256</ID>
@@ -228,6 +163,7 @@
     <ID>MagicNumber:MapPickerScreen.kt$55.75222</ID>
     <ID>MagicNumber:MapPickerScreen.kt$&lt;no name provided&gt;$19</ID>
     <ID>MagicNumber:MapPickerScreen.kt$&lt;no name provided&gt;$256</ID>
+    <ID>MagicNumber:NoDistanceNotice.kt$50</ID>
     <ID>MagicNumber:OrganizatorCompetitionFieldScreen.kt$11</ID>
     <ID>MagicNumber:OrganizatorCompetitionFieldScreen.kt$PhoneNumberVisualTransformation$11</ID>
     <ID>MagicNumber:OrganizatorCompetitionFieldScreen.kt$PhoneNumberVisualTransformation$3</ID>
@@ -248,6 +184,8 @@
     <ID>MagicNumber:OrientReadCardScreen.kt$50</ID>
     <ID>MagicNumber:OrientReadCardScreen.kt$99</ID>
     <ID>MagicNumber:OrientReadCardViewModel.kt$1000L</ID>
+    <ID>MagicNumber:OrientReadCardViewModel.kt$3600</ID>
+    <ID>MagicNumber:OrientReadCardViewModel.kt$60</ID>
     <ID>MagicNumber:OrientReadCardViewModel.kt$60.0</ID>
     <ID>MagicNumber:OrientReadCardViewModel.kt$60L</ID>
     <ID>MagicNumber:OrientReadCardViewModel.kt$OrientReadCardViewModel$1000L</ID>
@@ -257,6 +195,7 @@
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$0.5f</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$1.5f</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$10</ID>
+    <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$1000L</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$110</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$12f</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$13f</ID>
@@ -273,18 +212,20 @@
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$842</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$8f</ID>
     <ID>MagicNumber:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$9f</ID>
+    <ID>MagicNumber:OrienteeringCreatorState.kt$10</ID>
     <ID>MagicNumber:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$1000</ID>
     <ID>MagicNumber:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$24L</ID>
+    <ID>MagicNumber:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$3600</ID>
     <ID>MagicNumber:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$60</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$0xFF2196F3</ID>
-    <ID>MagicNumber:OrienteeringEventControlScreen.kt$0xFF4CAF50</ID>
-    <ID>MagicNumber:OrienteeringEventControlScreen.kt$0xFFF44336</ID>
-    <ID>MagicNumber:OrienteeringEventControlScreen.kt$0xFFFFC107</ID>
-    <ID>MagicNumber:OrienteeringEventControlScreen.kt$1.1f</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$10</ID>
+    <ID>MagicNumber:OrienteeringEventControlScreen.kt$100</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$1000</ID>
+    <ID>MagicNumber:OrienteeringEventControlScreen.kt$11</ID>
+    <ID>MagicNumber:OrienteeringEventControlScreen.kt$14</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$1_000L</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$3_600_000L</ID>
+    <ID>MagicNumber:OrienteeringEventControlScreen.kt$4</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$60</ID>
     <ID>MagicNumber:OrienteeringEventControlScreen.kt$60_000L</ID>
     <ID>MagicNumber:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$1000</ID>
@@ -299,7 +240,6 @@
     <ID>MagicNumber:ParticipantListScreen.kt$3</ID>
     <ID>MagicNumber:ParticipantListScreen.kt$3_600_000L</ID>
     <ID>MagicNumber:ParticipantListScreen.kt$5</ID>
-    <ID>MagicNumber:ParticipantListScreen.kt$500</ID>
     <ID>MagicNumber:ParticipantListScreen.kt$59</ID>
     <ID>MagicNumber:ParticipantListScreen.kt$60_000L</ID>
     <ID>MagicNumber:ParticipantListScreen.kt$999</ID>
@@ -318,12 +258,16 @@
     <ID>MagicNumber:StartGridScreen.kt$11</ID>
     <ID>MagicNumber:StartGridScreen.kt$14</ID>
     <ID>MagicNumber:StartGridScreen.kt$1_000L</ID>
+    <ID>MagicNumber:StartGridScreen.kt$3600</ID>
     <ID>MagicNumber:StartGridScreen.kt$3_600_000L</ID>
     <ID>MagicNumber:StartGridScreen.kt$4</ID>
-    <ID>MagicNumber:StartGridScreen.kt$500</ID>
+    <ID>MagicNumber:StartGridScreen.kt$500L</ID>
     <ID>MagicNumber:StartGridScreen.kt$60</ID>
     <ID>MagicNumber:StartGridScreen.kt$60_000L</ID>
+    <ID>MagicNumber:StartGridScreen.kt$999L</ID>
     <ID>MagicNumber:StartGridViewModel.kt$StartGridViewModel$16</ID>
+    <ID>MagicNumber:StationToolsState.kt$StationToolsState$3_600_000L</ID>
+    <ID>MagicNumber:StationToolsViewModel.kt$StationToolsViewModel$255</ID>
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$1000</ID>
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$24L</ID>
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$3</ID>
@@ -335,24 +279,96 @@
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$55.8400</ID>
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$60</ID>
     <ID>MagicNumber:TestCompetitionFixtures.kt$TestCompetitionFixtures$7</ID>
-    <ID>MagicNumber:WriteChipScreen.kt$0xFF2E7D32</ID>
-    <ID>MagicNumber:WriteChipScreen.kt$0xFF4CAF50</ID>
-    <ID>MagicNumber:WriteChipScreen.kt$3_600_000L</ID>
-    <ID>MagicNumber:WriteChipState.kt$WriteChipState$3_600_000L</ID>
-    <ID>MagicNumber:WriteChipViewModel.kt$WriteChipViewModel$255</ID>
-    <ID>MagicNumber:WriteChipViewModel.kt$WriteChipViewModel$65535</ID>
+    <ID>MagicNumber:WriteTabs.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:WriteTabs.kt$0xFF4CAF50</ID>
+    <ID>MagicNumber:WriteTabs.kt$3_600_000L</ID>
+    <ID>MatchingDeclarationName:NextStartHint.kt$NextStartNumber</ID>
     <ID>MaxLineLength:CenterScreen.kt$imageVector = ImageVector.vectorResource(R.drawable.ic_date_range_24px)</ID>
-    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$text = "lat: ${"%.5f".format(state.coordinates.latitude)}, lon: ${"%.5f".format(state.coordinates.longitude)}"</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$color = if (row.chipNumber != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$confirmButton = { TextButton(onClick = { viewModel.onAction(ChipIssueAction.ConfirmReassign) }) { Text("Перепривязать") } }</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$containerColor = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$dismissButton = { TextButton(onClick = { viewModel.onAction(ChipIssueAction.DismissReassign) }) { Text("Отмена") } }</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$items</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$listOfNotNull(row.groupTitle, row.participant.startNumber.takeIf { it.isNotBlank() }?.let { "№$it" })</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$state.notClearedChip?.let { InfoCard("Чип №$it не очищен — очистите на станции перед стартом", isError = true) }</ID>
+    <ID>MaxLineLength:ChipIssueScreen.kt$state.notice?.let { InfoCard(it, isError = true, onClick = { viewModel.onAction(ChipIssueAction.DismissNotice) }) }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$.</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$is ChipIssueAction.SelectParticipant -&gt; updateState { copy(selectedParticipantId = action.participantId, pendingChip = null) }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$launch { interactor.observeChipAssignments(competitionId).collect { list -&gt; assignments = list; rebuildRows() } }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$participants = details?.groupsWithParticipants.orEmpty().flatMap { it.participants }.filterNot { it.isDeleted }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$updateState { copy(notice = "Группа ${participant.groupName} не бежит в заходе «$title»", selectedParticipantId = null) }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$updateState { copy(notice = "Чип №$chipNumber уже у ${shortName(participant)}", selectedParticipantId = null) }</ID>
+    <ID>MaxLineLength:ChipIssueViewModel.kt$ChipIssueViewModel$val name = participants.firstOrNull { it.id == holder.participantId }?.let(::shortName) ?: "другого участника"</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$"lat: ${"%.5f".format(state.coordinates.latitude)}, lon: ${"%.5f".format(state.coordinates.longitude)}"</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$"Нужно взять не меньше заданного числа КП, места — по времени. Минимум и обязательные КП задаются у дистанции"</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$FieldDescription("По протоколу — судья запускает отсчёт, участники уходят по жеребьёвке через интервал. По стартовой станции — время старта каждого фиксирует отметка на стартовой станции")</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$FieldDescription("Применяется к КВ групп. Со штрафом очками КВ нужно задать каждой группе на дистанции с баллами")</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$FieldDescription("Тип ориентирования: в заданном направлении или по выбору. Можно изменить для отдельной дистанции")</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$onSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = false)) }</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$onSelected = { userAction.invoke(OrienteeringCreatorAction.UpdateOvertimePolicy(it, forScoreCourses = true)) }</ID>
+    <ID>MaxLineLength:CommonCompetitionFieldScreen.kt$userAction(OrienteeringCreatorAction.UpdateMispunchPenalty(value.filter { it.isDigit() }.take(4).toIntOrNull()))</ID>
+    <ID>MaxLineLength:CompetitionRunsScreen.kt$TextButton</ID>
+    <ID>MaxLineLength:CompetitionRunsViewModel.kt$CompetitionRunsViewModel$runs.copy(runs = runs.runs.map { if (it.id == action.runId) it.copy(title = action.title.take(60)) else it })</ID>
+    <ID>MaxLineLength:CompetitionRunsViewModel.kt$CompetitionRunsViewModel$val inherited = last?.let { prev -&gt; runs.grid.filter { it.runId == prev.id }.map { it.copy(runId = run.id) } }</ID>
+    <ID>MaxLineLength:CreateDistanceScreen.kt$FieldDescription("Дистанции с КП и координатами из файла Mapper. Повторный импорт обновит дистанции с теми же названиями")</ID>
     <ID>MaxLineLength:CreateDistanceScreen.kt$IconButton</ID>
+    <ID>MaxLineLength:CreateParticipantGroupScreen.kt$GroupsWithoutDistanceBanner(titles = state.participantGroups.withoutDistance(state.distances).map { it.title })</ID>
     <ID>MaxLineLength:CreateParticipantGroupScreen.kt$ParticipantGroup(groupId = 2, competitionId = "1", title = "Ж18", distanceId = 2, minAge = 16, maxAge = 18, gender = Gender.FEMALE)</ID>
+    <ID>MaxLineLength:CreateParticipantGroupScreen.kt$hint = "Откройте группу и задайте КВ или задайте КВ соревнования на первом шаге — без этого мастер не завершить."</ID>
+    <ID>MaxLineLength:DistanceEditor.kt$", не как у формата соревнования. Политика КВ для таких дистанций задаётся в общих настройках"</ID>
+    <ID>MaxLineLength:DistanceEditor.kt$"Сколько КП нужно взять. Пусто — все КП дистанции. Обязательные КП входят в это число"</ID>
     <ID>MaxLineLength:DistanceEditor.kt$id = if (state.editDistanceIndex == -1) 0L else state.distances[state.editDistanceIndex].id</ID>
     <ID>MaxLineLength:DrawViewModel.kt$DrawViewModel$chipNumber = if (punchingSystem == PunchingSystem.SPORTIDUINO) number else participant.chipNumber</ID>
+    <ID>MaxLineLength:FinishRegistrationComponents.kt$PunchSummary(splits = read.splits, startStationCode = startStationCode, finishStationCode = finishStationCode)</ID>
+    <ID>MaxLineLength:FinishRegistrationComponents.kt$onCreate: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit</ID>
+    <ID>MaxLineLength:FinishRegistrationComponents.kt$onSave: (lastName: String, firstName: String, commandName: String, groupId: Long, isOutOfCompetition: Boolean) -&gt; Unit</ID>
+    <ID>MaxLineLength:FinishRegistrationComponents.kt$onSubmit: (lastName: String, firstName: String, commandName: String, groupId: Long, fromHistory: Boolean, isOutOfCompetition: Boolean) -&gt; Unit</ID>
+    <ID>MaxLineLength:FinishRegistrationComponents.kt$val extra = listOf(known.lastGroupName, known.commandName).filter { it.isNotBlank() }.joinToString(" · ")</ID>
+    <ID>MaxLineLength:InspectTab.kt$title = if (scan.isClean) "Чип чистый" else "На чипе ${scan.punches.size} ${punchesWord(scan.punches.size)}"</ID>
+    <ID>MaxLineLength:IssuedChipsScreen.kt$TextButton</ID>
+    <ID>MaxLineLength:IssuedChipsViewModel.kt$IssuedChipsViewModel$analytics.trackEvent(AnalyticsEvent.ChipIssued(AnalyticsEvent.ChipIssueWhere.MANUAL, issue.reassigned))</ID>
+    <ID>MaxLineLength:IssuedChipsViewModel.kt$IssuedChipsViewModel$val participants = details?.groupsWithParticipants.orEmpty().flatMap { it.participants }.filterNot { it.isDeleted }</ID>
+    <ID>MaxLineLength:NoDistanceNotice.kt$text</ID>
+    <ID>MaxLineLength:NoDistanceNotice.kt$text = "${if (titles.size == 1) "У группы" else "У групп"} ${titles.joinToString()} не назначена дистанция. $message"</ID>
+    <ID>MaxLineLength:OrganizatorCompetitionFieldScreen.kt$Text("По умолчанию — ваше имя из профиля. Можно указать другого человека, он не обязан быть в Competra")</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$* Подсказка о скане, по которому результат не посчитан (см. [com.competra.center.data.read_card.OrientReadCardState.scanNotice]).</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$OrientReadCardAction.UpdateParticipantFromRead(lastName, firstName, commandName, groupId, isOutOfCompetition)</ID>
     <ID>MaxLineLength:OrientReadCardScreen.kt$Text(text = "Время", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), textAlign = TextAlign.End)</ID>
     <ID>MaxLineLength:OrientReadCardScreen.kt$Text(text = "Сплит", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)</ID>
     <ID>MaxLineLength:OrientReadCardScreen.kt$Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$buildSplitDisplayItems(splits, expectedCpOrder, requiredCpNumbers, isByChoice, startControlPoint, participant.startTime)</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$if</ID>
     <ID>MaxLineLength:OrientReadCardScreen.kt$imageVector = ImageVector.vectorResource(R.drawable.play_arrow_24px)</ID>
-    <ID>MaxLineLength:OrienteeringCompetitionCreator.kt$imageVector = ImageVector.vectorResource(R.drawable.ic_build_24px)</ID>
-    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$val currentResults = localRepository.getResultForGroup(competitionId, groupId).getOrNull() ?: emptyList()</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$item.isPreStart -&gt; MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f)</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$onSetStatus = { finished -&gt; viewModel.onAction(OrientReadCardAction.SetManualStatus(finished)) }</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$text = "Штраф за опоздание: −${result.scorePenalty} очков. Итоговый результат: ${result.totalScore ?: 0} очков"</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$val</ID>
+    <ID>MaxLineLength:OrientReadCardScreen.kt$val splitTimeStr = if (item.isPreStart) "—" else (item.split.timestamp - prevTimestamp).toSplitTime()</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$?:</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$OrientReadCardAction.DismissEditParticipant -&gt; updateState { copy(isEditParticipantShown = false, createdGroupId = null) }</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$finishAssignment(candidate, read, AnalyticsEvent.FinishReadTarget.EXISTING_PARTICIPANT, assignmentRunId = activeRunId)</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$policy = if (courseFormat(groupId).ranksByScore) stateValue.scoreOvertimePolicy else stateValue.timeOvertimePolicy</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$splits = if (checkResult.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else checkResult.validSplits</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$splits = if (result.status == ResultStatus.DSQ) punchesAfterStart(rawSplits, startTime) else result.validSplits</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$updateState { copy(participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))) }</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$val finishControlPoint = getDistance(participant.groupId)?.finishControlPoint ?: stateValue.defaultFinishStationCode</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$val participant = participants.firstOrNull { it.id == assignment.participantId &amp;&amp; !it.isDeleted } ?: continue</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$OrientReadCardViewModel$val updated = (rawSplits + SplitTime(controlPoint = finishCode, timestamp = readAt)).sortedBy { it.timestamp }</ID>
+    <ID>MaxLineLength:OrientReadCardViewModel.kt$val</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$allResults.filter { it.groupId == groupData.group.groupId }.groupBy { it.runId }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$checkNotNull(existing?.takeIf { it.status == ResultStatus.DNS }) { "Участник не отмечен как «Не стартовал»" }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$groupData.participants.filter { it.participant.isOutOfCompetition }.mapTo(mutableSetOf()) { it.participant.id }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$if</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$localRepository.updateResults(dns.map { it.copy(status = if (isFinished) ResultStatus.DNF else ResultStatus.REGISTERED) }).getOrThrow()</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$private suspend</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$return Result.failure(IllegalStateException("Удалять участников на финише можно только в режиме «Регистрация на финише»"))</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$return recalculateRanksV2(this, direction, byChoiceMode, outOfCompetitionIds).sortedBy { it.rank ?: Int.MAX_VALUE }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$val</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$val competitionStatus = localRepository.getCompetition(participant.competitionId).getOrNull()?.competition?.status</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$val isFinished = competitionStatus == CompetitionStatus.FINISHED || competitionStatus == CompetitionStatus.ARCHIVED</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$val updatedResults = rankGroupRun(newResults.competitionId, newResults.groupId, newResults.runId, extra = newResults)</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$"Не распознано (${diff.unmatched.size}) — стартовый номер не найден среди участников, будут пропущены:"</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$"Совпадений с текущими участниками не найдено — проверьте, что выбран файл именно этого соревнования."</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$"№${row.participant.startNumber} ${row.participant.lastName} ${row.participant.firstName}"</ID>
@@ -370,22 +386,40 @@
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportPdf)</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.HidePublishResultsConfirm)</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.PublishHtml)</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.SelectRun(it))</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsScreen.kt$viewModel.onAction(OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ShowTeamStandings(it))</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$is OrienteeringResultsAction.DismissImportPreview -&gt; updateState { copy(importDiff = null, importError = null) }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$is OrienteeringResultsAction.HidePublishResultsConfirm -&gt; updateState { copy(isShowPublishResultsConfirm = false) }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$is OrienteeringResultsAction.ShowPublishResultsConfirm -&gt; updateState { copy(isShowPublishResultsConfirm = true) }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$is OrienteeringResultsAction.UpdateResult -&gt; updateParticipantResult(action.participantWithResult, action.startTime, action.finishTime)</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$private</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$runHtml = runHtml.replace("&lt;a name=\"", "&lt;a name=\"${run.orderIndex}_").replace("href=\"#", "href=\"#${run.orderIndex}_")</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$sb.append("&lt;td&gt;&lt;nobr&gt;#${i + 1}(${split.controlPoint})&lt;/nobr&gt;&lt;br&gt;$cumulStr&lt;br&gt;$deltaStr&lt;/td&gt;")</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$sb.appendLine("&lt;table class='rezult'&gt;\n&lt;tr&gt;&lt;th&gt;Место &lt;/th&gt;&lt;th&gt;Команда &lt;/th&gt;&lt;th&gt;Очки &lt;/th&gt;&lt;th&gt;Группы &lt;/th&gt;&lt;/tr&gt;")</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$sb.appendLine("&lt;table class='rezult'&gt;\n&lt;tr&gt;&lt;th&gt;Место &lt;/th&gt;&lt;th&gt;Команда &lt;/th&gt;&lt;th&gt;Результат &lt;/th&gt;&lt;th&gt;Участники в зачёте &lt;/th&gt;&lt;/tr&gt;")</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$sb.appendLine("&lt;tr&gt;&lt;td&gt;${team.place ?: ""}&lt;/td&gt;&lt;td class='cr'&gt;&lt;nobr&gt;${team.teamName}&lt;/td&gt;&lt;td&gt;&lt;nobr&gt;$total&lt;/td&gt;&lt;td class='cr'&gt;$members&lt;/td&gt;&lt;/tr&gt;")</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$sb.appendLine("&lt;tr&gt;&lt;td&gt;${team.place}&lt;/td&gt;&lt;td class='cr'&gt;&lt;nobr&gt;${team.teamName}&lt;/td&gt;&lt;td&gt;${team.points}&lt;/td&gt;&lt;td class='cr'&gt;$groupsText&lt;/td&gt;&lt;/tr&gt;")</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$updateState { copy(importError = "Не удалось распознать файл — проверьте, что это HTML-протокол результатов.") }</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val cumulCell = if (cumulRank == 1) "&lt;b&gt;&lt;nobr&gt;$cumulStr($cumulRank)&lt;/b&gt;" else "&lt;nobr&gt;$cumulStr($cumulRank)"</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val deltaCell = if (deltaRank == 1) "&lt;b&gt;&lt;nobr&gt;$deltaStr($deltaRank)&lt;/b&gt;" else "&lt;nobr&gt;$deltaStr($deltaRank)"</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val distances = orienteeringCompetitionInteractor.getDistances(competitionId.orEmpty()).getOrNull().orEmpty()</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val distancesByGroupId = groups.associate { g -&gt; g.group.groupId to distances.firstOrNull { it.id == g.group.distanceId } }</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val result = if (team.points != null) "${member.points}" else member.timeSeconds?.toRaceTime().orEmpty()</ID>
     <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val resultRow = "$rank;${pw.participant.lastName};${pw.participant.firstName};${pw.participant.commandName};$start;$finish;$total;$status"</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val scoreText = if (penalty &gt; 0) "$rawScore - $penalty (штраф) = $netScore" else "$netScore очков"</ID>
+    <ID>MaxLineLength:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$val total = if (row.status == ResultStatus.FINISHED) row.totalSeconds?.toRaceTime().orEmpty() else statusLabel(row.status)</ID>
+    <ID>MaxLineLength:OrienteeringCreatorAction.kt$OrienteeringCreatorAction.UpdateOvertimePolicy$data</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$contactPhone = comp.competition.contactPhone?.ifEmpty { user?.phoneNumber ?: "" } ?: user?.phoneNumber ?: ""</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$copy</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$copy(message = "В группе ${group.title} уже есть участники ($participantsCount) — её нельзя удалить")</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$errors = errors.copy(isEmptyRegistrationStart = false, isRegistrationStartAfterCompetition = false)</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$fun updateContactPhone(phone: String)</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$if</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$navigation.navigate(CenterNavigation.CompetitionRunsRoute(competition.competitionId, fromWizard = true))</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$registrationEndTimeStr = DateTimeFormat.transformLongToTime(comp.competition.registrationEnd, loadedZone).ifEmpty { "23:59" }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$registrationStartTimeStr = DateTimeFormat.transformLongToTime(comp.competition.registrationStart, loadedZone).ifEmpty { "10:00" }</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$updateState { copy(participantGroups = participantGroups.filterNot { it.groupId == group.groupId }) }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$updateState { copy(registrationEndTimeStr = action.time, registrationEnd = combined ?: stateValue.registrationEnd) }</ID>
-    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$updateState { copy(registrationStart = combined, errors = errors.copy(isEmptyRegistrationStart = false)) }</ID>
-    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$updateState { copy(registrationStartTimeStr = action.time, registrationStart = combined ?: stateValue.registrationStart) }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$updateState { copy(startTimeStr = action.competitionTime, startDate = combined ?: stateValue.startDate) }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$val actualRegistrationStart = if (stateValue.registrationStartOnCreate) null else stateValue.registrationStart</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$val combined = DateTimeFormat.updateTimeInTimestamp(action.date, stateValue.registrationEndTimeStr, competitionZone()) ?: action.date</ID>
@@ -396,39 +430,64 @@
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$val updatedGroups = stateValue.participantGroups.toMutableList().apply { add(action.participantGroup) }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$val updatedGroups = stateValue.participantGroups.toMutableList().apply { set(action.index, action.participantGroup) }</ID>
     <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$OrienteeringCreatorViewModel$val updatedTimestamp = DateTimeFormat.updateTimeInTimestamp(date, stateValue.startTimeStr, competitionZone()) ?: date</ID>
+    <ID>MaxLineLength:OrienteeringCreatorViewModel.kt$if (hasScoreCourses &amp;&amp; it.groupMethod == TeamScoringMethod.TIME) it.copy(groupMethod = TeamScoringMethod.POINTS) else it</ID>
+    <ID>MaxLineLength:OrienteeringEventControlScreen.kt$"или в вебе — без них не провести жеребьёвку по дистанциям и не посчитать результаты по чипам."</ID>
+    <ID>MaxLineLength:OrienteeringEventControlScreen.kt$hint = "Задайте КВ в редактировании соревнования — у групп (шаг «Группы») или у всего соревнования."</ID>
+    <ID>MaxLineLength:OrienteeringEventControlScreen.kt$if</ID>
+    <ID>MaxLineLength:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$copy(groupsWithoutDistance = groupsWithoutDistance, groupsWithoutControlTime = groupsWithoutControlTime)</ID>
     <ID>MaxLineLength:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$updateState { copy(isCompetitionRunning = false, isTimerRunning = false, isFinished = true, stopwatchMillis = 0L) }</ID>
     <ID>MaxLineLength:ParticipantGroupCreator.kt$containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant</ID>
     <ID>MaxLineLength:ParticipantGroupCreator.kt$keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)</ID>
     <ID>MaxLineLength:ParticipantGroupCreator.kt$keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)</ID>
-    <ID>MaxLineLength:ParticipantGroupCreator.kt$scorePenaltyPerMinute = if (isByChoice) scorePenaltyPerMinute.toIntOrNull() else null</ID>
-    <ID>MaxLineLength:ParticipantGroupCreator.kt$var selectedDistanceId by remember { mutableLongStateOf(initialGroup?.distanceId ?: state.distances.firstOrNull()?.id ?: 0L) }</ID>
+    <ID>MaxLineLength:ParticipantGroupCreator.kt$label = { Text(if (isControlTimeRequired) "Контрольное время (мин) *" else "Контрольное время (мин)") }</ID>
+    <ID>MaxLineLength:ParticipantGroupCreator.kt$text = "Дистанций пока нет — группа будет без дистанции. Назначьте её, когда добавите дистанции."</ID>
     <ID>MaxLineLength:ParticipantListAction.kt$ParticipantListAction.ShowEditParticipantDialog$data</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$Text(warning, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)</ID>
     <ID>MaxLineLength:ParticipantListScreen.kt$fontWeight = if (pagerState.currentPage == pageIndex) FontWeight.Bold else FontWeight.Normal</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$onClick = { userAction(ParticipantListAction.SelectLinkCandidate(candidate.userId)) }</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$protocolCommandNames(state.participantGroupWithParticipants.flatMap { it.participants }.map { it.commandName })</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$state.isSearching -&gt; CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$text</ID>
+    <ID>MaxLineLength:ParticipantListScreen.kt$text = "Никого не нашли. Человек должен быть зарегистрирован в Competra — попробуйте другое написание."</ID>
     <ID>MaxLineLength:ParticipantListScreen.kt$userAction.invoke(ParticipantListAction.ShowEditParticipantDialog(groupIndex, participant))</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$if</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$is ParticipantListAction.SelectLinkCandidate -&gt; updateLink { copy(selectedUserId = action.userId, error = null) }</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateLink { copy(candidates = emptyList(), isSearching = false, error = e.message ?: "Нет связи с сервером") }</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateState { copy(errorMessage = "Не удалось добавить ${newParticipants.size - savedCount} из ${newParticipants.size} участников") }</ID>
     <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateState { copy(group = action.group, editingParticipant = action.participant, isShowParticipantCreateDialog = true) }</ID>
     <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateState { copy(group = action.group, editingParticipant = null, isShowParticipantCreateDialog = true) }</ID>
-    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$val latestStartTime = allParticipants.filter { it.startTime &gt; 0L }.maxOfOrNull { it.startTime } ?: 0L</ID>
-    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$val nextNum = (existingParticipants.mapNotNull { it.startNumber.toIntOrNull() }.maxOrNull() ?: 0) + 1</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateState { copy(linkToAccount = LinkToAccountState(action.participant, action.participant.lastName)) }</ID>
+    <ID>MaxLineLength:ParticipantListViewModel.kt$ParticipantListViewModel$updateState { copy(participantHistory = ParticipantHistory.aggregate(ParticipantHistory.merge(local, server))) }</ID>
     <ID>MaxLineLength:RegistrationCompetitionFieldScreen.kt$onAction(OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.AT_COMPETITION_START))</ID>
+    <ID>MaxLineLength:RegistrationCompetitionFieldScreen.kt$onAction(OrienteeringCreatorAction.UpdateRegistrationEndMode(RegistrationEndMode.CLOSED_BY_ORGANIZER))</ID>
     <ID>MaxLineLength:ResultsHtmlParser.kt$private</ID>
-    <ID>MaxLineLength:WriteChipScreen.kt$Text("Разбудить в", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
-    <ID>MaxLineLength:WriteChipScreen.kt$text = "Записывает карту GET_STATE. Поднесите карту к станции — станция запишет своё состояние, затем считайте карту."</ID>
-    <ID>MaxLineLength:WriteChipScreen.kt$text = "Записывает конфигурацию с номером станции из поля выше. Режим активности: 2 ч, усиление антенны: 33 дБ."</ID>
-    <ID>MaxLineLength:WriteChipScreen.kt$text = "Сбрасывает все отметки участника. Timestamp очистки будет записан на чип. Номер участника обнуляется."</ID>
-    <ID>MaxLineLength:WriteChipViewModel.kt$WriteChipViewModel$updateState { copy(lastResult = WriteChipOperationResult.Error("Номер станции должен быть от 1 до 255")) }</ID>
+    <ID>MaxLineLength:StandardGroupsDialog.kt$DropdownMenu</ID>
+    <ID>MaxLineLength:StandardGroupsDialog.kt$FieldDescription("Пол и возраст заполнятся по названию: Ж14 — до 14 лет, М35 — 35 лет и старше, М21 — без ограничения")</ID>
+    <ID>MaxLineLength:StationToolsViewModel.kt$StationToolsViewModel$/** Итог записи мастер-карты: операция разовая, NFC возвращается в режим чтения (для «Получить состояние» — чтобы затем считать карту). */</ID>
+    <ID>MaxLineLength:TeamScoringBlock.kt$val scopes = if (selected) teamScoring.overallScopes - scope else teamScoring.overallScopes + scope</ID>
+    <ID>MaxLineLength:TestCompetitionFixtures.kt$TestCompetitionFixtures$*</ID>
+    <ID>MaxLineLength:WriteTabs.kt$Text("Разбудить в", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:WriteTabs.kt$text = "Записывает карту GET_STATE. Поднесите карту к станции — станция запишет своё состояние, затем считайте карту."</ID>
+    <ID>MaxLineLength:WriteTabs.kt$text = "Записывает конфигурацию с номером станции из поля выше. Режим активности: 2 ч, усиление антенны: 33 дБ."</ID>
+    <ID>MaxLineLength:WriteTabs.kt$text = "Сбрасывает все отметки участника. Timestamp очистки будет записан на чип. Номер участника обнуляется."</ID>
+    <ID>NestedBlockDepth:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun markNonFinishedAsDNF(competitionId: String)</ID>
     <ID>NewLineAtEndOfFile:CenterEffects.kt$com.competra.center.data.CenterEffects.kt</ID>
     <ID>NewLineAtEndOfFile:ExampleUnitTest.kt$com.competra.center.ExampleUnitTest.kt</ID>
-    <ID>NewLineAtEndOfFile:GetOrienteeringChipState.kt$com.competra.center.data.get_chip.GetOrienteeringChipState.kt</ID>
     <ID>NewLineAtEndOfFile:OrientEventControlAction.kt$com.competra.center.data.event_control.OrientEventControlAction.kt</ID>
-    <ID>NewLineAtEndOfFile:OrientReadCardViewModel.kt$com.competra.center.presentation.read_card.OrientReadCardViewModel.kt</ID>
     <ID>NewLineAtEndOfFile:OrienteeringCompetitionResultsState.kt$com.competra.center.data.results.OrienteeringCompetitionResultsState.kt</ID>
     <ID>NewLineAtEndOfFile:OrienteeringEventControlState.kt$com.competra.center.data.event_control.OrienteeringEventControlState.kt</ID>
     <ID>NewLineAtEndOfFile:centerModule.kt$com.competra.center.di.centerModule.kt</ID>
     <ID>PackageNaming:CheckResult.kt$package com.competra.center.data.read_card</ID>
+    <ID>PackageNaming:ChipIssueAction.kt$package com.competra.center.data.chip_issue</ID>
+    <ID>PackageNaming:ChipIssueScreen.kt$package com.competra.center.presentation.chip_issue</ID>
+    <ID>PackageNaming:ChipIssueState.kt$package com.competra.center.data.chip_issue</ID>
+    <ID>PackageNaming:ChipIssueViewModel.kt$package com.competra.center.presentation.chip_issue</ID>
     <ID>PackageNaming:CommonCompetitionFieldScreen.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:CreateDistanceScreen.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:CreateParticipantGroupScreen.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:DistanceEditor.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
+    <ID>PackageNaming:FinishRegistrationComponents.kt$package com.competra.center.presentation.read_card</ID>
     <ID>PackageNaming:GetOrienteeringChipAction.kt$package com.competra.center.data.get_chip</ID>
     <ID>PackageNaming:GetOrienteeringChipScreen.kt$package com.competra.center.presentation.get_chip</ID>
     <ID>PackageNaming:GetOrienteeringChipState.kt$package com.competra.center.data.get_chip</ID>
@@ -436,7 +495,11 @@
     <ID>PackageNaming:GroupSplitsTableScreen.kt$package com.competra.center.presentation.group_splits</ID>
     <ID>PackageNaming:GroupSplitsTableState.kt$package com.competra.center.data.group_splits</ID>
     <ID>PackageNaming:GroupSplitsTableViewModel.kt$package com.competra.center.presentation.group_splits</ID>
+    <ID>PackageNaming:InspectTab.kt$package com.competra.center.presentation.station_tools</ID>
+    <ID>PackageNaming:IssuedChipsScreen.kt$package com.competra.center.presentation.chip_issue</ID>
+    <ID>PackageNaming:IssuedChipsViewModel.kt$package com.competra.center.presentation.chip_issue</ID>
     <ID>PackageNaming:KindOfSportScreen.kt$package com.competra.center.presentation.kind_of_sport</ID>
+    <ID>PackageNaming:NextStartHint.kt$package com.competra.center.data.start_grid</ID>
     <ID>PackageNaming:OrganizatorCompetitionFieldScreen.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:OrientEventControlAction.kt$package com.competra.center.data.event_control</ID>
     <ID>PackageNaming:OrientReadCardAction.kt$package com.competra.center.data.read_card</ID>
@@ -457,31 +520,63 @@
     <ID>PackageNaming:RaceGraphState.kt$package com.competra.center.data.race_graph</ID>
     <ID>PackageNaming:RaceGraphViewModel.kt$package com.competra.center.presentation.race_graph</ID>
     <ID>PackageNaming:RegistrationCompetitionFieldScreen.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
+    <ID>PackageNaming:ScoreGraphScreen.kt$package com.competra.center.presentation.score_graph</ID>
+    <ID>PackageNaming:ScoreGraphState.kt$package com.competra.center.data.score_graph</ID>
+    <ID>PackageNaming:ScoreGraphViewModel.kt$package com.competra.center.presentation.score_graph</ID>
+    <ID>PackageNaming:StandardGroupsDialog.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:StartGridAction.kt$package com.competra.center.data.start_grid</ID>
     <ID>PackageNaming:StartGridScreen.kt$package com.competra.center.presentation.start_grid</ID>
     <ID>PackageNaming:StartGridState.kt$package com.competra.center.data.start_grid</ID>
     <ID>PackageNaming:StartGridViewModel.kt$package com.competra.center.presentation.start_grid</ID>
+    <ID>PackageNaming:StationToolsAction.kt$package com.competra.center.data.station_tools</ID>
+    <ID>PackageNaming:StationToolsScreen.kt$package com.competra.center.presentation.station_tools</ID>
+    <ID>PackageNaming:StationToolsState.kt$package com.competra.center.data.station_tools</ID>
+    <ID>PackageNaming:StationToolsViewModel.kt$package com.competra.center.presentation.station_tools</ID>
+    <ID>PackageNaming:TeamScoringBlock.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:TestParticipantFixtures.kt$package com.competra.center.data.participant_list</ID>
-    <ID>PackageNaming:WriteChipAction.kt$package com.competra.center.data.write_chip</ID>
-    <ID>PackageNaming:WriteChipScreen.kt$package com.competra.center.presentation.write_chip</ID>
-    <ID>PackageNaming:WriteChipState.kt$package com.competra.center.data.write_chip</ID>
-    <ID>PackageNaming:WriteChipViewModel.kt$package com.competra.center.presentation.write_chip</ID>
+    <ID>PackageNaming:WriteTabs.kt$package com.competra.center.presentation.station_tools</ID>
+    <ID>ReturnCount:ChipIssueViewModel.kt$ChipIssueViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>ReturnCount:ChipIssueViewModel.kt$ChipIssueViewModel$private suspend fun requestIssue(chipNumber: Long, participantId: String)</ID>
+    <ID>ReturnCount:FinishRegistrationComponents.kt$private fun raceTimeOf(splits: List&lt;SplitTime&gt;, startStationCode: Int?, finishStationCode: Int?): String?</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$fun checkControlPointOrderPro( expected: List&lt;ControlPoint&gt;, actual: List&lt;SplitTime&gt; ): CheckResult</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private fun checkWithMispunchPenalty(expected: List&lt;ControlPoint&gt;, actual: List&lt;SplitTime&gt;): CheckResult</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun assignReadToParticipant(participantId: String)</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun computeCheckResult( groupId: Long, startTime: Long, expected: List&lt;ControlPoint&gt;, actual: List&lt;SplitTime&gt; ): CheckResult</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun createGroupForRead(title: String)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun createParticipantFromRead(action: OrientReadCardAction.CreateParticipantFromRead)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun createParticipantResult( participant: OrienteeringParticipant, startTime: Long, finishTime: Long, totalTime: Long, result: CheckResult, rawSplits: List&lt;SplitTime&gt;, expectedCpNumbers: List&lt;Int&gt; = emptyList(), expectedControlPoints: List&lt;ControlPoint&gt; = emptyList(), startControlPoint: Int? = null, readAt: Long? = null, replaceExisting: Boolean = false )</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun getDistance(groupId: Long): Distance?</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun handleReuseRead(cid: String, chip: ReadChipData.RawResult, readAt: Long)</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun recalculateAndSaveResult()</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun recalculatePending()</ID>
-    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$suspend fun getExpectedControlPoints(groupId: Long): List&lt;ControlPoint&gt;</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun releaseChipOnSave(participantId: String, runId: String? = activeRunId)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun resolveQueuedReads(cid: String)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun resolveStartTime(participant: OrienteeringParticipant, splits: List&lt;SplitTime&gt;): Long?</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun setManualStatus(finished: Boolean)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun switchRun(runId: String)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun unlinkChip(deleteParticipant: Boolean)</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$OrientReadCardViewModel$private suspend fun updateParticipantFromRead(action: OrientReadCardAction.UpdateParticipantFromRead)</ID>
     <ID>ReturnCount:OrientReadCardViewModel.kt$fun computeByChoiceResult( expected: List&lt;ControlPoint&gt;, actual: List&lt;SplitTime&gt;, startTime: Long, group: ParticipantGroup ): CheckResult</ID>
+    <ID>ReturnCount:OrientReadCardViewModel.kt$fun computeMinControlsResult( expected: List&lt;ControlPoint&gt;, actual: List&lt;SplitTime&gt;, startTime: Long, minControlsCount: Int? ): CheckResult</ID>
+    <ID>ReturnCount:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun applyControlTimeToStoredResults(competitionId: String)</ID>
     <ID>ReturnCount:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun areAllParticipantsFinished(competitionId: String): Boolean</ID>
+    <ID>ReturnCount:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun fetchAndSyncFromServer(competitionId: String): Boolean</ID>
     <ID>ReturnCount:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun tryAutoFinish(competitionId: String): Boolean</ID>
     <ID>ReturnCount:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$suspend fun tryAutoStartFromRegistration(competitionId: String): Boolean</ID>
     <ID>ReturnCount:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$private fun onCountdownFinished()</ID>
+    <ID>ReturnCount:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel$private suspend fun restoreLostStartTime( competition: OrienteeringCompetition, participants: List&lt;OrienteeringParticipant&gt; ): OrienteeringCompetition</ID>
     <ID>ReturnCount:ParticipantListScreen.kt$private fun parseTimeInput(timeStr: String, baseDateMs: Long): Long?</ID>
-    <ID>ReturnCount:WriteChipViewModel.kt$WriteChipViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>ReturnCount:ParticipantListViewModel.kt$ParticipantListViewModel$private fun lateEntrySlotFinder( groups: List&lt;ParticipantGroupParticipants&gt; = stateValue.participantGroupWithParticipants ): LateEntrySlotFinder?</ID>
+    <ID>ReturnCount:ParticipantListViewModel.kt$ParticipantListViewModel$private suspend fun recalculateAfterDeletion(deletedParticipant: OrienteeringParticipant)</ID>
+    <ID>ReturnCount:StationToolsViewModel.kt$StationToolsViewModel$override fun onAction(action: BaseAction)</ID>
+    <ID>SwallowedException:BackgroundRefresher.kt$BackgroundRefresher$e: Exception</ID>
     <ID>SwallowedException:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BackgroundRefresher.kt$BackgroundRefresher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:OrienteeringCompetitionResultsViewModel.kt$OrienteeringCompetitionResultsViewModel$e: Exception</ID>
     <ID>TooManyFunctions:CommonCompetitionFieldScreen.kt$com.competra.center.presentation.orientiring_competition_create.CommonCompetitionFieldScreen.kt</ID>
+    <ID>TooManyFunctions:FinishRegistrationComponents.kt$com.competra.center.presentation.read_card.FinishRegistrationComponents.kt</ID>
+    <ID>TooManyFunctions:InspectTab.kt$com.competra.center.presentation.station_tools.InspectTab.kt</ID>
     <ID>TooManyFunctions:OrientReadCardScreen.kt$com.competra.center.presentation.read_card.OrientReadCardScreen.kt</ID>
     <ID>TooManyFunctions:OrientReadCardViewModel.kt$OrientReadCardViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor</ID>
@@ -490,8 +585,12 @@
     <ID>TooManyFunctions:OrienteeringEventControlScreen.kt$com.competra.center.presentation.event_control.orienteering.OrienteeringEventControlScreen.kt</ID>
     <ID>TooManyFunctions:OrienteeringEventControlViewModel.kt$OrienteeringEventControlViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:ParticipantListScreen.kt$com.competra.center.presentation.participant_list.ParticipantListScreen.kt</ID>
-    <ID>TooManyFunctions:WriteChipScreen.kt$com.competra.center.presentation.write_chip.WriteChipScreen.kt</ID>
+    <ID>TooManyFunctions:ParticipantListViewModel.kt$ParticipantListViewModel : BaseViewModel</ID>
+    <ID>TooManyFunctions:StartGridScreen.kt$com.competra.center.presentation.start_grid.StartGridScreen.kt</ID>
+    <ID>TooManyFunctions:StationToolsViewModel.kt$StationToolsViewModel : BaseViewModel</ID>
+    <ID>TooManyFunctions:WriteTabs.kt$com.competra.center.presentation.station_tools.WriteTabs.kt</ID>
     <ID>UnusedParameter:OrienteeringCompetitionInteractor.kt$OrienteeringCompetitionInteractor$competitionId: String</ID>
+    <ID>UnusedParameter:OrienteeringEventControlScreen.kt$windowSizeClass: WindowSizeClass</ID>
     <ID>UnusedPrivateMember:CenterScreen.kt$@Preview(showBackground = true) @Composable private fun CenterScreenAuthPreview()</ID>
     <ID>UnusedPrivateMember:CommonCompetitionFieldScreen.kt$@Preview(showBackground = true, name = "Empty state") @Composable private fun CommonCompetitionFieldPreview()</ID>
     <ID>UnusedPrivateMember:CommonCompetitionFieldScreen.kt$@Preview(showBackground = true, name = "Filled state") @Composable private fun CommonCompetitionFieldFilledPreview()</ID>
@@ -499,6 +598,9 @@
     <ID>UnusedPrivateMember:CreateDistanceScreen.kt$@Preview(showBackground = true, name = "With distances") @Composable private fun CreateDistanceFilledPreview()</ID>
     <ID>UnusedPrivateMember:CreateParticipantGroupScreen.kt$@Preview(showBackground = true, name = "Empty list") @Composable private fun CreateParticipantGroupEmptyPreview()</ID>
     <ID>UnusedPrivateMember:CreateParticipantGroupScreen.kt$@Preview(showBackground = true, name = "With groups") @Composable private fun CreateParticipantGroupFilledPreview()</ID>
+    <ID>UnusedPrivateMember:InspectTab.kt$@Preview(name = "Ожидание чипа", showBackground = true) @Composable private fun InspectTabWaitingPreview()</ID>
+    <ID>UnusedPrivateMember:InspectTab.kt$@Preview(name = "Чип с отметками", showBackground = true) @Composable private fun InspectTabPunchesPreview()</ID>
+    <ID>UnusedPrivateMember:InspectTab.kt$@Preview(name = "Чистый чип", showBackground = true) @Composable private fun InspectTabCleanPreview()</ID>
     <ID>UnusedPrivateMember:KindOfSportScreen.kt$@Preview(showBackground = true) @Composable private fun KindOfSportScreenPreview()</ID>
     <ID>UnusedPrivateMember:OrganizatorCompetitionFieldScreen.kt$@Preview(showBackground = true) @Composable private fun OrganizatorCompetitionFieldPreview()</ID>
     <ID>UnusedPrivateMember:OrientReadCardScreen.kt$@Preview(name = "Баннер «только просмотр»", showBackground = true) @Composable private fun ReadOnlyBannerPreview()</ID>
@@ -512,7 +614,10 @@
     <ID>UnusedPrivateMember:OrientReadCardScreen.kt$@Preview(name = "Сплиты — лишний КП + пропуск", showBackground = true) @Composable private fun SplitsCardDsqPreview()</ID>
     <ID>UnusedPrivateMember:OrientReadCardScreen.kt$@Preview(name = "Сплиты", showBackground = true) @Composable private fun SplitsCardPreview()</ID>
     <ID>UnusedPrivateMember:OrienteeringEventControlScreen.kt$@Composable private fun ControlActionButton(text: String, icon: Int, onClick: () -&gt; Unit)</ID>
+    <ID>UnusedPrivateMember:RefreshStatusBar.kt$@Preview(showBackground = true) @Composable private fun RefreshStatusBarOfflinePreview()</ID>
     <ID>UnusedPrivateMember:RegistrationCompetitionFieldScreen.kt$@Preview(showBackground = true) @Composable private fun RegistrationCompetitionFieldPreview()</ID>
+    <ID>UnusedPrivateMember:StationToolsScreen.kt$@Preview(name = "Очистка подряд", showBackground = true) @Composable private fun StationToolsBatchPreview()</ID>
+    <ID>UnusedPrivateMember:StationToolsScreen.kt$@Preview(name = "Станции и чипы", showBackground = true) @Composable private fun StationToolsPreview()</ID>
     <ID>UnusedPrivateProperty:CenterScreen.kt$// Поправка для ресурса иконки даты, если в предыдущих шагах использовался ic_date_range_24px private val R.datasource_ic_date_range_24px: Int get() = R.drawable.ic_date_range_24px</ID>
     <ID>UnusedPrivateProperty:CenterViewModel.kt$CenterViewModel$private val orienteeringCompetitionRemoteRepository: OrienteeringCompetitionRemoteRepository</ID>
     <ID>UnusedPrivateProperty:DistanceEditor.kt$val controlsFocus = remember { FocusRequester() }</ID>
@@ -574,8 +679,8 @@
     <ID>WildcardImport:StartGridScreen.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:StartGridScreen.kt$import androidx.compose.material3.*</ID>
     <ID>WildcardImport:StartGridScreen.kt$import androidx.compose.runtime.*</ID>
-    <ID>WildcardImport:WriteChipScreen.kt$import androidx.compose.foundation.layout.*</ID>
-    <ID>WildcardImport:WriteChipScreen.kt$import androidx.compose.material3.*</ID>
-    <ID>WildcardImport:WriteChipScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:WriteTabs.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:WriteTabs.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:WriteTabs.kt$import androidx.compose.runtime.*</ID>
   </CurrentIssues>
 </SmellBaseline>
