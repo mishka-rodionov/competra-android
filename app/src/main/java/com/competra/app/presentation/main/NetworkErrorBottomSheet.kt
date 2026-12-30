@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,12 +24,14 @@ import com.competra.resources.R
  *
  * @param message Текст сообщения об ошибке.
  * @param onDismiss Коллбек при закрытии диалога.
+ * @param onLogin Переход на экран входа; null — вход не поможет, кнопки «Войти» нет.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkErrorBottomSheet(
     message: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onLogin: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -53,11 +56,26 @@ fun NetworkErrorBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onDismiss
-            ) {
-                Text(text = stringResource(R.string.network_error_close))
+            if (onLogin == null) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onDismiss
+                ) {
+                    Text(text = stringResource(R.string.network_error_close))
+                }
+            } else {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onLogin
+                ) {
+                    Text(text = stringResource(R.string.network_error_login))
+                }
+                TextButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onDismiss
+                ) {
+                    Text(text = stringResource(R.string.network_error_close))
+                }
             }
             Spacer(modifier = Modifier.height(8.dp))
         }

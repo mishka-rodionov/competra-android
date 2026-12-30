@@ -10,4 +10,10 @@ package com.competra.domain.sync
  */
 interface SyncTrigger {
     fun requestImmediateSync()
+
+    /**
+     * Отправить всё, что накопилось без входа: пока сессии не было, сервер отвечал 401. По умолчанию —
+     * то же, что [requestImmediateSync]; реализация приложения добавляет дневник.
+     */
+    fun requestSyncAfterLogin() = requestImmediateSync()
 }

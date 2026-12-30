@@ -8,6 +8,7 @@ import com.competra.domain.repository.auth.TokenRepository
 import com.competra.domain.repository.fcm.FcmTokenRegistry
 import com.competra.domain.repository.livetrack.MyStartsRepository
 import com.competra.domain.repository.user.UserRepository
+import com.competra.domain.sync.SyncTrigger
 
 class AuthInteractor(
     private val authRepository: AuthRepository,
@@ -15,6 +16,7 @@ class AuthInteractor(
     private val userRepository: UserRepository,
     private val fcmTokenRegistry: FcmTokenRegistry,
     private val myStartsRepository: MyStartsRepository,
+    private val syncTrigger: SyncTrigger,
 ) {
 
     suspend fun authorize(email: String, code: String): Result<Any> {
@@ -34,6 +36,8 @@ class AuthInteractor(
             tokenRepository.saveTokens(accessToken, refreshToken)
         }
         userRepository.saveUser(user)
+        // Пока сессия была истёкшей, сервер отвечал 401 — отправляем накопленное, не дожидаясь повтора по таймеру.
+        syncTrigger.requestSyncAfterLogin()
         runCatching { fcmTokenRegistry.refresh() }
         // Кэш «моих стартов» — для карточки «Сегодня старт» и онлайн-трека без сети.
         myStartsRepository.refresh()

@@ -1,8 +1,10 @@
 package com.competra.remote.network.retrofit
 
+import com.competra.domain.exception.isTemporaryFailure
 import com.competra.domain.repository.auth.TokenRepository
 import com.competra.remote.datasource.auth.AuthRemoteDataSource
 import com.competra.remote.request.auth.RefreshRequest
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,7 +49,12 @@ class TokenAuthenticator(
 
                 val answer = authRemoteDataSource.refreshToken(
                     RefreshRequest(refreshToken)
-                ).getOrNull() ?: return@withLock null
+                ).getOrElse { error ->
+                    // Токен не обновился из-за связи или сбоя сервера — это не истёкшая сессия. Отдаём
+                    // сбой связи, а не исходный 401: иначе в лесу просили бы войти заново.
+                    if (error.isTemporaryFailure) throw IOException("Token refresh failed", error)
+                    return@withLock null
+                }
 
                 val body = answer.result?.token ?: return@withLock null
 

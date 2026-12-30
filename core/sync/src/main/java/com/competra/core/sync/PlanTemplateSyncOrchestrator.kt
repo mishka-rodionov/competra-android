@@ -31,15 +31,15 @@ class PlanTemplateSyncOrchestrator(
                 localRepository.purge(template.id)
                 continue
             }
-            when (remoteRepository.deleteTemplate(remoteId).exceptionOrNull()) {
-                is IOException -> transient = true
-                else -> localRepository.purge(template.id)
+            when (remoteRepository.deleteTemplate(remoteId).deleteOutcome()) {
+                DeleteOutcome.RETRY -> transient = true
+                DeleteOutcome.PURGE -> localRepository.purge(template.id)
             }
         }
         val toSave = unsynced.filterNot { it.isDeleted }
         if (toSave.isEmpty()) return transient
         val result = remoteRepository.saveTemplates(toSave)
-        return transient or when (val error = result.exceptionOrNull()) {
+        return transient or when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { saved ->
                     if (saved.isDeleted) localRepository.purge(saved.id) else localRepository.save(saved, markUnsynced = false)
@@ -57,7 +57,7 @@ class PlanTemplateSyncOrchestrator(
 
     private suspend fun pull(): Boolean {
         val result = remoteRepository.getTemplates()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val local = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }
                 result.getOrThrow().forEach { remote ->

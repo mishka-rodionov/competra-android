@@ -21,6 +21,9 @@ data class NetworkErrorEvent(
     val reason: Reason = Reason.OTHER
 ) {
 
+    /** Сервер больше не принимает токен: поможет только новый вход. */
+    val isSessionExpired: Boolean get() = code == HTTP_UNAUTHORIZED
+
     /** Причина ошибки. */
     enum class Reason {
         /** Нет связи с сервером. */
@@ -33,6 +36,8 @@ data class NetworkErrorEvent(
         OTHER
     }
 }
+
+private const val HTTP_UNAUTHORIZED = 401
 
 /** Переводит ошибку запроса в событие для показа. Единственное место, где это делается. */
 fun Throwable.toNetworkErrorEvent(): NetworkErrorEvent = when (this) {

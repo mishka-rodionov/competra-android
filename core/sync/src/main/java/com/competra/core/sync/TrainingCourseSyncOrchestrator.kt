@@ -38,25 +38,23 @@ class TrainingCourseSyncOrchestrator(
                 localRepository.save(course.copy(isSynced = true), markUnsynced = false)
                 continue
             }
-            val error = remoteRepository.deleteCourse(remoteId).exceptionOrNull()
-            transient = transient or when (error) {
-                null -> {
-                    localRepository.save(course.copy(isSynced = true), markUnsynced = false)
-                    false
-                }
-                is IOException -> true
-                else -> {
-                    Log.w(TAG, "Permanent delete error for course ${course.id}: ${error.message}")
-                    localRepository.save(course.copy(isSynced = true, syncError = error.message), markUnsynced = false)
-                    false
-                }
+            val response = remoteRepository.deleteCourse(remoteId)
+            val message = response.exceptionOrNull()?.message
+            if (response.isFailure) Log.w(TAG, "Delete of course ${course.id} failed: $message")
+            if (response.deleteOutcome() == DeleteOutcome.RETRY) {
+                transient = true
+            } else {
+                localRepository.save(
+                    course.copy(isSynced = true, syncError = message ?: course.syncError),
+                    markUnsynced = false
+                )
             }
         }
 
         val toSave = unsynced.filterNot { it.isDeleted }
         if (toSave.isEmpty()) return transient
         val result = remoteRepository.saveCourses(toSave)
-        return transient or when (val error = result.exceptionOrNull()) {
+        return transient or when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { localRepository.save(it, markUnsynced = false) }
                 false
@@ -75,7 +73,7 @@ class TrainingCourseSyncOrchestrator(
 
     private suspend fun pullRemote(): Boolean {
         val result = remoteRepository.getCourses()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }
                 result.getOrThrow().forEach { remote ->

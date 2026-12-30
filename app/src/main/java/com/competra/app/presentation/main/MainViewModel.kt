@@ -31,6 +31,7 @@ import com.competra.ui.WorkoutTrackingCommand
 import com.competra.ui.WorkoutTrackingController
 import com.competra.core.tracking.CompetitionTrackingCommand
 import com.competra.core.tracking.CompetitionTrackingController
+import com.competra.data.navigation.LoginNavigator
 import com.competra.ui.viewmodel.BaseViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,7 +62,8 @@ class MainViewModel(
     private val networkErrorRepository: NetworkErrorRepository,
     private val loadingRepository: LoadingRepository,
     private val onboardingRequestRepository: OnboardingRequestRepository,
-    private val pendingTabNavigationRepository: PendingTabNavigationRepository
+    private val pendingTabNavigationRepository: PendingTabNavigationRepository,
+    private val loginNavigator: LoginNavigator
 ) : BaseViewModel<BaseState>(object : BaseState {}) {
 
     /**
@@ -180,6 +182,17 @@ class MainViewModel(
     /** Закрывает диалог сетевой ошибки. */
     fun dismissNetworkError() {
         _networkErrorEvent.value = null
+    }
+
+    /**
+     * «Войти» в сообщении об истёкшей сессии. Данные на телефоне остаются: в них могут быть ещё не
+     * отправленные результаты.
+     *
+     * @param fromTab Текущая вкладка — на неё вернёмся после входа.
+     */
+    fun openLoginAfterSessionExpired(fromTab: String) {
+        dismissNetworkError()
+        viewModelScope.launch { loginNavigator.openLogin(fromTab) }
     }
 
     /** Применяет конфликтующий результат: вызывает onApply и закрывает диалог. */

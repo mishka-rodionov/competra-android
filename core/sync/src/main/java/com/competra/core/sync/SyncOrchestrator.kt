@@ -190,27 +190,24 @@ class SyncOrchestrator(
     }
 
     /**
-     * Упрощённая обработка Result<Unit> для DELETE: на permanent error не помечаем
-     * syncError (нет места — запись будет удалена либо тут же, либо при следующей попытке).
-     * 404 трактуется как success — записи на сервере уже нет, и нам нужно лишь purge локально.
+     * Обработка ответа на DELETE: запись стирается локально, только если сервер ответил по существу,
+     * см. [deleteOutcome]. Сбой связи, 5xx и 401 — повтор позже, запись остаётся помеченной на удаление.
+     *
+     * @return true, если удаление нужно повторить.
      */
     private suspend inline fun handleDelete(
         response: Result<Unit>,
         entityDescription: String,
         crossinline onSuccess: suspend () -> Unit
     ): Boolean {
-        return when (val error = response.exceptionOrNull()) {
-            null -> {
-                onSuccess()
-                false
-            }
-            is IOException -> {
-                Log.w(TAG, "Transient delete failure for $entityDescription: ${error.message}")
+        val message = response.exceptionOrNull()?.message
+        return when (response.deleteOutcome()) {
+            DeleteOutcome.RETRY -> {
+                Log.w(TAG, "Delete of $entityDescription will be retried: $message")
                 true
             }
-            else -> {
-                // 404/4xx: считаем за «уже удалено» и чистим локалку, чтобы не зацикливаться.
-                Log.w(TAG, "Permanent delete error for $entityDescription: ${error.message} — purging locally")
+            DeleteOutcome.PURGE -> {
+                if (response.isFailure) Log.w(TAG, "Delete of $entityDescription rejected: $message — purging locally")
                 onSuccess()
                 false
             }
@@ -515,7 +512,7 @@ class SyncOrchestrator(
      * Унифицированная обработка Result<T>:
      *  - success → [onSuccess]
      *  - ConflictException → [onConflict] с payload (server-wins применяется в ConflictResolver)
-     *  - IOException → возвращается true (transient, Worker повторит попытку)
+     *  - сбой связи, 5xx, 401 → возвращается true (transient, Worker повторит попытку), см. [isRetryableSyncError]
      *  - другое → [onPermanentError] с сообщением
      *
      * @return true, если ошибка transient.
@@ -527,16 +524,17 @@ class SyncOrchestrator(
         crossinline onConflict: suspend (String?) -> Unit,
         crossinline onPermanentError: suspend (String) -> Unit
     ): Boolean {
-        return when (val error = result.exceptionOrNull()) {
-            null -> {
+        val error = result.exceptionOrNull()
+        return when {
+            error == null -> {
                 onSuccess(result.getOrThrow())
                 false
             }
-            is IOException -> {
+            error.isRetryableSyncError -> {
                 Log.w(TAG, "Transient sync failure for $entityDescription: ${error.message}")
                 true
             }
-            is ConflictException -> {
+            error is ConflictException -> {
                 Log.i(TAG, "Conflict 409 for $entityDescription, applying server-wins")
                 onConflict(error.serverPayload)
                 false

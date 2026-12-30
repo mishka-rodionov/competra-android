@@ -22,7 +22,9 @@ Android показывает ошибку в нижней шторке «Оши�
 
 - **Android показывает текст сервера, только если в нём есть кириллица** и код не 500: английские сообщения сервера технические.
 - **Неверный код входа** приходит с русским текстом сервера и показывается как есть.
-- **401 на Android не закрывается молча.** Выхода из аккаунта и перехода на экран входа пока нет.
+- **401 на Android** — в шторке есть кнопка «Войти». После входа приложение возвращается на ту же вкладку и отправляет накопленное. Из аккаунта само не выходит: на телефоне могут быть неотправленные данные.
+- **Нет связи при обновлении токена — это не 401** (Android): показывается «Нет связи с сервером», войти заново не просим.
+- **Синхронизация (Android):** при сбое связи, 5xx и 401 запись не считается ни удалённой, ни отклонённой и отправляется позже. Подробнее — [offline-first-sync](../../offline-first-sync.md).
 
 ## Как устроено
 
@@ -35,7 +37,11 @@ Android показывает ошибку в нижней шторке «Оши�
 - `data/remote/.../retrofit/RetrofitService.kt` — `Retrofit.createService(...)`: API создавать только через неё, не через `create`. Если ответ приходит раньше, чем корутина приостановилась, Retrofit отдаёт `Result` в лишней обёртке, и ошибка выглядит как успех. `createService` проводит такой ответ через приостановку.
 - `domain/.../models/NetworkErrorEvent.kt` — `Throwable.toNetworkErrorEvent()`: код, текст сервера и причина (`NO_CONNECTION`, `TIMEOUT`, `OTHER`).
 - `core/ui/.../labels/NetworkErrorText.kt` — `ResourceProvider.errorText(...)`: единственное место, где выбирается текст. Строки — `network_error_*` в `core/resources`.
-- Тесты: `ResultCallTest` (JSON с ошибкой, не-JSON, пустое тело, нет сети, таймаут, 401, 409, мгновенный ответ), `NetworkErrorTextTest`.
+- `domain/.../exception/TemporaryFailure.kt` — `Throwable.isTemporaryFailure`: сбой связи, 5xx, 408, 429.
+- `core/sync/.../SyncErrors.kt` — что синхронизация повторяет и когда стирает локальную запись после DELETE.
+- `data/remote/.../retrofit/TokenAuthenticator.kt` — временный сбой при обновлении токена отдаёт как `IOException`.
+- `data/navigation/.../LoginNavigator.kt` — открывает вход с любой вкладки и помнит, куда вернуться.
+- Тесты: `SyncErrorsTest`, `SyncOrchestratorTest`, `PlanTemplateSyncOrchestratorTest`, `TokenAuthenticatorTest`, `LoginNavigatorTest`, `ResultCallTest` (JSON с ошибкой, не-JSON, пустое тело, нет сети, таймаут, 401, 409, мгновенный ответ), `NetworkErrorTextTest`.
 
 **Web**
 
@@ -48,5 +54,6 @@ Android показывает ошибку в нижней шторке «Оши�
 
 ## История
 
+- 30.12.2026 — Android: кнопка «Войти» при 401; ошибка сервера при синхронизации больше не стирает локальную запись (Н1 и Н6 плана).
 - 30.12.2026 — Android: ошибка мгновенного ответа больше не превращается в успех (`createService`).
 - 28.12.2026 — первая версия (Android и web), п. 1.1 плана [ui-ux-improvements](../../specs/ui-ux-improvements.md).

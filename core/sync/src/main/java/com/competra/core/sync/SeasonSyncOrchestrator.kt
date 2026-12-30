@@ -35,14 +35,14 @@ class SeasonSyncOrchestrator(
         var transient = false
         for (season in unsynced.filter { it.isDeleted }) {
             val remoteId = season.remoteId ?: run { localRepository.purgeSeason(season.id); null } ?: continue
-            transient = transient or deleteRemote(remoteRepository.deleteSeason(remoteId).exceptionOrNull()) {
+            transient = transient or deleteRemote(remoteRepository.deleteSeason(remoteId)) {
                 localRepository.purgeSeason(season.id)
             }
         }
         val toSave = unsynced.filterNot { it.isDeleted }
         if (toSave.isEmpty()) return transient
         val result = remoteRepository.saveSeasons(toSave)
-        return transient or when (val error = result.exceptionOrNull()) {
+        return transient or when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { saved ->
                     if (saved.isDeleted) localRepository.purgeSeason(saved.id) else localRepository.saveSeason(saved, markUnsynced = false)
@@ -60,7 +60,7 @@ class SeasonSyncOrchestrator(
 
     private suspend fun pullSeasons(): Boolean {
         val result = remoteRepository.getSeasons()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val local = localRepository.getAllSeasons().filter { it.remoteId != null }.associateBy { it.remoteId }
                 result.getOrThrow().forEach { remote ->
@@ -87,7 +87,7 @@ class SeasonSyncOrchestrator(
         var transient = false
         for (block in unsynced.filter { it.isDeleted }) {
             val remoteId = block.remoteId ?: run { localRepository.purgeBlock(block.id); null } ?: continue
-            transient = transient or deleteRemote(remoteRepository.deleteBlock(remoteId).exceptionOrNull()) {
+            transient = transient or deleteRemote(remoteRepository.deleteBlock(remoteId)) {
                 localRepository.purgeBlock(block.id)
             }
         }
@@ -95,7 +95,7 @@ class SeasonSyncOrchestrator(
         val toSave = unsynced.filterNot { it.isDeleted }.mapNotNull { it.withSeasonRemoteIdOrNull() }
         if (toSave.isEmpty()) return transient
         val result = remoteRepository.saveBlocks(toSave)
-        return transient or when (val error = result.exceptionOrNull()) {
+        return transient or when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { saved ->
                     if (saved.isDeleted) localRepository.purgeBlock(saved.id) else localRepository.saveBlock(saved, markUnsynced = false)
@@ -113,7 +113,7 @@ class SeasonSyncOrchestrator(
 
     private suspend fun pullBlocks(): Boolean {
         val result = remoteRepository.getBlocks()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val local = localRepository.getAllBlocks().filter { it.remoteId != null }.associateBy { it.remoteId }
                 result.getOrThrow().forEach { remote ->
@@ -146,12 +146,12 @@ class SeasonSyncOrchestrator(
         return copy(seasonRemoteId = season.remoteId.takeIf { !season.isDeleted })
     }
 
-    /** DELETE на сервере: успех и постоянная ошибка (404) — чистим локально, сеть — повтор позже. */
-    private suspend fun deleteRemote(error: Throwable?, purge: suspend () -> Unit): Boolean = when (error) {
-        null -> { purge(); false }
-        is IOException -> true
-        else -> { purge(); false }
-    }
+    /** DELETE на сервере: чистим локально или повторяем позже, см. [deleteOutcome]. true — повторить. */
+    private suspend fun deleteRemote(response: Result<*>, purge: suspend () -> Unit): Boolean =
+        when (response.deleteOutcome()) {
+            DeleteOutcome.PURGE -> { purge(); false }
+            DeleteOutcome.RETRY -> true
+        }
 
     private companion object {
         const val TAG = "SeasonSync"

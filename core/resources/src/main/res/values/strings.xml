@@ -275,6 +275,7 @@
 
     <string name="network_error_title">Ошибка</string>
     <string name="network_error_close">Закрыть</string>
+    <string name="network_error_login">Войти</string>
     <string name="network_error_no_connection">Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.</string>
     <string name="network_error_timeout">Сервер долго не отвечает. Попробуйте ещё раз.</string>
     <string name="network_error_unauthorized">Сессия истекла, войдите снова.</string>

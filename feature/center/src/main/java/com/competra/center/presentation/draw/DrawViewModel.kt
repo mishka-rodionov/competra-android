@@ -36,6 +36,11 @@ class DrawViewModel(
     val competitionId: String? = navigation.getArguments<String>(EventsConstants.EVENT_ID.name)
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val conducted = competitionId?.let { interactor.getConductedDraw(it) }.orEmpty()
+            // Новую жеребьёвку могли провести, пока читали прошлую, — её не затираем.
+            updateState { copy(participants = participants.ifEmpty { conducted }, isLoading = false) }
+        }
         loadGroupsWithoutDistance()
     }
 
@@ -424,4 +429,12 @@ internal fun drawParticipantsByDistance(
                 chipNumber = if (punchingSystem == PunchingSystem.SPORTIDUINO) number else participant.chipNumber
             )
         }
+}
+
+/** Участники уже проведённой жеребьёвки: экран открывают снова, чтобы посмотреть номера и время. Пусто — её не было. */
+private suspend fun OrienteeringCompetitionInteractor.getConductedDraw(
+    competitionId: String
+): List<OrienteeringParticipant> {
+    if (getCompetition(competitionId)?.isDrawConducted != true) return emptyList()
+    return getParticipants(competitionId = competitionId).getOrNull().orEmpty()
 }

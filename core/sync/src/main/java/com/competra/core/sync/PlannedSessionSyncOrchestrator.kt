@@ -40,27 +40,19 @@ class PlannedSessionSyncOrchestrator(
                 localRepository.purge(session.id)
                 continue
             }
-            val error = remoteRepository.deleteSession(remoteId).exceptionOrNull()
-            transient = transient or when (error) {
-                null -> {
-                    localRepository.purge(session.id)
-                    false
-                }
-                is IOException -> true
-                else -> {
-                    // 404/4xx: считаем за «уже удалено», чтобы не зацикливаться.
-                    Log.w(TAG, "Permanent delete error for planned session ${session.id}: ${error.message} — purging locally")
-                    localRepository.purge(session.id)
-                    false
-                }
-            }
+            val response = remoteRepository.deleteSession(remoteId)
+            if (response.deleteOutcome() == DeleteOutcome.RETRY) transient = true else localRepository.purge(session.id)
+            response.exceptionOrNull()?.let { Log.w(
+                TAG,
+                "Delete of planned session ${session.id} failed: ${it.message}"
+            ) }
         }
 
         // Плановая азимута ждёт, пока её дистанция получит серверный id (дистанцию с ошибкой синка не ждём).
         val toSave = unsynced.filterNot { it.isDeleted }.mapNotNull { it.withCourseRemoteIdOrNull() }
         if (toSave.isEmpty()) return transient
         val result = remoteRepository.saveSessions(toSave)
-        return transient or when (val error = result.exceptionOrNull()) {
+        return transient or when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { saved ->
                     // Плановая удалена на сервере (в вебе) — удаление побеждает.
@@ -82,7 +74,7 @@ class PlannedSessionSyncOrchestrator(
 
     private suspend fun pullRemote(): Boolean {
         val result = remoteRepository.getSessions()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val localByRemoteId = localRepository.getAll().filter { it.remoteId != null }.associateBy { it.remoteId }
                 result.getOrThrow().forEach { remote ->

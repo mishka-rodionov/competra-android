@@ -241,7 +241,7 @@ fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel()) {
                 }
             } else {
                 Box(Modifier.weight(1f)) {
-                    EmptyDrawView()
+                    if (!state.isLoading) EmptyDrawView()
                 }
             }
         }

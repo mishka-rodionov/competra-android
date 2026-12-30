@@ -108,7 +108,7 @@ Worker возвращает `Result.retry()` (Outcome.Partial), и WorkManager �
 | ------------------------- | ------------------ | --------------------------------------------- |
 | `Outcome.AllDone`         | `success`          | Все unsynced обработаны.                      |
 | `Outcome.Partial`         | `retry`            | Остались зависимости без remoteId — повтор.   |
-| `IOException` / 5xx       | `retry`            | Transient. WorkManager применит backoff.      |
+| `IOException`, 5xx, 408, 429, 401 | `retry`     | Transient. WorkManager применит backoff.      |
 | `ConflictException` (409) | success (внутри)   | Server-wins, локалка перезаписана.            |
 | Прочие 4xx                | success (внутри)   | `syncError = msg` записывается в запись.      |
 | Любое другое              | `failure`          | Не должно случаться при нормальной работе.    |
@@ -168,7 +168,7 @@ HTTP 409 Conflict
 
 ```
 success     → onSuccess(value)
-IOException → return true  (transient retry)
+IOException, 5xx, 408, 429, 401 → return true  (transient retry, isRetryableSyncError)
 ConflictException(payload) → onConflict(payload)  (server-wins)
 прочее      → onPermanentError(message)  (syncError = msg)
 ```
@@ -204,8 +204,8 @@ Results → Participants → Groups → Distances → Competitions
 если remoteId != null:
     → DELETE /event/orienteering/<entity>/{remoteId}
         success    → purgeLocally
-        404 / 4xx  → "уже удалено" → purgeLocally (не зацикливаемся)
-        IOException → retry на следующем запуске Worker
+        IOException, 5xx, 408, 429, 401 → запись остаётся помеченной, retry
+        прочее (200 со status = 0, 403, 404, 422) → окончательный ответ → purgeLocally
 ```
 
 `purgeLocally` физически удаляет запись из Room (без soft-delete флага).
@@ -422,8 +422,12 @@ Worker → syncDeletes() → syncParticipantDeletes():
 - **Soft-delete только для новых записей.** Если запись уже синхронизирована и помечена
   `isDeleted`, Worker отправит DELETE. Если запись никогда не уходила на сервер, она
   просто purges локально.
-- **DELETE 404.** Трактуется как «уже удалено» — purge локально, чтобы не зацикливать
-  Worker на каждой попытке.
+- **Ошибка DELETE.** Локальная запись стирается, только если сервер ответил по существу
+  (`deleteOutcome` в `SyncErrors.kt`). На удаление уже удалённой записи eSport отвечает 200 со
+  `status = 0`, не 404. При сбое связи, 5xx и 401 запись остаётся до повтора.
+- **401 в дневнике.** `WorkoutSyncOrchestrator` прерывает синхронизацию (`SessionExpiredException`),
+  не трогая записи, и не повторяет её по таймеру: дневником пользуются и без аккаунта. После входа
+  `SyncTrigger.requestSyncAfterLogin()` запускает обе синхронизации.
 
 ---
 

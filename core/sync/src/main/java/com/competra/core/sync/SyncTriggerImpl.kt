@@ -45,4 +45,9 @@ class SyncTriggerImpl(
         requests.trySend(Unit)
         SyncBootstrap.enqueue(context)
     }
+
+    override fun requestSyncAfterLogin() {
+        requestImmediateSync()
+        WorkoutSyncBootstrap.enqueue(context)
+    }
 }

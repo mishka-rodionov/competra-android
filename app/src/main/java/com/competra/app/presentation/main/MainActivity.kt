@@ -477,11 +477,12 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
     }
 
     networkError?.let { event ->
-        // 401 тоже показываем («Сессия истекла, войдите снова»): молча закрытая ошибка выглядит как
-        // неработающая кнопка. Принудительного logout и перехода на экран входа пока нет.
+        // 401 — «Сессия истекла, войдите снова» с кнопкой входа. Сами из аккаунта не выходим: на
+        // телефоне могут быть неотправленные данные.
         NetworkErrorBottomSheet(
             message = koinInject<ResourceProvider>().errorText(event),
-            onDismiss = viewModel::dismissNetworkError
+            onDismiss = viewModel::dismissNetworkError,
+            onLogin = { viewModel.openLoginAfterSessionExpired(selectedTab) }.takeIf { event.isSessionExpired }
         )
     }
 }

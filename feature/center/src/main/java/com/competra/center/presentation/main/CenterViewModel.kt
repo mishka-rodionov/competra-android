@@ -8,9 +8,8 @@ import com.competra.center.data.refresh.BackgroundRefresher
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.data.navigation.CenterNavigation
+import com.competra.data.navigation.LoginNavigator
 import com.competra.data.navigation.Navigation
-import com.competra.data.navigation.PendingTabNavigationRepository
-import com.competra.data.navigation.ProfileNavigation
 import com.competra.data.navigation.TabRoutes
 import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkAvailabilityRepository
@@ -39,7 +38,7 @@ class CenterViewModel(
     private val networkErrorRepository: NetworkErrorRepository,
     private val analytics: AnalyticsTracker,
     private val networkAvailabilityRepository: NetworkAvailabilityRepository,
-    private val pendingTabNavigationRepository: PendingTabNavigationRepository
+    private val loginNavigator: LoginNavigator
 ) : BaseViewModel<CenterState>(CenterState()) {
 
     /** Организатор, чьи соревнования сейчас показываются; null — не авторизован. */
@@ -164,12 +163,9 @@ class CenterViewModel(
         }
     }
 
-    /** Экран входа живёт в NavHost вкладки «Профиль», поэтому переход отложенный — вместе со сменой вкладки. */
     private fun openLogin() {
         analytics.trackEvent(AnalyticsEvent.CenterLoginClicked)
-        val route = ProfileNavigation.AuthRoute.apply { navOptionsBuilder = { launchSingleTop = true } }
-        pendingTabNavigationRepository.set(TabRoutes.PROFILE, route)
-        viewModelScope.launch { navigation.switchTab(TabRoutes.PROFILE) }
+        viewModelScope.launch { loginNavigator.openLogin(fromTab = TabRoutes.CENTER) }
     }
 
     private fun handleFailure(throwable: Throwable) {

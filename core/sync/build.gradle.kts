@@ -23,6 +23,10 @@ android {
             )
         }
     }
+    testOptions {
+        // Синхронизаторы пишут в android.util.Log, в JVM-тестах его нет.
+        unitTests.isReturnDefaultValues = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -49,4 +53,7 @@ dependencies {
     implementation(libs.koin.workmanager)
 
     implementation(libs.gson)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -10,7 +10,7 @@ import java.io.IOException
  * WorkManager-обёртка над [SyncOrchestrator].
  *
  *  - [Result.success] — все записи успешно выгружены
- *  - [Result.retry]   — частичный успех (Outcome.Partial) или transient ошибка (IOException, 5xx).
+ *  - [Result.retry]   — частичный успех (Outcome.Partial) или transient ошибка (IOException, 5xx, 401).
  *    WorkManager применит ExponentialBackoff и повторит попытку.
  *  - [Result.failure] — нерекуперируемая ошибка (всё остальное).
  */

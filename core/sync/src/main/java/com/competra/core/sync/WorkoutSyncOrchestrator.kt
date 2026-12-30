@@ -24,6 +24,7 @@ import java.io.IOException
  * в вебе, стирается и на телефоне.
  *
  * @throws IOException пробрасывается transient-ошибка для перезапуска Worker'а через backoff.
+ * @throws SessionExpiredException нет входа в аккаунт: записи не тронуты, повтор — после входа.
  */
 class WorkoutSyncOrchestrator(
     private val localRepository: WorkoutLocalRepository,
@@ -61,7 +62,7 @@ class WorkoutSyncOrchestrator(
         if (unsynced.isEmpty()) return false
 
         val result = remoteRepository.saveWorkouts(unsynced)
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 result.getOrThrow().forEach { saved ->
                     // Тренировка удалена на сервере (в вебе) — удаление побеждает.
@@ -89,7 +90,7 @@ class WorkoutSyncOrchestrator(
 
     private suspend fun pullRemote(): Boolean {
         val result = remoteRepository.getWorkouts()
-        return when (val error = result.exceptionOrNull()) {
+        return when (val error = result.diaryErrorOrNull()) {
             null -> {
                 val remoteWorkouts = result.getOrThrow()
                 // С локально удалёнными: иначе тренировка, удалённая на телефоне, но ещё не удалённая на
@@ -198,22 +199,15 @@ class WorkoutSyncOrchestrator(
                 continue
             }
             val response = remoteRepository.deleteWorkoutRemotely(remoteId)
-            transient = transient or when (val error = response.exceptionOrNull()) {
-                null -> {
-                    localRepository.purgeWorkoutLocally(workout.workout.id)
-                    false
-                }
-                is IOException -> {
-                    Log.w(TAG, "Transient delete failure for workout ${workout.workout.id}: ${error.message}")
-                    true
-                }
-                else -> {
-                    // 404/4xx: считаем за «уже удалено» и чистим локалку, чтобы не зацикливаться.
-                    Log.w(TAG, "Permanent delete error for workout ${workout.workout.id}: ${error.message} — purging locally")
-                    localRepository.purgeWorkoutLocally(workout.workout.id)
-                    false
-                }
+            if (response.deleteOutcome() == DeleteOutcome.RETRY) {
+                transient = true
+            } else {
+                localRepository.purgeWorkoutLocally(workout.workout.id)
             }
+            response.exceptionOrNull()?.let { Log.w(
+                TAG,
+                "Delete of workout ${workout.workout.id} failed: ${it.message}"
+            ) }
         }
         return transient
     }

@@ -7,6 +7,7 @@ import com.competra.data.navigation.EventsNavigation
 import com.competra.data.navigation.Navigation
 import com.competra.data.navigation.ProfileNavigation
 import com.competra.data.navigation.DiaryNavigation
+import com.competra.data.navigation.LoginNavigator
 import com.competra.domain.exception.NetworkException
 import com.competra.domain.models.onboarding.OnboardingSource
 import com.competra.domain.repository.NetworkErrorRepository
@@ -38,6 +39,7 @@ class ProfileViewModel(
     private val onboardingRequestRepository: OnboardingRequestRepository,
     private val networkErrorRepository: NetworkErrorRepository,
     private val participantLinkRepository: ParticipantLinkRepository,
+    private val loginNavigator: LoginNavigator,
 ) : BaseViewModel<ProfileState>(ProfileState()) {
 
     override fun onAction(action: BaseAction) {
@@ -134,6 +136,7 @@ class ProfileViewModel(
      * Переход на экран регистрации.
      */
     private fun toRegistration() {
+        loginNavigator.forgetReturnTab()
         viewModelScope.launch {
             navigation.navigate(ProfileNavigation.RegistrationRoute)
         }
@@ -143,6 +146,7 @@ class ProfileViewModel(
      * Переход на экран авторизации.
      */
     private fun toAuthorization() {
+        loginNavigator.forgetReturnTab()
         viewModelScope.launch {
             navigation.navigate(destination = ProfileNavigation.AuthRoute)
         }
