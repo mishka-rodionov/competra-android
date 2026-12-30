@@ -1,8 +1,8 @@
-package com.competra.center.start_signals
+package com.competra.center.startsignals
 
-import com.competra.center.data.start_signals.StartSignalLoop
-import com.competra.center.data.start_signals.StartSignalOutput
-import com.competra.center.data.start_signals.StartSignalSlot
+import com.competra.center.data.startsignals.StartSignalLoop
+import com.competra.center.data.startsignals.StartSignalOutput
+import com.competra.center.data.startsignals.StartSignalSlot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch

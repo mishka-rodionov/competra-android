@@ -1,4 +1,4 @@
-package com.competra.center.event_control
+package com.competra.center.eventcontrol
 
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsTracker
@@ -306,7 +306,11 @@ class CompetitionStartTimeTest {
         const val DRAWN_FIRST = BASE_TIME - 3 * 60 * MINUTE_MS
 
         val GROUP = ParticipantGroup(
-            groupId = 1L, competitionId = ID, title = "М21", gender = null, distanceId = 1L
+            groupId = 1L,
+            competitionId = ID,
+            title = "М21",
+            gender = null,
+            distanceId = 1L
         )
 
         fun competition(

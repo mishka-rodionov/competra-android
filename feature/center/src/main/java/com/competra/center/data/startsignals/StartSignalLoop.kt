@@ -1,4 +1,4 @@
-package com.competra.center.data.start_signals
+package com.competra.center.data.startsignals
 
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
@@ -129,17 +129,17 @@ class StartSignalLoop(
 
         val msUntilStart = nextSlot.startTime - now
         // ceil: на границе секунды N (msUntilStart == N*1000) значение уже N
-        val secondsUntilStart = ceil(msUntilStart.toDouble() / 1000).toInt()
+        val secondsUntilStart = ceil(msUntilStart.toDouble() / MILLIS_IN_SECOND).toInt()
 
         // Звонок за 10 секунд — если проснулись вовремя (не при запуске сервиса посреди отсчёта)
         if (secondsUntilStart <= CHIME_SECONDS && chimedStarts.add(nextSlot.startTime)) {
-            if (CHIME_SECONDS * 1000L - msUntilStart <= MAX_CHIME_LATENESS_MS) output.playChime()
+            if (CHIME_SECONDS * MILLIS_IN_SECOND - msUntilStart <= MAX_CHIME_LATENESS_MS) output.playChime()
         }
 
         // «3‑2‑1‑старт» одним фрагментом; опоздание компенсируется сдвигом внутри фрагмента
         if (secondsUntilStart <= COUNTDOWN_SECONDS && countdownStart != nextSlot.startTime) {
             countdownStart = nextSlot.startTime
-            output.playCountdown(COUNTDOWN_SECONDS * 1000L - msUntilStart)
+            output.playCountdown(COUNTDOWN_SECONDS * MILLIS_IN_SECOND - msUntilStart)
         }
 
         // Событие для UI-баннера в диапазоне 1..10 секунд
@@ -153,7 +153,7 @@ class StartSignalLoop(
         output.onNextSlot(nextSlot, secondsUntilStart)
 
         // Спим до следующей границы секунды отсчёта до ближайшего слота
-        val untilBoundary = Math.floorMod(msUntilStart, 1000L).takeIf { it > 0L } ?: 1000L
+        val untilBoundary = Math.floorMod(msUntilStart, MILLIS_IN_SECOND).takeIf { it > 0L } ?: MILLIS_IN_SECOND
         return untilBoundary + BOUNDARY_MARGIN_MS
     }
 
@@ -167,7 +167,7 @@ class StartSignalLoop(
                 // Сервис поднялся уже после «−3 с» — догоняем остаток отсчёта со стартовым сигналом
                 if (countdownStart != slot.startTime) {
                     countdownStart = slot.startTime
-                    output.playCountdown(COUNTDOWN_SECONDS * 1000L + sinceStart)
+                    output.playCountdown(COUNTDOWN_SECONDS * MILLIS_IN_SECOND + sinceStart)
                 }
                 if (announcedStart == slot.startTime) announcedStart = null
                 output.onStarted(slot)
@@ -176,6 +176,8 @@ class StartSignalLoop(
     }
 
     private companion object {
+        const val MILLIS_IN_SECOND = 1000L
+
         /** За сколько секунд до старта звучит звонок и появляется баннер. */
         const val CHIME_SECONDS = 10
 

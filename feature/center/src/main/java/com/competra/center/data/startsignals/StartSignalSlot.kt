@@ -1,4 +1,4 @@
-package com.competra.center.data.start_signals
+package com.competra.center.data.startsignals
 
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 

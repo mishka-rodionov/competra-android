@@ -11,10 +11,10 @@ import android.os.Process
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.competra.center.data.interactors.OrienteeringCompetitionInteractor
-import com.competra.center.data.start_signals.StartSignalLoop
-import com.competra.center.data.start_signals.StartSignalOutput
-import com.competra.center.data.start_signals.StartSignalSlot
-import com.competra.center.data.start_signals.toStartSignalSlots
+import com.competra.center.data.startsignals.StartSignalLoop
+import com.competra.center.data.startsignals.StartSignalOutput
+import com.competra.center.data.startsignals.StartSignalSlot
+import com.competra.center.data.startsignals.toStartSignalSlots
 import com.competra.app.R
 import com.competra.ui.CompetitionStartTimeRepository
 import kotlinx.coroutines.CoroutineScope

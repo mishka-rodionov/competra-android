@@ -612,7 +612,7 @@ private fun CountdownBanner(countdownMillis: Long, onCancel: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             // Округление вверх, как у отсчёта сервиса и «Стартовой решётки»: 00:00 — это уже гонг
-            val totalSeconds = (countdownMillis + 999) / 1000
+            val totalSeconds = (countdownMillis + MILLIS_IN_SECOND - 1) / MILLIS_IN_SECOND
             val minutes = totalSeconds / 60
             val seconds = totalSeconds % 60
             Text(
@@ -907,3 +907,5 @@ fun OrienteeringEventControlScreenPreview() {
         )
     }
 }
+
+private const val MILLIS_IN_SECOND = 1000L
