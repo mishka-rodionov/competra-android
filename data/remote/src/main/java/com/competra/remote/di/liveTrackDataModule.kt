@@ -5,6 +5,7 @@ import com.competra.domain.repository.livetrack.LiveTrackViewerRepository
 import com.competra.remote.datasource.livetrack.LiveTrackViewerDataSource
 import com.competra.remote.repository.livetrack.LiveTrackViewerRepositoryImpl
 import com.competra.remote.datasource.livetrack.LiveTrackRemoteDataSource
+import com.competra.remote.network.retrofit.createService
 import com.competra.remote.repository.livetrack.LiveTrackRemoteRepositoryImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -15,10 +16,10 @@ import retrofit2.Retrofit
 val liveTrackDataModule = module {
     single<LiveTrackRemoteDataSource> { get<Retrofit>(
         LIVE_TRACK_RETROFIT
-    ).create(LiveTrackRemoteDataSource::class.java) }
+    ).createService(LiveTrackRemoteDataSource::class.java) }
     singleOf(::LiveTrackRemoteRepositoryImpl) bind LiveTrackRemoteRepository::class
     single<LiveTrackViewerDataSource> { get<Retrofit>(
         LIVE_TRACK_RETROFIT
-    ).create(LiveTrackViewerDataSource::class.java) }
+    ).createService(LiveTrackViewerDataSource::class.java) }
     singleOf(::LiveTrackViewerRepositoryImpl) bind LiveTrackViewerRepository::class
 }

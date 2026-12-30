@@ -32,9 +32,10 @@ Android показывает ошибку в нижней шторке «Оши�
   - сетевой сбой и таймаут — исходный `IOException` (синхронизация повторит отправку);
   - 409 — `ConflictException` (побеждает сервер);
   - остальное — `NetworkException(code, serverMessage)`.
+- `data/remote/.../retrofit/RetrofitService.kt` — `Retrofit.createService(...)`: API создавать только через неё, не через `create`. Если ответ приходит раньше, чем корутина приостановилась, Retrofit отдаёт `Result` в лишней обёртке, и ошибка выглядит как успех. `createService` проводит такой ответ через приостановку.
 - `domain/.../models/NetworkErrorEvent.kt` — `Throwable.toNetworkErrorEvent()`: код, текст сервера и причина (`NO_CONNECTION`, `TIMEOUT`, `OTHER`).
 - `core/ui/.../labels/NetworkErrorText.kt` — `ResourceProvider.errorText(...)`: единственное место, где выбирается текст. Строки — `network_error_*` в `core/resources`.
-- Тесты: `ResultCallTest` (JSON с ошибкой, не-JSON, пустое тело, нет сети, таймаут, 401, 409), `NetworkErrorTextTest`.
+- Тесты: `ResultCallTest` (JSON с ошибкой, не-JSON, пустое тело, нет сети, таймаут, 401, 409, мгновенный ответ), `NetworkErrorTextTest`.
 
 **Web**
 
@@ -47,4 +48,5 @@ Android показывает ошибку в нижней шторке «Оши�
 
 ## История
 
+- 30.12.2026 — Android: ошибка мгновенного ответа больше не превращается в успех (`createService`).
 - 28.12.2026 — первая версия (Android и web), п. 1.1 плана [ui-ux-improvements](../../specs/ui-ux-improvements.md).

@@ -3,7 +3,10 @@ package com.competra.remote.network.retrofit
 import com.competra.domain.exception.ConflictException
 import com.competra.domain.exception.NetworkException
 import com.competra.remote.base.CommonModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -21,6 +24,10 @@ import retrofit2.http.GET
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * Во что [ResultCall] превращает ответы сервера и сбои связи. От типа исключения зависит синхронизация:
@@ -34,18 +41,39 @@ class ResultCallTest {
         suspend fun load(): Result<CommonModel<String>>
     }
 
-    private fun request(reply: (Interceptor.Chain) -> Response): Result<CommonModel<String>> {
+    /** Выполняет запрос в вызывающем потоке: ответ готов раньше, чем корутина приостановится. */
+    private class SameThreadExecutor : AbstractExecutorService() {
+        override fun execute(command: Runnable) = command.run()
+        override fun shutdown() = Unit
+        override fun shutdownNow(): List<Runnable> = emptyList()
+        override fun isShutdown() = false
+        override fun isTerminated() = false
+        override fun awaitTermination(timeout: Long, unit: TimeUnit) = true
+    }
+
+    private fun request(
+        context: CoroutineContext = EmptyCoroutineContext,
+        isInstant: Boolean = false,
+        reply: (Interceptor.Chain) -> Response
+    ): Result<CommonModel<String>> {
+        val client = OkHttpClient.Builder().addInterceptor(Interceptor { reply(it) })
+        if (isInstant) client.dispatcher(Dispatcher(SameThreadExecutor()))
         val api = Retrofit.Builder()
             .baseUrl("http://localhost/")
-            .client(OkHttpClient.Builder().addInterceptor(Interceptor { reply(it) }).build())
+            .client(client.build())
             .addConverterFactory(GsonConverterFactory.create())
             .addCallAdapterFactory(ResultCallAdapterFactory())
             .build()
-            .create(Api::class.java)
-        return runBlocking { api.load() }
+            .createService(Api::class.java)
+        return runBlocking { withContext(context) { api.load() } }
     }
 
-    private fun respond(code: Int, body: String) = request { chain ->
+    private fun respond(
+        code: Int,
+        body: String,
+        context: CoroutineContext = EmptyCoroutineContext,
+        isInstant: Boolean = false
+    ) = request(context, isInstant) { chain ->
         Response.Builder()
             .request(chain.request())
             .protocol(Protocol.HTTP_1_1)
@@ -153,5 +181,26 @@ class ResultCallTest {
     @Test
     fun `таймаут — исходный IOException`() {
         assertTrue(request { throw SocketTimeoutException("timeout") }.exceptionOrNull() is SocketTimeoutException)
+    }
+
+    @Test
+    fun `мгновенный ответ — ошибка не превращается в успех`() {
+        listOf(EmptyCoroutineContext, Dispatchers.Default, Dispatchers.Unconfined).forEach { context ->
+            val noNetwork = request(context, isInstant = true) { throw UnknownHostException("Unable to resolve host") }
+            assertTrue("$context", noNetwork.exceptionOrNull() is UnknownHostException)
+
+            val badRequest = respond(400, """{"status":0}""", context, isInstant = true)
+            assertEquals("$context", 400, badRequest.networkException().code)
+
+            val conflict = respond(409, "", context, isInstant = true)
+            assertTrue("$context", conflict.exceptionOrNull() is ConflictException)
+        }
+    }
+
+    @Test
+    fun `мгновенный успешный ответ — значение доходит без обёртки`() {
+        val result = respond(200, """{"status":1,"result":"ok"}""", isInstant = true)
+
+        assertEquals("ok", result.getOrThrow().result)
     }
 }
