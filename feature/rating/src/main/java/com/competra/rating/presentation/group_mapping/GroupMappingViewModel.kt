@@ -29,7 +29,6 @@ class GroupMappingViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is GroupMappingAction.BackClick -> viewModelScope.launch { navigation.back() }
             is GroupMappingAction.MappingChanged -> {
                 updateState { copy(mapping = mapping + (action.participantGroupId to action.ratingGroupId)) }
             }

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.ExposedDropdownMenuOutlined
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.editor.WorkoutEditorAction
@@ -62,7 +63,10 @@ fun WorkoutEditorScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        WorkoutEditorContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(title = if (state.workoutId == null) "Новая тренировка" else "Редактирование тренировки")
+            WorkoutEditorContent(state, viewModel::onAction)
+        }
     }
 
     if (state.planPrompt.isNotEmpty()) {
@@ -84,21 +88,14 @@ private fun WorkoutEditorContent(state: WorkoutEditorState, onAction: (WorkoutEd
             .verticalScroll(rememberScrollState())
             .padding(Dimens.SIZE_BASE.dp)
     ) {
-        Text(
-            text = if (state.workoutId == null) "Новая тренировка" else "Редактирование тренировки",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-
         state.plannedSessionTitle?.let { title ->
             Text(
                 text = "По плану: $title",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )
+            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
         }
-
-        Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
 
         ExposedDropdownMenuOutlined(
             modifier = Modifier.fillMaxWidth(),

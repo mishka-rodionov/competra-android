@@ -38,7 +38,6 @@ class RatingDetailViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is RatingDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             is RatingDetailAction.SelectGroup -> {
                 updateState { copy(
                     selectedGroupId = action.groupId,

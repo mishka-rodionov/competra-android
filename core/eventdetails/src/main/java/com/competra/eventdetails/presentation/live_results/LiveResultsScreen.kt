@@ -1,6 +1,9 @@
 package com.competra.eventdetails.presentation.live_results
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.background
@@ -28,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.resources.R
 import com.competra.ui.components.TeamStandingsContent
 import com.competra.ui.components.ResultsModeToggle
 import com.competra.designsystem.components.clickRipple
@@ -77,7 +81,7 @@ fun LiveResultsScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            LiveResultsHeader(lastUpdated = state.lastUpdated)
+            LiveResultsHeader(competitionTitle = state.competitionTitle, lastUpdated = state.lastUpdated)
 
             when {
                 state.isLoading && state.groupsWithResults.isEmpty() -> {
@@ -151,33 +155,32 @@ fun LiveResultsScreen(
 }
 
 @Composable
-private fun LiveResultsHeader(lastUpdated: Long?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.SIZE_BASE.dp, vertical = Dimens.SIZE_HALF.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+private fun LiveResultsHeader(competitionTitle: String, lastUpdated: Long?) {
+    DSTopBar(
+        title = stringResource(R.string.screen_live_results),
+        subtitle = competitionTitle,
+        actions = { LiveUpdateInfo(lastUpdated = lastUpdated) }
+    )
+}
+
+/** Метка LIVE и время последнего обновления справа в шапке. */
+@Composable
+private fun LiveUpdateInfo(lastUpdated: Long?) {
+    Column(
+        modifier = Modifier.padding(end = Dimens.SIZE_HALFER.dp),
+        horizontalAlignment = Alignment.End
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .background(semanticColors().live, RoundedCornerShape(4.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        ) {
             Text(
-                text = "Онлайн результаты",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                text = "LIVE",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = semanticColors().onLive
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .background(semanticColors().live, RoundedCornerShape(4.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "LIVE",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = semanticColors().onLive
-                )
-            }
         }
         if (lastUpdated != null) {
             val timeStr = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastUpdated))
@@ -433,7 +436,7 @@ private fun LiveResultRowStartedPreview() {
 @Composable
 private fun LiveResultsHeaderPreview() {
     MaterialTheme {
-        LiveResultsHeader(lastUpdated = System.currentTimeMillis())
+        LiveResultsHeader(competitionTitle = "Кубок города", lastUpdated = System.currentTimeMillis())
     }
 }
 
@@ -441,7 +444,7 @@ private fun LiveResultsHeaderPreview() {
 @Composable
 private fun LiveResultsHeaderNoTimePreview() {
     MaterialTheme {
-        LiveResultsHeader(lastUpdated = null)
+        LiveResultsHeader(competitionTitle = "Кубок города", lastUpdated = null)
     }
 }
 
@@ -451,7 +454,7 @@ private fun LiveResultsEmptyPreview() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize()) {
-                LiveResultsHeader(lastUpdated = null)
+                LiveResultsHeader(competitionTitle = "Кубок города", lastUpdated = null)
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = "Результаты пока не поступали",
@@ -470,7 +473,7 @@ private fun LiveResultsLoadingPreview() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize()) {
-                LiveResultsHeader(lastUpdated = null)
+                LiveResultsHeader(competitionTitle = "Кубок города", lastUpdated = null)
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
@@ -480,6 +483,7 @@ private fun LiveResultsLoadingPreview() {
 }
 
 @Preview(showBackground = true, name = "Экран с группами")
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun LiveResultsWithGroupsPreview() {
     val groups = listOf(
@@ -495,7 +499,7 @@ private fun LiveResultsWithGroupsPreview() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize()) {
-                LiveResultsHeader(lastUpdated = System.currentTimeMillis())
+                LiveResultsHeader(competitionTitle = "Кубок города", lastUpdated = System.currentTimeMillis())
                 val pagerState = rememberPagerState(pageCount = { groups.size })
                 val scope = rememberCoroutineScope()
                 ScrollableTabRow(

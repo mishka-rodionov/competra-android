@@ -14,6 +14,7 @@ import com.competra.ui.BaseState
  * @property isLeaveConfirmShown Показано ли предупреждение о выходе без сохранения.
  */
 data class GetOrienteeringChipState(
+    val competitionTitle: String = "",
     val participants: List<OrienteeringParticipant> = emptyList(),
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,

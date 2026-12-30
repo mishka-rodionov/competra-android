@@ -3,11 +3,11 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:AthleteStartsViewModel.kt$AthleteStartsViewModel$stateValue.ratingId == ratingId &amp;&amp; stateValue.groupId == groupId &amp;&amp; stateValue.participantKey == participantKey &amp;&amp; stateValue.standing != null</ID>
-    <ID>CyclomaticComplexMethod:RatingDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
+    <ID>CyclomaticComplexMethod:RatingDetailScreen.kt$@Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
     <ID>CyclomaticComplexMethod:RatingDetailViewModel.kt$RatingDetailViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:RatingDetailScreen.kt$@Composable private fun MergeDialog( entries: List&lt;RatingStanding&gt;, targetKey: String?, isMerging: Boolean, error: String?, onSelectTarget: (String) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
     <ID>LongMethod:RatingDetailScreen.kt$@Composable private fun StandingRow(standing: RatingStanding, selected: Boolean?, onClick: () -&gt; Unit)</ID>
-    <ID>LongMethod:RatingDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
+    <ID>LongMethod:RatingDetailScreen.kt$@Composable fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel())</ID>
     <ID>LongMethod:RatingDetailViewModel.kt$RatingDetailViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:RatingListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingListScreen(clubId: String, viewModel: RatingListViewModel = koinViewModel())</ID>
     <ID>LongMethod:RatingsSearchScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RatingsSearchScreen(viewModel: RatingsSearchViewModel = koinViewModel())</ID>

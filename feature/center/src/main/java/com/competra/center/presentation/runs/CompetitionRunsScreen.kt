@@ -36,12 +36,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.CompetitionRun
 import com.competra.domain.models.orienteering.Distance
+import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -67,17 +72,16 @@ fun CompetitionRunsScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
+            DSTopBar(
+                title = stringResource(R.string.screen_runs),
+                subtitle = state.competitionTitle
+            )
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(Dimens.SIZE_BASE.dp),
                 verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
             ) {
                 item {
-                    Text(
-                        if (state.fromWizard) "Шаг «Заходы»" else "Заходы",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                     Text(
                         "Каждый участник бежит каждый заход своей группы. Итог — сумма времени (со штрафами) " +
                             "зачётных заходов. Для каждого захода выберите дистанцию групп — или одну на всех.",
@@ -156,13 +160,13 @@ private fun RunCard(
                     onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = true)) },
                     enabled = !isFirst
                 ) {
-                    Text("↑")
+                    SymbolText(symbol = "↑", description = stringResource(R.string.cd_move_run_up))
                 }
                 TextButton(
                     onClick = { onAction(CompetitionRunsAction.MoveRun(run.id, up = false)) },
                     enabled = !isLast
                 ) {
-                    Text("↓")
+                    SymbolText(symbol = "↓", description = stringResource(R.string.cd_move_run_down))
                 }
                 TextButton(onClick = { onAction(CompetitionRunsAction.RemoveRun(run.id)) }, enabled = !hasResults) {
                     Text("Удалить")
@@ -236,4 +240,10 @@ private fun DistanceDropdown(
             }
         }
     }
+}
+
+/** Стрелка-символ вместо иконки: диктор читает [description], а не название символа. */
+@Composable
+private fun SymbolText(symbol: String, description: String) {
+    Text(symbol, modifier = Modifier.clearAndSetSemantics { contentDescription = description })
 }

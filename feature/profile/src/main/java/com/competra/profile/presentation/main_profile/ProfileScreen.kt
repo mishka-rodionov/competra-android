@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,7 +26,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -37,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.competra.designsystem.components.DSBottomDialog
 import com.competra.designsystem.components.DSButton
 import androidx.compose.ui.Alignment
@@ -44,12 +46,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.NetworkImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.competra.designsystem.theme.Dimens
+import com.competra.domain.models.Gender
+import com.competra.domain.models.user.User
 import com.competra.profile.data.ProfileAction
 import com.competra.profile.data.ProfileState
 import com.competra.resources.R
@@ -180,27 +185,24 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
                     NetworkImage(
                         url = user?.avatarUrl,
                         cropRect = user?.avatarCropRect?.toFractionalRect(),
-                        contentDescription = "User Avatar",
+                        contentDescription = stringResource(R.string.cd_profile_photo),
                         modifier = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
                     )
                     
-                    IconButton(
+                    // Место под нажатие больше кружка: сдвиг оставляет сам кружок на краю фото.
+                    DSRoundIconButton(
+                        icon = ImageVector.vectorResource(R.drawable.edit),
+                        contentDescription = stringResource(R.string.cd_edit_profile),
                         onClick = { onAction(ProfileAction.ToProfileEditor) },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.edit),
-                            contentDescription = "Edit Profile",
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                            .offset(x = Dimens.SIZE_HALFER.dp, y = Dimens.SIZE_HALFER.dp),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        containerSize = Dimens.SIZE_BASE_HALF.dp
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
@@ -261,7 +263,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
 //                )
                 ProfileMenuItem(
                     text = "Результаты в протоколах",
-                    icon = ImageVector.vectorResource(R.drawable.ic_date_range_24px),
+                    icon = ImageVector.vectorResource(R.drawable.ic_trophy_24px),
                     subtitle = when {
                         state.linkSuggestionsCount > 0 -> "Найдены похожие на ваши: ${state.linkSuggestionsCount}"
                         state.pendingLinkRequestsCount > 0 -> "Заявок на рассмотрении: ${state.pendingLinkRequestsCount}"
@@ -323,7 +325,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
             )
             ProfileMenuItem(
                 text = "Push-уведомления",
-                icon = ImageVector.vectorResource(R.drawable.ic_build_24px),
+                icon = ImageVector.vectorResource(R.drawable.ic_notifications_24px),
                 onClick = { onAction(ProfileAction.ToPushPreferences) }
             )
             HorizontalDivider(
@@ -505,6 +507,31 @@ fun ProfileMenuItem(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+@Preview(name = "Профиль", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@Composable
+private fun AuthorizedUserPreview() {
+    MaterialTheme {
+        AuthorizedUser(
+            state = ProfileState(
+                user = User(
+                    id = "1",
+                    firstName = "Иван",
+                    lastName = "Иванов",
+                    middleName = null,
+                    birthDate = 0L,
+                    gender = Gender.MALE,
+                    avatarUrl = "",
+                    phoneNumber = null,
+                    email = "ivanov@example.com",
+                    qualification = emptyList()
+                )
+            ),
+            onAction = {}
         )
     }
 }

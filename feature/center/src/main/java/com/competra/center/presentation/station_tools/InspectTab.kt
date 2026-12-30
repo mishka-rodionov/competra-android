@@ -75,7 +75,7 @@ private fun WaitingView() {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_check_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_contactless_24px),
             contentDescription = null,
             modifier = Modifier.size(80.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)

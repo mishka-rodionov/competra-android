@@ -94,7 +94,6 @@ class SeasonViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            SeasonAction.Back -> viewModelScope.launch { navigation.back() }
             is SeasonAction.SelectSeason -> {
                 updateState { copy(selectedSeasonId = action.seasonId, selectedWeek = null) }
                 viewModelScope.launch(Dispatchers.Default) { recompute() }

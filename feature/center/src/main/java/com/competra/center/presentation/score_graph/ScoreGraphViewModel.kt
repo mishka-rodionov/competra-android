@@ -26,6 +26,7 @@ class ScoreGraphViewModel(
         analytics.trackEvent(AnalyticsEvent.ScoreGraphOpened(groupId, competitionId))
         viewModelScope.launch(Dispatchers.IO) {
             val competition = interactor.getCompetition(competitionId)
+            updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
             val group = interactor.getResultsByGroupsAuto(competitionId)
                 .firstOrNull { it.group.groupId == groupId }
 

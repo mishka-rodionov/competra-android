@@ -40,6 +40,8 @@ class EventScoreGraphViewModel(
                 async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
             val competitionDeferred = async { remoteRepository.getCompetitionById(eventId).getOrNull() }
 
+            val competition = competitionDeferred.await()
+            updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
             val group = groupsDeferred.await().firstOrNull { it.remoteId == groupId }
             if (group == null) {
                 updateState { copy(isLoading = false) }
@@ -53,7 +55,7 @@ class EventScoreGraphViewModel(
             // Distance.remoteId (см. DistanceResponse.toDomain), а не в Distance.id.
             val distance = distances.firstOrNull { it.remoteId == group.distanceId }
             // Формат группы — по её дистанции, иначе соревнования.
-            val direction = distance.effectiveFormat(competitionDeferred.await()).direction
+            val direction = distance.effectiveFormat(competition).direction
 
             val resultsByParticipant = results.associateBy { it.participantId }
             val groupParticipants = participants.filter { it.groupId == group.remoteId }

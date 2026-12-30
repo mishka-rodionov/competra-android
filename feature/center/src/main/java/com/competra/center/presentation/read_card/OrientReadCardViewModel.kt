@@ -312,6 +312,7 @@ class OrientReadCardViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             competitionId?.let { id ->
                 val competition = orienteeringCompetitionInteractor.getCompetition(id)
+                updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
                 if (competition?.competition?.status == CompetitionStatus.FINISHED) {
                     updateState { copy(isCompetitionFinished = true) }
                 }

@@ -23,13 +23,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.core.tracking.LiveTrackRecorderSnapshot
+import com.competra.designsystem.components.DSTopBar
 import com.competra.domain.models.livetrack.LiveTrackCloseReason
 import com.competra.domain.models.livetrack.LiveTrackStatus
 import com.competra.domain.models.livetrack.RunnerTrackSession
+import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.util.concurrent.TimeUnit
 
@@ -79,48 +82,52 @@ private fun LiveTrackRunnerContent(
 ) {
     val session = state.session
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text("Онлайн-трек", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-
-            if (session == null) {
-                Text("Трек для этого соревнования не включён.", style = MaterialTheme.typography.bodyLarge)
-                return@Column
-            }
-
-            StatusCard(state, session)
-
-            if (session.isRecording && !state.isInterrupted) {
-                InfoRow("Запись идёт", formatDuration(state.now - session.startedAt))
-                InfoRow("GPS", gpsText(state.recorder, state.now))
-            }
-            InfoRow("Передача", uploadText(state, session))
-
-            Spacer(Modifier.height(8.dp))
-
-            when {
-                state.isInterrupted -> Button(
-                    onClick = { onAction(LiveTrackRunnerAction.ResumeRecording) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Продолжить запись") }
-
-                session.isRecording -> OutlinedButton(
-                    onClick = { onAction(LiveTrackRunnerAction.StopClick) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Остановить трек") }
-            }
-
-            Text(
-                "Ваш трек видят зрители соревнования. Карту и своё положение во время забега вы не видите — таковы правила.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column {
+            DSTopBar(
+                title = stringResource(R.string.screen_live_track),
+                subtitle = state.competitionTitle
             )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (session == null) {
+                    Text("Трек для этого соревнования не включён.", style = MaterialTheme.typography.bodyLarge)
+                    return@Column
+                }
+
+                StatusCard(state, session)
+
+                if (session.isRecording && !state.isInterrupted) {
+                    InfoRow("Запись идёт", formatDuration(state.now - session.startedAt))
+                    InfoRow("GPS", gpsText(state.recorder, state.now))
+                }
+                InfoRow("Передача", uploadText(state, session))
+
+                Spacer(Modifier.height(8.dp))
+
+                when {
+                    state.isInterrupted -> Button(
+                        onClick = { onAction(LiveTrackRunnerAction.ResumeRecording) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Продолжить запись") }
+
+                    session.isRecording -> OutlinedButton(
+                        onClick = { onAction(LiveTrackRunnerAction.StopClick) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Остановить трек") }
+                }
+
+                Text(
+                    "Ваш трек видят зрители соревнования. Карту и своё положение во время забега вы не видите — таковы правила.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

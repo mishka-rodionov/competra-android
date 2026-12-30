@@ -6,11 +6,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -19,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -27,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -118,23 +114,18 @@ fun FullscreenImageViewer(
                 contentScale = ContentScale.Fit
             )
 
-            IconButton(
+            DSRoundIconButton(
+                icon = ImageVector.vectorResource(R.drawable.close_24px),
+                contentDescription = stringResource(R.string.cd_close),
                 onClick = onDismiss,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(Dimens.SIZE_BASE.dp)
-                    .size(Dimens.SIZE_DOUBLE_HALF.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.5f))
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.close_24px),
-                    contentDescription = "Закрыть",
-                    tint = Color.White,
-                    modifier = Modifier.size(Dimens.SIZE_BASE_HALF.dp)
-                )
-            }
+                    .padding(Dimens.SIZE_HALFER.dp),
+                containerColor = Color.Black.copy(alpha = 0.5f),
+                contentColor = Color.White,
+                containerSize = Dimens.SIZE_DOUBLE_HALF.dp
+            )
         }
     }
 }

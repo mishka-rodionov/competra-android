@@ -32,7 +32,6 @@ class UserRegistrationsViewModel(
     override fun onAction(action: BaseAction) {
         when (action) {
             is UserRegistrationsAction.OnItemClick -> openEventDetails(action.eventId)
-            UserRegistrationsAction.OnBackClick -> back()
         }
     }
 
@@ -56,10 +55,6 @@ class UserRegistrationsViewModel(
         viewModelScope.launch {
             navigation.navigate(EventsNavigation.EventDetailsRoute(eventId = eventId))
         }
-    }
-
-    private fun back() {
-        viewModelScope.launch { navigation.back() }
     }
 
     private fun handleFailure(throwable: Throwable) {

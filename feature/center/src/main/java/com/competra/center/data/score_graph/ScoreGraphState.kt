@@ -8,6 +8,7 @@ const val SCORE_GRAPH_DEFAULT_VISIBLE_COUNT = 10
 
 data class ScoreGraphState(
     val groupTitle: String = "",
+    val competitionTitle: String = "",
     val data: ScoreGraphData? = null,
     val visibleParticipantIds: Set<String> = emptySet(),
     val highlightedParticipantId: String? = null,

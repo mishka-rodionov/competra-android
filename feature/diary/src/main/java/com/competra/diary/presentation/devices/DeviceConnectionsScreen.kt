@@ -20,8 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -36,15 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.devices.DeviceConnectionsAction
 import com.competra.diary.data.devices.DeviceConnectionsState
@@ -55,7 +52,6 @@ import com.competra.domain.models.diary.HealthConnectAccess
 import com.competra.domain.models.diary.HealthConnectAvailability
 import com.competra.healthconnect.HealthConnectPermissions
 import com.competra.healthconnect.HealthConnectSourceImpl
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -109,64 +105,54 @@ fun DeviceConnectionsScreen(viewModel: DeviceConnectionsViewModel = koinViewMode
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(Dimens.SIZE_BASE.dp),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { viewModel.onAction(DeviceConnectionsAction.BackClick) }) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                        contentDescription = null
-                    )
-                }
+        Column {
+            DSTopBar(title = "Часы и сервисы")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dimens.SIZE_BASE.dp),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
+            ) {
                 Text(
-                    text = "Часы и сервисы",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    text = "Подключите часы один раз — тренировки будут сами появляться в дневнике, без файлов и «Поделиться».",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-            Text(
-                text = "Подключите часы один раз — тренировки будут сами появляться в дневнике, без файлов и «Поделиться».",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
 
-            when {
-                state.isFlavorWithoutHealthConnect -> SoonCard(
-                    title = "Huawei Health",
-                    text = "Скоро. Пока — «Импорт из файла» в «Дневнике»"
-                )
-                state.availability == HealthConnectAvailability.NEEDS_INSTALL -> InstallCard(onInstall = {
-                    val uri = Uri.parse(
-                        "market://details?id=${HealthConnectSourceImpl.PROVIDER_PACKAGE}&url=healthconnect%3A%2F%2Fonboarding"
+                when {
+                    state.isFlavorWithoutHealthConnect -> SoonCard(
+                        title = "Huawei Health",
+                        text = "Скоро. Пока — «Импорт из файла» в «Дневнике»"
                     )
-                    runCatching { context.startActivity(
-                        Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    ) }
-                })
-                state.availability == HealthConnectAvailability.AVAILABLE -> HealthConnectCard(
-                    state,
-                    viewModel::onAction
+                    state.availability == HealthConnectAvailability.NEEDS_INSTALL -> InstallCard(onInstall = {
+                        val uri = Uri.parse(
+                            "market://details?id=${HealthConnectSourceImpl.PROVIDER_PACKAGE}&url=healthconnect%3A%2F%2Fonboarding"
+                        )
+                        runCatching { context.startActivity(
+                            Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        ) }
+                    })
+                    state.availability == HealthConnectAvailability.AVAILABLE -> HealthConnectCard(
+                        state,
+                        viewModel::onAction
+                    )
+                    else -> Unit
+                }
+
+                SoonCard(
+                    title = "Polar Flow",
+                    text = "Тренировки с часов Polar напрямую — видны и на сайте. Скоро; пока — через Health Connect"
                 )
-                else -> Unit
+                SoonCard(
+                    title = "Suunto · Garmin · Coros",
+                    text = "Скоро. Пока — через Health Connect или «Импорт из файла»"
+                )
+
+                state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+
+                if (state.consentAt != null) ConsentBlock(state, viewModel::onAction)
             }
-
-            SoonCard(
-                title = "Polar Flow",
-                text = "Тренировки с часов Polar напрямую — видны и на сайте. Скоро; пока — через Health Connect"
-            )
-            SoonCard(
-                title = "Suunto · Garmin · Coros",
-                text = "Скоро. Пока — через Health Connect или «Импорт из файла»"
-            )
-
-            state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-
-            if (state.consentAt != null) ConsentBlock(state, viewModel::onAction)
         }
     }
 

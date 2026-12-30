@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -81,7 +82,7 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
                 modifier = Modifier.align(Alignment.TopStart).padding(Dimens.SIZE_BASE.dp)
             ) { Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                contentDescription = "Скрыть карту"
+                contentDescription = stringResource(R.string.cd_hide_map)
             ) }
             Button(
                 modifier = Modifier.align(

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -18,8 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -32,16 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.azimuth.AzimuthAnalysisAction
 import com.competra.diary.data.azimuth.AzimuthAnalysisState
 import com.competra.domain.diary.azimuth.DeviationLevel
 import com.competra.domain.models.diary.azimuth.AzimuthLegResult
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -52,29 +47,16 @@ fun AzimuthAnalysisScreen(workoutId: Long, viewModel: AzimuthAnalysisViewModel =
     val state by viewModel.state.collectAsState()
     LaunchedEffect(workoutId) { viewModel.load(workoutId) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        AnalysisContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(title = state.course?.name ?: "Разбор азимута")
+            AnalysisContent(state, viewModel::onAction)
+        }
     }
 }
 
 @Composable
 private fun AnalysisContent(state: AzimuthAnalysisState, onAction: (AzimuthAnalysisAction) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onAction(AzimuthAnalysisAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                state.course?.name ?: "Разбор азимута",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
         if (state.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return

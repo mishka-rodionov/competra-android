@@ -27,6 +27,7 @@ import java.util.UUID
  */
 data class CompetitionRunsState(
     val competitionId: String = "",
+    val competitionTitle: String = "",
     val runs: CompetitionRuns = CompetitionRuns(),
     val groups: List<ParticipantGroup> = emptyList(),
     val distances: List<Distance> = emptyList(),
@@ -71,8 +72,8 @@ class CompetitionRunsViewModel(
         loaded = true
         viewModelScope.launch(Dispatchers.IO) {
             val runs = interactor.getRuns(competitionId)
-            val groups = interactor.getCompetitionWithDetails(competitionId).getOrNull()
-                ?.groupsWithParticipants.orEmpty()
+            val details = interactor.getCompetitionWithDetails(competitionId).getOrNull()
+            val groups = details?.groupsWithParticipants.orEmpty()
                 .map { it.group }
                 .filterNot { it.isDeleted }
             val distances = interactor.getDistances(competitionId).getOrNull().orEmpty().filterNot { it.isDeleted }
@@ -80,6 +81,7 @@ class CompetitionRunsViewModel(
             updateState {
                 copy(
                     competitionId = competitionId,
+                    competitionTitle = details?.competition?.competition?.title.orEmpty(),
                     runs = runs.copy(runs = runs.ordered),
                     groups = groups,
                     distances = distances,

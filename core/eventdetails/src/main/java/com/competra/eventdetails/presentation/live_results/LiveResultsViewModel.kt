@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 private const val REFRESH_INTERVAL_MS = 30_000L
 
 data class LiveResultsState(
+    val competitionTitle: String = "",
     val groupsWithResults: List<GroupWithParticipantsAndResults> = emptyList(),
     val isLoading: Boolean = true,
     val lastUpdated: Long? = null,
@@ -109,6 +110,7 @@ class LiveResultsViewModel(
 
         updateState {
             copy(
+                competitionTitle = competition?.competition?.title ?: competitionTitle,
                 groupsWithResults = groupsWithResults,
                 isLoading = false,
                 lastUpdated = System.currentTimeMillis(),

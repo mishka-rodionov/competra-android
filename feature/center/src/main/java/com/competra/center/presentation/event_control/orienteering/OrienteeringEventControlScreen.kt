@@ -2,6 +2,7 @@ package com.competra.center.presentation.event_control.orienteering
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +34,7 @@ import com.competra.center.presentation.common.RefreshStatusBar
 import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.DSBottomDialog
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.event_control.OrientEventControlAction
@@ -101,235 +103,235 @@ private fun OrienteeringEventControlScreenContent(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        PullToRefreshBox(
-            isRefreshing = state.refresh.isPullRefresh,
-            onRefresh = { onAction(OrientEventControlAction.Refresh) },
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(Dimens.SIZE_BASE.dp)
+        Column {
+            DSTopBar(title = state.competitionTitle)
+            PullToRefreshBox(
+                isRefreshing = state.refresh.isPullRefresh,
+                onRefresh = { onAction(OrientEventControlAction.Refresh) },
+                modifier = Modifier.fillMaxSize()
             ) {
-                Text(
-                    text = state.competitionTitle,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                if (isFinishRegistration) {
-                    Text(
-                        text = "Регистрация на финише — участников вносите при считывании чипа",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                RefreshStatusBar(state = state.refresh)
-
-                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-
-                if (!state.isFinished && state.groupsWithoutControlTime.isNotEmpty()) {
-                    GroupsWithoutControlTimeBanner(
-                        titles = state.groupsWithoutControlTime,
-                        hint = "Задайте КВ в редактировании соревнования — у групп (шаг «Группы») или у всего соревнования."
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                }
-
-                if (!state.isFinished && state.groupsWithoutDistance.isNotEmpty()) {
-                    GroupsWithoutDistanceBanner(
-                        titles = state.groupsWithoutDistance,
-                        message = "До старта назначьте дистанции в редактировании соревнования (шаг «Группы») " +
-                            "или в вебе — без них не провести жеребьёвку по дистанциям и не посчитать результаты по чипам."
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                }
-
-                // Сканирование чипа финишировавшего участника. Очистка, проверка и запись чипов —
-                // в «Центр» → «Станции и чипы», здесь их нет.
-                SectionHeader(title = "Панель управления")
-                OrienteeringEventControlContent(onAction)
-                if (state.unassignedReadsCount > 0) {
-                    UnassignedReadsRow(
-                        count = state.unassignedReadsCount,
-                        onClick = { onAction(OrientEventControlAction.OpenOrientReadCard) }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-
-                // Баннеры статуса — только когда соревнование запущено
-                if (state.isCompetitionRunning) {
-                    if (state.isTimerRunning) {
-                        CountdownBanner(
-                            countdownMillis = state.countdownMillis,
-                            onCancel = { onAction(OrientEventControlAction.CancelCountdown) }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(Dimens.SIZE_BASE.dp)
+                ) {
+                    if (isFinishRegistration) {
+                        Text(
+                            text = "Регистрация на финише — участников вносите при считывании чипа",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    } else {
-                        if (!state.isTimerRunning) {
-                            StopwatchBanner(elapsedMillis = state.stopwatchMillis)
-                            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                        }
-                        if (state.allParticipantsFinished) {
-                            AllParticipantsFinishedBanner()
-                        } else {
-                            CompetitionStartedBanner()
-                        }
                     }
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                }
 
-                // Регистрация — до запуска соревнования. Завершение регистрации запрещает участникам
-                // отменять заявку, после чего организатор спокойно правит стартовый протокол.
-                if (!state.isFinished && !state.isCompetitionRunning) {
-                    SectionHeader(title = "Регистрация")
-                    RegistrationSection(
-                        isRegistrationClosed = state.isRegistrationClosed,
-                        onCloseRegistration = { onAction(OrientEventControlAction.ShowCloseRegistrationDialog) }
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                }
+                    RefreshStatusBar(state = state.refresh)
 
-                // Список разделов с прогрессивным раскрытием
-                SectionHeader(title = "Разделы")
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
 
-                // 1. Стартовый протокол — всегда. В режиме «Регистрация на финише» стартового
-                // протокола нет: это список внесённых на финише участников (исправить ФИО, группу).
-                NavigationRow(
-                    text = if (isFinishRegistration) "Участники" else "Стартовый протокол",
-                    onClick = { onAction(OrientEventControlAction.OpenParticipantLists) }
-                )
+                    if (!state.isFinished && state.groupsWithoutControlTime.isNotEmpty()) {
+                        GroupsWithoutControlTimeBanner(
+                            titles = state.groupsWithoutControlTime,
+                            hint = "Задайте КВ в редактировании соревнования — у групп (шаг «Группы») или у всего соревнования."
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                    }
 
-                // 2. Жеребьёвка — если добавлены участники и соревнование не запущено. При старте по
-                // стартовой станции жеребьёвки не бывает вообще — время старта берётся из отметки на чипе.
-                if (!state.isFinished && !state.isCompetitionRunning && state.participantGroups.isNotEmpty() && !isByStartStation) {
-                    NavigationRow(
-                        text = "Жеребьёвка",
-                        onClick = { onAction(OrientEventControlAction.OpenDrawParticipants) }
-                    )
-                }
+                    if (!state.isFinished && state.groupsWithoutDistance.isNotEmpty()) {
+                        GroupsWithoutDistanceBanner(
+                            titles = state.groupsWithoutDistance,
+                            message = "До старта назначьте дистанции в редактировании соревнования (шаг «Группы») " +
+                                "или в вебе — без них не провести жеребьёвку по дистанциям и не посчитать результаты по чипам."
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    }
 
-                // 3. Стартовая решётка — после жеребьёвки (до запуска как предпросмотр и во время старта).
-                // Без жеребьёвки (BY_START_STATION) концепция стартовых минут неприменима — скрываем.
-                if (isDrawConducted && !isByStartStation) {
-                    NavigationRow(
-                        text = "Стартовая решётка",
-                        onClick = { onAction(OrientEventControlAction.OpenStartGrid) }
-                    )
-                }
+                    // Сканирование чипа финишировавшего участника. Очистка, проверка и запись чипов —
+                    // в «Центр» → «Станции и чипы», здесь их нет.
+                    SectionHeader(title = "Панель управления")
+                    OrienteeringEventControlContent(onAction)
+                    if (state.unassignedReadsCount > 0) {
+                        UnassignedReadsRow(
+                            count = state.unassignedReadsCount,
+                            onClick = { onAction(OrientEventControlAction.OpenOrientReadCard) }
+                        )
+                    }
 
-                // 4. Выдача чипов — после жеребьёвки и до завершения: во время соревнования нужна
-                // для дозаявленных участников и замены чипа. В режиме «Регистрация на финише» выдача
-                // необязательна: в ней можно заранее записать чип заявленным участникам, а не
-                // записанный чип привязывается на финише (вкладка «Уже заявлен»). Старт не блокирует.
-                if (!state.isFinished && isDrawConducted) {
-                    NavigationRow(
-                        text = if (isChipReuse) "Выдача чипов на старте" else "Выдача чипов",
-                        onClick = { onAction(OrientEventControlAction.OpenGetOrienteeringChip) }
-                    )
-                }
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
 
-                // 4а. Переиспользование чипов: сколько чипов сейчас на руках у участников.
-                if (isChipReuse && (state.issuedChipsCount > 0 || state.isCompetitionRunning)) {
-                    NavigationRow(
-                        text = "Выдано чипов: ${state.issuedChipsCount}",
-                        onClick = { onAction(OrientEventControlAction.OpenIssuedChips) }
-                    )
-                }
-
-                // 4б. Заходы лабиринта и дистанции групп по заходам.
-                if (isLabyrinth || state.runsCount > 0) {
-                    NavigationRow(
-                        text = if (state.runsCount > 0) "Заходы (${state.runsCount})" else "Заходы",
-                        onClick = { onAction(OrientEventControlAction.OpenRuns) }
-                    )
-                }
-
-                // 5. Результаты — после завершения или во время соревнования (текущие финишные результаты)
-                if (state.isFinished || state.isCompetitionRunning) {
-                    NavigationRow(
-                        text = "Результаты",
-                        onClick = { onAction(OrientEventControlAction.OpenResults) }
-                    )
-                }
-
-                // 6. Заявки на привязку результатов — спортсмены, внесённые вручную, просят привязать
-                // результаты к своим профилям. Раздел показываем, только если есть поданные заявки.
-                state.pendingLinkRequests?.takeIf { it > 0 }?.let { pending ->
-                    NavigationRow(
-                        text = "Заявки на привязку результатов ($pending)",
-                        onClick = { onAction(OrientEventControlAction.OpenLinkRequests) }
-                    )
-                }
-
-                // Секция старта/завершения
-                if (showStartSection) {
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    SectionHeader(title = "Старт")
-
-                    if (!state.isCompetitionRunning) {
-                        val canLaunch = startTimeMode == StartTimeMode.USER_SET ||
-                            startTimeMode == StartTimeMode.STRICT ||
-                            startTimeMode == StartTimeMode.BY_START_STATION
-
-                        if (startTimeMode == StartTimeMode.USER_SET) {
-                            DSTextInput(
-                                modifier = Modifier.fillMaxWidth(),
-                                text = state.countdownTimerInput,
-                                label = { Text(stringResource(R.string.label_countdown_timer)) },
-                                onValueChanged = { onAction(OrientEventControlAction.UpdateCountdownTimerInput(it)) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                singleLine = true
+                    // Баннеры статуса — только когда соревнование запущено
+                    if (state.isCompetitionRunning) {
+                        if (state.isTimerRunning) {
+                            CountdownBanner(
+                                countdownMillis = state.countdownMillis,
+                                onCancel = { onAction(OrientEventControlAction.CancelCountdown) }
                             )
+                        } else {
+                            if (!state.isTimerRunning) {
+                                StopwatchBanner(elapsedMillis = state.stopwatchMillis)
+                                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                            }
+                            if (state.allParticipantsFinished) {
+                                AllParticipantsFinishedBanner()
+                            } else {
+                                CompetitionStartedBanner()
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    }
+
+                    // Регистрация — до запуска соревнования. Завершение регистрации запрещает участникам
+                    // отменять заявку, после чего организатор спокойно правит стартовый протокол.
+                    if (!state.isFinished && !state.isCompetitionRunning) {
+                        SectionHeader(title = "Регистрация")
+                        RegistrationSection(
+                            isRegistrationClosed = state.isRegistrationClosed,
+                            onCloseRegistration = { onAction(OrientEventControlAction.ShowCloseRegistrationDialog) }
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                    }
+
+                    // Список разделов с прогрессивным раскрытием
+                    SectionHeader(title = "Разделы")
+
+                    // 1. Стартовый протокол — всегда. В режиме «Регистрация на финише» стартового
+                    // протокола нет: это список внесённых на финише участников (исправить ФИО, группу).
+                    NavigationRow(
+                        text = if (isFinishRegistration) "Участники" else "Стартовый протокол",
+                        onClick = { onAction(OrientEventControlAction.OpenParticipantLists) }
+                    )
+
+                    // 2. Жеребьёвка — если добавлены участники и соревнование не запущено. При старте по
+                    // стартовой станции жеребьёвки не бывает вообще — время старта берётся из отметки на чипе.
+                    if (!state.isFinished && !state.isCompetitionRunning && state.participantGroups.isNotEmpty() && !isByStartStation) {
+                        NavigationRow(
+                            text = "Жеребьёвка",
+                            onClick = { onAction(OrientEventControlAction.OpenDrawParticipants) }
+                        )
+                    }
+
+                    // 3. Стартовая решётка — после жеребьёвки (до запуска как предпросмотр и во время старта).
+                    // Без жеребьёвки (BY_START_STATION) концепция стартовых минут неприменима — скрываем.
+                    if (isDrawConducted && !isByStartStation) {
+                        NavigationRow(
+                            text = "Стартовая решётка",
+                            onClick = { onAction(OrientEventControlAction.OpenStartGrid) }
+                        )
+                    }
+
+                    // 4. Выдача чипов — после жеребьёвки и до завершения: во время соревнования нужна
+                    // для дозаявленных участников и замены чипа. В режиме «Регистрация на финише» выдача
+                    // необязательна: в ней можно заранее записать чип заявленным участникам, а не
+                    // записанный чип привязывается на финише (вкладка «Уже заявлен»). Старт не блокирует.
+                    if (!state.isFinished && isDrawConducted) {
+                        NavigationRow(
+                            text = if (isChipReuse) "Выдача чипов на старте" else "Выдача чипов",
+                            onClick = { onAction(OrientEventControlAction.OpenGetOrienteeringChip) }
+                        )
+                    }
+
+                    // 4а. Переиспользование чипов: сколько чипов сейчас на руках у участников.
+                    if (isChipReuse && (state.issuedChipsCount > 0 || state.isCompetitionRunning)) {
+                        NavigationRow(
+                            text = "Выдано чипов: ${state.issuedChipsCount}",
+                            onClick = { onAction(OrientEventControlAction.OpenIssuedChips) }
+                        )
+                    }
+
+                    // 4б. Заходы лабиринта и дистанции групп по заходам.
+                    if (isLabyrinth || state.runsCount > 0) {
+                        NavigationRow(
+                            text = if (state.runsCount > 0) "Заходы (${state.runsCount})" else "Заходы",
+                            onClick = { onAction(OrientEventControlAction.OpenRuns) }
+                        )
+                    }
+
+                    // 5. Результаты — после завершения или во время соревнования (текущие финишные результаты)
+                    if (state.isFinished || state.isCompetitionRunning) {
+                        NavigationRow(
+                            text = "Результаты",
+                            onClick = { onAction(OrientEventControlAction.OpenResults) }
+                        )
+                    }
+
+                    // 6. Заявки на привязку результатов — спортсмены, внесённые вручную, просят привязать
+                    // результаты к своим профилям. Раздел показываем, только если есть поданные заявки.
+                    state.pendingLinkRequests?.takeIf { it > 0 }?.let { pending ->
+                        NavigationRow(
+                            text = "Заявки на привязку результатов ($pending)",
+                            onClick = { onAction(OrientEventControlAction.OpenLinkRequests) }
+                        )
+                    }
+
+                    // Секция старта/завершения
+                    if (showStartSection) {
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                        SectionHeader(title = "Старт")
+
+                        if (!state.isCompetitionRunning) {
+                            val canLaunch = startTimeMode == StartTimeMode.USER_SET ||
+                                startTimeMode == StartTimeMode.STRICT ||
+                                startTimeMode == StartTimeMode.BY_START_STATION
+
+                            if (startTimeMode == StartTimeMode.USER_SET) {
+                                DSTextInput(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    text = state.countdownTimerInput,
+                                    label = { Text(stringResource(R.string.label_countdown_timer)) },
+                                    onValueChanged = { onAction(
+                                        OrientEventControlAction.UpdateCountdownTimerInput(it)
+                                    ) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true
+                                )
+                                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                            }
+
+                            if (!state.allChipsDistributed) {
+                                Text(
+                                    text = "Не все участники получили чипы",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(bottom = Dimens.SIZE_HALF.dp)
+                                )
+                            }
+
+                            if (canLaunch) {
+                                Button(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(56.dp),
+                                    onClick = { onAction(OrientEventControlAction.ShowStartConfirmDialog) },
+                                    enabled = state.allChipsDistributed,
+                                    shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary
+                                    )
+                                ) {
+                                    Text(
+                                        if (isByStartStation) "ОТКРЫТЬ СТАРТ" else "ЗАПУСТИТЬ ТАЙМЕР",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
+                        if (state.isCompetitionRunning) {
                             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                        }
-
-                        if (!state.allChipsDistributed) {
-                            Text(
-                                text = "Не все участники получили чипы",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(bottom = Dimens.SIZE_HALF.dp)
-                            )
-                        }
-
-                        if (canLaunch) {
                             Button(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp),
-                                onClick = { onAction(OrientEventControlAction.ShowStartConfirmDialog) },
-                                enabled = state.allChipsDistributed,
+                                onClick = { onAction(OrientEventControlAction.ShowStopConfirmDialog) },
                                 shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                             ) {
-                                Text(
-                                    if (isByStartStation) "ОТКРЫТЬ СТАРТ" else "ЗАПУСТИТЬ ТАЙМЕР",
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Text("ЗАВЕРШИТЬ СОРЕВНОВАНИЕ", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
-                    if (state.isCompetitionRunning) {
-                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                        Button(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            onClick = { onAction(OrientEventControlAction.ShowStopConfirmDialog) },
-                            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text("ЗАВЕРШИТЬ СОРЕВНОВАНИЕ", fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
                 }
-
-                Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
             }
         }
     }
@@ -737,9 +739,9 @@ private fun NavigationRow(text: String, onClick: () -> Unit) {
         ) {
             Text(text = text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(24.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -818,7 +820,7 @@ private fun ScanChipButton(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.edit),
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_contactless_24px),
                     contentDescription = null,
                     tint = color,
                     modifier = Modifier.size(24.dp)
@@ -879,6 +881,7 @@ fun OrienteeringEventControlScreenPreviewCompact() {
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 fun OrienteeringEventControlScreenPreview() {
     MaterialTheme {

@@ -7,8 +7,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.competra.designsystem.components.DSRoundIconButton
+import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.theme.Dimens
 import com.competra.ui.components.HeartRateZonesList
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,15 +68,18 @@ fun ProfileEditorScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        if (state.isLoading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        Column {
+            DSTopBar(title = stringResource(R.string.screen_profile_editor))
+            if (state.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                ProfileEditorContent(
+                    state = state,
+                    onAction = viewModel::onAction
+                )
             }
-        } else {
-            ProfileEditorContent(
-                state = state,
-                onAction = viewModel::onAction
-            )
         }
     }
 }
@@ -112,12 +118,6 @@ private fun ProfileEditorContent(
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Редактирование профиля",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-
         // Аватарка пользователя
         Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
             NetworkImage(
@@ -127,21 +127,18 @@ private fun ProfileEditorContent(
                     .size(100.dp)
                     .clip(CircleShape)
             )
-            IconButton(
+            // Место под нажатие больше кружка: сдвиг оставляет сам кружок на краю фото.
+            DSRoundIconButton(
+                icon = ImageVector.vectorResource(R.drawable.edit),
+                contentDescription = stringResource(R.string.cd_change_photo),
                 onClick = { photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.edit),
-                    contentDescription = "Изменить фото",
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+                    .offset(x = Dimens.SIZE_HALF.dp, y = Dimens.SIZE_HALF.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerSize = Dimens.SIZE_DOUBLE.dp
+            )
         }
 
         // Поля ввода для данных пользователя
@@ -274,6 +271,7 @@ private fun HeartRateSection(state: ProfileEditorState, onAction: (ProfileEditor
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun ProfileEditorPreview() {
     MaterialTheme {

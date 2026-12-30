@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -46,6 +47,7 @@ import com.competra.domain.diary.zones.ZoneTargetComparison
 import com.competra.domain.diary.zones.ZoneTimeTotals
 import com.competra.domain.diary.zones.manualZonePresetMinutes
 import com.competra.domain.models.diary.WorkoutType
+import com.competra.resources.R
 import com.competra.ui.components.heartRateZoneColor
 import com.competra.ui.components.heartRateZoneLabel
 
@@ -205,7 +207,12 @@ fun ZoneTargetBars(comparison: ZoneTargetComparison, modifier: Modifier = Modifi
 @Composable
 private fun BandRow(band: BandComparison) {
     val color = band.level.color() ?: MaterialTheme.colorScheme.onSurface
-    val description = "${band.band.label()}: цель ${band.targetPercent} %, факт ${band.factPercent} %"
+    val description = stringResource(
+        R.string.cd_zone_band,
+        band.band.label(),
+        band.targetPercent,
+        band.factPercent
+    )
     Column(modifier = Modifier.semantics { contentDescription = description }) {
         Text(
             buildAnnotatedString {

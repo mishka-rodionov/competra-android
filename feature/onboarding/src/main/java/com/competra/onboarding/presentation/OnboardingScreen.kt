@@ -41,10 +41,14 @@ private data class OnboardingSlide(
 )
 
 private val onboardingSlides = listOf(
-    OnboardingSlide(R.drawable.ic_check_24px, R.string.onboarding_slide_1_title, R.string.onboarding_slide_1_subtitle),
+    OnboardingSlide(
+        R.drawable.ic_contactless_24px,
+        R.string.onboarding_slide_1_title,
+        R.string.onboarding_slide_1_subtitle
+    ),
     OnboardingSlide(R.drawable.ic_build_24px, R.string.onboarding_slide_2_title, R.string.onboarding_slide_2_subtitle),
     OnboardingSlide(R.drawable.ic_groups_24px, R.string.onboarding_slide_3_title, R.string.onboarding_slide_3_subtitle),
-    OnboardingSlide(R.drawable.ic_star_24px, R.string.onboarding_slide_4_title, R.string.onboarding_slide_4_subtitle),
+    OnboardingSlide(R.drawable.ic_trophy_24px, R.string.onboarding_slide_4_title, R.string.onboarding_slide_4_subtitle),
 )
 
 /**

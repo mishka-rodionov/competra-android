@@ -2,6 +2,7 @@ package com.competra.center.presentation.orientiring_competition_create
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -13,12 +14,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.TimePickerDialog
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
@@ -80,6 +83,9 @@ private fun RegistrationCompetitionFieldContent(
     val scrollState = rememberScrollState()
 
     Scaffold(
+        topBar = {
+            DSTopBar(title = stringResource(R.string.screen_wizard_step_2), subtitle = state.title)
+        },
         bottomBar = {
             NavigationButtons(
                 onBack = onBack,
@@ -94,14 +100,6 @@ private fun RegistrationCompetitionFieldContent(
                 .padding(Dimens.SIZE_BASE.dp)
                 .verticalScroll(scrollState)
         ) {
-            Text(
-                text = "Шаг 2: Параметры регистрации",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
             Text(
                 text = "Начало регистрации",
                 style = MaterialTheme.typography.titleMedium,
@@ -402,6 +400,7 @@ private fun RegistrationTimePicker(
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun RegistrationCompetitionFieldPreview() {
     MaterialTheme {

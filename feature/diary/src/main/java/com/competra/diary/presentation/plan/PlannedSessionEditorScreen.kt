@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.plan
 
+import com.competra.designsystem.components.DSTopBar
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.RacePriority
 import com.competra.diary.presentation.common.label
@@ -23,8 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -36,9 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -54,7 +51,6 @@ import com.competra.diary.presentation.common.label
 import com.competra.diary.presentation.common.rpeLabel
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.TargetIntensity
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 
@@ -73,7 +69,12 @@ fun PlannedSessionEditorScreen(
     LaunchedEffect(plannedSessionId, date) { viewModel.load(plannedSessionId, date, fromCalendar) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        PlannedSessionEditorContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(
+                title = if (state.plannedSessionId == null) "Запланировать тренировку" else "Плановая тренировка"
+            )
+            PlannedSessionEditorContent(state, viewModel::onAction)
+        }
     }
 
     if (state.isDeleteDialogVisible) {
@@ -98,21 +99,6 @@ private fun PlannedSessionEditorContent(
             .verticalScroll(rememberScrollState())
             .padding(Dimens.SIZE_BASE.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(PlannedSessionEditorAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                text = if (state.plannedSessionId == null) "Запланировать тренировку" else "Плановая тренировка",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        FieldGap()
-
         DSTextInput(
             modifier = Modifier.fillMaxWidth(),
             text = state.date.dayTitle(LocalDate.now()),

@@ -36,7 +36,6 @@ class AzimuthCoursesViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            AzimuthCoursesAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthCoursesAction.OpenCourse ->
                 viewModelScope.launch { navigation.navigate(
                     DiaryNavigation.AzimuthSetupRoute(action.course.id, plannedSessionId)

@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.season
 
+import com.competra.designsystem.components.DSTopBar
 import com.competra.domain.diary.plan.volumeSeconds
 import com.competra.diary.presentation.common.formatTotalDuration
 import com.competra.diary.presentation.list.ModeChips
@@ -23,8 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -34,11 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -52,7 +48,6 @@ import com.competra.diary.presentation.common.ZoneSharePreset
 import com.competra.diary.presentation.common.label
 import com.competra.domain.diary.season.BLOCK_WEEKS_RANGE
 import com.competra.domain.models.diary.TrainingPhase
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -70,7 +65,10 @@ fun BlockEditorScreen(
     val state by viewModel.state.collectAsState()
     LaunchedEffect(blockId, seasonId, startDate) { viewModel.load(blockId, seasonId, startDate) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        BlockEditorContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(title = if (state.blockId == null) "Новый блок" else "Блок плана")
+            BlockEditorContent(state, viewModel::onAction)
+        }
     }
     if (state.isDeleteDialogVisible) {
         DeleteConfirmationDialog(
@@ -89,20 +87,6 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(BlockEditorAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                if (state.blockId == null) "Новый блок" else "Блок плана",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
         Text("Фаза", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TrainingPhase.entries.forEach { phase ->
@@ -268,7 +252,7 @@ private fun BlockEditorContent(state: BlockEditorState, onAction: (BlockEditorAc
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.fillMaxWidth().clickable { onAction(
                                 BlockEditorAction.FillFromTemplate(template.id)
-                            ) }.padding(vertical = 10.dp)
+                            ) }.padding(vertical = 12.dp)
                         )
                     }
                 }

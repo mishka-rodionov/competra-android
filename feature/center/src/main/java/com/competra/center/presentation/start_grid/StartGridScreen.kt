@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -13,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.utils.isValidStartTimestamp
@@ -62,7 +65,13 @@ fun StartGridScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        StartGridContent(state = state, onAction = viewModel::onAction)
+        Column {
+            DSTopBar(
+                title = stringResource(R.string.screen_start_grid),
+                subtitle = state.competition?.competition?.title
+            )
+            StartGridContent(state = state, onAction = viewModel::onAction)
+        }
     }
 }
 
@@ -438,7 +447,7 @@ private fun EmptyView(message: String) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_schedule_24px),
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)

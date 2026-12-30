@@ -459,7 +459,7 @@ private fun SleepTimePicker(
         Row {
             OutlinedButton(
                 onClick = { onTimeChanged(wakeUpMs - 3_600_000L) },
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(Dimens.SIZE_TRIPLE.dp),
                 contentPadding = PaddingValues(0.dp),
                 shape = RoundedCornerShape(8.dp)
             ) {
@@ -468,7 +468,7 @@ private fun SleepTimePicker(
             Spacer(modifier = Modifier.width(4.dp))
             OutlinedButton(
                 onClick = { onTimeChanged(wakeUpMs + 3_600_000L) },
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(Dimens.SIZE_TRIPLE.dp),
                 contentPadding = PaddingValues(0.dp),
                 shape = RoundedCornerShape(8.dp)
             ) {

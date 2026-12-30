@@ -26,7 +26,6 @@ class RatingsSearchViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is RatingsSearchAction.BackClick -> viewModelScope.launch { navigation.back() }
             is RatingsSearchAction.QueryChanged -> {
                 updateState { copy(query = action.query) }
             }

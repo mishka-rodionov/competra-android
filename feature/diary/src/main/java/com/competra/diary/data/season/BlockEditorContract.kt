@@ -43,7 +43,6 @@ data class BlockEditorState(
 
 /** Действия редактора блока. */
 sealed class BlockEditorAction : BaseAction {
-    data object Back : BlockEditorAction()
     data class ChangeStart(val date: LocalDate) : BlockEditorAction()
     data class ChangeWeeks(val weeks: Int) : BlockEditorAction()
     data class SelectPhase(val phase: TrainingPhase) : BlockEditorAction()

@@ -7,9 +7,9 @@
     <ID>CyclomaticComplexMethod:TeamDetailViewModel.kt$TeamDetailViewModel$override fun onAction(action: BaseAction)</ID>
     <ID>LongMethod:ClubDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ClubDetailScreen(clubId: String, viewModel: ClubDetailViewModel = koinViewModel())</ID>
     <ID>LongMethod:ClubDetailViewModel.kt$ClubDetailViewModel$override fun onAction(action: BaseAction)</ID>
-    <ID>LongMethod:ClubJoinRequestsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ClubJoinRequestsScreen(clubId: String, viewModel: ClubJoinRequestsViewModel = koinViewModel())</ID>
+    <ID>LongMethod:ClubJoinRequestsScreen.kt$@Composable fun ClubJoinRequestsScreen(clubId: String, viewModel: ClubJoinRequestsViewModel = koinViewModel())</ID>
     <ID>LongMethod:ClubsListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ClubsListScreen(viewModel: ClubsListViewModel = koinViewModel())</ID>
-    <ID>LongMethod:TeamDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TeamDetailScreen(teamId: String, viewModel: TeamDetailViewModel = koinViewModel())</ID>
+    <ID>LongMethod:TeamDetailScreen.kt$@Composable fun TeamDetailScreen(teamId: String, viewModel: TeamDetailViewModel = koinViewModel())</ID>
     <ID>LongParameterList:ClubDetailScreen.kt$( name: String, description: String, allowJoinRequests: Boolean, isSaving: Boolean, onNameChanged: (String) -&gt; Unit, onDescriptionChanged: (String) -&gt; Unit, onAllowJoinRequestsChanged: (Boolean) -&gt; Unit, onSave: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongParameterList:ClubDetailScreen.kt$( name: String, sportType: KindOfSport, isSaving: Boolean, onNameChanged: (String) -&gt; Unit, onSportChanged: (KindOfSport) -&gt; Unit, onSave: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongParameterList:ClubDetailViewModel.kt$ClubDetailViewModel$( private val clubRepository: ClubRepository, private val teamRepository: TeamRepository, private val joinRequestRepository: ClubJoinRequestRepository, private val userRepository: UserRepository, private val navigation: Navigation, private val networkErrorRepository: NetworkErrorRepository, private val analytics: AnalyticsTracker, )</ID>

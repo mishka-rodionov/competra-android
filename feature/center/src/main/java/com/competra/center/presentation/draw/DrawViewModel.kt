@@ -37,6 +37,8 @@ class DrawViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            val title = competitionId?.let { interactor.getCompetition(it) }?.competition?.title.orEmpty()
+            updateState { copy(competitionTitle = title) }
             val conducted = competitionId?.let { interactor.getConductedDraw(it) }.orEmpty()
             // Новую жеребьёвку могли провести, пока читали прошлую, — её не затираем.
             updateState { copy(participants = participants.ifEmpty { conducted }, isLoading = false) }

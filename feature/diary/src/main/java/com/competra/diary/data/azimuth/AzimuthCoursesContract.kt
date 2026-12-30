@@ -17,7 +17,6 @@ data class AzimuthCoursesState(
 
 /** Действия экрана выбора дистанции. */
 sealed interface AzimuthCoursesAction : BaseAction {
-    data object Back : AzimuthCoursesAction
 
     /** Открыть подготовку к тренировке по дистанции. */
     data class OpenCourse(val course: TrainingCourse) : AzimuthCoursesAction

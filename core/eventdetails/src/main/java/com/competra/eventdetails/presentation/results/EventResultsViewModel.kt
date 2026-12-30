@@ -39,6 +39,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 data class EventResultsState(
+    val competitionTitle: String = "",
     val isLoading: Boolean = true,
     val groupsWithResults: List<GroupWithParticipantsAndResults> = emptyList(),
     val selectedParticipant: ParticipantWithResult? = null,
@@ -242,11 +243,13 @@ class EventResultsViewModel(
                 async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
             val runsDeferred = async { remoteRepository.getRuns(eventId).getOrNull() ?: CompetitionRuns() }
 
+            val competition = competitionDeferred.await()
+            updateState { copy(competitionTitle = competition?.competition?.title ?: competitionTitle) }
             val runs = runsDeferred.await()
             if (runs.hasRuns) {
                 loadRunResults(
                     RunData(
-                        competition = competitionDeferred.await(),
+                        competition = competition,
                         runs = runs,
                         groups = groupsDeferred.await(),
                         participants = participantsDeferred.await(),
@@ -258,7 +261,6 @@ class EventResultsViewModel(
                 return@launch
             }
 
-            val competition = competitionDeferred.await()
             val groups = groupsDeferred.await()
             // Формат — у каждой группы свой (по её дистанции).
             val formats = remoteGroupFormats(competition, groups, distancesDeferred.await())

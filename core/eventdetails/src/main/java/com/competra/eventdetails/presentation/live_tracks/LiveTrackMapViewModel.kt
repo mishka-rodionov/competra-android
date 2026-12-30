@@ -3,7 +3,6 @@ package com.competra.eventdetails.presentation.live_tracks
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
-import com.competra.data.navigation.Navigation
 import com.competra.domain.models.livetrack.LiveTrackAccumulator
 import com.competra.domain.models.livetrack.ReplayTimeMode
 import com.competra.domain.models.livetrack.ReplayTrack
@@ -80,6 +79,7 @@ private val RESULTS_RELOAD_MS = TimeUnit.MINUTES.toMillis(1)
 data class LiveTrackMapState(
     val isLoading: Boolean = true,
     val distanceName: String = "",
+    val competitionTitle: String = "",
     val map: DistanceMap? = null,
     val controlPoints: List<ControlPoint> = emptyList(),
     val tracks: List<ViewerTrack> = emptyList(),
@@ -164,7 +164,6 @@ sealed interface LiveTrackMapAction : BaseAction {
     data object TogglePlay : LiveTrackMapAction
     data class SetPlaybackSpeed(val speed: Int) : LiveTrackMapAction
     data class ToggleChecked(val sessionId: String) : LiveTrackMapAction
-    data object Back : LiveTrackMapAction
 
     /** Нажатие на участника: показать на карте, в режиме скорости — выбрать (повторно — снять выбор). */
     data class FocusTrack(val sessionId: String) : LiveTrackMapAction
@@ -178,8 +177,7 @@ sealed interface LiveTrackMapAction : BaseAction {
 class LiveTrackMapViewModel(
     private val viewerRepository: LiveTrackViewerRepository,
     private val competitionRepository: OrienteeringCompetitionRemoteRepository,
-    private val analytics: AnalyticsTracker,
-    private val navigation: Navigation
+    private val analytics: AnalyticsTracker
 ) : BaseViewModel<LiveTrackMapState>(LiveTrackMapState()) {
 
     private val accumulator = LiveTrackAccumulator()
@@ -208,6 +206,11 @@ class LiveTrackMapViewModel(
         if (pollJob?.isActive == true) return
         this.eventId = eventId
         pollJob = viewModelScope.launch {
+            // Название нужно только шапке: не загрузилось — экран работает без него.
+            if (stateValue.competitionTitle.isEmpty()) launch {
+                val title = competitionRepository.getCompetitionById(eventId).getOrNull()?.competition?.title.orEmpty()
+                updateState { copy(competitionTitle = title) }
+            }
             if (!distanceLoaded) loadDistance(eventId, distanceId)
             while (isActive) {
                 val ok = refresh(distanceId)
@@ -266,7 +269,6 @@ class LiveTrackMapViewModel(
                     checkedSessionIds = if (id in checkedSessionIds) checkedSessionIds - id else checkedSessionIds + id
                 )
             }
-            is LiveTrackMapAction.Back -> viewModelScope.launch { navigation.back() }
         }
     }
 

@@ -131,7 +131,7 @@ internal fun WeekPlanDialogs(dialog: WeekDialog, templates: List<PlanTemplate>, 
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.fillMaxWidth().clickable { onAction(
                                 DiaryListAction.ConfirmFillTemplate(template.id)
-                            ) }.padding(vertical = 10.dp)
+                            ) }.padding(vertical = 12.dp)
                         )
                     }
                 }

@@ -126,7 +126,6 @@ class EventDetailsViewModel(
             is EventDetailsAction.LiveTrackConsentAccepted -> onLiveTrackConsentAccepted()
             is EventDetailsAction.LiveTrackConsentDismissed -> updateState { copy(isLiveTrackConsentVisible = false) }
             is EventDetailsAction.LiveTrackPermissionsResult -> onLiveTrackPermissionsResult(action.locationGranted)
-            is EventDetailsAction.Back -> viewModelScope.launch { navigation.back() }
             is EventDetailsAction.TrainOnDistanceClick -> onTrainClick()
             is EventDetailsAction.SelectTrainDistance -> trainOn(action.distance)
             is EventDetailsAction.HideTrainSheet -> updateState { copy(isTrainSheetVisible = false) }
@@ -516,8 +515,6 @@ sealed interface EventDetailsAction : BaseAction {
     /** Экран проверил/запросил разрешения; [locationGranted] — есть точная геолокация. */
     data class LiveTrackPermissionsResult(val locationGranted: Boolean) : EventDetailsAction
 
-    /** Стрелка «назад» в шапке. */
-    data object Back : EventDetailsAction
 
     /** «Тренироваться на этой дистанции». */
     data object TrainOnDistanceClick : EventDetailsAction

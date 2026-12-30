@@ -43,7 +43,6 @@ class ClubDetailViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is ClubDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             is ClubDetailAction.SelectTab -> updateState { copy(selectedTab = action.tab) }
             is ClubDetailAction.JoinClub -> joinClub()
             is ClubDetailAction.LeaveClub -> leaveClub()

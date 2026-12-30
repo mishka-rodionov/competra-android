@@ -14,11 +14,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.components.DSTopBar
 import com.competra.ui.components.ScoreGraphChart
+import com.competra.ui.labels.groupGraphTitle
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -34,32 +33,26 @@ fun ScoreGraphScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        when {
-            state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+        Column {
+            DSTopBar(title = groupGraphTitle(state.groupTitle), subtitle = state.competitionTitle)
+            when {
+                state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
 
-            state.data == null || state.data!!.series.isEmpty() -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "Нет финишировавших участников для построения графика",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
+                state.data == null || state.data!!.series.isEmpty() -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Нет финишировавших участников для построения графика",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
 
-            else -> Column(modifier = Modifier.fillMaxSize()) {
-                Text(
-                    text = state.groupTitle,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
-                )
-                ScoreGraphChart(
+                else -> ScoreGraphChart(
                     data = state.data!!,
                     visibleParticipantIds = state.visibleParticipantIds,
                     highlightedParticipantId = state.highlightedParticipantId,

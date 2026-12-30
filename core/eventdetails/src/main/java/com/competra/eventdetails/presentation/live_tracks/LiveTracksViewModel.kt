@@ -36,6 +36,7 @@ data class LiveTrackDistanceItem(
 
 /** Состояние экрана выбора дистанции. */
 data class LiveTracksState(
+    val competitionTitle: String = "",
     val isLoading: Boolean = true,
     val distances: List<LiveTrackDistanceItem> = emptyList(),
     val isError: Boolean = false
@@ -47,7 +48,6 @@ sealed interface LiveTracksAction : BaseAction {
 
     /** «Тренироваться на этой дистанции». */
     data class TrainOnDistance(val distanceId: Long) : LiveTracksAction
-    data object Back : LiveTracksAction
 }
 
 /**
@@ -74,6 +74,11 @@ class LiveTracksViewModel(
         this.eventId = eventId
         if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
+            // Название нужно только шапке: не загрузилось — экран работает без него.
+            if (stateValue.competitionTitle.isEmpty()) launch {
+                val title = competitionRepository.getCompetitionById(eventId).getOrNull()?.competition?.title.orEmpty()
+                updateState { copy(competitionTitle = title) }
+            }
             if (mapByDistance.isEmpty()) {
                 competitionRepository.getDistancesForCompetition(eventId).onSuccess { distances ->
                     mapByDistance = distances.mapNotNull { d -> d.remoteId?.let { it to (d.name to (d.map != null)) } }.toMap()
@@ -124,7 +129,6 @@ class LiveTracksViewModel(
                 val distance = trainable[action.distanceId] ?: return
                 viewModelScope.launch { trainOnDistanceLauncher.launch(distance, competitionName = null) }
             }
-            is LiveTracksAction.Back -> viewModelScope.launch { navigation.back() }
         }
     }
 }

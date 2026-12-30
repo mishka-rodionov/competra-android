@@ -4,6 +4,8 @@ import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.ui.BaseState
 
 data class DrawState(
+    /** Название соревнования для шапки. */
+    val competitionTitle: String = "",
     /** Участники с назначенными номерами и временем; пусто — жеребьёвки ещё не было. */
     val participants: List<OrienteeringParticipant> = emptyList(),
     /** Прошлая жеребьёвка ещё читается из БД — рано писать, что её не было. */

@@ -18,6 +18,7 @@ import com.competra.ui.BaseState
  * @property notClearedChip На приложенном чипе есть отметки — подсказка очистить его.
  */
 data class ChipIssueState(
+    val competitionTitle: String = "",
     val isLoading: Boolean = true,
     val rows: List<ChipIssueRow> = emptyList(),
     val groups: List<ParticipantGroup> = emptyList(),

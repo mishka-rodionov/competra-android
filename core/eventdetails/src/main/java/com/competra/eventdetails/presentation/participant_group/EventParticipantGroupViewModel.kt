@@ -92,6 +92,7 @@ class EventParticipantGroupViewModel(
                     val user = currentUser
                     updateState {
                         copy(
+                            competitionTitle = details?.title.orEmpty(),
                             eventStatus = details?.status,
                             isUserRegisteredInEvent = details?.isUserRegistered ?: false,
                             competitionYear = year,

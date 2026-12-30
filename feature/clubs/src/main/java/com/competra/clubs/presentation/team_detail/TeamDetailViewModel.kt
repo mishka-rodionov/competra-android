@@ -41,7 +41,6 @@ class TeamDetailViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is TeamDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             is TeamDetailAction.OpenEditDialog -> {
                 val team = stateValue.team ?: return
                 updateState { copy(isEditDialogOpen = true, editName = team.name, editSportType = team.sportType) }

@@ -56,7 +56,6 @@ data class SeasonState(
 
 /** Действия «Сезона». */
 sealed class SeasonAction : BaseAction {
-    data object Back : SeasonAction()
     data class SelectSeason(val seasonId: Long) : SeasonAction()
     data object NewSeason : SeasonAction()
     data object EditSeason : SeasonAction()

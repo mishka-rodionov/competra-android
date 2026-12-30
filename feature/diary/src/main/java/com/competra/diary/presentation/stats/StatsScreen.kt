@@ -1,6 +1,8 @@
 package com.competra.diary.presentation.stats
 
+import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.diary.presentation.common.zoneCoverageText
 import com.competra.domain.models.diary.SkipReason
@@ -72,7 +74,15 @@ import kotlin.math.roundToInt
 fun StatsScreen(viewModel: StatsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        StatsContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(
+                title = "Статистика",
+                actions = {
+                    TextButton(onClick = { viewModel.onAction(StatsAction.OpenForm) }) { Text("Форма") }
+                }
+            )
+            StatsContent(state, viewModel::onAction)
+        }
     }
 }
 
@@ -85,29 +95,13 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
             .padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(StatsAction.BackClick) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                text = "Статистика",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { onAction(StatsAction.OpenForm) }) { Text("Форма") }
-        }
-
         PeriodTypeSwitch(state.period.type) { onAction(StatsAction.SelectPeriodType(it)) }
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(StatsAction.PreviousPeriod) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                    contentDescription = "Прошлый период",
+                    contentDescription = stringResource(R.string.cd_previous_period),
                     modifier = Modifier.rotate(180f)
                 )
             }
@@ -121,7 +115,7 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
             IconButton(onClick = { onAction(StatsAction.NextPeriod) }, enabled = !state.isCurrentPeriod) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                    contentDescription = "Следующий период",
+                    contentDescription = stringResource(R.string.cd_next_period),
                     modifier = Modifier.alpha(if (state.isCurrentPeriod) 0.3f else 1f)
                 )
             }

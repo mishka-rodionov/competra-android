@@ -23,6 +23,7 @@ import com.competra.ui.BaseState
  */
 data class EventParticipantGroupState(
     val eventId: String? = null,
+    val competitionTitle: String = "",
     val participantGroup: EventParticipantGroup? = null,
     val participants: List<OrienteeringParticipant> = emptyList(),
     val isLoading: Boolean = false,

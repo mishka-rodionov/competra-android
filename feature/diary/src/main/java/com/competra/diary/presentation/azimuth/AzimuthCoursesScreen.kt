@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,9 +28,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.azimuth.AzimuthCoursesAction
 import com.competra.diary.data.azimuth.AzimuthCoursesState
@@ -48,7 +49,10 @@ fun AzimuthCoursesScreen(plannedSessionId: Long? = null, viewModel: AzimuthCours
     val state by viewModel.state.collectAsState()
     LaunchedEffect(plannedSessionId) { viewModel.setPlannedSession(plannedSessionId) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        AzimuthCoursesContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(title = "Тренировка азимута")
+            AzimuthCoursesContent(state, viewModel::onAction)
+        }
     }
     state.deletingCourse?.let {
         DeleteConfirmationDialog(
@@ -67,15 +71,6 @@ private fun AzimuthCoursesContent(state: AzimuthCoursesState, onAction: (Azimuth
             .padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(AzimuthCoursesAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text("Тренировка азимута", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        }
         Text(
             "Бегите с картой и компасом, телефон в кармане. Приложение сравнит ваш путь с прямой между КП и подскажет, если уводит.",
             style = MaterialTheme.typography.bodyMedium,
@@ -150,7 +145,10 @@ private fun CourseCard(course: TrainingCourse, onClick: () -> Unit, onDelete: ()
                 }
             }
             IconButton(onClick = onDelete) {
-                Icon(imageVector = ImageVector.vectorResource(R.drawable.delete), contentDescription = "Удалить")
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.delete),
+                    contentDescription = stringResource(R.string.cd_delete_course)
+                )
             }
         }
     }

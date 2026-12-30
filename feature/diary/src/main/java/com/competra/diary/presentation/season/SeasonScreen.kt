@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.season
 
 import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.diary.presentation.common.ZoneTargetBars
 import com.competra.domain.diary.plan.volumeSeconds
 import android.app.DatePickerDialog
@@ -28,8 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -46,11 +45,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTextInput
@@ -69,7 +66,6 @@ import com.competra.domain.diary.season.blockProgress
 import com.competra.domain.diary.season.mondayOf
 import com.competra.domain.models.diary.RacePriority
 import com.competra.domain.models.diary.TrainingBlock
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -87,7 +83,15 @@ private val WEEK_WIDTH = 26.dp
 fun SeasonScreen(viewModel: SeasonViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        SeasonContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(
+                title = "Сезон",
+                actions = {
+                    TextButton(onClick = { viewModel.onAction(SeasonAction.NewSeason) }) { Text("Новый сезон") }
+                }
+            )
+            SeasonContent(state, viewModel::onAction)
+        }
     }
     state.draft?.let { SeasonDialog(it, viewModel::onAction) }
     if (state.isDeleteDialogVisible) {
@@ -105,21 +109,6 @@ private fun SeasonContent(state: SeasonState, onAction: (SeasonAction) -> Unit) 
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(SeasonAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                "Сезон",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { onAction(SeasonAction.NewSeason) }) { Text("Новый сезон") }
-        }
         if (state.isLoading) {
             Box(
                 Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp),

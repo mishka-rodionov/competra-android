@@ -41,7 +41,6 @@ class AddCompetitionViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is AddCompetitionAction.BackClick -> viewModelScope.launch { navigation.back() }
             is AddCompetitionAction.QueryChanged -> updateState { copy(query = action.query) }
             is AddCompetitionAction.Search -> search()
             is AddCompetitionAction.CompetitionClick -> addCompetition(action.competitionId)

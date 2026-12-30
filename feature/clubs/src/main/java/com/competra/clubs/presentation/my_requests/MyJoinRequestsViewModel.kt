@@ -26,7 +26,6 @@ class MyJoinRequestsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is MyJoinRequestsAction.BackClick -> viewModelScope.launch { navigation.back() }
             is MyJoinRequestsAction.RequestClick -> {
                 viewModelScope.launch {
                     navigation.navigate(ClubsNavigation.ClubDetailRoute(action.clubId))

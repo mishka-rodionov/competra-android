@@ -170,7 +170,6 @@ class WorkoutDetailViewModel(
                     navigation.back()
                 }
             }
-            WorkoutDetailAction.BackClick -> viewModelScope.launch { navigation.back() }
             WorkoutDetailAction.ConfigureZonesClick ->
                 viewModelScope.launch { navigation.navigate(ProfileNavigation.ProfileEditorRoute) }
             WorkoutDetailAction.AzimuthAnalysisClick -> {

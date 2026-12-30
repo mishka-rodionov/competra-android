@@ -313,7 +313,7 @@ internal fun MainScreen(viewModel: MainViewModel, windowSizeClass: WindowSizeCla
                             icon = {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(tab.iconRes),
-                                    contentDescription = tab.title,
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp)
                                 )
                             },

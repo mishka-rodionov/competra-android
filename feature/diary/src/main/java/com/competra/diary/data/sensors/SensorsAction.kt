@@ -5,7 +5,6 @@ import com.competra.ui.BaseAction
 
 /** Действия на экране «Мой пульсометр». */
 sealed class SensorsAction : BaseAction {
-    data object BackClick : SensorsAction()
 
     /** Экран стал видимым — подключиться к сохранённому пульсометру и показывать живой пульс. */
     data object ScreenStarted : SensorsAction()

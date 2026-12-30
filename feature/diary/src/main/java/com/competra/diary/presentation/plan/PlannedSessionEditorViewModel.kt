@@ -84,7 +84,6 @@ class PlannedSessionEditorViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            PlannedSessionEditorAction.Back -> viewModelScope.launch { navigation.back() }
             is PlannedSessionEditorAction.ChangeDate -> updateState { copy(date = action.date) }
             is PlannedSessionEditorAction.SelectSportType -> updateState {
                 copy(

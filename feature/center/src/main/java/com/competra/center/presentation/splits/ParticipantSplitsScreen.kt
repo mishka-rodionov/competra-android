@@ -1,6 +1,9 @@
 package com.competra.center.presentation.splits
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSTopBar
 import com.competra.domain.models.orienteering.withRaceStart
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -38,81 +41,78 @@ fun ParticipantSplitsScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        val participant = state.participant
-        val result = state.result
+        Column {
+            DSTopBar(
+                title = stringResource(R.string.screen_participant_splits),
+                subtitle = state.competitionTitle
+            )
+            val participant = state.participant
+            val result = state.result
 
-        if (participant == null) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(Dimens.SIZE_BASE.dp),
-                verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
-            ) {
-                item {
-                    Text(
-                        text = "Сплиты участника",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+            if (participant == null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(Dimens.SIZE_BASE.dp),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
+                ) {
+                    item { ParticipantInfoCard(participant) }
 
-                item { ParticipantInfoCard(participant) }
+                    if (result != null) {
+                        // Старт и сплиты — от фактического старта из результата: при старте по станции
+                        // у участника с сервера старт пустой.
+                        val raceParticipant = participant.withRaceStart(result)
+                        item { RaceSummaryCard(raceParticipant, result) }
 
-                if (result != null) {
-                    // Старт и сплиты — от фактического старта из результата: при старте по станции
-                    // у участника с сервера старт пустой.
-                    val raceParticipant = participant.withRaceStart(result)
-                    item { RaceSummaryCard(raceParticipant, result) }
-
-                    result.splits?.let { splits ->
-                        item {
-                            Text(
-                                text = "Сплиты по пунктам",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                            )
+                        result.splits?.let { splits ->
+                            item {
+                                Text(
+                                    text = "Сплиты по пунктам",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                                )
+                            }
+                            item { SplitsCard(raceParticipant, splits) }
                         }
-                        item { SplitsCard(raceParticipant, splits) }
-                    }
 
-                    if (result.splits.isNullOrEmpty()) {
-                        item {
-                            Text(
-                                text = "Сплиты отсутствуют",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                        if (result.splits.isNullOrEmpty()) {
+                            item {
+                                Text(
+                                    text = "Сплиты отсутствуют",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
-                    }
-                } else {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(Dimens.SIZE_DOUBLE.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Результат пока не зафиксирован",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
+                    } else {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(Dimens.SIZE_DOUBLE.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(R.drawable.ic_schedule_24px),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Результат пока не зафиксирован",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }

@@ -37,7 +37,6 @@ data class ResultLinksState(
 
 /** Действия на экране «Мои результаты в протоколах». */
 sealed interface ResultLinksAction : BaseAction {
-    data object Back : ResultLinksAction
     data class ToggleSelection(val participantId: String) : ResultLinksAction
     data object ToggleSelectAll : ResultLinksAction
     data object ShowConfirm : ResultLinksAction
@@ -66,7 +65,6 @@ class ResultLinksViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            ResultLinksAction.Back -> viewModelScope.launch { navigation.back() }
             is ResultLinksAction.ToggleSelection -> updateState {
                 val next = if (action.participantId in selectedIds) selectedIds - action.participantId
                 else selectedIds + action.participantId

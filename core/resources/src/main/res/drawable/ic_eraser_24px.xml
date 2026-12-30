@@ -1,0 +1,14 @@
+<!-- Очистка чипа. Корзина означает удаление, а здесь чип остаётся — стираются отметки. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M14.5,4L20,9.5L10.5,19H7.5L4,15.5ZM9,9.5L14.5,15M10.5,19H20"/>
+</vector>

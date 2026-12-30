@@ -17,8 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -36,12 +34,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.form.FormAction
 import com.competra.diary.data.form.FormRange
@@ -54,7 +51,6 @@ import com.competra.domain.diary.form.freshnessZone
 import com.competra.domain.diary.form.roundHalfUp
 import com.competra.domain.models.diary.PlannedSession
 import com.competra.domain.models.diary.RacePriority
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -69,7 +65,10 @@ private val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM"
 fun FormScreen(viewModel: FormViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        FormContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(title = "Форма")
+            FormContent(state, viewModel::onAction)
+        }
     }
 }
 
@@ -79,16 +78,6 @@ private fun FormContent(state: FormState, onAction: (FormAction) -> Unit) {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(FormAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(text = "Форма", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        }
-
         if (state.isLoading) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(Dimens.SIZE_DOUBLE.dp),

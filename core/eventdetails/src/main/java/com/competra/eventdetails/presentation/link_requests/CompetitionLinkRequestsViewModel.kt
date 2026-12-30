@@ -3,11 +3,11 @@ package com.competra.eventdetails.presentation.link_requests
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
-import com.competra.data.navigation.Navigation
 import com.competra.domain.models.participant_link.CompetitionLinkRequest
 import com.competra.domain.models.participant_link.LinkRequestStatus
 import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
+import com.competra.domain.repository.orienteering.OrienteeringCompetitionLocalRepository
 import com.competra.domain.repository.participant_link.ParticipantLinkRepository
 import com.competra.resources.ResourceProvider
 import com.competra.ui.BaseAction
@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
  */
 data class CompetitionLinkRequestsState(
     val competitionId: String = "",
+    val competitionTitle: String = "",
     val isLoading: Boolean = true,
     val requests: List<CompetitionLinkRequest> = emptyList(),
     val isBusy: Boolean = false,
@@ -38,7 +39,6 @@ data class CompetitionLinkRequestsState(
 
 /** Действия на экране заявок на привязку. */
 sealed interface CompetitionLinkRequestsAction : BaseAction {
-    data object Back : CompetitionLinkRequestsAction
     data class Approve(val requests: List<CompetitionLinkRequest>) : CompetitionLinkRequestsAction
     data class StartReject(val requestId: String) : CompetitionLinkRequestsAction
     data class UpdateRejectComment(val value: String) : CompetitionLinkRequestsAction
@@ -55,21 +55,24 @@ sealed interface CompetitionLinkRequestsAction : BaseAction {
  */
 class CompetitionLinkRequestsViewModel(
     private val repository: ParticipantLinkRepository,
-    private val navigation: Navigation,
     private val networkErrorRepository: NetworkErrorRepository,
     private val analytics: AnalyticsTracker,
     private val resourceProvider: ResourceProvider,
+    private val competitionRepository: OrienteeringCompetitionLocalRepository,
 ) : BaseViewModel<CompetitionLinkRequestsState>(CompetitionLinkRequestsState()) {
 
     fun initialize(competitionId: String) {
         if (stateValue.competitionId == competitionId) return
         updateState { copy(competitionId = competitionId) }
+        viewModelScope.launch {
+            val title = competitionRepository.getCompetition(competitionId).getOrNull()?.competition?.title.orEmpty()
+            updateState { copy(competitionTitle = title) }
+        }
         reload()
     }
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            CompetitionLinkRequestsAction.Back -> viewModelScope.launch { navigation.back() }
             is CompetitionLinkRequestsAction.Approve -> review(action.requests, approve = true, comment = null)
             is CompetitionLinkRequestsAction.StartReject ->
                 updateState { copy(rejectingId = action.requestId, rejectComment = "") }

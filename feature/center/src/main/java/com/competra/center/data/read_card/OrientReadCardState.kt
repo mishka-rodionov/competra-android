@@ -16,6 +16,8 @@ import com.competra.domain.models.orienteering.StartTimeMode
 import com.competra.ui.BaseState
 
 data class OrientReadCardState(
+    /** Название соревнования для шапки. */
+    val competitionTitle: String = "",
     val participant: OrienteeringParticipant? = null,
     val participantResult: OrienteeringResult? = null,
     val rawSplits: List<SplitTime>? = null,

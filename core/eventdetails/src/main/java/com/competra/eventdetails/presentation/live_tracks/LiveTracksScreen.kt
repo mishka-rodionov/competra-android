@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -13,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,13 +21,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import com.competra.resources.R
+import com.competra.designsystem.components.DSTopBar
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -56,37 +51,33 @@ fun LiveTracksScreen(
 @Composable
 private fun LiveTracksContent(state: LiveTracksState, onAction: (LiveTracksAction) -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Отрицательный отступ: стрелка выравнивается по краю контента, как в TopAppBar.
-                IconButton(onClick = { onAction(LiveTracksAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                        contentDescription = "Назад"
+        Column {
+            DSTopBar(title = "Онлайн-треки", subtitle = state.competitionTitle)
+            Column(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                when {
+                    state.isLoading -> Box(
+                        Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) { CircularProgressIndicator() }
+                    state.distances.isEmpty() -> Text(
+                        if (state.isError) {
+                            "Сервер онлайн-треков недоступен. Попробуем ещё раз через несколько секунд."
+                        } else {
+                            "Пока никто не включил онлайн-трек. Треки появятся, когда участники включат их в приложении перед стартом."
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-                Text("Онлайн-треки", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            }
-            when {
-                state.isLoading -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator() }
-                state.distances.isEmpty() -> Text(
-                    if (state.isError) {
-                        "Сервер онлайн-треков недоступен. Попробуем ещё раз через несколько секунд."
-                    } else {
-                        "Пока никто не включил онлайн-трек. Треки появятся, когда участники включат их в приложении перед стартом."
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.distances, key = { it.distanceId }) { item ->
-                        DistanceCard(
-                            item = item,
-                            onTrain = { onAction(LiveTracksAction.TrainOnDistance(item.distanceId)) }
-                        ) { onAction(LiveTracksAction.OpenDistance(item.distanceId)) }
+                    else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(state.distances, key = { it.distanceId }) { item ->
+                            DistanceCard(
+                                item = item,
+                                onTrain = { onAction(LiveTracksAction.TrainOnDistance(item.distanceId)) }
+                            ) { onAction(LiveTracksAction.OpenDistance(item.distanceId)) }
+                        }
                     }
                 }
             }
@@ -118,6 +109,7 @@ private fun DistanceCard(item: LiveTrackDistanceItem, onTrain: () -> Unit = {}, 
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun LiveTracksPreview() {
     MaterialTheme {

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,8 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -39,11 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.NetworkImage
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,7 +54,6 @@ import com.competra.domain.models.cyclic_event.GroupEligibility
 import com.competra.domain.models.events.EventStatus
 import com.competra.domain.models.events.EventType
 import com.competra.domain.models.orienteering.ResultsStatus
-import com.competra.resources.R
 import com.competra.eventdetails.data.details.EventDetailsState
 import com.competra.eventdetails.data.details.LiveTrackEntry
 import com.competra.eventdetails.presentation.live_track_runner.LiveTrackConsentDialog
@@ -63,6 +62,7 @@ import com.competra.eventdetails.data.registration.RegistrationTeamState
 import com.competra.eventdetails.presentation.registration.CancelRegistrationButton
 import com.competra.eventdetails.presentation.registration.RegistrationProfileHint
 import com.competra.eventdetails.presentation.registration.RegistrationTeamField
+import com.competra.resources.R
 import com.competra.ui.components.toFractionalRect
 import com.competra.utils.DateTimeFormat
 import org.koin.androidx.compose.koinViewModel
@@ -140,87 +140,74 @@ fun ScrollableColumnScreenWithImageAnimation(
         label = "Image Alpha Animation"
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onAction(EventDetailsAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                text = state.eventDetails?.title ?: "",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.weight(1f).padding(start = 4.dp)
-            )
-        }
-        NetworkImage(
-            url = state.eventDetails?.imageUrl,
-            cropRect = state.eventDetails?.imageCropRect?.toFractionalRect(),
-            contentDescription = "Header Image",
+    Column(modifier = Modifier.fillMaxSize()) {
+        DSTopBar(title = state.eventDetails?.title.orEmpty())
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(250.dp)
-                .graphicsLayer {
-                    alpha = imageAlpha
-                }
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxSize()
+                .verticalScroll(scrollState)
         ) {
-            Text(text = state.eventDetails?.city ?: "", modifier = Modifier.weight(1f))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = state.eventDetails?.let { buildDateRangeText(it) } ?: "")
-                val startTimeText = state.eventDetails?.let { buildStartTimeText(it) }
-                if (startTimeText != null) {
-                    Text(
-                        text = "Старт в $startTimeText",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        state.eventDetails?.let { EventMetaInfo(it) }
-
-        // Логика отображения кнопок в зависимости от статуса события
-        EventActionButtons(
-            state = state,
-            onAction = onAction
-        )
-
-        // Пустое описание не рисуем: его отступы давали пустую полосу под блоком регистрации.
-        val description = state.eventDetails?.description
-        if (!description.isNullOrBlank()) {
-            Text(
-                text = description,
-                fontSize = 14.sp,
+            NetworkImage(
+                url = state.eventDetails?.imageUrl,
+                cropRect = state.eventDetails?.imageCropRect?.toFractionalRect(),
+                contentDescription = stringResource(R.string.cd_competition_image),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .height(250.dp)
+                    .graphicsLayer {
+                        alpha = imageAlpha
+                    }
             )
-        } else {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
 
-        state.eventDetails?.let { EventOrganizerInfo(it, state.organizerClubName) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = state.eventDetails?.city ?: "", modifier = Modifier.weight(1f))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = state.eventDetails?.let { buildDateRangeText(it) } ?: "")
+                    val startTimeText = state.eventDetails?.let { buildStartTimeText(it) }
+                    if (startTimeText != null) {
+                        Text(
+                            text = "Старт в $startTimeText",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
 
-        state.eventDetails?.participantGroups?.let { groups ->
-            ParticipantGroupsList(groups = groups, onGroupClick = { group ->
-                onAction(EventDetailsAction.OnGroupClick(group))
-            })
+            state.eventDetails?.let { EventMetaInfo(it) }
+
+            // Логика отображения кнопок в зависимости от статуса события
+            EventActionButtons(
+                state = state,
+                onAction = onAction
+            )
+
+            // Пустое описание не рисуем: его отступы давали пустую полосу под блоком регистрации.
+            val description = state.eventDetails?.description
+            if (!description.isNullOrBlank()) {
+                Text(
+                    text = description,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                )
+            } else {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            state.eventDetails?.let { EventOrganizerInfo(it, state.organizerClubName) }
+
+            state.eventDetails?.participantGroups?.let { groups ->
+                ParticipantGroupsList(groups = groups, onGroupClick = { group ->
+                    onAction(EventDetailsAction.OnGroupClick(group))
+                })
+            }
         }
     }
 }
@@ -529,52 +516,19 @@ private fun EventOrganizerInfo(
             )
         }
         if (!mapUrl.isNullOrBlank()) {
-            Text(
-                text = "Как добраться",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable { uriHandler.openUri(mapUrl) }
-                    .padding(bottom = 4.dp)
-            )
+            LinkText(text = "Как добраться", onClick = { uriHandler.openUri(mapUrl) })
         }
         if (!regulationUrl.isNullOrBlank()) {
-            Text(
-                text = "Регламент соревнования",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable { uriHandler.openUri(regulationUrl) }
-                    .padding(bottom = 4.dp)
-            )
+            LinkText(text = "Регламент соревнования", onClick = { uriHandler.openUri(regulationUrl) })
         }
         if (!website.isNullOrBlank()) {
-            Text(
-                text = website,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable { uriHandler.openUri(website) }
-                    .padding(bottom = 4.dp)
-            )
+            LinkText(text = website, onClick = { uriHandler.openUri(website) })
         }
         if (!contactPhone.isNullOrBlank()) {
-            Text(
-                text = contactPhone,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable { uriHandler.openUri("tel:$contactPhone") }
-                    .padding(bottom = 4.dp)
-            )
+            LinkText(text = contactPhone, onClick = { uriHandler.openUri("tel:$contactPhone") })
         }
         if (!contactEmail.isNullOrBlank()) {
-            Text(
-                text = contactEmail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { uriHandler.openUri("mailto:$contactEmail") }
-            )
+            LinkText(text = contactEmail, onClick = { uriHandler.openUri("mailto:$contactEmail") })
         }
     }
 }
@@ -851,6 +805,7 @@ private fun Spacer(modifier: Modifier) {
 }
 
 @Preview(showBackground = true, name = "Регистрация")
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun EventDetailsRegistrationPreview() {
     MaterialTheme {
@@ -943,4 +898,18 @@ private fun TrainDistanceSheet(state: EventDetailsState, onAction: (EventDetails
             androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         }
     }
+}
+
+/** Строка-ссылка в описании: ссылки стоят вплотную, поэтому высота каждой — 48 dp. */
+@Composable
+private fun LinkText(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .wrapContentHeight(Alignment.CenterVertically)
+    )
 }

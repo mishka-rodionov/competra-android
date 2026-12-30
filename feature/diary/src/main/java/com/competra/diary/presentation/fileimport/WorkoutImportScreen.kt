@@ -22,8 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -39,11 +37,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.fileimport.DuplicateDecision
 import com.competra.diary.data.fileimport.ImportSession
@@ -58,7 +55,6 @@ import com.competra.domain.diary.fileimport.ImportedWorkout
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.Workout
 import com.competra.domain.models.diary.WorkoutSource
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import java.time.Instant
 import java.time.ZoneId
@@ -87,7 +83,10 @@ fun WorkoutImportScreen(uri: String?, viewModel: WorkoutImportViewModel = koinVi
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        WorkoutImportContent(state, viewModel::onAction, onPickFile = { picker.launch(FILE_TYPES) })
+        Column {
+            DSTopBar(title = "Импорт тренировки", subtitle = state.fileName)
+            WorkoutImportContent(state, viewModel::onAction, onPickFile = { picker.launch(FILE_TYPES) })
+        }
     }
 }
 
@@ -106,26 +105,6 @@ private fun WorkoutImportContent(
             .verticalScroll(rememberScrollState())
             .padding(Dimens.SIZE_BASE.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(WorkoutImportAction.Back) }) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Column {
-                Text("Импорт тренировки", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                state.fileName?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
         when (state.stage) {
             ImportStage.PICK -> PickFile(onPickFile, hint = null)
             ImportStage.LOADING -> Row(verticalAlignment = Alignment.CenterVertically) {

@@ -30,7 +30,6 @@ class AthleteStartsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is AthleteStartsAction.BackClick -> viewModelScope.launch { navigation.back() }
             is AthleteStartsAction.StartClick -> {
                 viewModelScope.launch {
                     navigation.navigate(EventsNavigation.EventResultsRoute(action.competitionId))

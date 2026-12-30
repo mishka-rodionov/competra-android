@@ -28,10 +28,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.chip_issue.IssuedChipsAction
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
+import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /** «Выданные чипы»: чип, участник, группа, заход, сколько минут чип у участника (docs/specs/chip-reuse.md). */
@@ -46,8 +49,11 @@ fun IssuedChipsScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
+            DSTopBar(
+                title = stringResource(R.string.screen_issued_chips),
+                subtitle = state.competitionTitle
+            )
             Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-                Text("Выданные чипы", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
                     "Сначала самые давние. Красным — чип у участника дольше КВ группы (без КВ — дольше 30 мин).",
                     style = MaterialTheme.typography.bodyMedium,

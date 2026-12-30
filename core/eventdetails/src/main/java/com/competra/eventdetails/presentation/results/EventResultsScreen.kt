@@ -1,5 +1,7 @@
 package com.competra.eventdetails.presentation.results
 
+import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.resources.R
 import com.competra.ui.components.TeamStandingsContent
 import com.competra.ui.components.RunStandingsContent
 import com.competra.ui.components.RunTabs
@@ -76,127 +79,131 @@ fun EventResultsScreen(
         viewModel.loadResults(eventId)
     }
 
-    when {
-        state.isLoading -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+    Column(modifier = Modifier.fillMaxSize()) {
+        DSTopBar(title = stringResource(R.string.screen_results), subtitle = state.competitionTitle)
+        when {
+            state.isLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
             }
-        }
-        state.groupsWithResults.isEmpty() && state.runStandings == null -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = "Результаты недоступны",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            state.groupsWithResults.isEmpty() && state.runStandings == null -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "Результаты недоступны",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        }
-        else -> {
-            val groups = state.groupsWithResults
-            val pagerState = rememberPagerState(pageCount = { groups.size })
-            val scope = rememberCoroutineScope()
+            else -> {
+                val groups = state.groupsWithResults
+                val pagerState = rememberPagerState(pageCount = { groups.size })
+                val scope = rememberCoroutineScope()
 
-            Column(modifier = Modifier.fillMaxSize()) {
-                LinkBanner(link = state.link, onAction = viewModel::onAction)
-                if (state.runs.isNotEmpty()) {
-                    RunTabs(
-                        runs = state.runs,
-                        selectedRunId = state.selectedRunId,
-                        onSelect = { viewModel.onAction(EventResultsAction.SelectRun(it)) },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                    )
-                }
-                val runStandings = state.runStandings
-                val teamStandings = state.teamStandings
-                if (teamStandings != null) {
-                    ResultsModeToggle(
-                        showTeam = state.showTeamStandings,
-                        onChange = { viewModel.onAction(EventResultsAction.ShowTeamStandings(it)) },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                    )
-                }
-                if (runStandings != null && state.selectedRunId == null) {
-                    RunStandingsContent(standings = runStandings, modifier = Modifier.weight(1f))
-                } else if (teamStandings != null && state.showTeamStandings) {
-                    TeamStandingsContent(standings = teamStandings, modifier = Modifier.weight(1f))
-                } else {
-                    ScrollableTabRow(
-                        selectedTabIndex = pagerState.currentPage,
-                        edgePadding = 16.dp,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.primary
-                    ) {
-                        groups.forEachIndexed { index, groupWithResults ->
-                            Tab(
-                                selected = pagerState.currentPage == index,
-                                onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                                text = { Text(text = groupWithResults.group.title) }
-                            )
-                        }
+                Column(modifier = Modifier.fillMaxSize()) {
+                    LinkBanner(link = state.link, onAction = viewModel::onAction)
+                    if (state.runs.isNotEmpty()) {
+                        RunTabs(
+                            runs = state.runs,
+                            selectedRunId = state.selectedRunId,
+                            onSelect = { viewModel.onAction(EventResultsAction.SelectRun(it)) },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        )
                     }
+                    val runStandings = state.runStandings
+                    val teamStandings = state.teamStandings
+                    if (teamStandings != null) {
+                        ResultsModeToggle(
+                            showTeam = state.showTeamStandings,
+                            onChange = { viewModel.onAction(EventResultsAction.ShowTeamStandings(it)) },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        )
+                    }
+                    if (runStandings != null && state.selectedRunId == null) {
+                        RunStandingsContent(standings = runStandings, modifier = Modifier.weight(1f))
+                    } else if (teamStandings != null && state.showTeamStandings) {
+                        TeamStandingsContent(standings = teamStandings, modifier = Modifier.weight(1f))
+                    } else {
+                        ScrollableTabRow(
+                            selectedTabIndex = pagerState.currentPage,
+                            edgePadding = 16.dp,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            groups.forEachIndexed { index, groupWithResults ->
+                                Tab(
+                                    selected = pagerState.currentPage == index,
+                                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                                    text = { Text(text = groupWithResults.group.title) }
+                                )
+                            }
+                        }
 
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier.weight(1f)
-                    ) { page ->
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            // remoteId, а не groupId — в этом remote-only потоке локальный groupId
-                            // не заполняется (см. ParticipantGroupResponse.toDomain()) и одинаков
-                            // у всех групп, поэтому именно remoteId уникально идентифицирует группу.
-                            val groupRemoteId = groups[page].group.remoteId
-                            if (groupRemoteId != null) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp),
-                                    horizontalArrangement = Arrangement.End
-                                ) {
-                                    TextButton(
-                                        onClick = {
-                                            viewModel.onAction(
-                                                EventResultsAction.OpenGroupSplitsTable(
-                                                    eventId = eventId,
-                                                    groupId = groupRemoteId
-                                                )
-                                            )
-                                        }
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.weight(1f)
+                        ) { page ->
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                // remoteId, а не groupId — в этом remote-only потоке локальный groupId
+                                // не заполняется (см. ParticipantGroupResponse.toDomain()) и одинаков
+                                // у всех групп, поэтому именно remoteId уникально идентифицирует группу.
+                                val groupRemoteId = groups[page].group.remoteId
+                                if (groupRemoteId != null) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp),
+                                        horizontalArrangement = Arrangement.End
                                     ) {
-                                        Text(text = "Сплиты")
-                                    }
-                                    // Для формата "по выбору" общего порядка КП нет — вместо графика
-                                    // отставания от лидера по времени показываем график набора очков
-                                    // во времени (победитель определяется по сумме баллов, а не по
-                                    // времени на перегонах). В «по выбору» с минимумом КП нет ни
-                                    // баллов, ни общего порядка — графика нет.
-                                    val groupFormat = state.formats.of(groupRemoteId ?: 0L)
-                                    if (groupFormat.direction != OrienteeringDirection.BY_CHOICE ||
-                                        groupFormat.byChoiceMode == ByChoiceMode.SCORE
-                                    ) TextButton(
-                                        onClick = {
-                                            val action = if (groupFormat.direction == OrienteeringDirection.BY_CHOICE) {
-                                                EventResultsAction.OpenScoreGraph(
-                                                    eventId = eventId,
-                                                    groupId = groupRemoteId
-                                                )
-                                            } else {
-                                                EventResultsAction.OpenRaceGraph(
-                                                    eventId = eventId,
-                                                    groupId = groupRemoteId
+                                        TextButton(
+                                            onClick = {
+                                                viewModel.onAction(
+                                                    EventResultsAction.OpenGroupSplitsTable(
+                                                        eventId = eventId,
+                                                        groupId = groupRemoteId
+                                                    )
                                                 )
                                             }
-                                            viewModel.onAction(action)
+                                        ) {
+                                            Text(text = "Сплиты")
                                         }
-                                    ) {
-                                        Text(text = "График")
+                                        // Для формата "по выбору" общего порядка КП нет — вместо графика
+                                        // отставания от лидера по времени показываем график набора очков
+                                        // во времени (победитель определяется по сумме баллов, а не по
+                                        // времени на перегонах). В «по выбору» с минимумом КП нет ни
+                                        // баллов, ни общего порядка — графика нет.
+                                        val groupFormat = state.formats.of(groupRemoteId ?: 0L)
+                                        val isByChoice = groupFormat.direction == OrienteeringDirection.BY_CHOICE
+                                        if (!isByChoice ||
+                                            groupFormat.byChoiceMode == ByChoiceMode.SCORE
+                                        ) TextButton(
+                                            onClick = {
+                                                val action = if (isByChoice) {
+                                                    EventResultsAction.OpenScoreGraph(
+                                                        eventId = eventId,
+                                                        groupId = groupRemoteId
+                                                    )
+                                                } else {
+                                                    EventResultsAction.OpenRaceGraph(
+                                                        eventId = eventId,
+                                                        groupId = groupRemoteId
+                                                    )
+                                                }
+                                                viewModel.onAction(action)
+                                            }
+                                        ) {
+                                            Text(text = "График")
+                                        }
                                     }
                                 }
+                                ResultsList(
+                                    participants = groups[page].participants,
+                                    direction = state.formats.of(groupRemoteId ?: 0L).direction,
+                                    byChoiceMode = state.formats.of(groupRemoteId ?: 0L).byChoiceMode,
+                                    onParticipantClick = { viewModel.onAction(EventResultsAction.ShowSplits(it)) }
+                                )
                             }
-                            ResultsList(
-                                participants = groups[page].participants,
-                                direction = state.formats.of(groupRemoteId ?: 0L).direction,
-                                byChoiceMode = state.formats.of(groupRemoteId ?: 0L).byChoiceMode,
-                                onParticipantClick = { viewModel.onAction(EventResultsAction.ShowSplits(it)) }
-                            )
                         }
                     }
                 }
@@ -460,6 +467,7 @@ private fun ResultItem(
 
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun EventResultsPreview() {
     val mockParticipants = listOf(

@@ -37,6 +37,7 @@ data class IssuedChipRow(
 )
 
 data class IssuedChipsState(
+    val competitionTitle: String = "",
     val rows: List<IssuedChipRow> = emptyList(),
     val participants: List<OrienteeringParticipant> = emptyList(),
     val reassigning: ChipAssignment? = null,
@@ -65,7 +66,12 @@ class IssuedChipsViewModel(
             val competition = details?.competition
             val groups = details?.groupsWithParticipants.orEmpty().map { it.group }.associateBy { it.groupId }
             val participants = details?.groupsWithParticipants.orEmpty().flatMap { it.participants }.filterNot { it.isDeleted }
-            updateState { copy(participants = participants.sortedWith(compareBy({ it.lastName }, { it.firstName }))) }
+            updateState {
+                copy(
+                    competitionTitle = competition?.competition?.title.orEmpty(),
+                    participants = participants.sortedWith(compareBy({ it.lastName }, { it.firstName }))
+                )
+            }
             fun rebuild() {
                 val now = System.currentTimeMillis()
                 val byId = participants.associateBy { it.id }

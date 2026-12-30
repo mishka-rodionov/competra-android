@@ -6,7 +6,6 @@ import com.competra.domain.models.club.ClubRole
 import com.competra.ui.BaseAction
 
 sealed class ClubDetailAction : BaseAction {
-    data object BackClick : ClubDetailAction()
     data class SelectTab(val tab: ClubDetailTab) : ClubDetailAction()
 
     data object JoinClub : ClubDetailAction()

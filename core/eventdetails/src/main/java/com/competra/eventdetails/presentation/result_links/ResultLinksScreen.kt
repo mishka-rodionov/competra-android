@@ -15,29 +15,23 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.participant_link.LinkRequest
 import com.competra.domain.models.participant_link.LinkRequestStatus
 import com.competra.domain.models.participant_link.LinkSuggestion
-import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
 import org.koin.androidx.compose.koinViewModel
 
@@ -45,26 +39,13 @@ import org.koin.androidx.compose.koinViewModel
  * Экран «Мои результаты в протоколах»: подсказки по имени среди участников, которых организаторы
  * внесли вручную, и заявки пользователя на привязку этих результатов к своему профилю.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultLinksScreen(viewModel: ResultLinksViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     val onAction = viewModel::onAction
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Мои результаты в протоколах") },
-                navigationIcon = {
-                    IconButton(onClick = { onAction(ResultLinksAction.Back) }) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                            contentDescription = "Назад"
-                        )
-                    }
-                }
-            )
-        }
+        topBar = { DSTopBar(title = "Мои результаты в протоколах") }
     ) { padding ->
         if (state.isLoading) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {

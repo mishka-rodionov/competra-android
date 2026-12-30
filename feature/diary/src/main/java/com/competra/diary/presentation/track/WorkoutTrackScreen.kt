@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -180,7 +181,7 @@ fun WorkoutTrackScreen(
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = null
+                    contentDescription = stringResource(R.string.cd_back)
                 )
             }
 
@@ -194,7 +195,7 @@ fun WorkoutTrackScreen(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_share_24px),
-                        contentDescription = "Экспортировать GPX"
+                        contentDescription = stringResource(R.string.cd_export_gpx)
                     )
                 }
             }

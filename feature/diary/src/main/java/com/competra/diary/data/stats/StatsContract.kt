@@ -64,8 +64,6 @@ sealed class StatsAction : BaseAction {
     /** Открыть «Форму» (этап 3б). */
     data object OpenForm : StatsAction()
 
-    /** «Назад». */
-    data object BackClick : StatsAction()
 
     /** Выбран период «Неделя | Месяц | Год» — текущий период этой длины. */
     data class SelectPeriodType(val type: DiaryPeriodType) : StatsAction()

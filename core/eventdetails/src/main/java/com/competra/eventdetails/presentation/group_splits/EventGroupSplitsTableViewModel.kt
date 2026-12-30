@@ -44,6 +44,8 @@ class EventGroupSplitsTableViewModel(
                 async { remoteRepository.getDistancesForCompetition(eventId).getOrNull() ?: emptyList() }
             val competitionDeferred = async { remoteRepository.getCompetitionById(eventId).getOrNull() }
 
+            val competition = competitionDeferred.await()
+            updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
             val group = groupsDeferred.await().firstOrNull { it.remoteId == groupId }
             if (group == null) {
                 updateState { copy(isLoading = false) }
@@ -53,7 +55,6 @@ class EventGroupSplitsTableViewModel(
             val participants = participantsDeferred.await()
             val results = resultsDeferred.await()
             val distances = distancesDeferred.await()
-            val competition = competitionDeferred.await()
             // distanceId группы — это серверный id дистанции, а он хранится в domain-модели
             // Distance.remoteId (см. DistanceResponse.toDomain), а не в Distance.id.
             val distance = distances.firstOrNull { it.remoteId == group.distanceId }

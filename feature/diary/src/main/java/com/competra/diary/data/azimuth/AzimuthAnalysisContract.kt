@@ -31,7 +31,6 @@ data class AzimuthAnalysisState(
 
 /** Действия разбора. */
 sealed interface AzimuthAnalysisAction : BaseAction {
-    data object Back : AzimuthAnalysisAction
 
     /** Касание строки таблицы — перегон крупно на карте и в профиле. */
     data class SelectLeg(val legIndex: Int) : AzimuthAnalysisAction

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -23,6 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.competra.designsystem.colors.MapColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.resources.R
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.ITileSource
@@ -109,7 +111,9 @@ fun MapPickerScreen(
 
     val hasStoredCoords = initLat != 0.0 || initLon != 0.0
 
-    Scaffold { padding ->
+    Scaffold(
+        topBar = { DSTopBar(title = stringResource(R.string.screen_map_picker)) }
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -178,7 +182,7 @@ fun MapPickerScreen(
                 FilledIconButton(onClick = { layerMenuExpanded = true }) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.map_24dp),
-                        contentDescription = "Тип карты"
+                        contentDescription = stringResource(R.string.cd_map_type)
                     )
                 }
                 DropdownMenu(

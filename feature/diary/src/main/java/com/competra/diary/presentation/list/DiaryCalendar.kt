@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.list
 
+import androidx.compose.ui.res.stringResource
 import com.competra.diary.presentation.common.ZoneTargetBars
 import com.competra.diary.data.list.WeekDialog
 import androidx.compose.foundation.background
@@ -120,7 +121,7 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                 IconButton(onClick = { goTo(shownMonth.minusMonths(1)) }) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                        contentDescription = "Предыдущий месяц",
+                        contentDescription = stringResource(R.string.cd_previous_month),
                         modifier = Modifier.rotate(180f)
                     )
                 }
@@ -140,7 +141,7 @@ internal fun DiaryCalendar(state: DiaryListState, onAction: (DiaryListAction) ->
                 IconButton(onClick = { goTo(shownMonth.plusMonths(1)) }) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                        contentDescription = "Следующий месяц"
+                        contentDescription = stringResource(R.string.cd_next_month)
                     )
                 }
             }
@@ -338,7 +339,10 @@ private fun DayCell(
                 .padding(top = 4.dp)
         )
         if (compliance.isNotEmpty()) {
-            val description = "План: " + compliance.joinToString(", ") { it.percentText().orEmpty() }
+            val description = stringResource(
+                R.string.cd_plan_compliance,
+                compliance.joinToString(", ") { it.percentText().orEmpty() }
+            )
             Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -364,7 +368,7 @@ private fun DayCell(
         if (hasStart) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_flag_24px),
-                contentDescription = "Старт",
+                contentDescription = stringResource(R.string.cd_start_day),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier
                     .align(Alignment.TopEnd)

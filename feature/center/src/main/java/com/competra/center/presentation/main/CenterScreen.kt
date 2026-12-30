@@ -1,13 +1,13 @@
 package com.competra.center.presentation.main
 
 import androidx.compose.foundation.background
+import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.NetworkImage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -265,48 +265,23 @@ private fun EventControlCard(
 
             if (competition.status != CompetitionStatus.FINISHED) {
                 // Кнопка редактирования настроек события
-                IconButton(
-                    onClick = { userAction.invoke(CenterEffects.OpenOrienteeringEditor(eventId)) },
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                        .size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = R.drawable.edit),
-                        contentDescription = "Edit event",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+                DSRoundIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.edit),
+                    contentDescription = stringResource(R.string.cd_edit_competition),
+                    onClick = { userAction.invoke(CenterEffects.OpenOrienteeringEditor(eventId)) }
+                )
             }
 
             // Кнопка удаления события. Для завершённых соревнований обычно скрыта,
             // но тестовые соревнования можно удалять в любом статусе.
             if (competition.status != CompetitionStatus.FINISHED || competition.isTest) {
-                IconButton(
-                    onClick = {
-                        userAction.invoke(
-                            CenterEffects.ShowDeleteCompetitionDialog(
-                                orienteeringCompetition
-                            )
-                        )
-                    },
-                    modifier = Modifier
-                        .background(
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                            CircleShape
-                        )
-                        .size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(id = R.drawable.delete),
-                        contentDescription = "Delete event",
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                DSRoundIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.delete),
+                    contentDescription = stringResource(R.string.cd_delete_competition),
+                    onClick = { userAction.invoke(CenterEffects.ShowDeleteCompetitionDialog(orienteeringCompetition)) },
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                    contentColor = MaterialTheme.colorScheme.error
+                )
             }
         }
     }
@@ -525,6 +500,7 @@ private fun DeleteCompetitionDialog(
 private val R.datasource_ic_date_range_24px: Int get() = R.drawable.ic_date_range_24px
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun CenterScreenAuthPreview() {
     CenterScreenContent(

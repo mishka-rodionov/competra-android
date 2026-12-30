@@ -44,7 +44,6 @@ data class AzimuthSetupState(
 
 /** Действия экрана подготовки. */
 sealed interface AzimuthSetupAction : BaseAction {
-    data object Back : AzimuthSetupAction
     data class SelectMode(val mode: AzimuthMode) : AzimuthSetupAction
     data class CorridorChanged(val meters: Int) : AzimuthSetupAction
     data class SelectChannel(val channel: AzimuthCueChannel) : AzimuthSetupAction

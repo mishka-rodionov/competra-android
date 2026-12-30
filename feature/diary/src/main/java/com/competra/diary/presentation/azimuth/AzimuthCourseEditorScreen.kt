@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -110,7 +111,10 @@ private fun EditorContent(state: AzimuthCourseEditorState, onAction: (AzimuthCou
                 .align(Alignment.TopStart)
                 .padding(Dimens.SIZE_BASE.dp)
         ) {
-            Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
+                contentDescription = stringResource(R.string.cd_back)
+            )
         }
 
         Row(

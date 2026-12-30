@@ -638,6 +638,7 @@ private fun statusLabel(status: CompetitionStatus): String = when (status) {
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 fun EventItemPreview() {
     val mockEvent = Competition(

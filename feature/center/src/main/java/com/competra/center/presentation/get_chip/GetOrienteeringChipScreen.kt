@@ -3,6 +3,7 @@ package com.competra.center.presentation.get_chip
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.get_chip.GetOrienteeringChipAction
@@ -67,18 +69,15 @@ fun GetOrienteeringChipScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Заголовок экрана
+            DSTopBar(
+                title = stringResource(R.string.screen_chip_issue),
+                subtitle = state.competitionTitle
+            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(Dimens.SIZE_BASE.dp)
             ) {
-                Text(
-                    text = "Выдача чипов",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
                 Text(
                     text = "Введите номера чипов и отметьте выданные",
                     style = MaterialTheme.typography.bodyMedium,
@@ -256,7 +255,7 @@ private fun EmptyPlaceholder(message: String) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_groups_24px),
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)

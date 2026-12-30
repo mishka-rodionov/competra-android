@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +28,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +43,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.clubs.data.team_detail.TeamDetailAction
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.KindOfSport
 import com.competra.domain.models.club.ClubMember
@@ -54,7 +53,6 @@ import com.competra.resources.R
 import com.competra.ui.labels.labelRes
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamDetailScreen(teamId: String, viewModel: TeamDetailViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -63,16 +61,8 @@ fun TeamDetailScreen(teamId: String, viewModel: TeamDetailViewModel = koinViewMo
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(state.team?.name.orEmpty()) },
-                navigationIcon = {
-                    IconButton(onClick = { viewModel.onAction(TeamDetailAction.BackClick) }) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                            contentDescription = "Назад"
-                        )
-                    }
-                },
+            DSTopBar(
+                title = state.team?.name.orEmpty(),
                 actions = {
                     if (state.isClubAdmin) {
                         IconButton(onClick = { viewModel.onAction(TeamDetailAction.OpenEditDialog) }) {
@@ -132,7 +122,7 @@ fun TeamDetailScreen(teamId: String, viewModel: TeamDetailViewModel = koinViewMo
                                     ) {
                                         Icon(
                                             imageVector = ImageVector.vectorResource(R.drawable.edit),
-                                            contentDescription = null
+                                            contentDescription = stringResource(R.string.cd_change_member_role)
                                         )
                                     }
                                 }
@@ -280,7 +270,7 @@ private fun AddMemberDialog(candidates: List<ClubMember>, onSelect: (ClubMember)
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelect(member) }
-                            .padding(Dimens.SIZE_HALF.dp)
+                            .padding(horizontal = Dimens.SIZE_HALF.dp, vertical = Dimens.SIZE_HALFER.dp)
                     )
                 }
             }

@@ -64,7 +64,6 @@ class DeviceConnectionsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            DeviceConnectionsAction.BackClick -> viewModelScope.launch { navigation.back() }
             DeviceConnectionsAction.Resumed -> onResumed()
             DeviceConnectionsAction.ConnectClick -> if (stateValue.consentAt == null) {
                 connectAfterConsent = true

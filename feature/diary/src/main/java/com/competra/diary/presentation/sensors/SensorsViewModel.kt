@@ -5,7 +5,6 @@ import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.core.sensors.SensorHub
 import com.competra.core.sensors.SensorScanException
-import com.competra.data.navigation.Navigation
 import com.competra.diary.data.sensors.SensorsAction
 import com.competra.diary.data.sensors.SensorsState
 import com.competra.domain.models.sensors.DiscoveredSensor
@@ -37,7 +36,6 @@ class SensorsViewModel(
     private val sensorHub: SensorHub,
     private val repository: PairedSensorRepository,
     private val trackingRepository: WorkoutTrackingRepository,
-    private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<SensorsState>(SensorsState()) {
 
@@ -58,7 +56,6 @@ class SensorsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            SensorsAction.BackClick -> viewModelScope.launch { navigation.back() }
             SensorsAction.ScreenStarted -> isScreenStarted.value = true
             SensorsAction.ScreenStopped -> isScreenStarted.value = false
             SensorsAction.SearchClick, SensorsAction.BluetoothEnabled -> startSearch()

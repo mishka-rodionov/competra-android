@@ -47,7 +47,6 @@ data class FormState(
 
 /** Действия экрана «Форма». */
 sealed class FormAction : BaseAction {
-    data object Back : FormAction()
     data class SelectRange(val range: FormRange) : FormAction()
     data class SelectDay(val day: FormDay?) : FormAction()
 }

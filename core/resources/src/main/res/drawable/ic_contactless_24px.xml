@@ -1,0 +1,14 @@
+<!-- Бесконтактное считывание чипа: «Сканировать», «Считать», ожидание чипа. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M6,9.5C6.8,11 6.8,13 6,14.5M9.5,7.5C11.2,10.2 11.2,13.8 9.5,16.5M13,5.5C15.6,9.4 15.6,14.6 13,18.5M16.5,3.5C20.1,8.6 20.1,15.4 16.5,20.5"/>
+</vector>

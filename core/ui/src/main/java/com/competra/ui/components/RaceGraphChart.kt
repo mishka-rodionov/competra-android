@@ -1,5 +1,6 @@
 package com.competra.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,12 +32,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.colors.chartColors
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.RaceGraphData
 import com.competra.domain.models.orienteering.RaceGraphSeries
+import com.competra.resources.R
 import com.competra.utils.orienteering.toRaceTime
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.Zoom
@@ -128,21 +133,52 @@ internal fun VerticalZoomControl(
                 shape = RoundedCornerShape(percent = 50),
             ),
     ) {
-        VerticalZoomButton(symbol = "+", enabled = zoom < VERTICAL_ZOOM_MAX, onClick = onZoomIn)
-        VerticalZoomButton(symbol = "−", enabled = zoom > VERTICAL_ZOOM_MIN, onClick = onZoomOut)
+        VerticalZoomButton(
+            symbol = "+",
+            descriptionRes = R.string.cd_zoom_in,
+            enabled = zoom < VERTICAL_ZOOM_MAX,
+            onClick = onZoomIn
+        )
+        VerticalZoomButton(
+            symbol = "−",
+            descriptionRes = R.string.cd_zoom_out,
+            enabled = zoom > VERTICAL_ZOOM_MIN,
+            onClick = onZoomOut
+        )
         HorizontalDivider(
             modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp),
             color = MaterialTheme.colorScheme.outlineVariant
         )
-        VerticalZoomButton(symbol = "↑", enabled = canPan && panFraction < VERTICAL_PAN_MAX, onClick = onPanUp)
-        VerticalZoomButton(symbol = "↓", enabled = canPan && panFraction > VERTICAL_PAN_MIN, onClick = onPanDown)
+        VerticalZoomButton(
+            symbol = "↑",
+            descriptionRes = R.string.cd_pan_up,
+            enabled = canPan && panFraction < VERTICAL_PAN_MAX,
+            onClick = onPanUp
+        )
+        VerticalZoomButton(
+            symbol = "↓",
+            descriptionRes = R.string.cd_pan_down,
+            enabled = canPan && panFraction > VERTICAL_PAN_MIN,
+            onClick = onPanDown
+        )
     }
 }
 
 @Composable
-private fun VerticalZoomButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
+private fun VerticalZoomButton(
+    symbol: String,
+    @StringRes descriptionRes: Int,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val description = stringResource(descriptionRes)
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.SIZE_TRIPLE.dp)) {
-        Text(text = symbol, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(
+            text = symbol,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = description }
+        )
     }
 }
 

@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -178,7 +179,7 @@ private fun LiveTrackingContent(state: LiveTrackingState, onAction: (LiveTrackin
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
-                contentDescription = "Моё местоположение"
+                contentDescription = stringResource(R.string.cd_my_location)
             )
         }
 
@@ -266,7 +267,7 @@ private fun HeartRatePlate(
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
-                contentDescription = "Пульс",
+                contentDescription = stringResource(R.string.cd_heart_rate),
                 tint = zone?.let { heartRateZoneTextColor(it, chartColors()) } ?: MaterialTheme.colorScheme.error
             )
             Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))

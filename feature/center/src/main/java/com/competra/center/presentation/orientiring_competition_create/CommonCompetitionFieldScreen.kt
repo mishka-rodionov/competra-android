@@ -1,5 +1,7 @@
 package com.competra.center.presentation.orientiring_competition_create
 
+import androidx.compose.foundation.layout.Column
+import com.competra.designsystem.components.DSTopBar
 import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.MispunchPolicy
 
@@ -137,6 +139,9 @@ private fun CommonCompetitionFieldContent(
     }
 
     Scaffold(
+        topBar = {
+            DSTopBar(title = stringResource(R.string.screen_wizard_step_1), subtitle = state.title)
+        },
         bottomBar = {
             NavigationButtons(
                 onBack = onBack,
@@ -152,14 +157,6 @@ private fun CommonCompetitionFieldContent(
                 .padding(Dimens.SIZE_BASE.dp)
                 .verticalScroll(scrollState)
         ) {
-            Text(
-                text = "Шаг 1: Общая информация",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
             // Debug-инструменты создания: преднабор данных + флаг «тестовое».
             // Виден только в debug-сборке, в релизе блок отсутствует.
             DebugTestToolsBlock(state = state, onAction = onAction)
@@ -264,7 +261,7 @@ private fun CommonCompetitionFieldContent(
                         IconButton(onClick = { onAction(OrienteeringCreatorAction.RemoveStage(index)) }) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.delete),
-                                contentDescription = "Remove stage",
+                                contentDescription = stringResource(R.string.cd_delete_stage),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -316,7 +313,7 @@ private fun CommonCompetitionFieldContent(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.map_24dp),
-                        contentDescription = "Open map",
+                        contentDescription = stringResource(R.string.cd_pick_on_map),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
@@ -1017,6 +1014,7 @@ private fun CommonCompetitionFieldPreview() {
 }
 
 @Preview(showBackground = true, name = "Filled state")
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun CommonCompetitionFieldFilledPreview() {
     MaterialTheme {
@@ -1068,7 +1066,7 @@ private fun TimeZonePicker(
         readOnly = true,
         trailingIcon = {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_build_24px),
+                imageVector = ImageVector.vectorResource(R.drawable.ic_language_24px),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -1118,7 +1116,7 @@ private fun TimeZonePicker(
                                     onSelect(zone)
                                     showSheet = false
                                 }
-                                .padding(Dimens.SIZE_HALF.dp)
+                                .padding(horizontal = Dimens.SIZE_HALF.dp, vertical = Dimens.SIZE_HALFER.dp)
                         )
                     }
                 }

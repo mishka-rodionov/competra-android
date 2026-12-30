@@ -2,6 +2,7 @@ package com.competra.diary.presentation.list
 
 import androidx.compose.runtime.key
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.colors.chartColors
 import com.competra.diary.data.list.WeekDialog
 import com.competra.diary.presentation.plan.SkipDialog
@@ -181,28 +182,28 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
             IconButton(onClick = { onAction(DiaryListAction.OpenSeason) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_date_range_24px),
-                    contentDescription = "Сезон",
+                    contentDescription = stringResource(R.string.cd_season),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = { onAction(DiaryListAction.OpenStats) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_bar_chart_24px),
-                    contentDescription = "Статистика",
+                    contentDescription = stringResource(R.string.cd_statistics),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = { onAction(DiaryListAction.OpenSensors) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
-                    contentDescription = "Мой пульсометр",
+                    contentDescription = stringResource(R.string.cd_heart_rate_sensor),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = { onAction(DiaryListAction.OpenDeviceConnections) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_watch_24px),
-                    contentDescription = "Часы и сервисы",
+                    contentDescription = stringResource(R.string.cd_devices),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

@@ -1,5 +1,6 @@
 package com.competra.profile.presentation.auth_code
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -11,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.key.key // Используем event.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSTopBar
 import com.competra.profile.data.auth.AuthAction
 import com.competra.profile.presentation.components.AuthHeader
 import com.competra.resources.R
@@ -53,7 +54,11 @@ fun AuthCodeScreen(userEmail: String, viewModel: AuthCodeViewModel = koinViewMod
     LaunchedEffect(userEmail) {
         viewModel.initialize(userEmail)
     }
-    OtpInputContent(userEmail, isLoading = state.isLoading, userAction = viewModel::onAction)
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Заголовок уже есть под иконкой (AuthHeader), в шапке только «назад».
+        DSTopBar(title = "")
+        OtpInputContent(userEmail, isLoading = state.isLoading, userAction = viewModel::onAction)
+    }
 }
 
 /**

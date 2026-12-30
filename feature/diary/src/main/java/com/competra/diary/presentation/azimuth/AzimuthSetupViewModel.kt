@@ -78,7 +78,6 @@ class AzimuthSetupViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            AzimuthSetupAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthSetupAction.SelectMode -> updateState { copy(mode = action.mode) }
             is AzimuthSetupAction.CorridorChanged -> updateState {
                 copy(

@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.detail
 
 import androidx.compose.ui.platform.LocalUriHandler
+import com.competra.designsystem.components.DSTopBar
 import com.competra.diary.presentation.common.raceResultLine
 import com.competra.diary.presentation.common.competitionResultsUrl
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -80,146 +80,138 @@ fun WorkoutDetailScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(Dimens.SIZE_BASE.dp)
-        ) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                IconButton(onClick = { viewModel.onAction(WorkoutDetailAction.BackClick) }) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                        contentDescription = null
-                    )
-                }
-                Text(
-                    text = "Тренировка",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        Column {
+            DSTopBar(title = "Тренировка")
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dimens.SIZE_BASE.dp)
+            ) {
+                state.workout?.let { workout ->
+                    WorkoutDetailBody(workout)
 
-            Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-
-            state.workout?.let { workout ->
-                WorkoutDetailBody(workout)
-
-                state.duplicateDraft?.let { draft ->
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    DeviceDuplicateBanner(
-                        appName = draft.device.sourceApp?.let { HealthConnectMapping.shortAppName(it) } ?: "часов",
-                        onMerge = { viewModel.onAction(WorkoutDetailAction.MergeClick) },
-                        onSeparate = { viewModel.onAction(WorkoutDetailAction.KeepSeparateClick) }
-                    )
-                }
-                state.routeConsentExternalId?.let { externalId ->
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(
-                            "Есть маршрут",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f)
+                    state.duplicateDraft?.let { draft ->
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                        DeviceDuplicateBanner(
+                            appName = draft.device.sourceApp?.let { HealthConnectMapping.shortAppName(it) } ?: "часов",
+                            onMerge = { viewModel.onAction(WorkoutDetailAction.MergeClick) },
+                            onSeparate = { viewModel.onAction(WorkoutDetailAction.KeepSeparateClick) }
                         )
-                        TextButton(enabled = !state.isLoadingRoute, onClick = { routeLauncher.launch(externalId) }) {
-                            Text(if (state.isLoadingRoute) "Загрузка…" else "Загрузить")
+                    }
+                    state.routeConsentExternalId?.let { externalId ->
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(
+                                "Есть маршрут",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                enabled = !state.isLoadingRoute,
+                                onClick = { routeLauncher.launch(externalId) }
+                            ) {
+                                Text(if (state.isLoadingRoute) "Загрузка…" else "Загрузить")
+                            }
                         }
                     }
-                }
 
-                if (workout.workout.status == WorkoutStatus.COMPLETED) {
-                    PlanAndLoadSection(state, viewModel::onAction)
-                }
-
-                if (state.heartRateSamples.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    HeartRateSection(
-                        state,
-                        onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) }
-                    )
-                }
-
-                // Время по зонам, введённое вручную, — только без пульса: с пульсом зоны по нему (этап 4е).
-                val manualZones = workout.workout.manualZoneSeconds
-                if (state.heartRateSamples.isEmpty() && manualZones != null) {
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    Text(
-                        text = "Время по зонам",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Введено вручную",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                    TimeInZones(
-                        secondsByZone = listOf(0L) + manualZones.map { it.toLong() },
-                        zones = null,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                if (workout.laps.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-                    LapsTable(
-                        laps = workout.laps,
-                        sportType = workout.workout.sportType,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-
-                if (workout.workout.trainingKind == TrainingKind.AZIMUTH) {
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                        onClick = { viewModel.onAction(WorkoutDetailAction.AzimuthAnalysisClick) }
-                    ) {
-                        Text("Разбор азимута")
+                    if (workout.workout.status == WorkoutStatus.COMPLETED) {
+                        PlanAndLoadSection(state, viewModel::onAction)
                     }
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                }
 
-                if (workout.workout.trackEncoded != null) {
-                    OutlinedButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                        onClick = { viewModel.onAction(WorkoutDetailAction.ViewTrackClick) }
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                    if (state.heartRateSamples.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                        HeartRateSection(
+                            state,
+                            onConfigureZones = { viewModel.onAction(WorkoutDetailAction.ConfigureZonesClick) }
                         )
-                        Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                        Text("Посмотреть трек")
                     }
-                    Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-                }
 
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        modifier = Modifier.weight(1f).height(56.dp),
-                        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        onClick = { viewModel.onAction(WorkoutDetailAction.EditClick) }
-                    ) {
-                        Text("Редактировать")
+                    // Время по зонам, введённое вручную, — только без пульса: с пульсом зоны по нему (этап 4е).
+                    val manualZones = workout.workout.manualZoneSeconds
+                    if (state.heartRateSamples.isEmpty() && manualZones != null) {
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                        Text(
+                            text = "Время по зонам",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Введено вручную",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                        TimeInZones(
+                            secondsByZone = listOf(0L) + manualZones.map { it.toLong() },
+                            zones = null,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
-                    Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f).height(56.dp),
-                        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        onClick = { viewModel.onAction(WorkoutDetailAction.DeleteClick) }
-                    ) {
-                        Text("Удалить")
+
+                    if (workout.laps.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
+                        LapsTable(
+                            laps = workout.laps,
+                            sportType = workout.workout.sportType,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
+
+                    if (workout.workout.trainingKind == TrainingKind.AZIMUTH) {
+                        Button(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                            onClick = { viewModel.onAction(WorkoutDetailAction.AzimuthAnalysisClick) }
+                        ) {
+                            Text("Разбор азимута")
+                        }
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                    }
+
+                    if (workout.workout.trackEncoded != null) {
+                        OutlinedButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                            onClick = { viewModel.onAction(WorkoutDetailAction.ViewTrackClick) }
+                        ) {
+                            Icon(
+                                imageVector = ImageVector.vectorResource(R.drawable.map_24dp),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+                            Text("Посмотреть трек")
+                        }
+                        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Button(
+                            modifier = Modifier.weight(1f).height(56.dp),
+                            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            onClick = { viewModel.onAction(WorkoutDetailAction.EditClick) }
+                        ) {
+                            Text("Редактировать")
+                        }
+                        Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f).height(56.dp),
+                            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            ),
+                            onClick = { viewModel.onAction(WorkoutDetailAction.DeleteClick) }
+                        ) {
+                            Text("Удалить")
+                        }
                     }
                 }
             }

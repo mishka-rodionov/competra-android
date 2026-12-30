@@ -7,6 +7,7 @@ import com.competra.ui.BaseState
 
 data class EventGroupSplitsTableState(
     val groupTitle: String = "",
+    val competitionTitle: String = "",
     val table: SplitsTable? = null,
     val direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
     val byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,

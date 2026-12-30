@@ -52,7 +52,14 @@ class ChipIssueViewModel(
             participants = details?.groupsWithParticipants.orEmpty().flatMap { it.participants }.filterNot { it.isDeleted }
             val groups = details?.groupsWithParticipants.orEmpty().map { it.group }.filterNot { it.isDeleted }
             val ordered = runs.ordered
-            updateState { copy(groups = groups, runs = ordered, selectedRunId = ordered.firstOrNull()?.id) }
+            updateState {
+                copy(
+                    competitionTitle = details?.competition?.competition?.title.orEmpty(),
+                    groups = groups,
+                    runs = ordered,
+                    selectedRunId = ordered.firstOrNull()?.id
+                )
+            }
             launch { interactor.observeChipAssignments(
                 competitionId
             ).collect { list -> assignments = list; rebuildRows() } }

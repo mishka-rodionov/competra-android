@@ -2,6 +2,7 @@ package com.competra.center.presentation.kind_of_sport
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.CenterEffects
@@ -41,41 +43,35 @@ fun KindOfSportScreen(viewModel: CenterViewModel = koinViewModel()) {
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = Dimens.SIZE_BASE.dp)
-        ) {
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
-            Text(
-                text = "Выберите вид спорта",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-
-            Text(
-                text = "Для создания нового соревнования выберите подходящую дисциплину",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp),
-                contentPadding = PaddingValues(bottom = Dimens.SIZE_BASE.dp)
+        Column {
+            DSTopBar(title = stringResource(R.string.screen_kind_of_sport))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = Dimens.SIZE_BASE.dp)
             ) {
-                items(kindOfSport) { item ->
-                    KindOfSportCard(
-                        kindOfSport = item,
-                        // Мастер создания есть только для ориентирования.
-                        isAvailable = item is KindOfSport.Orienteering,
-                        onClick = { handleEffects(CenterEffects.OpenOrienteeringCreator) }
-                    )
+                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+
+                Text(
+                    text = "Для создания нового соревнования выберите подходящую дисциплину",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp),
+                    contentPadding = PaddingValues(bottom = Dimens.SIZE_BASE.dp)
+                ) {
+                    items(kindOfSport) { item ->
+                        KindOfSportCard(
+                            kindOfSport = item,
+                            // Мастер создания есть только для ориентирования.
+                            isAvailable = item is KindOfSport.Orienteering,
+                            onClick = { handleEffects(CenterEffects.OpenOrienteeringCreator) }
+                        )
+                    }
                 }
             }
         }
@@ -163,9 +159,9 @@ private fun KindOfSportIcon(kindOfSport: KindOfSport, modifier: Modifier = Modif
         Icon(
             painter = painterResource(
                 when (kindOfSport) {
-                    is KindOfSport.Orienteering -> R.drawable.map_24dp
-                    is KindOfSport.CrossCountrySki -> R.drawable.ic_build_24px // Заглушка
-                    is KindOfSport.TrailRunning -> R.drawable.ic_location_on_24px // Заглушка
+                    is KindOfSport.Orienteering -> R.drawable.ic_sport_orienteering_24px
+                    is KindOfSport.CrossCountrySki -> R.drawable.ic_sport_skiing_24px
+                    is KindOfSport.TrailRunning -> R.drawable.ic_sport_running_24px
                 }
             ),
             contentDescription = null,
@@ -192,5 +188,18 @@ private fun getSportDescription(kindOfSport: KindOfSport): String = when (kindOf
 private fun KindOfSportScreenPreview() {
     MaterialTheme {
         KindOfSportScreen()
+    }
+}
+
+@Preview(name = "Карточка дисциплины", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@Composable
+private fun KindOfSportCardPreview() {
+    MaterialTheme {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+            KindOfSportCard(kindOfSport = KindOfSport.Orienteering, isAvailable = true, onClick = {})
+            KindOfSportCard(kindOfSport = KindOfSport.CrossCountrySki, isAvailable = false, onClick = {})
+            KindOfSportCard(kindOfSport = KindOfSport.TrailRunning, isAvailable = false, onClick = {})
+        }
     }
 }

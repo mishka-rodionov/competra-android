@@ -753,6 +753,8 @@ style:
   UnusedPrivateMember:
     active: true
     allowedNames: ''
+    # Preview вызывает студия, в коде вызовов у него нет
+    ignoreAnnotated: ['Preview']
   UnusedPrivateProperty:
     active: true
     allowedNames: '_|ignored|expected|serialVersionUID'

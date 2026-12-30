@@ -37,7 +37,6 @@ class RatingListViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is RatingListAction.BackClick -> viewModelScope.launch { navigation.back() }
             is RatingListAction.CreateRatingClick -> {
                 viewModelScope.launch {
                     navigation.navigate(RatingNavigation.CreateRatingRoute(stateValue.clubId))

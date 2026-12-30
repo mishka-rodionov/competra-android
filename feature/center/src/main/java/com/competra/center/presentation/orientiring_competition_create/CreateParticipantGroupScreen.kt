@@ -1,6 +1,7 @@
 package com.competra.center.presentation.orientiring_competition_create
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
@@ -8,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,6 +19,7 @@ import com.competra.center.presentation.common.NoDistanceBadge
 import com.competra.center.presentation.common.NoControlTimeBadge
 import com.competra.center.presentation.common.GroupsWithoutControlTimeBanner
 import com.competra.center.data.creator.groupsWithoutControlTime
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
@@ -89,6 +92,9 @@ private fun CreateParticipantGroupContent(
     val snackbarHostState = rememberWizardSnackbar(state.message) { onAction(OrienteeringCreatorAction.MessageShown) }
 
     Scaffold(
+        topBar = {
+            DSTopBar(title = stringResource(R.string.screen_wizard_step_5), subtitle = state.title)
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             NavigationButtons(
@@ -105,14 +111,6 @@ private fun CreateParticipantGroupContent(
                 .padding(padding)
                 .padding(Dimens.SIZE_BASE.dp)
         ) {
-            Text(
-                text = "Шаг 5: Группы участников",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
             // Список созданных групп
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -158,7 +156,7 @@ private fun CreateParticipantGroupContent(
                             IconButton(onClick = { onAction(OrienteeringCreatorAction.DeleteGroup(index)) }) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.delete),
-                                    contentDescription = "Delete group",
+                                    contentDescription = stringResource(R.string.cd_delete_group),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -221,6 +219,7 @@ private fun CreateParticipantGroupEmptyPreview() {
 }
 
 @Preview(showBackground = true, name = "With groups")
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun CreateParticipantGroupFilledPreview() {
     MaterialTheme {

@@ -3,7 +3,6 @@ package com.competra.rating.data.detail
 import com.competra.ui.BaseAction
 
 sealed class RatingDetailAction : BaseAction {
-    data object BackClick : RatingDetailAction()
     data class SelectGroup(val groupId: Long) : RatingDetailAction()
     /** Клик по строке: переход к стартам спортсмена или, в режиме выбора, отметка строки. */
     data class StandingClick(val participantKey: String) : RatingDetailAction()

@@ -3,6 +3,7 @@ package com.competra.center.presentation.orientiring_competition_create
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
@@ -10,11 +11,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
@@ -82,6 +85,9 @@ private fun CreateDistanceContent(
     val snackbarHostState = rememberWizardSnackbar(state.message) { onAction(OrienteeringCreatorAction.MessageShown) }
 
     Scaffold(
+        topBar = {
+            DSTopBar(title = stringResource(R.string.screen_wizard_step_4), subtitle = state.title)
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             Column {
@@ -109,14 +115,6 @@ private fun CreateDistanceContent(
                 .padding(padding)
                 .padding(Dimens.SIZE_BASE.dp)
         ) {
-            Text(
-                text = "Шаг 4: Дистанции",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
             // Список созданных дистанций
             if (state.distances.isEmpty()) {
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -153,14 +151,14 @@ private fun CreateDistanceContent(
                                 IconButton(onClick = { onAction(OrienteeringCreatorAction.EditDistanceDialog(index)) }) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.edit),
-                                        contentDescription = "Edit distance",
+                                        contentDescription = stringResource(R.string.cd_edit_distance),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                                 IconButton(onClick = { onAction(OrienteeringCreatorAction.DeleteDistance(index)) }) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.delete),
-                                        contentDescription = "Delete distance",
+                                        contentDescription = stringResource(R.string.cd_delete_distance),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -218,6 +216,7 @@ private fun CreateDistanceEmptyPreview() {
 }
 
 @Preview(showBackground = true, name = "With distances")
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun CreateDistanceFilledPreview() {
     MaterialTheme {

@@ -7,6 +7,7 @@ import com.competra.core.tracking.LiveTrackRecorderSnapshot
 import com.competra.core.tracking.LiveTrackRecorderState
 import com.competra.domain.models.livetrack.RunnerTrackSession
 import com.competra.domain.repository.livetrack.LiveTrackLocalRepository
+import com.competra.domain.repository.orienteering.OrienteeringCompetitionRemoteRepository
 import com.competra.ui.BaseAction
 import com.competra.ui.BaseState
 import com.competra.ui.viewmodel.BaseViewModel
@@ -33,6 +34,7 @@ private const val CLOCK_TICK_MS = 1_000L
  * @property isStopConfirmVisible Видимость подтверждения остановки.
  */
 data class LiveTrackRunnerState(
+    val competitionTitle: String = "",
     val session: RunnerTrackSession? = null,
     val pendingPoints: Int = 0,
     val recorder: LiveTrackRecorderSnapshot = LiveTrackRecorderSnapshot(),
@@ -68,7 +70,8 @@ class LiveTrackRunnerViewModel(
     private val local: LiveTrackLocalRepository,
     private val recorderState: LiveTrackRecorderState,
     private val engine: LiveTrackEngine,
-    private val trackingController: CompetitionTrackingController
+    private val trackingController: CompetitionTrackingController,
+    private val competitionRepository: OrienteeringCompetitionRemoteRepository
 ) : BaseViewModel<LiveTrackRunnerState>(LiveTrackRunnerState()) {
 
     private var observeJob: Job? = null
@@ -87,6 +90,11 @@ class LiveTrackRunnerViewModel(
             }.collect { (session, pendingCount, recorder) ->
                 updateState { copy(session = session, pendingPoints = pendingCount, recorder = recorder) }
             }
+        }
+        viewModelScope.launch {
+            // Название нужно только шапке: нет связи — экран работает без него.
+            val title = competitionRepository.getCompetitionById(eventId).getOrNull()?.competition?.title.orEmpty()
+            updateState { copy(competitionTitle = title) }
         }
         viewModelScope.launch {
             while (isActive) {

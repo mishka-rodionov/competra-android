@@ -1,6 +1,5 @@
 package com.competra.center.presentation.orientiring_competition_create
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -332,7 +332,10 @@ fun DistanceEditor(
                                     ) {
                                         Icon(
                                             imageVector = ImageVector.vectorResource(R.drawable.close_24px),
-                                            contentDescription = "Удалить КП ${cp.number}"
+                                            contentDescription = stringResource(
+                                                R.string.cd_delete_control_point,
+                                                cp.number.toString()
+                                            )
                                         )
                                     }
                                 }
@@ -346,21 +349,11 @@ fun DistanceEditor(
                             verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_QUARTER.dp)
                         ) {
                             controlPointsList.forEachIndexed { index, cp ->
-                                InputChip(
-                                    selected = false,
-                                    onClick = { /* no-op */ },
-                                    label = { Text(text = cp.number.toString()) },
-                                    trailingIcon = {
-                                        Icon(
-                                            imageVector = ImageVector.vectorResource(R.drawable.close_24px),
-                                            contentDescription = "Удалить КП ${cp.number}",
-                                            modifier = Modifier
-                                                .size(Dimens.SIZE_BASE.dp)
-                                                .clickable {
-                                                    controlPointsList = controlPointsList.toMutableList()
-                                                        .also { it.removeAt(index) }
-                                                }
-                                        )
+                                ControlPointChip(
+                                    number = cp.number,
+                                    onDelete = {
+                                        controlPointsList = controlPointsList.toMutableList()
+                                            .also { it.removeAt(index) }
                                     }
                                 )
                             }
@@ -397,7 +390,7 @@ fun DistanceEditor(
                     IconButton(onClick = addCurrentInput) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
-                            contentDescription = "Добавить КП"
+                            contentDescription = stringResource(R.string.cd_add_control_point)
                         )
                     }
                 }
@@ -598,4 +591,25 @@ fun DistanceEditor(
             userAction.invoke(OrienteeringCreatorAction.HideDistanceCreateDialog)
         },
     )
+}
+
+/** КП в списке дистанции: номер и крестик. Чип высотой 48 dp, чтобы в крестик можно было попасть пальцем. */
+@Composable
+private fun ControlPointChip(number: Int, onDelete: () -> Unit) {
+    OutlinedCard(shape = RoundedCornerShape(Dimens.SIZE_HALF.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(start = Dimens.SIZE_HALFER.dp)
+            )
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.close_24px),
+                    contentDescription = stringResource(R.string.cd_delete_control_point, number.toString()),
+                    modifier = Modifier.size(Dimens.SIZE_BASE.dp)
+                )
+            }
+        }
+    }
 }

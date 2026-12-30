@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.first
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
-import com.competra.data.navigation.Navigation
 import com.competra.diary.data.form.FormAction
 import com.competra.diary.data.form.FormRange
 import com.competra.diary.data.form.FormState
@@ -40,7 +39,6 @@ class FormViewModel(
     private val interactor: WorkoutInteractor,
     private val planInteractor: PlannedSessionInteractor,
     private val seasonInteractor: SeasonInteractor,
-    private val navigation: Navigation,
     private val analytics: AnalyticsTracker
 ) : BaseViewModel<FormState>(FormState()) {
 
@@ -75,7 +73,6 @@ class FormViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            FormAction.Back -> viewModelScope.launch { navigation.back() }
             is FormAction.SelectRange -> {
                 updateState { copy(range = action.range) }
                 viewModelScope.launch(Dispatchers.Default) { recompute(action.range) }

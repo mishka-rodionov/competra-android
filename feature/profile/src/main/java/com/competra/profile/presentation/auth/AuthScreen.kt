@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSButton
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.profile.data.auth.AuthAction
 import com.competra.profile.presentation.components.AuthHeader
 import com.competra.resources.R
@@ -50,7 +51,11 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun AuthScreen(authViewModel: AuthViewModel = koinViewModel()) {
     val state by authViewModel.state.collectAsState()
-    EmailInputContent(isLoading = state.isLoading, userAction = authViewModel::onAction)
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Заголовок уже есть под иконкой (AuthHeader), в шапке только «назад».
+        DSTopBar(title = "")
+        EmailInputContent(isLoading = state.isLoading, userAction = authViewModel::onAction)
+    }
 }
 
 /**

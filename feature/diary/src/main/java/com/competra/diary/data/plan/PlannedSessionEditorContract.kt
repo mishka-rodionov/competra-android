@@ -51,7 +51,6 @@ data class PlannedSessionEditorState(
 
 /** Действия редактора плановой тренировки. */
 sealed class PlannedSessionEditorAction : BaseAction {
-    data object Back : PlannedSessionEditorAction()
     data class ChangeDate(val date: LocalDate) : PlannedSessionEditorAction()
     data class SelectSportType(val sportType: SportType) : PlannedSessionEditorAction()
     data class SelectWorkoutType(val workoutType: WorkoutType) : PlannedSessionEditorAction()

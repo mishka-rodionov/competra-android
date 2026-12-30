@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -158,6 +159,7 @@ private fun DatePickerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = Dimens.SIZE_TRIPLE.dp)
             .clickable {
                 val calendar = Calendar.getInstance().also { c ->
                     if (date != null) c.timeInMillis = date

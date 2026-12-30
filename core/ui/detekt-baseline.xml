@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:GroupSplitsTable.kt$@Composable fun GroupSplitsTableContent( groupTitle: String, table: SplitsTable, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, )</ID>
+    <ID>LongMethod:GroupSplitsTable.kt$@Composable fun GroupSplitsTableContent( table: SplitsTable, direction: OrienteeringDirection = OrienteeringDirection.FORWARD, byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT, )</ID>
     <ID>LongMethod:RaceGraphChart.kt$@Composable fun RaceGraphChart( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ScoreGraphChart.kt$@Composable fun ScoreGraphChart( data: ScoreGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:RaceGraphChart.kt$( data: RaceGraphData, visibleParticipantIds: Set&lt;String&gt;, highlightedParticipantId: String?, onToggleVisibility: (participantId: String) -&gt; Unit, onToggleHighlight: (participantId: String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>

@@ -18,14 +18,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.station_tools.StationToolsAction
 import com.competra.center.data.station_tools.StationToolsState
 import com.competra.center.data.station_tools.StationToolsTab
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.resources.R
 import org.koin.compose.viewmodel.koinViewModel
@@ -58,12 +59,8 @@ private fun StationToolsContent(
     onAction: (StationToolsAction) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
+        DSTopBar(title = stringResource(R.string.screen_station_tools))
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-            Text(
-                text = "Станции и чипы",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
             Text(
                 text = "Инструменты для работы с оборудованием Sportiduino. Не требуют соревнования " +
                     "и не меняют его результаты.",
@@ -121,13 +118,14 @@ private val StationToolsTab.title: String
 
 private val StationToolsTab.icon: Int
     get() = when (this) {
-        StationToolsTab.INSPECT -> R.drawable.ic_check_24px
-        StationToolsTab.CLEAR -> R.drawable.delete
+        StationToolsTab.INSPECT -> R.drawable.ic_contactless_24px
+        StationToolsTab.CLEAR -> R.drawable.ic_eraser_24px
         StationToolsTab.WRITE_NUMBER -> R.drawable.edit
         StationToolsTab.STATION -> R.drawable.ic_build_24px
     }
 
 @Preview(name = "Станции и чипы", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun StationToolsPreview() {
     MaterialTheme {

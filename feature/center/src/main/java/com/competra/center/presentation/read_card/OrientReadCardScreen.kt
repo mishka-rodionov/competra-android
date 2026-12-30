@@ -1,6 +1,8 @@
 package com.competra.center.presentation.read_card
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.activity.compose.BackHandler
@@ -21,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +31,7 @@ import com.competra.center.data.read_card.OrientReadCardAction
 import com.competra.center.data.read_card.finishPunch
 import com.competra.center.data.read_card.isUnassignedQueueEnabled
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.CompetitionRun
@@ -89,6 +93,10 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            DSTopBar(
+                title = stringResource(R.string.screen_read_card),
+                subtitle = state.competitionTitle
+            )
             if (state.runs.isNotEmpty()) {
                 RunSelectorRow(
                     runs = state.runs,
@@ -334,7 +342,7 @@ private fun ReadOnlyBanner() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.play_arrow_24px),
+                imageVector = ImageVector.vectorResource(R.drawable.ic_info_24px),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(24.dp)
@@ -431,16 +439,6 @@ private fun ReadCardContent(
         contentPadding = PaddingValues(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
     ) {
-        // Заголовок экрана
-        item {
-            Text(
-                text = "Результат участника",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
         // Соревнование завершено — данные показаны только для просмотра
         if (isReadOnly) {
             item {
@@ -990,6 +988,14 @@ internal fun SplitsCard(
         )
     }
 
+    // Кнопка правки занимает 48 dp: отступы строки меньше, чтобы таблица не стала выше.
+    val isEditable = onEditSplit != null
+    val splitRowPadding = if (isEditable) {
+        PaddingValues(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+    } else {
+        PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
@@ -1000,7 +1006,7 @@ internal fun SplitsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(start = 16.dp, end = if (isEditable) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(text = "Факт", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.6f))
@@ -1024,8 +1030,12 @@ internal fun SplitsCard(
                     text = "Время",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.End
+                    textAlign = TextAlign.End,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible
                 )
+                // Место кнопки правки в строках ниже — иначе заголовки съезжают с колонок.
+                if (isEditable) Spacer(modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp))
             }
 
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -1076,7 +1086,7 @@ internal fun SplitsCard(
                                         else -> Color.Transparent
                                     }
                                 )
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(splitRowPadding),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -1144,13 +1154,13 @@ internal fun SplitsCard(
                                 color = textColor
                             )
                             if (onEditSplit != null) {
-                                IconButton(
-                                    onClick = { onEditSplit(item.chipIndex) },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
+                                IconButton(onClick = { onEditSplit(item.chipIndex) }) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.edit),
-                                        contentDescription = "Редактировать КП ${item.split.controlPoint}",
+                                        contentDescription = stringResource(
+                                            R.string.cd_edit_control_point,
+                                            item.split.controlPoint.toString()
+                                        ),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -1328,9 +1338,7 @@ private fun EmptyReadCardView(isReadOnly: Boolean = false) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(
-                R.drawable.play_arrow_24px
-            ), // Используем как символ готовности/ожидания
+            imageVector = ImageVector.vectorResource(R.drawable.ic_contactless_24px),
             contentDescription = null,
             modifier = Modifier.size(80.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
@@ -1396,6 +1404,7 @@ private val previewResult = OrienteeringResult(
 )
 
 @Preview(name = "Ожидание чипа", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun EmptyReadCardPreview() {
     MaterialTheme {
@@ -1420,6 +1429,7 @@ private fun EmptyReadCardReadOnlyPreview() {
 }
 
 @Preview(name = "Результат участника", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun ReadCardContentPreview() {
     MaterialTheme {

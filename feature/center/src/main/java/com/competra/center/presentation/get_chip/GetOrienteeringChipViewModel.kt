@@ -40,6 +40,7 @@ class GetOrienteeringChipViewModel(
                     .sortedWith(chipOrderComparator)
                 updateState {
                     copy(
+                        competitionTitle = details.competition.competition.title,
                         participants = loaded,
                         savedParticipants = loaded,
                         isLoading = false

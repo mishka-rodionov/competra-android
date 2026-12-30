@@ -35,7 +35,10 @@ class EventRaceGraphViewModel(
             val participantsDeferred =
                 async { remoteRepository.getParticipantsForCompetition(eventId).getOrNull() ?: emptyList() }
             val resultsDeferred = async { remoteRepository.getResultsByCompetition(eventId).getOrNull() ?: emptyList() }
+            val competitionDeferred = async { remoteRepository.getCompetitionById(eventId).getOrNull() }
 
+            val competition = competitionDeferred.await()
+            updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
             val group = groupsDeferred.await().firstOrNull { it.remoteId == groupId }
             if (group == null) {
                 updateState { copy(isLoading = false) }

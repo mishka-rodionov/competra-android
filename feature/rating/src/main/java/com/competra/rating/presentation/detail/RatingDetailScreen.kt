@@ -24,7 +24,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,6 @@ import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.rating.RatingCompetition
@@ -58,7 +57,6 @@ import com.competra.ui.labels.errorText
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -67,16 +65,8 @@ fun RatingDetailScreen(ratingId: String, viewModel: RatingDetailViewModel = koin
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(state.rating?.name.orEmpty()) },
-                navigationIcon = {
-                    IconButton(onClick = { viewModel.onAction(RatingDetailAction.BackClick) }) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                            contentDescription = "Назад"
-                        )
-                    }
-                },
+            DSTopBar(
+                title = state.rating?.name.orEmpty(),
                 actions = {
                     if (state.isAdmin) {
                         IconButton(onClick = { viewModel.onAction(RatingDetailAction.AddCompetitionClick) }) {

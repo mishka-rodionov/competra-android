@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,8 +17,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -33,13 +30,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.azimuth.AzimuthSetupAction
 import com.competra.diary.data.azimuth.AzimuthSetupState
@@ -47,7 +43,6 @@ import com.competra.diary.data.azimuth.OfflineMapStatus
 import com.competra.domain.diary.azimuth.AzimuthDefaults
 import com.competra.domain.models.diary.azimuth.AzimuthCueChannel
 import com.competra.domain.models.diary.azimuth.AzimuthMode
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.roundToInt
 
@@ -70,7 +65,15 @@ fun AzimuthSetupScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        SetupContent(state, viewModel::onAction)
+        Column {
+            DSTopBar(
+                title = state.course?.name ?: "Подготовка",
+                actions = {
+                    TextButton(onClick = { viewModel.onAction(AzimuthSetupAction.EditCourse) }) { Text("Точки") }
+                }
+            )
+            SetupContent(state, viewModel::onAction)
+        }
     }
     state.blockedMessage?.let { message ->
         AlertDialog(
@@ -87,24 +90,6 @@ fun AzimuthSetupScreen(
 @Composable
 private fun SetupContent(state: AzimuthSetupState, onAction: (AzimuthSetupAction) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onAction(AzimuthSetupAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text(
-                state.course?.name ?: "Подготовка",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { onAction(AzimuthSetupAction.EditCourse) }) { Text("Точки") }
-        }
         if (state.isMissing) {
             Text("Дистанция не найдена.", modifier = Modifier.padding(Dimens.SIZE_BASE.dp))
             return

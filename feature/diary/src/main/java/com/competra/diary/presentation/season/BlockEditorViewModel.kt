@@ -85,7 +85,6 @@ class BlockEditorViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            BlockEditorAction.Back -> viewModelScope.launch { navigation.back() }
             is BlockEditorAction.ChangeStart -> { updateState { copy(
                 startMonday = mondayOf(action.date)
             ) }; refreshOverlaps() }

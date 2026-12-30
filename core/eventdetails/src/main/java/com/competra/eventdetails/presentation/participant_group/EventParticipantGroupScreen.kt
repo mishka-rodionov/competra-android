@@ -31,10 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.Gender
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
@@ -49,6 +51,7 @@ import com.competra.eventdetails.data.registration.RegistrationTeamState
 import com.competra.eventdetails.presentation.registration.CancelRegistrationButton
 import com.competra.eventdetails.presentation.registration.CheckGenderHint
 import com.competra.eventdetails.presentation.registration.RegistrationTeamField
+import com.competra.resources.R
 import com.competra.ui.BaseAction
 import com.competra.utils.DateTimeFormat
 import org.koin.androidx.compose.koinViewModel
@@ -72,11 +75,17 @@ fun EventParticipantGroupScreen(
         viewModel.initialize(eventId, participantGroup)
     }
 
-    EventParticipantGroupContent(
-        participantGroup = participantGroup,
-        state = state,
-        onAction = viewModel::onAction
-    )
+    Column(modifier = Modifier.fillMaxSize()) {
+        DSTopBar(
+            title = stringResource(R.string.screen_group, participantGroup.title),
+            subtitle = state.competitionTitle
+        )
+        EventParticipantGroupContent(
+            participantGroup = participantGroup,
+            state = state,
+            onAction = viewModel::onAction
+        )
+    }
 
     if (state.isRegistrationSheetVisible) {
         GroupRegistrationBottomSheet(
@@ -188,29 +197,16 @@ private fun EventParticipantGroupContent(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Заголовок группы и кнопка регистрации
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = participantGroup.title,
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.weight(1f)
+        // Кнопка скрыта, если пользователь уже зарегистрирован в другой группе этого события
+        val showRegistrationButton = state.eventStatus == EventStatus.REGISTRATION
+            && (!state.isUserRegisteredInEvent || state.isUserRegistered)
+        if (showRegistrationButton) {
+            RegistrationButton(
+                isUserRegistered = state.isUserRegistered,
+                isRegistering = state.isRegistering,
+                isEligible = state.eligibility !is GroupEligibility.NotEligible,
+                onAction = onAction
             )
-
-            // Кнопка скрыта, если пользователь уже зарегистрирован в другой группе этого события
-            val showRegistrationButton = state.eventStatus == EventStatus.REGISTRATION
-                && (!state.isUserRegisteredInEvent || state.isUserRegistered)
-            if (showRegistrationButton) {
-                RegistrationButton(
-                    isUserRegistered = state.isUserRegistered,
-                    isRegistering = state.isRegistering,
-                    isEligible = state.eligibility !is GroupEligibility.NotEligible,
-                    onAction = onAction
-                )
-            }
         }
 
         val notEligible = state.eligibility as? GroupEligibility.NotEligible
@@ -476,6 +472,7 @@ private fun formatStartTime(timestamp: Long): String {
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun EventParticipantGroupScreenPreview() {
     MaterialTheme {

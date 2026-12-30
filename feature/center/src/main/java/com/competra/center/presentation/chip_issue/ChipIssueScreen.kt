@@ -36,12 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.chip_issue.ChipIssueAction
 import com.competra.center.data.chip_issue.ChipIssueRow
 import com.competra.center.data.chip_issue.ChipIssueState
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
+import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -63,8 +66,11 @@ fun ChipIssueScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
+            DSTopBar(
+                title = stringResource(R.string.screen_chip_issue_reuse),
+                subtitle = state.competitionTitle
+            )
             Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-                Text("Выдача чипов", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
                     "Выберите участника и приложите чип — или сначала приложите чип. Чип вернётся в оборот, " +
                         "когда результат сохранят на финише.",

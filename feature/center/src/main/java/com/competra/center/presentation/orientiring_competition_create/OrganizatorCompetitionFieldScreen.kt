@@ -3,14 +3,15 @@ package com.competra.center.presentation.orientiring_competition_create
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -18,10 +19,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.club.Club
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
+import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -126,6 +129,9 @@ private fun OrganizatorCompetitionFieldContent(
     }
 
     Scaffold(
+        topBar = {
+            DSTopBar(title = stringResource(R.string.screen_wizard_step_3), subtitle = state.title)
+        },
         bottomBar = {
             NavigationButtons(
                 onBack = onBack,
@@ -140,14 +146,6 @@ private fun OrganizatorCompetitionFieldContent(
                 .padding(Dimens.SIZE_BASE.dp)
                 .verticalScroll(scrollState)
         ) {
-            Text(
-                text = "Шаг 3: Контакты и медиа",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-
             DSTextInput(
                 modifier = Modifier.fillMaxWidth(),
                 text = state.organizerName,
@@ -287,6 +285,7 @@ private fun OrganizingClubPicker(
 }
 
 @Preview(showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
 @Composable
 private fun OrganizatorCompetitionFieldPreview() {
     MaterialTheme {

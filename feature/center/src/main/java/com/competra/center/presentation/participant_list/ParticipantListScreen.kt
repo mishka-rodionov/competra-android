@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Switch
+import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSRoundIconButton
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.ExposedDropdownMenuOutlined
 import com.competra.center.data.participant_list.LinkToAccountState
 import androidx.compose.material3.TextButton
@@ -108,7 +111,17 @@ fun ParticipantListScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        ParticipantListContent(userAction = userAction, state = state, onSave = onSave)
+        Column {
+            DSTopBar(
+                title = stringResource(
+                    // В режиме «Регистрация на финише» стартового протокола нет — это список внесённых участников.
+                    if (state.competition?.isFinishRegistration == true) R.string.screen_participants
+                    else R.string.screen_start_protocol
+                ),
+                subtitle = state.competition?.competition?.title
+            )
+            ParticipantListContent(userAction = userAction, state = state, onSave = onSave)
+        }
     }
 
     if (state.isShowParticipantCreateDialog) {
@@ -380,7 +393,7 @@ fun ParticipantListContent(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_check_24px),
-                        contentDescription = "Save"
+                        contentDescription = null
                     )
                     Text(
                         text = "Сохранить",
@@ -407,7 +420,7 @@ fun ParticipantListContent(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
-                        contentDescription = "Add participant"
+                        contentDescription = stringResource(R.string.cd_add_participant)
                     )
                 }
             }
@@ -450,7 +463,7 @@ private fun EmptyParticipantsView(message: String) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_groups_24px),
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
@@ -1358,38 +1371,25 @@ fun ParticipantCard(
             }
 
             if (onEditClick != null) {
-                IconButton(
+                DSRoundIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.edit),
+                    contentDescription = stringResource(R.string.cd_edit_participant),
                     onClick = onEditClick,
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
-                        .size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.edit),
-                        contentDescription = "Edit participant",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    containerSize = Dimens.SIZE_DOUBLE.dp
+                )
             }
 
             if (!isDeletionLocked) {
                 if (onDeleteClick != null) {
-                    Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-
-                    IconButton(
+                    DSRoundIconButton(
+                        icon = ImageVector.vectorResource(R.drawable.delete),
+                        contentDescription = stringResource(R.string.cd_delete_participant),
                         onClick = onDeleteClick,
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), CircleShape)
-                            .size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.delete),
-                            contentDescription = "Delete participant",
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                        contentColor = MaterialTheme.colorScheme.error,
+                        containerSize = Dimens.SIZE_DOUBLE.dp
+                    )
                 }
             } else if (isDns || resultStatus.canBeMarkedDns) {
                 // Участник со стартом/финишем уже стартовал — для него отметка недоступна
@@ -1408,6 +1408,7 @@ fun ParticipantCard(
  */
 @Composable
 private fun DnsToggleButton(isDns: Boolean, onClick: () -> Unit) {
+    val description = stringResource(if (isDns) R.string.cd_dns_clear else R.string.cd_dns_set)
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -1421,14 +1422,13 @@ private fun DnsToggleButton(isDns: Boolean, onClick: () -> Unit) {
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
-        modifier = Modifier
-            .height(32.dp)
-            .semantics {
-                contentDescription = if (isDns) "Снять отметку «Не стартовал»" else "Отметить «Не стартовал»"
-            }
+        modifier = Modifier.semantics { contentDescription = description }
     ) {
+        // Высота у содержимого, а не у Surface: так место под нажатие остаётся 48 dp.
         Box(
-            modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
+            modifier = Modifier
+                .heightIn(min = Dimens.SIZE_DOUBLE.dp)
+                .padding(horizontal = Dimens.SIZE_BASE.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -1693,3 +1693,34 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
     )
 }
 
+@Preview(name = "Карточка участника", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@Composable
+private fun ParticipantCardPreview() {
+    MaterialTheme {
+        val participant = OrienteeringParticipant(
+            id = "id1",
+            userId = "",
+            firstName = "Александра",
+            lastName = "Константинова",
+            groupId = 1,
+            groupName = "Ж21",
+            competitionId = "1",
+            commandName = "Зенит",
+            startNumber = "101",
+            startTime = 1_780_000_000_000L,
+            chipNumber = "12345",
+            comment = "",
+            isChipGiven = false
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_HALF.dp)) {
+            ParticipantCard(participant = participant, onEditClick = {}, onDeleteClick = {}, onLinkClick = {})
+            ParticipantCard(
+                participant = participant,
+                isDeletionLocked = true,
+                resultStatus = ResultStatus.DNS,
+                onEditClick = {}
+            )
+        }
+    }
+}

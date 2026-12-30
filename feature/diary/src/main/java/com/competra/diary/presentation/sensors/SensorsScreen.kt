@@ -25,7 +25,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.competra.core.sensors.BluetoothPermissions
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.designsystem.theme.accentNumber
 import com.competra.diary.data.sensors.SensorsAction
@@ -89,84 +89,77 @@ fun SensorsScreen(viewModel: SensorsViewModel = koinViewModel()) {
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(Dimens.SIZE_BASE.dp),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { viewModel.onAction(SensorsAction.BackClick) }) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                        contentDescription = null
-                    )
-                }
-                Text(
-                    text = "Мой пульсометр",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Text(
-                text = "Подходит любой пульсометр с Bluetooth Smart: Polar H10, Garmin HRM, Wahoo TICKR, Coospo, Magene, " +
-                    "а также часы в режиме трансляции пульса. При старте тренировки приложение подключится к нему само.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            state.savedSensor?.let { SavedSensorCard(
-                it,
-                state,
-                onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }
-            ) }
-
-            Button(
+        Column {
+            DSTopBar(title = "Мой пульсометр")
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                enabled = !state.isSearching,
-                onClick = onSearch
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dimens.SIZE_BASE.dp),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)
             ) {
-                if (state.isSearching) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                    Text("Поиск…")
-                } else {
-                    Text(if (state.savedSensor != null) "Заменить пульсометр" else "Найти пульсометр")
-                }
-            }
+                Text(
+                    text = "Подходит любой пульсометр с Bluetooth Smart: Polar H10, Garmin HRM, Wahoo TICKR, Coospo, Magene, " +
+                        "а также часы в режиме трансляции пульса. При старте тренировки приложение подключится к нему само.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
-            state.error?.let { error ->
-                Text(text = error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                if (state.isBluetoothOff) {
-                    OutlinedButton(
-                        onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
-                    ) {
-                        Text("Включить Bluetooth")
+                state.savedSensor?.let { SavedSensorCard(
+                    it,
+                    state,
+                    onRemove = { viewModel.onAction(SensorsAction.RemoveClick) }
+                ) }
+
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
+                    enabled = !state.isSearching,
+                    onClick = onSearch
+                ) {
+                    if (state.isSearching) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
+                        Text("Поиск…")
+                    } else {
+                        Text(if (state.savedSensor != null) "Заменить пульсометр" else "Найти пульсометр")
                     }
                 }
-            }
 
-            state.testingSensor?.let { TestConnectionCard(state, onAction = viewModel::onAction) }
-
-            if (state.testingSensor == null) {
-                state.discovered.forEach { sensor ->
-                    DiscoveredSensorRow(sensor, onClick = { viewModel.onAction(SensorsAction.SensorClick(sensor)) })
-                }
-                if (state.searchFinished && state.discovered.isEmpty()) {
+                state.error?.let { error ->
                     Text(
-                        text = "Пульсометр не найден. Наденьте ремень и смочите электроды — без контакта с кожей " +
-                            "многие ремни не включаются. Часы переведите в режим трансляции пульса.",
+                        text = error,
+                        color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (state.isBluetoothOff) {
+                        OutlinedButton(
+                            onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+                        ) {
+                            Text("Включить Bluetooth")
+                        }
+                    }
+                }
+
+                state.testingSensor?.let { TestConnectionCard(state, onAction = viewModel::onAction) }
+
+                if (state.testingSensor == null) {
+                    state.discovered.forEach { sensor ->
+                        DiscoveredSensorRow(sensor, onClick = { viewModel.onAction(SensorsAction.SensorClick(sensor)) })
+                    }
+                    if (state.searchFinished && state.discovered.isEmpty()) {
+                        Text(
+                            text = "Пульсометр не найден. Наденьте ремень и смочите электроды — без контакта с кожей " +
+                                "многие ремни не включаются. Часы переведите в режим трансляции пульса.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
         }

@@ -26,7 +26,6 @@ class WorkoutTypePickerViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            WorkoutTypePickerAction.Back -> viewModelScope.launch { navigation.back() }
             is WorkoutTypePickerAction.SelectSport ->
                 if (action.sportType == SportType.ORIENTEERING) {
                     updateState { copy(isOrienteeringSheetVisible = true) }

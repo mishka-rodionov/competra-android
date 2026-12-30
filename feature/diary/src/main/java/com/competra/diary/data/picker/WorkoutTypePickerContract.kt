@@ -18,8 +18,6 @@ data class WorkoutTypePickerState(
 /** Действия экрана «Какая тренировка?». */
 sealed class WorkoutTypePickerAction : BaseAction {
 
-    /** Назад в список дневника. */
-    data object Back : WorkoutTypePickerAction()
 
     /**
      * Нажата плитка вида спорта. Бег, велоспорт, лыжи — сразу запись трека; ориентирование —

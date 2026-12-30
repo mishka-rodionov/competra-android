@@ -1,7 +1,13 @@
 package com.competra.center.presentation.results
 
+import androidx.compose.foundation.layout.Column
+import com.competra.center.presentation.results.OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSRoundIconButton
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
+import com.competra.domain.models.orienteering.OrienteeringParticipant
+import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.ui.components.RunStandingsContent
 import com.competra.ui.components.RunTabs
 import com.competra.domain.models.orienteering.placeLabel
@@ -67,7 +73,6 @@ fun OrienteeringCompetitionResultsScreen(
     val importSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var showExportMenu by remember { mutableStateOf(false) }
 
     val importHtmlPicker = rememberLauncherForActivityResult(GetContent()) { uri ->
         uri?.let { pickedUri ->
@@ -219,87 +224,25 @@ fun OrienteeringCompetitionResultsScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Заголовок экрана
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Dimens.SIZE_BASE.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Результаты",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "Проверьте и утвердите итоговые протоколы",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (state.groupsWithParticipantsAndResults.isNotEmpty()) {
-                    Box {
-                        if (state.isPublishingHtml) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .padding(4.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            IconButton(onClick = { showExportMenu = true }) {
-                                Icon(
-                                    imageVector = ImageVector.vectorResource(R.drawable.ic_share_24px),
-                                    contentDescription = "Экспорт результатов",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                        DropdownMenu(
-                            expanded = showExportMenu,
-                            onDismissRequest = { showExportMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Экспорт в CSV") },
-                                onClick = {
-                                    showExportMenu = false
-                                    viewModel.onAction(
-                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportCsv
-                                    )
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Экспорт в PDF") },
-                                onClick = {
-                                    showExportMenu = false
-                                    viewModel.onAction(
-                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.ExportPdf
-                                    )
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Опубликовать результаты") },
-                                onClick = {
-                                    showExportMenu = false
-                                    viewModel.onAction(
-                                        OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction.PublishHtml
-                                    )
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Импорт из HTML") },
-                                onClick = {
-                                    showExportMenu = false
-                                    importHtmlPicker.launch("text/html")
-                                }
-                            )
-                        }
+            DSTopBar(
+                title = stringResource(R.string.screen_results),
+                subtitle = state.competitionTitle,
+                actions = {
+                    if (state.groupsWithParticipantsAndResults.isNotEmpty()) {
+                        ResultsExportMenu(
+                            isPublishing = state.isPublishingHtml,
+                            onAction = viewModel::onAction,
+                            onImportHtml = { importHtmlPicker.launch("text/html") }
+                        )
                     }
                 }
-            }
+            )
+            Text(
+                text = "Проверьте и утвердите итоговые протоколы",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp, vertical = Dimens.SIZE_HALF.dp)
+            )
 
             val runStandings = state.runStandings
             if (state.runs.isNotEmpty()) {
@@ -489,6 +432,66 @@ fun OrienteeringCompetitionResultsScreen(
 }
 
 /**
+ * Меню экспорта в шапке: CSV, PDF, публикация и импорт. Пока результаты публикуются — индикатор вместо кнопки.
+ */
+@Composable
+private fun ResultsExportMenu(
+    isPublishing: Boolean,
+    onAction: (OrienteeringResultsAction) -> Unit,
+    onImportHtml: () -> Unit
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+    Box {
+        if (isPublishing) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .size(40.dp)
+                    .padding(4.dp),
+                strokeWidth = 2.dp
+            )
+        } else {
+            IconButton(onClick = { isExpanded = true }) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_share_24px),
+                    contentDescription = stringResource(R.string.cd_export_results),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Экспорт в CSV") },
+                onClick = {
+                    isExpanded = false
+                    onAction(OrienteeringResultsAction.ExportCsv)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Экспорт в PDF") },
+                onClick = {
+                    isExpanded = false
+                    onAction(OrienteeringResultsAction.ExportPdf)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Опубликовать результаты") },
+                onClick = {
+                    isExpanded = false
+                    onAction(OrienteeringResultsAction.PublishHtml)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Импорт из HTML") },
+                onClick = {
+                    isExpanded = false
+                    onImportHtml()
+                }
+            )
+        }
+    }
+}
+
+/**
  * Карточка участника с его результатом.
  *
  * Для формата "по выбору" (BY_CHOICE) [onCardClick] передаётся `null` — переход к сплитам
@@ -612,19 +615,13 @@ fun ResultParticipantCard(
 
             if (result.result?.isEditable == true) {
                 Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                IconButton(
+                DSRoundIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.edit),
+                    contentDescription = stringResource(R.string.cd_edit_result),
                     onClick = onEditClick,
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
-                        .size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.edit),
-                        contentDescription = "Edit result",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    containerSize = Dimens.SIZE_DOUBLE.dp
+                )
             }
         }
     }
@@ -639,7 +636,7 @@ private fun EmptyResultsView() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_trophy_24px),
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
@@ -861,5 +858,41 @@ fun ImportResultsPreviewBottomSheet(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Карточка результата", showBackground = true)
+@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@Composable
+private fun ResultParticipantCardPreview() {
+    MaterialTheme {
+        ResultParticipantCard(
+            result = ParticipantWithResult(
+                participant = OrienteeringParticipant(
+                    id = "id1",
+                    userId = "",
+                    firstName = "Александра",
+                    lastName = "Константинова",
+                    groupId = 1,
+                    groupName = "Ж21",
+                    competitionId = "1",
+                    commandName = "Зенит",
+                    startNumber = "101",
+                    startTime = 1_780_000_000_000L,
+                    chipNumber = "12345",
+                    comment = "",
+                    isChipGiven = false
+                ),
+                result = OrienteeringResult(
+                    competitionId = "1",
+                    groupId = 1,
+                    participantId = "id1",
+                    totalTime = 3_723L,
+                    rank = 1,
+                    status = ResultStatus.FINISHED
+                )
+            ),
+            onEditClick = {}
+        )
     }
 }

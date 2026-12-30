@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.competra.designsystem.components.DSButton
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSTopBar
 import com.competra.profile.data.LegalLinks
 import com.competra.profile.data.registration.RegistrationAction
 import com.competra.profile.data.registration.RegistrationState
@@ -84,7 +85,11 @@ private const val MIN_BIRTH_YEAR = 1920
 @Composable
 fun RegistrationScreen(viewModel: RegistrationViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RegistrationContent(state = state, userAction = viewModel::onAction)
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Заголовок уже есть под иконкой (AuthHeader), в шапке только «назад».
+        DSTopBar(title = "")
+        RegistrationContent(state = state, userAction = viewModel::onAction)
+    }
 }
 
 /**

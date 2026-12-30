@@ -7,7 +7,6 @@ import com.competra.domain.models.club.TeamRole
 import com.competra.ui.BaseAction
 
 sealed class TeamDetailAction : BaseAction {
-    data object BackClick : TeamDetailAction()
 
     data object OpenEditDialog : TeamDetailAction()
     data object CloseEditDialog : TeamDetailAction()

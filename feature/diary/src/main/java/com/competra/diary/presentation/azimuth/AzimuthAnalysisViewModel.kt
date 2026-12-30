@@ -86,7 +86,6 @@ class AzimuthAnalysisViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            AzimuthAnalysisAction.Back -> viewModelScope.launch { navigation.back() }
             is AzimuthAnalysisAction.SelectLeg -> updateState { copy(selectedLeg = action.legIndex) }
             AzimuthAnalysisAction.RunAgain -> {
                 val course = stateValue.course?.takeIf { !it.isDeleted } ?: return

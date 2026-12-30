@@ -8,6 +8,7 @@ const val RACE_GRAPH_DEFAULT_VISIBLE_COUNT = 10
 
 data class RaceGraphState(
     val groupTitle: String = "",
+    val competitionTitle: String = "",
     val data: RaceGraphData? = null,
     val visibleParticipantIds: Set<String> = emptySet(),
     val highlightedParticipantId: String? = null,

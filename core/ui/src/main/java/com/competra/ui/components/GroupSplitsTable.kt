@@ -43,7 +43,6 @@ private val SPLIT_COLUMN_WIDTH = 76.dp
  */
 @Composable
 fun GroupSplitsTableContent(
-    groupTitle: String,
     table: SplitsTable,
     direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
     byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
@@ -52,14 +51,6 @@ fun GroupSplitsTableContent(
     // Под именем — баллы в score-О или время в «по выбору» с минимумом КП (колонки по позиции у обоих).
     val showsScore = ranksByScore(direction, byChoiceMode)
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = groupTitle,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
-        )
-
         val horizontalScrollState = rememberScrollState()
 
         // Sticky-заголовок: не находится внутри LazyColumn, поэтому не скроллится вертикально.

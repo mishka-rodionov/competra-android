@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +17,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
@@ -35,6 +33,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.picker.WorkoutTypePickerAction
 import com.competra.diary.data.picker.WorkoutTypePickerState
@@ -42,7 +41,6 @@ import com.competra.diary.presentation.common.iconRes
 import com.competra.diary.presentation.common.label
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.TrainingKind
-import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -53,7 +51,10 @@ import org.koin.androidx.compose.koinViewModel
 fun WorkoutTypePickerScreen(viewModel: WorkoutTypePickerViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        WorkoutTypePickerContent(viewModel::onAction)
+        Column {
+            DSTopBar(title = "Какая тренировка?")
+            WorkoutTypePickerContent(viewModel::onAction)
+        }
     }
     if (state.isOrienteeringSheetVisible) {
         OrienteeringSheet(viewModel::onAction)
@@ -69,15 +70,6 @@ private fun WorkoutTypePickerContent(onAction: (WorkoutTypePickerAction) -> Unit
             .padding(Dimens.SIZE_BASE.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onAction(WorkoutTypePickerAction.Back) }, modifier = Modifier.offset(x = (-12).dp)) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                    contentDescription = "Назад"
-                )
-            }
-            Text("Какая тренировка?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        }
         // «Сила / ОФП» — без трека: записывается вручную, плитки записи у неё нет.
         SportType.entries.filter { it.isLiveRecordable }.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

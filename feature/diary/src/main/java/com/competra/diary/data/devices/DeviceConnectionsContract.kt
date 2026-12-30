@@ -66,7 +66,6 @@ enum class DeviceDialog { DISCONNECT, REVOKE_CONSENT, DELETE_WORKOUTS }
 
 /** Действия экрана «Часы и сервисы». */
 sealed class DeviceConnectionsAction : BaseAction {
-    data object BackClick : DeviceConnectionsAction()
 
     /** «Подключить» Health Connect: без согласия — экран согласия, иначе запрос разрешений. */
     data object ConnectClick : DeviceConnectionsAction()

@@ -5,7 +5,6 @@ import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
 import com.competra.clubs.data.join_requests.ClubJoinRequestsAction
 import com.competra.clubs.data.join_requests.ClubJoinRequestsState
-import com.competra.data.navigation.Navigation
 import com.competra.domain.models.toNetworkErrorEvent
 import com.competra.domain.repository.NetworkErrorRepository
 import com.competra.domain.repository.clubs.ClubJoinRequestRepository
@@ -15,7 +14,6 @@ import kotlinx.coroutines.launch
 
 class ClubJoinRequestsViewModel(
     private val joinRequestRepository: ClubJoinRequestRepository,
-    private val navigation: Navigation,
     private val networkErrorRepository: NetworkErrorRepository,
     private val analytics: AnalyticsTracker,
 ) : BaseViewModel<ClubJoinRequestsState>(ClubJoinRequestsState()) {
@@ -28,7 +26,6 @@ class ClubJoinRequestsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            is ClubJoinRequestsAction.BackClick -> viewModelScope.launch { navigation.back() }
             is ClubJoinRequestsAction.Approve -> review(action.requestId, approve = true)
             is ClubJoinRequestsAction.Reject -> review(action.requestId, approve = false)
         }

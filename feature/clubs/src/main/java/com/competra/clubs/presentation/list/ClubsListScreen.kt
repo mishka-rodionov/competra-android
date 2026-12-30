@@ -52,7 +52,7 @@ fun ClubsListScreen(viewModel: ClubsListViewModel = koinViewModel()) {
                         onClick = { viewModel.onAction(ClubsListAction.RatingsSearchClick) }
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_star_24px),
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_trophy_24px),
                             contentDescription = stringResource(R.string.clubs_list_ratings_action)
                         )
                     }
@@ -60,7 +60,7 @@ fun ClubsListScreen(viewModel: ClubsListViewModel = koinViewModel()) {
                         onClick = { viewModel.onAction(ClubsListAction.MyJoinRequestsClick) }
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_check_24px),
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_person_add_24px),
                             contentDescription = stringResource(R.string.my_join_requests_title)
                         )
                     }

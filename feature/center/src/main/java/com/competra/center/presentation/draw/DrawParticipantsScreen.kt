@@ -3,6 +3,7 @@ package com.competra.center.presentation.draw
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.draw.DrawAction
 import com.competra.center.presentation.participant_list.ParticipantCard
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.resources.R
 import kotlinx.coroutines.launch
@@ -108,15 +110,12 @@ fun DrawParticipantsScreen(viewModel: DrawViewModel = koinViewModel()) {
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection)
         ) {
+            DSTopBar(
+                title = stringResource(R.string.screen_draw),
+                subtitle = state.competitionTitle
+            )
             AnimatedVisibility(visible = cardsVisible) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Жеребьёвка",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(Dimens.SIZE_BASE.dp)
-                    )
+                Column(Modifier.fillMaxWidth().padding(top = Dimens.SIZE_HALF.dp)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -425,7 +424,7 @@ private fun EmptyDrawView() {
     ) {
         Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_location_on_24px),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_shuffle_24px),
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)

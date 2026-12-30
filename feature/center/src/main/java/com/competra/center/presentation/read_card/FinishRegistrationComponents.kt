@@ -414,7 +414,7 @@ private fun ParticipantForm(
                             }
                             fromHistory = true
                         }
-                        .padding(vertical = 6.dp)
+                        .padding(vertical = Dimens.SIZE_TEN_QUARTER.dp)
                 )
             }
             if (isNewGroupInput) {

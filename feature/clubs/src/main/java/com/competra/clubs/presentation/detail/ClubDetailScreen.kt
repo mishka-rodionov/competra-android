@@ -30,7 +30,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.clubs.data.detail.ClubDetailAction
 import com.competra.clubs.data.detail.ClubDetailTab
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.KindOfSport
 import com.competra.domain.models.club.ClubMember
@@ -65,27 +65,19 @@ fun ClubDetailScreen(clubId: String, viewModel: ClubDetailViewModel = koinViewMo
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(state.club?.name.orEmpty()) },
-                navigationIcon = {
-                    IconButton(onClick = { viewModel.onAction(ClubDetailAction.BackClick) }) {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px),
-                            contentDescription = "Назад"
-                        )
-                    }
-                },
+            DSTopBar(
+                title = state.club?.name.orEmpty(),
                 actions = {
                     IconButton(onClick = { viewModel.onAction(ClubDetailAction.OpenRatings) }) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_star_24px),
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_trophy_24px),
                             contentDescription = stringResource(R.string.club_detail_ratings_action)
                         )
                     }
                     if (state.isAdmin) {
                         IconButton(onClick = { viewModel.onAction(ClubDetailAction.OpenJoinRequests) }) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_check_24px),
+                                imageVector = ImageVector.vectorResource(R.drawable.ic_person_add_24px),
                                 contentDescription = stringResource(R.string.club_detail_join_requests_action)
                             )
                         }
@@ -263,7 +255,7 @@ private fun MembersTab(
                         IconButton(onClick = { onMemberClick(member) }) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.edit),
-                                contentDescription = null
+                                contentDescription = stringResource(R.string.cd_change_member_role)
                             )
                         }
                     }

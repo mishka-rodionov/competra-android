@@ -56,17 +56,16 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.competra.designsystem.colors.MapColors
+import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.livetrack.LiveTrackStatus
 import com.competra.domain.models.livetrack.REPLAY_TAIL_MS
@@ -180,7 +179,7 @@ private fun PortraitLayout(
     onAction: (LiveTrackMapAction) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        MapHeader(state, onAction)
+        MapHeader(state)
         MapFilters(state, onAction)
         MapArea(state, focus, modifier = Modifier.fillMaxWidth().weight(0.62f))
         val range = state.replayRange
@@ -208,7 +207,7 @@ private fun LandscapeLayout(
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.width(sidePanelWidth).fillMaxHeight()) {
-            MapHeader(state, onAction)
+            MapHeader(state)
             MapFilters(state, onAction)
             if (state.replay && state.replayRange != null) {
                 ReplayOptions(state, onAction, modifier = Modifier.padding(top = 4.dp))
@@ -238,42 +237,28 @@ private fun MapArea(state: LiveTrackMapState, focus: SharedFlow<TrackFocus>, mod
     }
 }
 
-/** Шапка со стрелкой «назад»: название дистанции и сводка по трекам. */
+/** Шапка: дистанция, соревнование и под ними сводка по трекам. */
 @Composable
-private fun MapHeader(state: LiveTrackMapState, onAction: (LiveTrackMapAction) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = { onAction(LiveTrackMapAction.Back) }) {
-            Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_back_24px), contentDescription = "Назад")
-        }
-        Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+private fun MapHeader(state: LiveTrackMapState) {
+    DSTopBar(title = state.distanceName.ifBlank { "Онлайн-треки" }, subtitle = state.competitionTitle)
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        val active = state.tracks.count { it.isActive }
+        Text(
+            when {
+                state.isLoading -> "Загрузка…"
+                active > 0 -> "На дистанции: $active • треков: ${state.tracks.size}"
+                state.tracks.isEmpty() -> "Пока нет треков"
+                else -> "Архив треков: ${state.tracks.size}"
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (state.isConnectionLost) {
             Text(
-                state.distanceName.ifBlank { "Онлайн-треки" },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                "Нет связи с сервером треков — показаны последние данные",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
-            val active = state.tracks.count { it.isActive }
-            Text(
-                when {
-                    state.isLoading -> "Загрузка…"
-                    active > 0 -> "На дистанции: $active • треков: ${state.tracks.size}"
-                    state.tracks.isEmpty() -> "Пока нет треков"
-                    else -> "Архив треков: ${state.tracks.size}"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (state.isConnectionLost) {
-                Text(
-                    "Нет связи с сервером треков — показаны последние данные",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
         }
     }
 }
@@ -421,7 +406,7 @@ private fun ReplayControls(state: LiveTrackMapState, range: LongRange, onAction:
         IconButton(onClick = { onAction(LiveTrackMapAction.TogglePlay) }) {
             Icon(
                 painter = painterResource(if (state.isPlaying) R.drawable.pause_24px else R.drawable.play_arrow_24px),
-                contentDescription = if (state.isPlaying) "Пауза" else "Воспроизвести"
+                contentDescription = stringResource(if (state.isPlaying) R.string.cd_pause else R.string.cd_play)
             )
         }
         // Ползунок — смещение от начала диапазона: Unix ms во Float теряет точность.

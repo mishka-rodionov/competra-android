@@ -19,6 +19,8 @@ class ParticipantSplitsViewModel(
 
     fun load(participantId: String, competitionId: String) {
         viewModelScope.launch(Dispatchers.IO) {
+            val title = interactor.getCompetition(competitionId)?.competition?.title.orEmpty()
+            updateState { copy(competitionTitle = title) }
             val match = interactor.getResultsByGroupsAuto(competitionId)
                 .flatMap { it.participants }
                 .firstOrNull { it.participant.id == participantId }

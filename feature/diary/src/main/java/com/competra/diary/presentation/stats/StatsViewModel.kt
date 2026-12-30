@@ -71,7 +71,6 @@ class StatsViewModel(
 
     override fun onAction(action: BaseAction) {
         when (action) {
-            StatsAction.BackClick -> viewModelScope.launch { navigation.back() }
             StatsAction.OpenForm -> viewModelScope.launch { navigation.navigate(DiaryNavigation.FormRoute) }
             is StatsAction.SelectPeriodType -> {
                 if (action.type == stateValue.period.type) return
