@@ -42,7 +42,7 @@ fun ParticipantStartBanner(
         when (event) {
             is ParticipantStartAlert.Upcoming -> UpcomingStartCard(event)
             is ParticipantStartAlert.Started -> StartedCard(event)
-            null -> {}
+            ParticipantStartAlert.Cancelled, null -> {}
         }
     }
 }

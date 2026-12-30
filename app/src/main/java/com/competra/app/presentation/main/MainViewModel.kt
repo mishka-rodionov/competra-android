@@ -148,7 +148,7 @@ class MainViewModel(
         }
         viewModelScope.launch {
             startAlertRepository.events.collectLatest { event ->
-                _startAlertEvent.value = event
+                _startAlertEvent.value = event.takeUnless { it is ParticipantStartAlert.Cancelled }
                 if (event is ParticipantStartAlert.Started) {
                     delay(3000)
                     _startAlertEvent.compareAndSet(event, null)

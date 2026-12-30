@@ -26,4 +26,7 @@ sealed class ParticipantStartAlert {
     data class Started(
         val starters: List<Starter>
     ) : ParticipantStartAlert()
+
+    /** Объявленный старт перенесён или удалён из протокола — баннер нужно убрать. */
+    data object Cancelled : ParticipantStartAlert()
 }

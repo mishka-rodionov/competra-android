@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.competra.local.entities.orienteering.OrienteeringParticipantEntity
 import com.competra.local.entities.orienteering.ParticipantHistoryRow
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OrienteeringParticipantDao {
@@ -32,6 +33,10 @@ interface OrienteeringParticipantDao {
     /** Участники соревнования без помеченных на удаление (soft-delete). */
     @Query("SELECT * FROM orienteering_participants WHERE competitionId = :competitionId AND isDeleted = 0")
     suspend fun getAllParticipants(competitionId: String): List<OrienteeringParticipantEntity>
+
+    /** Поток участников соревнования без помеченных на удаление: эмитит заново при каждом изменении таблицы. */
+    @Query("SELECT * FROM orienteering_participants WHERE competitionId = :competitionId AND isDeleted = 0")
+    fun observeAllParticipants(competitionId: String): Flow<List<OrienteeringParticipantEntity>>
 
     /**
      * Все участники соревнования, включая помеченных на удаление. Нужно для слияния с серверным

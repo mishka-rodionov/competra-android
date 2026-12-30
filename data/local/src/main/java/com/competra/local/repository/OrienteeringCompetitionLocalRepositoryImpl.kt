@@ -317,6 +317,9 @@ class OrienteeringCompetitionLocalRepositoryImpl(
         }
     }
 
+    override fun observeParticipants(competitionId: String): Flow<List<OrienteeringParticipant>> =
+        participantDao.observeAllParticipants(competitionId).map { list -> list.map { it.toDomain() } }
+
     override suspend fun getParticipantsIncludingDeleted(competitionId: String): Result<List<OrienteeringParticipant>> {
         return runCatching {
             participantDao.getAllParticipantsIncludingDeleted(competitionId).map { it.toDomain() }

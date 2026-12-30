@@ -26,6 +26,7 @@ import com.competra.domain.repository.participant_link.ParticipantLinkRepository
 import com.competra.ui.BaseAction
 import com.competra.ui.CompetitionServiceController
 import com.competra.ui.CompetitionStartTimeRepository
+import com.competra.ui.millisUntilNextCountdownTick
 import com.competra.ui.viewmodel.BaseViewModel
 import com.competra.utils.constants.EventsConstants
 import com.competra.utils.isValidStartTimestamp
@@ -41,6 +42,7 @@ import kotlinx.coroutines.sync.withLock
  * @property navigation Навигация приложения.
  * @property orienteeringCompetitionInteractor Интерактор для работы с данными соревнований.
  * @property analytics Трекер аналитических событий.
+ * @property clock Источник текущего времени (подменяется в тестах).
  */
 class OrienteeringEventControlViewModel(
     private val navigation: Navigation,
@@ -52,7 +54,8 @@ class OrienteeringEventControlViewModel(
     private val analytics: AnalyticsTracker,
     private val participantLinkRepository: ParticipantLinkRepository,
     private val networkAvailabilityRepository: NetworkAvailabilityRepository,
-    private val unassignedChipReadRepository: UnassignedChipReadRepository
+    private val unassignedChipReadRepository: UnassignedChipReadRepository,
+    private val clock: () -> Long = System::currentTimeMillis
 ) : BaseViewModel<OrienteeringEventControlState>(OrienteeringEventControlState()) {
 
     val competitionId: String? = navigation.getArguments<String>(EventsConstants.EVENT_ID.name)
@@ -213,13 +216,13 @@ class OrienteeringEventControlViewModel(
         isDrawConducted: Boolean = false
     ) {
         val startTime = competition.startTime
-        val now = System.currentTimeMillis()
+        val now = clock()
         val isFinished = competition.competition.status == CompetitionStatus.FINISHED
         val isRunning = competition.competition.status == CompetitionStatus.IN_PROGRESS
 
         // Репозиторий — надёжный источник startTime, не зависит от серверной синхронизации.
         // Если репозиторий заполнен — используем его (он установлен при старте через handleStartCompetition
-        // или onCountdownFinished), иначе fallback на competition.startTime из БД.
+        // или сервисом соревнования), иначе fallback на competition.startTime из БД.
         val repoStartTime = startTimeRepository.startTimeMs.value
         val effectiveStartTime = repoStartTime.takeIf { it > 0L } ?: startTime
 
@@ -243,11 +246,11 @@ class OrienteeringEventControlViewModel(
             )
         }
 
-        if (isCountingDown) startTimer()
+        if (isCountingDown) startTimer(effectiveStartTime!!)
 
         if (isRunning) {
             if (!wasServiceRunning && repoStartTime == 0L) {
-                val st = startTime ?: System.currentTimeMillis()
+                val st = startTime ?: clock()
                 startTimeRepository.set(st)
                 competitionId?.let { id ->
                     viewModelScope.launch { serviceController.start(id, st) }
@@ -380,13 +383,16 @@ class OrienteeringEventControlViewModel(
     /**
      * Обрабатывает нажатие на кнопку "Старт".
      * Устанавливает время старта, меняет статус на IN_PROGRESS и синхронизирует с сервером.
+     *
+     * Время старта (гонг) назначается здесь один раз: «сейчас + таймер». От него же один раз
+     * сдвигается стартовый протокол, по нему идут обратный отсчёт, секундомер и сигналы сервиса.
      */
     private fun handleStartCompetition() {
         val competition = stateValue.competition ?: return
         val countdownMinutes = stateValue.countdownTimerInput.toIntOrNull()
             ?: competition.countdownTimer
             ?: 0
-        val startTime = System.currentTimeMillis() + (countdownMinutes * 60 * 1000L)
+        val startTime = clock() + (countdownMinutes * 60 * 1000L)
 
         viewModelScope.launch {
             loadingRepository.emit(true)
@@ -421,13 +427,13 @@ class OrienteeringEventControlViewModel(
             updateState {
                 copy(
                     competition = updatedCompetition,
-                    countdownMillis = countdownMinutes * 60 * 1000L,
-                    isTimerRunning = true,
+                    countdownMillis = (startTime - clock()).coerceAtLeast(0L),
+                    isTimerRunning = startTime > clock(),
                     isCompetitionRunning = true
                 )
             }
             startTimeRepository.set(startTime)
-            startTimer()
+            startTimer(startTime)
             startStopwatch()
             loadingRepository.emit(false)
             competitionId?.let { id -> serviceController.start(id, startTime) }
@@ -478,7 +484,7 @@ class OrienteeringEventControlViewModel(
         val competition = stateValue.competition ?: return
         val closed = competition.copy(
             competition = competition.competition.copy(
-                registrationEnd = System.currentTimeMillis(),
+                registrationEnd = clock(),
                 status = CompetitionStatus.REGISTRATION_CLOSED
             )
         )
@@ -525,19 +531,25 @@ class OrienteeringEventControlViewModel(
     }
 
     /**
-     * Запускает таймер обратного отсчета.
-     * Для режима USER_SET по истечении таймера пересчитывает фактическое время старта
-     * и стартовые времена всех участников.
+     * Запускает обратный отсчёт до гонга [startTime].
+     *
+     * Остаток каждый раз вычисляется от [startTime], а не накапливается шагами: опоздания таймеров
+     * (или уснувший телефон) не сдвигают ни цифры на экране, ни сам гонг. По окончании отсчёта
+     * время старта и стартовый протокол не меняются — они назначены в [handleStartCompetition].
      */
-    private fun startTimer() {
+    private fun startTimer(startTime: Long) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            while (stateValue.countdownMillis > 0) {
-                delay(1000)
-                updateState { copy(countdownMillis = countdownMillis - 1000) }
+            while (true) {
+                val now = clock()
+                val remaining = startTime - now
+                if (remaining <= 0L) break
+                updateState { copy(countdownMillis = remaining) }
+                delay(millisUntilNextCountdownTick(now, startTime))
             }
-            updateState { copy(isTimerRunning = false) }
-            onCountdownFinished()
+            updateState { copy(countdownMillis = 0L, isTimerRunning = false) }
+            // Экран могли открыть уже во время отсчёта — тогда секундомер ещё не запущен
+            startStopwatch()
         }
     }
 
@@ -553,40 +565,10 @@ class OrienteeringEventControlViewModel(
                     .takeIf { it > 0L }
                     ?: stateValue.competition?.startTime
                     ?: break
-                val elapsed = (System.currentTimeMillis() - startTimeMs).coerceAtLeast(0L)
+                val elapsed = (clock() - startTimeMs).coerceAtLeast(0L)
                 updateState { copy(stopwatchMillis = elapsed) }
                 delay(16)
             }
-        }
-    }
-
-    /**
-     * Вызывается после обнуления таймера.
-     * Для режима USER_SET фиксирует фактическое время старта и пересчитывает
-     * стартовые времена участников с учётом стартового интервала.
-     */
-    private fun onCountdownFinished() {
-        val competition = stateValue.competition ?: return
-        if (competition.startTimeMode != StartTimeMode.USER_SET) return
-        val compId = competitionId ?: return
-
-        viewModelScope.launch {
-            val actualStartTime = System.currentTimeMillis()
-            startTimeRepository.set(actualStartTime)
-            val updatedCompetition = competition.copy(startTime = actualStartTime)
-            orienteeringCompetitionInteractor.updateCompetition(updatedCompetition, null)
-            orienteeringCompetitionInteractor.publishCompetitionToServer(updatedCompetition)
-                .onFailure { handleFailure(it) }
-
-            val intervalMs = (competition.startIntervalSeconds ?: 60) * 1000L
-            val participants = orienteeringCompetitionInteractor.getParticipants(compId).getOrNull()
-            if (!participants.isNullOrEmpty()) {
-                val updated = rebaseStartTimes(participants, actualStartTime, intervalMs)
-                orienteeringCompetitionInteractor.updateParticipants(updated)
-            }
-
-            updateState { copy(competition = updatedCompetition) }
-            startStopwatch()
         }
     }
 

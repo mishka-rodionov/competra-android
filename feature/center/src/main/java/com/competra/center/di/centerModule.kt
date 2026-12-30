@@ -19,13 +19,28 @@ import com.competra.center.presentation.splits.ParticipantSplitsViewModel
 import com.competra.center.presentation.start_grid.StartGridViewModel
 import com.competra.center.presentation.station_tools.StationToolsViewModel
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val centerModule = module {
     viewModelOf(::CenterViewModel)
     viewModelOf(::OrienteeringCreatorViewModel)
-    viewModelOf(::OrienteeringEventControlViewModel)
+    // Не viewModelOf: у конструктора есть параметр по умолчанию (часы), который Koin искал бы в графе
+    viewModel {
+        OrienteeringEventControlViewModel(
+            navigation = get(),
+            orienteeringCompetitionInteractor = get(),
+            serviceController = get(),
+            startTimeRepository = get(),
+            networkErrorRepository = get(),
+            loadingRepository = get(),
+            analytics = get(),
+            participantLinkRepository = get(),
+            networkAvailabilityRepository = get(),
+            unassignedChipReadRepository = get()
+        )
+    }
     viewModelOf(::OrientReadCardViewModel)
     viewModelOf(::ParticipantListViewModel)
     viewModelOf(::DrawViewModel)

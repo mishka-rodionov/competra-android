@@ -36,6 +36,9 @@ class StartSignalPlayer {
      */
     fun playCountdown(offsetMs: Long) = countdown.play(offsetMs)
 
+    /** Обрывает начатый отсчёт: старт, к которому он вёл, перенесён или удалён. */
+    fun stopCountdown() = countdown.stop()
+
     /** Освобождает аудиоресурсы. */
     fun release() {
         chime.release()
@@ -80,6 +83,14 @@ class StartSignalPlayer {
                 track.reloadStaticData()
                 if (offsetFrames > 0) track.setPlaybackHeadPosition(offsetFrames)
                 track.play()
+            } catch (_: Exception) {
+                // Звук не критичен для работы сервиса.
+            }
+        }
+
+        fun stop() {
+            try {
+                track?.stop()
             } catch (_: Exception) {
                 // Звук не критичен для работы сервиса.
             }

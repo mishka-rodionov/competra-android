@@ -88,6 +88,9 @@ interface OrienteeringCompetitionLocalRepository {
     /** Участники соревнования без помеченных на удаление. */
     suspend fun getParticipants(competitionId: String): Result<List<OrienteeringParticipant>>
 
+    /** Поток участников соревнования (без помеченных на удаление): эмитит заново при изменениях в локальной БД. */
+    fun observeParticipants(competitionId: String): Flow<List<OrienteeringParticipant>>
+
     /**
      * Все участники соревнования, включая помеченных на удаление (isDeleted=true).
      * Используется при слиянии с серверным снимком, чтобы не «воскрешать» удалённых.

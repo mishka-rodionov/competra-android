@@ -704,6 +704,15 @@ class OrienteeringCompetitionInteractor(
     }
 
     /**
+     * Поток участников соревнования из локального хранилища: эмитит заново при каждом изменении
+     * (дозаявка, правка времени старта, данные с сервера).
+     *
+     * @param competitionId Идентификатор соревнования
+     */
+    fun observeParticipants(competitionId: String): Flow<List<OrienteeringParticipant>> =
+        localRepository.observeParticipants(competitionId)
+
+    /**
      * Получает участника соревнования по номеру чипа.
      *
      * @param competitionId Идентификатор соревнования

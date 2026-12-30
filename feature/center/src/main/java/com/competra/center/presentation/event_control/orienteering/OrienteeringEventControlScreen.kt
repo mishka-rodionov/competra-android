@@ -611,8 +611,10 @@ private fun CountdownBanner(countdownMillis: Long, onCancel: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            val minutes = (countdownMillis / 1000) / 60
-            val seconds = (countdownMillis / 1000) % 60
+            // Округление вверх, как у отсчёта сервиса и «Стартовой решётки»: 00:00 — это уже гонг
+            val totalSeconds = (countdownMillis + 999) / 1000
+            val minutes = totalSeconds / 60
+            val seconds = totalSeconds % 60
             Text(
                 text = "%02d:%02d".format(minutes, seconds),
                 style = MaterialTheme.typography.displayMedium,
