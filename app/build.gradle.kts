@@ -44,7 +44,9 @@ android {
         applicationId = "com.competra"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
+        // Вручную не менять: номер поднимает scripts/release-build.sh с каждой сборкой, которую отдаём другим людям.
+        // По versionCode сервер отличает версии приложения (docs/features/app-version), versionName — для людей.
+        versionCode = 2
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

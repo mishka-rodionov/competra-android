@@ -68,4 +68,5 @@
 - [chip-reuse](chip-reuse/README.md) — переиспользование чипов: выдача на старте, «Выданные чипы», освобождение после считывания, неочищенный и повторно считанный чип, очередь неразобранных (Android, eSport; переключатель в web).
 - [watch-sync-health-connect](watch-sync-health-connect/README.md) — тренировки с часов через Health Connect в «Дневник» (этап И1 watch-sync): «Часы и сервисы», согласие, синхронизация по токену изменений и в фоне, шторка новых тренировок, дубли и «Объединить», подпись источника, виды «Ходьба / поход» и «Другое» (Android, web, eSport).
 - [network-errors](network-errors/README.md) — понятные русские тексты ошибок сервера и сети (Android и web), типы исключений для синхронизации.
+- [app-version](app-version/README.md) — версия Android-приложения в `User-Agent` каждого запроса к API; выпуск сборок командой `scripts/release-build.sh`, которая поднимает `versionCode`.
 - [interface-labels](interface-labels/README.md) — подписи видов спорта, статусов результата и часового пояса вместо служебных слов.

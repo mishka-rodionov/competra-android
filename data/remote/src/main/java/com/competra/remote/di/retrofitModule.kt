@@ -12,6 +12,8 @@ import com.competra.remote.datasource.auth.AuthRemoteDataSource
 import com.competra.remote.interceptors.MockInterceptor
 import com.competra.remote.network.adapters.KindOfSportAdapter
 import com.competra.remote.network.interceptors.AuthInterceptor
+import com.competra.remote.network.interceptors.UserAgentInterceptor
+import com.competra.remote.network.interceptors.buildUserAgent
 import com.competra.remote.network.retrofit.ResultCallAdapterFactory
 import com.competra.remote.network.retrofit.TokenAuthenticator
 import okhttp3.OkHttpClient
@@ -59,6 +61,8 @@ fun liveTrackRetrofit(
 
 private fun buildOkHttpClient(tokenRepository: TokenRepository, context: Context, timeoutSeconds: Int): OkHttpClient {
     val builder = OkHttpClient.Builder()
+    // Первым, чтобы заголовок был виден и в Chucker, и в логе.
+    builder.addInterceptor(UserAgentInterceptor(buildUserAgent(context)))
     val collector = ChuckerCollector(context, true)
     val interceptor = ChuckerInterceptor
         .Builder(context)

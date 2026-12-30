@@ -21,6 +21,21 @@ The app has a `store` flavor dimension with three flavors — `gplay`, `rustore`
 ./gradlew detektFormat             # Only wrap long lines (rules: detekt-format.yml)
 ```
 
+### Сборка для других людей
+
+**Один `versionCode` — одна сборка, ушедшая другим людям** (организаторам или в магазин). Такие сборки делаем только этой командой, а не `assemble…` и не из Android Studio:
+
+```bash
+scripts/release-build.sh                          # отладочная gplay → releases/competra-1.0-3.apk
+scripts/release-build.sh --name 1.1               # новый релиз: заодно меняет versionName
+scripts/release-build.sh --release gplay rustore  # релизные APK для магазинов, номер один на все
+```
+
+Скрипт сам поднимает `versionCode`, прогоняет тесты, собирает APK, делает коммит и ставит тег `build-<versionCode>`; не пушит. Правила для Claude:
+- Запускай его, только когда пользователь просит собрать версию для организаторов или магазина. Чтобы проверить код, собирай обычным `assembleGplayDebug`.
+- `versionCode` и `versionName` в `app/build.gradle.kts` вручную не меняй.
+- Если сервер должен отличать сборки с новой фичей от старых, запиши в документ фичи, с какого `versionCode` она есть. Подробнее — [`docs/features/app-version/README.md`](docs/features/app-version/README.md).
+
 `applicationId` is `com.competra` (debug builds get a `.debug` suffix). AppMetrica keys are read from `local.properties` (`APPMETRICA_API_KEY_DEBUG` / `APPMETRICA_API_KEY_RELEASE`) and are not committed.
 
 ## Architecture
