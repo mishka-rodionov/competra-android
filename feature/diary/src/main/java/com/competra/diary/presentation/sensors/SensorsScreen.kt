@@ -26,6 +26,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.competra.core.sensors.BluetoothPermissions
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.accentNumber
 import com.competra.diary.data.sensors.SensorsAction
 import com.competra.diary.data.sensors.SensorsState
 import com.competra.diary.presentation.common.DeleteConfirmationDialog
@@ -241,7 +243,11 @@ private fun LiveHeartRate(state: SensorsState) {
     val bpm = state.liveBpm
     if (liveState is SensorState.Connected && bpm != null) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(text = "$bpm", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+            Text(
+                text = "$bpm",
+                style = LocalTextStyle.current.accentNumber(40.sp),
+                color = MaterialTheme.colorScheme.error
+            )
             Text(
                 text = " уд/мин",
                 style = MaterialTheme.typography.bodyLarge,
@@ -306,7 +312,7 @@ private fun TestConnectionCard(state: SensorsState, onAction: (SensorsAction) ->
                             tint = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                        Text(text = "${state.testBpm}", fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "${state.testBpm}", style = LocalTextStyle.current.accentNumber(40.sp))
                         Text(text = " уд/мин", style = MaterialTheme.typography.bodyLarge)
                     }
                     Text(

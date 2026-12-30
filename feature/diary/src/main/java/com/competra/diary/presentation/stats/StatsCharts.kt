@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
 import com.competra.diary.data.stats.VolumeMetric
 import com.competra.diary.presentation.common.WEEKDAY_SHORT
 import com.competra.diary.presentation.common.color
@@ -69,6 +70,7 @@ fun VolumeBarChart(
     if (buckets.isEmpty()) return
     val maxValue = maxOf(buckets.maxOf { it.total.value(metric) }, planned.maxOrNull() ?: 0L)
     val planColor = MaterialTheme.colorScheme.onSurface
+    val sportColors = chartColors().sports
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     Column(modifier = modifier) {
@@ -95,7 +97,7 @@ fun VolumeBarChart(
                     if (v <= 0L) return@forEach
                     val h = size.height * v / maxValue
                     drawRoundRect(
-                        color = sport.color(),
+                        color = sport.color(sportColors),
                         topLeft = Offset(left, top - h),
                         size = Size(barWidth, h),
                         cornerRadius = radius
@@ -215,11 +217,12 @@ private fun LegendItem(color: Color, text: String) {
 /** Легенда цветов видов спорта под столбиками. */
 @Composable
 fun SportLegend(sports: List<SportType>, labelOf: (SportType) -> String, modifier: Modifier = Modifier) {
+    val colors = chartColors().sports
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         sports.forEach { sport ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.size(8.dp)) {
-                    Canvas(modifier = Modifier.size(8.dp)) { drawCircle(sport.color()) }
+                    Canvas(modifier = Modifier.size(8.dp)) { drawCircle(sport.color(colors)) }
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(text = labelOf(sport), style = MaterialTheme.typography.labelSmall)

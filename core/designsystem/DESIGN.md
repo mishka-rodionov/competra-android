@@ -1,7 +1,7 @@
 # Дизайн-система Competra — «Лес»
 
 > Единый источник правды по визуальному языку для **обоих** клиентов:
-> `competra-android` (Jetpack Compose) и `competra-web` (Compose Multiplatform/wasm).
+> `competra-android` (Jetpack Compose) и `competra-web-ts` (React, Tailwind).
 > Меняешь токен здесь → зеркалишь в оба проекта. Не правь цвета/отступы «по месту».
 
 Направление: **«Лес»** — природный аутдор. Хвойный зелёный как основной,
@@ -21,11 +21,12 @@
 | onPrimary | `#FFFFFF` | Текст/иконки на primary |
 | primaryContainer | `#B6E5C9` | Светлый зелёный фон (бейджи, чипы) |
 | onPrimaryContainer | `#0A2417` | Текст на primaryContainer |
-| secondary | `#C8643C` | Терракота — акцент, второстепенные CTA |
+| secondary | `#AD5431` | Терракота — акцент, второстепенные CTA |
 | onSecondary | `#FFFFFF` | Текст на secondary |
 | secondaryContainer | `#FCDBC8` | Светлая терракота-подложка |
 | onSecondaryContainer | `#3A1A0C` | Текст на secondaryContainer |
-| tertiary | `#6B7A5A` | Приглушённая олива (доп. акцент) |
+| tertiary | `#616E51` | Приглушённая олива (доп. акцент) |
+| tertiaryContainer / on… | `#E8EFDD` / `#1B2412` | Светлая олива-подложка и текст на ней |
 | background | `#F4F1E8` | Кремовый фон экрана |
 | onBackground | `#21302A` | Основной текст |
 | surface | `#FFFFFF` | Карточки, листы, поверхности |
@@ -36,6 +37,14 @@
 | outlineVariant | `#C9CEC3` | Тонкие разделители |
 | error | `#B3261E` | Ошибки |
 | onError | `#FFFFFF` | Текст на error |
+| errorContainer / on… | `#FADCD6` / `#4A100B` | Подложка ошибки и текст на ней |
+| surfaceContainerLowest | `#FFFFFF` | |
+| surfaceContainerLow | `#FBF9F4` | Нижние листы |
+| surfaceContainer | `#F8F6EF` | Меню |
+| surfaceContainerHigh | `#F6F3EB` | Диалоги |
+| surfaceContainerHighest | `#EEEADF` | Карточки без явного цвета — бежевые, чуть темнее фона экрана |
+| surfaceBright / surfaceDim | `#FFFFFF` / `#DDD9CC` | |
+| inverseSurface / inverseOnSurface / inversePrimary | `#36453D` / `#EDF2EA` / `#7FCFA0` | Снекбар |
 
 ### Тёмная тема
 | Роль | HEX | Назначение |
@@ -49,6 +58,7 @@
 | secondaryContainer | `#693924` | |
 | onSecondaryContainer | `#FCDBC8` | |
 | tertiary | `#AEBE96` | |
+| tertiaryContainer / on… | `#3A452D` / `#DCE7CB` | |
 | background | `#121A15` | |
 | onBackground | `#E1E6DD` | |
 | surface | `#1B271F` | |
@@ -59,6 +69,18 @@
 | outlineVariant | `#3F4A42` | |
 | error | `#F2B8B5` | |
 | onError | `#601410` | |
+| errorContainer / on… | `#7A2A22` / `#FADCD6` | |
+| surfaceContainerLowest | `#0E1511` | |
+| surfaceContainerLow | `#18221B` | |
+| surfaceContainer | `#1D2921` | |
+| surfaceContainerHigh | `#243128` | |
+| surfaceContainerHighest | `#2C3A30` | |
+| surfaceBright / surfaceDim | `#37463C` / `#121A15` | |
+| inverseSurface / inverseOnSurface / inversePrimary | `#E1E6DD` / `#2C3A30` / `#2E5D43` | |
+
+### Контраст
+- Текст — не ниже **4,5:1** к своему фону, линии и метки графиков — не ниже **3:1**, в обеих темах. Проверяют `ThemeContrastTest` (`:core:designsystem`) и `pnpm check:theme-contrast` в вебе. Новая пара «текст — фон» → добавь её в тест.
+- Терракоту (`secondary`) и оливу (`tertiary`) текстом пишем только на `surface` и `background`: на `surfaceVariant` и бежевой карточке контраста не хватает. То же для смысловых цветов ниже: их фон — `surface`, `background` или свой `…Container`.
 
 ### Статусы соревнования (семантика)
 Единые цвета для `CompetitionStatus` (бейджи, чипы):
@@ -66,8 +88,30 @@
 |---|---|---|---|
 | Черновик / запланировано | `onSurfaceVariant` | `onSurfaceVariant` | нейтральный |
 | Регистрация открыта | `primary` (зелёный) | `primary` | можно записаться |
+| Регистрация закрыта | `tertiary` (олива) | `tertiary` | ждём старта |
 | Идёт | `secondary` (терракота) | `secondary` | активно сейчас |
-| Завершено | `outline` (серый) | `outline` | в прошлом |
+| Завершено, в архиве | `finishedStatus` `#646C63` | `#97A097` | в прошлом |
+
+### Цвета по смыслу
+`semanticColors()` (`colors/SemanticColors.kt`). Цвет — для текста, иконок и рамок; контейнер — непрозрачный фон строки или карточки. Цвет никогда не единственный признак: рядом слово, знак или место.
+| Роль | Светлая | Контейнер | Тёмная | Контейнер | Где |
+|---|---|---|---|---|---|
+| firstPlace | `#8E6708` | `#FFF7CC` | `#D79D0D` | `#3B401B` | первое место в результатах |
+| warning | `#BB4200` | `#FFE8C7` | `#FF7C35` | `#3F391A` | КП не по порядку, отметки на чипе перед стартом |
+| extraPunch | `#846B00` | `#FFFACE` | `#CDA600` | `#3B4223` | лишняя или повторная отметка |
+| missedPunch | `#B3261E` | `#FCE8E5` | `#F2B8B5` | `#4B2A25` | пропущенный КП |
+| success | `#2E7C32` | `#E4F3E5` | `#42B348` | `#223B26` | чип чист, номер записан, в коридоре |
+| scan | `#0A70C1` | `#E9F4FE` | `#299AF3` | `#1C3234` | кнопка «Сканировать» на пульте |
+| live / onLive | `#E32C27` / `#FFFFFF` | — | как в светлой | — | плашка LIVE |
+| медали: gold / silver / bronze / onMedal | `#E0B00A` / `#A9B0B8` / `#C5824A` / `#2A2A2A` | — | как в светлой | — | места 1–3 в рейтинге |
+
+В вебе — `--les-finished-status`, `--les-medal-*`, `--les-on-medal`; остальных ролей там нет, потому что нет таких экранов.
+
+### Цвета данных
+- **Графики, зоны пульса, виды спорта, фазы сезона, форма** — `chartColors()` (`colors/ChartColors.kt`), свой набор для каждой темы. В вебе те же HEX — `--les-chart-*`; для canvas их читает `useChartColors` (`src/lib/chartColors.ts`). Текстом эти цвета не пишем; для числа пульса есть `heartRateZoneTexts`.
+- **Карта** — `MapColors` (`colors/MapColors.kt`): один набор на обе темы, потому что карта под линиями всегда светлая.
+
+Новый цвет на экране — роль из этих наборов, а не `Color(0x…)` по месту.
 
 ### Шкала выполнения плана (дневник, этап 4д)
 `PlanComplianceColors` (`colors/PlanComplianceColors.kt`), в вебе — `--les-compliance-*` (`src/index.css`). Текст этими цветами — ≥ 4,5:1 на surface / background / surfaceVariant, полоски — ≥ 3:1 и на primaryContainer. Рядом с цветом всегда процент или подпись.
@@ -91,6 +135,12 @@
 - `labelLarge` — Medium, кнопки и ссылки-действия
 - `labelMedium` / `labelSmall` — Medium, бейджи и подписи
 
+### Числа
+`theme/NumberTextStyles.kt`:
+- `TextStyle.tabularNumbers()` — цифры одинаковой ширины (`tnum`): время, сплиты, места, очки, стартовые номера. Столбик стоит ровно, бегущее время не дёргается.
+- `TextStyle.accentNumber()` — крупное главное число экрана (отсчёт, секундомер, пульс): то же плюс Bold без разрядки. Размер — от стиля или параметром.
+- В вебе — класс `tabular-nums`.
+
 ---
 
 ## 3. Отступы (8pt-ритм)
@@ -109,12 +159,12 @@
 - extraSmall 4 · small 8 · medium 12 · **large 16**
 - Карточки и крупные поверхности — `large` (16dp)
 - Кнопки/поля — `small`/`medium`
-> ВАЖНО: `shapes` нужно передать в `MaterialTheme(...)` — сейчас не передаётся.
+- `shapes` передаётся в `MaterialTheme(...)`, поэтому формы компонентов берутся из темы.
 
 ---
 
 ## 5. Компоненты (спецификации)
-- **Card**: `surface` фон, радиус 16dp, elevation 1–2dp (не 4 — чище), padding 16dp.
+- **Card**: `surface` фон (без явного цвета — бежевый `surfaceContainerHighest`), радиус 16dp, elevation 1–2dp (не 4 — чище), padding 16dp.
 - **Кнопка основная**: filled, `primary`. Вторичная/CTA: `secondary` (терракота).
 - **Бейдж/чип статуса**: `primaryContainer`/семантика статуса, скругление 16dp, padding 8×4.
 - **Пустое состояние**: иконка `onSurfaceVariant` 64dp + заголовок `titleMedium` SemiBold + подзаголовок `bodyMedium` `onSurfaceVariant`, по центру.
@@ -124,5 +174,5 @@
 
 ## 6. Где живут токены
 - **Android**: цветовые схемы — в `core/designsystem` (а не в `app/ui/theme`); `app` их потребляет. `Dimens`, `Shapes` — уже здесь.
-- **Web** (`competra-web`): `web/.../theme/Theme.kt` — зеркалит те же HEX в `lightColorScheme`/`darkColorScheme`.
+- **Web** (`competra-web-ts`): `src/index.css` — те же HEX в CSS-переменных `--les-*`, светлая и тёмная темы. Ролей `surfaceContainer*` там нет.
 - При изменении любого токена — обнови обе стороны и этот документ.

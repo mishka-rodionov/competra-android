@@ -1,5 +1,6 @@
 package com.competra.eventdetails.presentation.results
 
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -421,7 +423,8 @@ private fun ResultItem(
     ) {
         Text(
             text = item.participant.startNumber,
-            modifier = Modifier.weight(0.1f)
+            modifier = Modifier.weight(0.1f),
+            style = LocalTextStyle.current.tabularNumbers()
         )
         Text(
             text = "${item.participant.lastName} ${item.participant.firstName}",
@@ -429,22 +432,28 @@ private fun ResultItem(
         )
         if (showsScore && item.result?.status == ResultStatus.FINISHED) {
             Column(modifier = Modifier.weight(0.3f)) {
-                Text(text = formatResultScore(item.result), fontWeight = FontWeight.Bold)
+                Text(
+                    text = formatResultScore(item.result),
+                    fontWeight = FontWeight.Bold,
+                    style = LocalTextStyle.current.tabularNumbers()
+                )
                 Text(
                     text = formatResultTime(item.result),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else {
             Text(
                 text = formatResultTime(item.result),
-                modifier = Modifier.weight(0.3f)
+                modifier = Modifier.weight(0.3f),
+                style = LocalTextStyle.current.tabularNumbers()
             )
         }
         Text(
             text = item.placeLabel ?: "-",
-            modifier = Modifier.weight(0.1f)
+            modifier = Modifier.weight(0.1f),
+            style = LocalTextStyle.current.tabularNumbers()
         )
     }
 }

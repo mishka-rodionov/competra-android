@@ -1,5 +1,7 @@
 package com.competra.center.presentation.results
 
+import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.ui.components.RunStandingsContent
 import com.competra.ui.components.RunTabs
 import com.competra.domain.models.orienteering.placeLabel
@@ -15,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -531,7 +532,7 @@ fun ResultParticipantCard(
                 modifier = Modifier
                     .size(36.dp)
                     .background(
-                        if (result.result?.rank == 1) Color(0xFFFFD700).copy(alpha = 0.2f) 
+                        if (result.result?.rank == 1) semanticColors().firstPlaceContainer
                         else MaterialTheme.colorScheme.surfaceVariant, 
                         CircleShape
                     ),
@@ -539,9 +540,13 @@ fun ResultParticipantCard(
             ) {
                 Text(
                     text = rankText,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
-                    color = if (result.result?.rank == 1) Color(0xFFB8860B) else MaterialTheme.colorScheme.onSurface
+                    color = if (result.result?.rank == 1) {
+                        semanticColors().firstPlace
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
                 )
             }
 
@@ -557,7 +562,7 @@ fun ResultParticipantCard(
                     Text(
                         text = "Отредактировано вручную",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -569,13 +574,13 @@ fun ResultParticipantCard(
                     val penalty = result.result?.scorePenalty ?: 0
                     Text(
                         text = if (penalty > 0) "$score очков (-$penalty)" else "$score очков",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = result.result?.totalTime?.toRaceTime() ?: "",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -589,7 +594,7 @@ fun ResultParticipantCard(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = result.result?.totalTime?.toRaceTime() ?: "",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -598,7 +603,7 @@ fun ResultParticipantCard(
                     if (penalty > 0 && result.result?.status == ResultStatus.FINISHED) {
                         Text(
                             text = "штраф +${penalty.toRaceTime()}",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                             color = MaterialTheme.colorScheme.error
                         )
                     }

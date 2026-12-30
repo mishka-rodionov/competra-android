@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.theme.Dimens
-import com.competra.designsystem.colors.LightColors
 import com.competra.profile.data.GuideLinks
 import com.competra.profile.presentation.main_profile.ProfileMenuItem
 import com.competra.resources.R
@@ -62,7 +61,7 @@ fun GuidesScreen() {
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                         thickness = 0.5.dp,
-                        color = LightColors.greyB8.copy(alpha = 0.3f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
                 ProfileMenuItem(

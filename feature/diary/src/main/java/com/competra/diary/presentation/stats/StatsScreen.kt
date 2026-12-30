@@ -1,5 +1,7 @@
 package com.competra.diary.presentation.stats
 
+import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.diary.presentation.common.zoneCoverageText
 import com.competra.domain.models.diary.SkipReason
 import com.competra.diary.presentation.common.label
@@ -151,7 +153,9 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                         selected = state.sportFilter == sport,
                         onClick = { onAction(StatsAction.SelectSport(sport)) },
                         label = { Text(sport.shortLabel()) },
-                        leadingIcon = { Box(modifier = Modifier.size(8.dp).background(sport.color(), CircleShape)) }
+                        leadingIcon = { Box(
+                            modifier = Modifier.size(8.dp).background(sport.color(chartColors().sports), CircleShape)
+                        ) }
                     )
                 }
             }
@@ -263,7 +267,7 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(modifier = Modifier.size(10.dp).background(sport.color(), CircleShape))
+                        Box(modifier = Modifier.size(10.dp).background(sport.color(chartColors().sports), CircleShape))
                         Text(
                             text = sport.shortLabel(),
                             style = MaterialTheme.typography.bodyMedium,
@@ -272,7 +276,7 @@ private fun StatsContent(state: StatsState, onAction: (StatsAction) -> Unit) {
                         val share = if (totalDuration > 0) " · ${(totals.durationSeconds * 100.0 / totalDuration).roundToInt()} %" else ""
                         Text(
                             text = formatTotalDuration(totals.durationSeconds) + share,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium.tabularNumbers()
                         )
                     }
                 }

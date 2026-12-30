@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.RaceGraphData
 import com.competra.domain.models.orienteering.RaceGraphSeries
@@ -54,14 +55,6 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
-
-/** Палитра цветов линий графика — циклическая, привязана к позиции участника в [RaceGraphData.series].
- * internal, а не private — переиспользуется [ScoreGraphChart] для единой цветовой схемы графиков. */
-internal val raceGraphPalette = listOf(
-    Color(0xFF2196F3), Color(0xFFE91E63), Color(0xFF4CAF50), Color(0xFFFF9800),
-    Color(0xFF9C27B0), Color(0xFF00BCD4), Color(0xFFFFC107), Color(0xFF795548),
-    Color(0xFF607D8B), Color(0xFF3F51B5), Color(0xFF8BC34A), Color(0xFFFF5722),
-)
 
 /** Диаметр точки-маркера, которой отмечается каждый взятый КП на линии графика. */
 internal val graphPointSize = 6.dp
@@ -169,9 +162,11 @@ fun RaceGraphChart(
     onToggleHighlight: (participantId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colorByParticipantId = remember(data) {
+    val colors = chartColors()
+    // Цвет линии привязан к позиции участника в данных, а не к видимости.
+    val colorByParticipantId = remember(data, colors) {
         data.series.mapIndexed { index, series ->
-            series.participant.id to raceGraphPalette[index % raceGraphPalette.size]
+            series.participant.id to colors.series[index % colors.series.size]
         }.toMap()
     }
 
@@ -215,7 +210,7 @@ fun RaceGraphChart(
             }
         } else {
             val lines = visibleSeries.map { s ->
-                val baseColor = colorByParticipantId[s.participant.id] ?: Color.Gray
+                val baseColor = colorByParticipantId[s.participant.id] ?: colors.noData
                 val isDimmed = highlightedParticipantId != null && highlightedParticipantId != s.participant.id
                 val pointColor = if (isDimmed) baseColor.copy(alpha = 0.25f) else baseColor
                 LineCartesianLayer.rememberLine(
@@ -287,7 +282,7 @@ fun RaceGraphChart(
             items(data.series, key = { it.participant.id }) { series ->
                 RaceGraphLegendRow(
                     series = series,
-                    color = colorByParticipantId[series.participant.id] ?: Color.Gray,
+                    color = colorByParticipantId[series.participant.id] ?: colors.noData,
                     isVisible = series.participant.id in visibleParticipantIds,
                     isHighlighted = series.participant.id == highlightedParticipantId,
                     onToggleVisibility = { onToggleVisibility(series.participant.id) },

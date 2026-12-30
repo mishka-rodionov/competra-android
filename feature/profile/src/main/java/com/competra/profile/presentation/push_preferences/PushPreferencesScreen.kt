@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.competra.designsystem.colors.LightColors
 import com.competra.designsystem.theme.Dimens
 import org.koin.androidx.compose.koinViewModel
 
@@ -74,7 +73,7 @@ private fun PushPreferencesContent(state: PushPreferencesState, onAction: (PushP
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                     thickness = 0.5.dp,
-                    color = LightColors.greyB8.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 PushPreferenceRow(
                     title = "Старт соревнования",
@@ -84,7 +83,7 @@ private fun PushPreferencesContent(state: PushPreferencesState, onAction: (PushP
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                     thickness = 0.5.dp,
-                    color = LightColors.greyB8.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 PushPreferenceRow(
                     title = "За сутки до старта",

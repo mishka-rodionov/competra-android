@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.Gender
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
 import com.competra.domain.models.cyclic_event.GroupEligibility
@@ -442,7 +443,7 @@ private fun StartProtocolRow(participant: OrienteeringParticipant) {
     ) {
         Text(
             text = participant.startNumber.ifBlank { "—" },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(0.12f)
         )
@@ -462,7 +463,7 @@ private fun StartProtocolRow(participant: OrienteeringParticipant) {
         }
         Text(
             text = formatStartTime(participant.startTime),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             modifier = Modifier.weight(0.33f),
             textAlign = TextAlign.End
         )

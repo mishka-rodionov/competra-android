@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +22,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.competra.designsystem.colors.MapColors
 import com.competra.resources.R
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.ITileSource
@@ -154,14 +154,14 @@ fun MapPickerScreen(
                 val arm = size.minDimension / 2f
                 val strokeWidth = 3.dp.toPx()
                 drawLine(
-                    color = Color.Red,
+                    color = MapColors.crosshair,
                     start = Offset(cx - arm, cy),
                     end = Offset(cx + arm, cy),
                     strokeWidth = strokeWidth,
                     cap = StrokeCap.Round
                 )
                 drawLine(
-                    color = Color.Red,
+                    color = MapColors.crosshair,
                     start = Offset(cx, cy - arm),
                     end = Offset(cx, cy + arm),
                     strokeWidth = strokeWidth,

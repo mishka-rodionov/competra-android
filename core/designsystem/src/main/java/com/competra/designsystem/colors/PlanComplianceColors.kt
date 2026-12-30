@@ -49,4 +49,9 @@ val PlanComplianceDarkColors = PlanComplianceColors(
 @Composable
 @ReadOnlyComposable
 fun planComplianceColors(): PlanComplianceColors =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) PlanComplianceDarkColors else PlanComplianceLightColors
+    if (isDarkColorScheme()) PlanComplianceDarkColors else PlanComplianceLightColors
+
+/** Тёмная ли текущая тема — по яркости фона [MaterialTheme], а не по системной настройке. */
+@Composable
+@ReadOnlyComposable
+internal fun isDarkColorScheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f

@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.ScoreGraphData
 import com.competra.domain.models.orienteering.ScoreGraphSeries
@@ -53,8 +54,6 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 
-private val TIME_LIMIT_COLOR = Color(0xFFE65100)
-
 /** "Круглый" шаг для оси очков — 1/2/5 * 10^n, ближайший к range/targetTicks. Тот же алгоритм, что и в web-версии графика. */
 private fun niceScoreStep(maxValue: Int, targetTicks: Int = 5): Double {
     if (maxValue <= 0) return 1.0
@@ -74,7 +73,7 @@ private fun niceScoreStep(maxValue: Int, targetTicks: Int = 5): Double {
  * График набора очков во времени (BY_CHOICE, score-О): X — время от старта участника, Y —
  * накопленные очки за фактически взятые КП, с учётом линейно нарастающего штрафа за опоздание
  * (см. [com.competra.domain.models.orienteering.buildScoreGraphData]). Аналог [RaceGraphChart] по
- * устройству (та же палитра [raceGraphPalette], тот же принцип легенды-переключателя видимости/
+ * устройству (те же цвета линий `ChartColors.series`, тот же принцип легенды-переключателя видимости/
  * подсветки), но ось X непрерывная по времени, а не по позиции общего для всех КП — для BY_CHOICE
  * общего порядка КП не существует. Вертикальная пунктирная линия отмечает контрольное время
  * группы, если оно задано.
@@ -88,9 +87,11 @@ fun ScoreGraphChart(
     onToggleHighlight: (participantId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colorByParticipantId = remember(data) {
+    val colors = chartColors()
+    // Цвет линии привязан к позиции участника в данных, а не к видимости.
+    val colorByParticipantId = remember(data, colors) {
         data.series.mapIndexed { index, series ->
-            series.participant.id to raceGraphPalette[index % raceGraphPalette.size]
+            series.participant.id to colors.series[index % colors.series.size]
         }.toMap()
     }
 
@@ -135,7 +136,7 @@ fun ScoreGraphChart(
             }
         } else {
             val lines = visibleSeries.map { s ->
-                val baseColor = colorByParticipantId[s.participant.id] ?: Color.Gray
+                val baseColor = colorByParticipantId[s.participant.id] ?: colors.noData
                 val isDimmed = highlightedParticipantId != null && highlightedParticipantId != s.participant.id
                 val pointColor = if (isDimmed) baseColor.copy(alpha = 0.25f) else baseColor
                 LineCartesianLayer.rememberLine(
@@ -150,7 +151,7 @@ fun ScoreGraphChart(
             }
 
             val timeLimitLineComponent = rememberLineComponent(
-                fill = Fill(TIME_LIMIT_COLOR),
+                fill = Fill(colors.timeLimit),
                 thickness = 1.5.dp,
                 shape = DashedShape(dashLength = 4.dp, gapLength = 3.dp),
             )
@@ -218,7 +219,7 @@ fun ScoreGraphChart(
             items(data.series, key = { it.participant.id }) { series ->
                 ScoreGraphLegendRow(
                     series = series,
-                    color = colorByParticipantId[series.participant.id] ?: Color.Gray,
+                    color = colorByParticipantId[series.participant.id] ?: colors.noData,
                     isVisible = series.participant.id in visibleParticipantIds,
                     isHighlighted = series.participant.id == highlightedParticipantId,
                     onToggleVisibility = { onToggleVisibility(series.participant.id) },

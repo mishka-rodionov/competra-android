@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -65,6 +66,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.competra.designsystem.colors.MapColors
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.livetrack.LiveTrackStatus
 import com.competra.domain.models.livetrack.REPLAY_TAIL_MS
 import com.competra.domain.models.livetrack.ReplayRunnerState
@@ -99,15 +102,12 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
 
 /** Цвета участников: контрастные на топокарте и не похожие на пурпурные КП. */
-private val TRACK_COLORS = intArrayOf(
-    0xFFE53935.toInt(), 0xFF1E88E5.toInt(), 0xFF43A047.toInt(), 0xFFFB8C00.toInt(), 0xFF00ACC1.toInt(),
-    0xFF6D4C41.toInt(), 0xFF3949AB.toInt(), 0xFF7CB342.toInt(), 0xFF00897B.toInt(), 0xFFF4511E.toInt()
-)
-private const val STALE_COLOR = 0xFF9E9E9E.toInt()
-private const val CONTROL_POINT_COLOR = 0xFFC000C0.toInt()
+private val TRACK_COLORS = MapColors.tracks.map { it.toArgb() }
+private val STALE_COLOR = MapColors.noData.toArgb()
+private val CONTROL_POINT_COLOR = MapColors.controlPoint.toArgb()
 
 /** Подложка под линией скорости: жёлтый и светло-зелёный иначе теряются на топокарте. */
-private const val SPEED_CASING_COLOR = 0x99000000.toInt()
+private val SPEED_CASING_COLOR = MapColors.trackCasing.toArgb()
 
 /** Медленнее этого (м/с) темп не пишем — участник стоит. */
 private const val STANDING_SPEED = 0.2
@@ -368,7 +368,7 @@ private fun ParticipantList(state: LiveTrackMapState, modifier: Modifier, onActi
                 }
                 Text(
                     replayTrack?.let { replayStatusText(state, it) } ?: statusText(track, state.serverTime),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                     color = if (track.isActive && !stale) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -433,7 +433,7 @@ private fun ReplayControls(state: LiveTrackMapState, range: LongRange, onAction:
         )
         Text(
             replayTimeText(state),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.tabularNumbers(),
             modifier = Modifier.padding(start = 8.dp, end = 8.dp)
         )
     }

@@ -2,6 +2,7 @@ package com.competra.diary.presentation.list
 
 import androidx.compose.runtime.key
 import androidx.compose.foundation.combinedClickable
+import com.competra.designsystem.colors.chartColors
 import com.competra.diary.data.list.WeekDialog
 import com.competra.diary.presentation.plan.SkipDialog
 import com.competra.diary.presentation.common.cardText
@@ -296,7 +297,7 @@ private fun DiaryListContent(state: DiaryListState, onAction: (DiaryListAction) 
             ) {
                 Row(modifier = Modifier.padding(Dimens.SIZE_BASE.dp), verticalAlignment = Alignment.CenterVertically) {
                     freshnessZone(form)?.let { zone ->
-                        Box(modifier = Modifier.size(10.dp).background(zone.color(), CircleShape))
+                        Box(modifier = Modifier.size(10.dp).background(zone.color(chartColors().form), CircleShape))
                         Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
                     }
                     Text(form.cardText(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -575,7 +576,7 @@ internal fun WorkoutCard(
 /** Метка вида спорта: выполненная — закрашенный кружок, запланированная — контур того же цвета. */
 @Composable
 internal fun SportMark(workout: Workout, modifier: Modifier = Modifier, size: Dp = 12.dp) {
-    val color = workout.sportType.color()
+    val color = workout.sportType.color(chartColors().sports)
     val base = modifier.size(size)
     if (workout.status == WorkoutStatus.PLANNED) {
         Box(modifier = base.border(width = 2.dp, color = color, shape = CircleShape))

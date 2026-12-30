@@ -46,7 +46,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.competra.designsystem.colors.chartColors
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.accentNumber
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.diary.data.tracking.LiveTrackingAction
 import com.competra.diary.data.tracking.LiveTrackingState
 import com.competra.domain.models.diary.SportType
@@ -54,7 +57,7 @@ import com.competra.resources.R
 import com.competra.ui.WorkoutTrackingStatus
 import com.competra.diary.presentation.common.sensorStateText
 import com.competra.domain.models.sensors.SensorState
-import com.competra.ui.components.heartRateZoneColor
+import com.competra.ui.components.heartRateZoneTextColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.width
 import org.koin.androidx.compose.koinViewModel
@@ -264,15 +267,15 @@ private fun HeartRatePlate(
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_favorite_24px),
                 contentDescription = "Пульс",
-                tint = zone?.let { heartRateZoneColor(it) } ?: MaterialTheme.colorScheme.error
+                tint = zone?.let { heartRateZoneTextColor(it, chartColors()) } ?: MaterialTheme.colorScheme.error
             )
             Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
             if (bpm != null && sensorState !is SensorState.NoContact) {
                 Text(
                     text = "$bpm",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = zone?.let { heartRateZoneColor(it) } ?: MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.headlineMedium.accentNumber(),
+                    color = zone?.let { heartRateZoneTextColor(it, chartColors()) }
+                        ?: MaterialTheme.colorScheme.onSurface
                 )
                 Text(text = zone?.let { " уд/мин • Z$it" } ?: " уд/мин", style = MaterialTheme.typography.bodyMedium)
             } else {
@@ -285,7 +288,7 @@ private fun HeartRatePlate(
 @Composable
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(text = value, style = MaterialTheme.typography.titleLarge.tabularNumbers(), fontWeight = FontWeight.Bold)
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,

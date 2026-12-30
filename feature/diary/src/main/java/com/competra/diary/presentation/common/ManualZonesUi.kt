@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.competra.designsystem.colors.chartColors
 import com.competra.domain.diary.HeartRateZones
 import com.competra.domain.diary.zones.BandComparison
 import com.competra.domain.diary.zones.IntensityBand
@@ -135,7 +136,7 @@ fun ManualZonesInput(
                     modifier = Modifier
                         .width(6.dp)
                         .height(40.dp)
-                        .background(heartRateZoneColor(zone), RoundedCornerShape(3.dp))
+                        .background(heartRateZoneColor(zone, chartColors()), RoundedCornerShape(3.dp))
                 )
                 Text(
                     heartRateZoneLabel(zone),

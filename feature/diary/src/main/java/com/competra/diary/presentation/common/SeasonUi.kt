@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.common
 
 import androidx.compose.ui.graphics.Color
+import com.competra.designsystem.colors.PhaseColors
 import com.competra.domain.diary.season.BlockProgress
 import com.competra.domain.models.diary.TrainingPhase
 
@@ -19,13 +20,13 @@ fun TrainingPhase.label(): String = when (this) {
 }
 
 /** Цвет фазы в полосе годового графика. */
-fun TrainingPhase.color(): Color = when (this) {
-    TrainingPhase.BASE -> Color(0xFF2F9E44)
-    TrainingPhase.BUILD -> Color(0xFFF08C00)
-    TrainingPhase.PEAK -> Color(0xFFE03131)
-    TrainingPhase.RACE -> Color(0xFF9C36B5)
-    TrainingPhase.RECOVERY -> Color(0xFF1C7ED6)
-    TrainingPhase.TRANSITION -> Color(0xFF868E96)
+fun TrainingPhase.color(colors: PhaseColors): Color = when (this) {
+    TrainingPhase.BASE -> colors.base
+    TrainingPhase.BUILD -> colors.build
+    TrainingPhase.PEAK -> colors.peak
+    TrainingPhase.RACE -> colors.race
+    TrainingPhase.RECOVERY -> colors.recovery
+    TrainingPhase.TRANSITION -> colors.transition
 }
 
 /** Заготовки распределения по зонам Z1..Z5 для редактора блока. */

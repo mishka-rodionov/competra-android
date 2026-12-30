@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.season
 
+import com.competra.designsystem.colors.chartColors
 import com.competra.diary.presentation.common.ZoneTargetBars
 import com.competra.domain.diary.plan.volumeSeconds
 import android.app.DatePickerDialog
@@ -42,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -78,9 +78,6 @@ import java.util.Locale
 private val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("ru"))
 private val FULL_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("ru"))
 private val WEEK_WIDTH = 26.dp
-private val CTL_COLOR = Color(0xFF1C7ED6)
-private val RACE_A = Color(0xFFE03131)
-private val RACE_OTHER = Color(0xFF868E96)
 
 /**
  * «Сезон» (этап 3а): выбор сезона, годовой график по неделям (факт заливкой по видам спорта, план пунктирным
@@ -239,7 +236,7 @@ private fun BlockCard(block: TrainingBlock, state: SeasonState, onClick: () -> U
                 modifier = Modifier.size(
                     width = 6.dp,
                     height = 40.dp
-                ).background(block.phase.color(), RoundedCornerShape(3.dp))
+                ).background(block.phase.color(chartColors().phases), RoundedCornerShape(3.dp))
             )
             Spacer(Modifier.width(Dimens.SIZE_BASE.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -304,6 +301,7 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
     val maxCtl = weeks.mapNotNull { it.ctl }.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
     val outline = MaterialTheme.colorScheme.onSurfaceVariant
     val todayLine = MaterialTheme.colorScheme.primary
+    val colors = chartColors()
     Box(modifier = Modifier.fillMaxWidth().horizontalScroll(scroll)) {
         Canvas(
             modifier = Modifier
@@ -325,7 +323,7 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
                 var bottom = barsBottom
                 week.factBySport.forEach { (sport, seconds) ->
                     val h = seconds.toFloat() / maxSeconds * barArea
-                    drawRect(sport.color(), topLeft = Offset(left, bottom - h), size = Size(width, h))
+                    drawRect(sport.color(colors.sports), topLeft = Offset(left, bottom - h), size = Size(width, h))
                     bottom -= h
                 }
                 if (week.planSeconds > 0) {
@@ -340,27 +338,31 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
                 week.targetSeconds?.let { target ->
                     val ty = y(target)
                     drawLine(
-                        Color.Black.copy(alpha = 0.7f),
+                        colors.weekTarget,
                         Offset(i * weekPx + 2f, ty),
                         Offset((i + 1) * weekPx - 2f, ty),
                         strokeWidth = 3f
                     )
                 }
                 week.block?.let { block ->
-                    drawRect(block.phase.color(), topLeft = Offset(i * weekPx, phaseTop), size = Size(weekPx, 10f))
+                    drawRect(
+                        block.phase.color(colors.phases),
+                        topLeft = Offset(i * weekPx, phaseTop),
+                        size = Size(weekPx, 10f)
+                    )
                 }
                 week.races.forEach { race ->
                     val (flag, color) = when (race.racePriority) {
-                        RacePriority.A -> 16f to RACE_A
-                        RacePriority.C -> 8f to RACE_OTHER
-                        else -> 12f to RACE_OTHER.copy(alpha = 0.9f)
+                        RacePriority.A -> 16f to colors.mainRace
+                        RacePriority.C -> 8f to colors.otherRace
+                        else -> 12f to colors.otherRace
                     }
                     val x = i * weekPx + weekPx / 2
                     drawLine(color, Offset(x, flagsTop - flag - 4f), Offset(x, flagsTop), strokeWidth = 2f)
                     drawRect(color, topLeft = Offset(x, flagsTop - flag - 4f), size = Size(flag, flag * 0.7f))
                 }
                 if (week.illnessSkips >= 3) {
-                    drawCircle(RACE_A, radius = 5f, center = Offset(i * weekPx + weekPx / 2, barsBottom + 24f))
+                    drawCircle(colors.illness, radius = 5f, center = Offset(i * weekPx + weekPx / 2, barsBottom + 24f))
                 }
                 if (week.monday == mondayOf(today)) {
                     drawLine(
@@ -380,7 +382,7 @@ private fun AnnualChart(weeks: List<SeasonWeek>, today: LocalDate, onSelect: (Se
                 if (!started) ctlPath.moveTo(x, cy) else ctlPath.lineTo(x, cy)
                 started = true
             }
-            if (started) drawPath(ctlPath, CTL_COLOR, style = Stroke(width = 3f))
+            if (started) drawPath(ctlPath, colors.form.fitness, style = Stroke(width = 3f))
         }
     }
 }

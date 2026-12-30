@@ -41,12 +41,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.rating.RatingCompetition
 import com.competra.domain.models.rating.RatingStanding
 import com.competra.rating.data.detail.RatingDetailAction
@@ -376,12 +377,12 @@ private fun StandingRow(standing: RatingStanding, selected: Boolean?, onClick: (
     val startsCount = standing.breakdown.size
     val isTopThree = standing.rank in 1..3
     val badgeContainer = when (standing.rank) {
-        1 -> Color(0xFFE0B00A)
-        2 -> Color(0xFFA9B0B8)
-        3 -> Color(0xFFC17A3E)
+        1 -> semanticColors().goldMedal
+        2 -> semanticColors().silverMedal
+        3 -> semanticColors().bronzeMedal
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
-    val badgeContent = if (isTopThree) Color(0xFF2A2A2A) else MaterialTheme.colorScheme.onSurfaceVariant
+    val badgeContent = if (isTopThree) semanticColors().onMedal else MaterialTheme.colorScheme.onSurfaceVariant
 
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -402,7 +403,11 @@ private fun StandingRow(standing: RatingStanding, selected: Boolean?, onClick: (
                 modifier = Modifier.size(Dimens.SIZE_DOUBLE_QUARTER.dp).clip(CircleShape).background(badgeContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "${standing.rank}", style = MaterialTheme.typography.titleSmall, color = badgeContent)
+                Text(
+                    text = "${standing.rank}",
+                    style = MaterialTheme.typography.titleSmall.tabularNumbers(),
+                    color = badgeContent
+                )
             }
             Spacer(modifier = Modifier.width(Dimens.SIZE_HALFER.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -427,7 +432,7 @@ private fun StandingRow(standing: RatingStanding, selected: Boolean?, onClick: (
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = "${standing.totalPoints}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(

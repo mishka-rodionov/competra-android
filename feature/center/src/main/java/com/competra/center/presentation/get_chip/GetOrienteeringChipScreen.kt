@@ -25,6 +25,7 @@ import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.get_chip.GetOrienteeringChipAction
 import com.competra.center.presentation.common.LeaveWithPendingSaveDialog
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
@@ -221,7 +222,7 @@ private fun ParticipantChipCard(
                             "—"
                         }
                     }",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

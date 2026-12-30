@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.plan
 
 import java.time.LocalDate
+import com.competra.designsystem.colors.chartColors
 import com.competra.diary.presentation.common.statusText
 import com.competra.domain.models.diary.isFromCompetition
 import com.competra.domain.models.diary.SkipReason
@@ -86,7 +87,7 @@ internal fun PlannedMark(
     val color = when {
         status == PlannedSessionStatus.SKIPPED -> colors.skipped
         status == PlannedSessionStatus.MISSED -> if (session.workoutType == WorkoutType.RACE) colors.skipped else colors.missed
-        else -> session.sportType.color()
+        else -> session.sportType.color(chartColors().sports)
     }
     Box(modifier = modifier.size(size).border(width = 2.dp, color = color, shape = CircleShape))
 }

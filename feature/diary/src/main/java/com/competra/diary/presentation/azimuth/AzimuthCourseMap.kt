@@ -13,8 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import com.competra.designsystem.colors.MapColors
 import com.competra.diary.presentation.common.ColoredLine
 import com.competra.domain.models.diary.azimuth.CoursePoint
 import com.competra.domain.models.orienteering.DistanceMap
@@ -34,10 +36,10 @@ import org.osmdroid.views.overlay.Overlay
 import org.osmdroid.views.overlay.Polyline
 
 /** Цвет дистанции — пурпурный, как на спортивной карте. */
-const val COURSE_COLOR: Int = 0xFFC2185B.toInt()
+val COURSE_COLOR: Int = MapColors.azimuthCourse.toArgb()
 
 /** Цвет выделенного перегона. */
-private const val HIGHLIGHT_COLOR: Int = 0xFF2962FF.toInt()
+private val HIGHLIGHT_COLOR: Int = MapColors.plainTrack.toArgb()
 
 /**
  * Карта тренировочной дистанции на osmdroid: подложка OSM, растр карты по четырём углам

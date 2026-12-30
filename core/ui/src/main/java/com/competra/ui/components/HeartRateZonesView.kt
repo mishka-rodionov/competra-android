@@ -17,20 +17,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.ChartColors
+import com.competra.designsystem.colors.MapColors
+import com.competra.designsystem.colors.chartColors
 import com.competra.domain.diary.HeartRateZones
 
-/**
- * Цвет пульсовой зоны: 0 — ниже первой зоны, 1..5 — зоны. Те же цвета в вебе
- * (`competra-web-ts/src/lib/heartRate.ts`, `HEART_RATE_ZONE_COLORS`).
- */
-fun heartRateZoneColor(zone: Int): Color = when (zone) {
-    1 -> Color(0xFF90A4AE)
-    2 -> Color(0xFF1E88E5)
-    3 -> Color(0xFF43A047)
-    4 -> Color(0xFFFB8C00)
-    5 -> Color(0xFFE53935)
-    else -> Color(0xFFCFD8DC)
-}
+/** Цвет пульсовой зоны для полосок и меток: 0 — ниже первой зоны, 1..5 — зоны. Для линий на карте — [MapColors]. */
+fun heartRateZoneColor(zone: Int, colors: ChartColors): Color =
+    colors.heartRateZones.getOrElse(zone) { colors.heartRateZones.first() }
+
+/** Цвет пульсовой зоны для числа пульса и иконки рядом с ним. */
+fun heartRateZoneTextColor(zone: Int, colors: ChartColors): Color =
+    colors.heartRateZoneTexts.getOrElse(zone) { colors.heartRateZoneTexts.first() }
 
 /** Подпись зоны: «Z1 Восстановление». */
 fun heartRateZoneLabel(zone: Int): String = when (zone) {
@@ -45,6 +43,7 @@ fun heartRateZoneLabel(zone: Int): String = when (zone) {
 /** Границы пяти зон списком: цвет, название и диапазон уд/мин. */
 @Composable
 fun HeartRateZonesList(zones: HeartRateZones, modifier: Modifier = Modifier) {
+    val colors = chartColors()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (zone in 1..HeartRateZones.ZONE_COUNT) {
             val from = zones.bounds[zone - 1]
@@ -53,7 +52,7 @@ fun HeartRateZonesList(zones: HeartRateZones, modifier: Modifier = Modifier) {
                 Box(
                     modifier = Modifier
                         .size(12.dp)
-                        .background(heartRateZoneColor(zone), RoundedCornerShape(3.dp))
+                        .background(heartRateZoneColor(zone, colors), RoundedCornerShape(3.dp))
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

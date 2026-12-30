@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.rating.RatingCompetition
 import com.competra.domain.models.rating.RatingStandingBreakdownEntry
 import com.competra.rating.data.athlete_starts.AthleteStartsAction
@@ -131,7 +132,7 @@ private fun StartRow(
             }
             Text(
                 text = stringResource(R.string.rating_athlete_starts_place_label, entry.place?.toString() ?: "—"),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                 color = MaterialTheme.colorScheme.primary
             )
         }

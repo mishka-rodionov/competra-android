@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
 import com.competra.domain.diary.HeartRateZones
 import com.competra.domain.diary.MAX_HEART_RATE_SAMPLE_GAP_SEC
 import com.competra.domain.models.sensors.HeartRateSample
@@ -37,6 +38,7 @@ fun HeartRateChart(samples: List<HeartRateSample>, zones: HeartRateZones?, modif
     if (samples.size < 2) return
     val lineColor = MaterialTheme.colorScheme.onSurface
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = chartColors()
     val minBpm = minOf(samples.minOf { it.bpm }, zones?.bounds?.first() ?: Int.MAX_VALUE) - 5
     val maxBpm = maxOf(samples.maxOf { it.bpm }, zones?.maxHeartRate ?: 0) + 5
     val t0 = samples.first().timestampMs
@@ -61,7 +63,7 @@ fun HeartRateChart(samples: List<HeartRateSample>, zones: HeartRateZones?, modif
                         val top = if (zone == HeartRateZones.ZONE_COUNT) maxBpm else it.bounds[zone]
                         val bottom = it.bounds[zone - 1]
                         drawRect(
-                            color = heartRateZoneColor(zone).copy(alpha = 0.18f),
+                            color = heartRateZoneColor(zone, colors).copy(alpha = 0.18f),
                             topLeft = Offset(0f, y(top)),
                             size = Size(size.width, y(bottom) - y(top))
                         )
@@ -93,6 +95,7 @@ fun HeartRateChart(samples: List<HeartRateSample>, zones: HeartRateZones?, modif
 @Composable
 fun TimeInZones(secondsByZone: List<Long>, zones: HeartRateZones?, modifier: Modifier = Modifier) {
     val total = secondsByZone.sum().coerceAtLeast(1L)
+    val colors = chartColors()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (zone in HeartRateZones.ZONE_COUNT downTo 0) {
             val seconds = secondsByZone.getOrElse(zone) { 0L }
@@ -129,7 +132,7 @@ fun TimeInZones(secondsByZone: List<Long>, zones: HeartRateZones?, modifier: Mod
                         modifier = Modifier
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
                             .fillMaxHeight()
-                            .background(heartRateZoneColor(zone), RoundedCornerShape(5.dp))
+                            .background(heartRateZoneColor(zone, colors), RoundedCornerShape(5.dp))
                     )
                 }
             }

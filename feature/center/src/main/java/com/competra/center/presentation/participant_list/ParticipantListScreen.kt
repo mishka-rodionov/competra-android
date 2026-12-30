@@ -32,6 +32,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import com.competra.designsystem.theme.accentNumber
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.utils.isValidStartTimestamp
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
@@ -1277,7 +1279,7 @@ fun ParticipantCard(
                     // Без номера (до жеребьёвки) — прочерк, а не порядковый номер строки,
                     // чтобы не путать его с настоящим стартовым номером / номером чипа
                     text = participant.startNumber.ifEmpty { "—" },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -1337,19 +1339,19 @@ fun ParticipantCard(
                     )
                     isCountingDown -> Text(
                         text = "${secondsLeft}с",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.tabularNumbers(),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.error
                     )
                     hasStarted -> Text(
                         text = "✓ $startTimeText",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.tertiary
                     )
                     else -> Text(
                         text = "Старт: $startTimeText",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1528,8 +1530,7 @@ private fun StopwatchBanner(elapsedMillis: Long, modifier: Modifier = Modifier) 
     ) {
         Text(
             text = "%02d:%02d:%02d.%02d".format(hours, minutes, seconds, hundredths),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.displaySmall.accentNumber(),
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .fillMaxWidth()

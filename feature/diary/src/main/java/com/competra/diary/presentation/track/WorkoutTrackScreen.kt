@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
@@ -30,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
+import com.competra.designsystem.colors.MapColors
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.diary.data.track.WorkoutTrackAction
 import com.competra.diary.presentation.common.formatWorkoutDuration
 import android.graphics.Paint
@@ -56,7 +59,6 @@ import com.competra.domain.diary.HeartRateZones
 import com.competra.domain.diary.TrackPoint
 import com.competra.domain.diary.heartRateTrackColoring
 import com.competra.domain.models.livetrack.SPEED_COLOR_STEPS
-import com.competra.ui.components.heartRateZoneColor
 import com.competra.resources.R
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
@@ -217,7 +219,7 @@ private fun trackLines(state: WorkoutTrackState): List<ColoredLine> {
 }
 
 /** Цвет трека без раскраски — как у osmdroid Polyline по умолчанию. */
-private const val DEFAULT_TRACK_COLOR: Int = 0xFF2962FF.toInt()
+private val DEFAULT_TRACK_COLOR: Int = MapColors.plainTrack.toArgb()
 
 /** Легенда раскраски: шкала скорости, зоны пульса или шкала пульса от мин. до макс. */
 @Composable
@@ -244,7 +246,7 @@ private fun TrackLegend(state: WorkoutTrackState) {
                                 Box(
                                     modifier = Modifier
                                         .size(10.dp)
-                                        .background(heartRateZoneColor(zone), RoundedCornerShape(2.dp))
+                                        .background(MapColors.heartRateZones[zone], RoundedCornerShape(2.dp))
                                 )
                                 Text("Z$zone", style = MaterialTheme.typography.labelSmall)
                             }
@@ -284,7 +286,7 @@ private fun GradientBar(colors: List<Color>) {
 @Composable
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(text = value, style = MaterialTheme.typography.titleMedium.tabularNumbers(), fontWeight = FontWeight.Bold)
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,

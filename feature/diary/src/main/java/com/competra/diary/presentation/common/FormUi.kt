@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.common
 
 import androidx.compose.ui.graphics.Color
+import com.competra.designsystem.colors.FormColors
 import com.competra.domain.diary.form.FormDay
 import com.competra.domain.diary.form.FreshnessZone
 import com.competra.domain.diary.form.freshnessRatio
@@ -30,12 +31,12 @@ fun FreshnessZone.shortLabel(): String = when (this) {
 }
 
 /** Цвет зоны: красный, зелёный, серый, синий, жёлтый. */
-fun FreshnessZone.color(): Color = when (this) {
-    FreshnessZone.HIGH_FATIGUE -> Color(0xFFE03131)
-    FreshnessZone.BUILDING -> Color(0xFF2F9E44)
-    FreshnessZone.MAINTAINING -> Color(0xFF868E96)
-    FreshnessZone.FRESH -> Color(0xFF1C7ED6)
-    FreshnessZone.DETRAINING -> Color(0xFFF59F00)
+fun FreshnessZone.color(colors: FormColors): Color = when (this) {
+    FreshnessZone.HIGH_FATIGUE -> colors.highFatigue
+    FreshnessZone.BUILDING -> colors.building
+    FreshnessZone.MAINTAINING -> colors.maintaining
+    FreshnessZone.FRESH -> colors.fresh
+    FreshnessZone.DETRAINING -> colors.detraining
 }
 
 /** Свежесть со знаком: «−12 %», «+18 %»; `null` — фитнеса ещё нет. */

@@ -1,5 +1,6 @@
 package com.competra.center.presentation.read_card
 
+import androidx.compose.foundation.border
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.activity.compose.BackHandler
@@ -26,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import com.competra.center.data.read_card.OrientReadCardAction
 import com.competra.center.data.read_card.finishPunch
 import com.competra.center.data.read_card.isUnassignedQueueEnabled
+import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.theme.accentNumber
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.CompetitionRun
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -676,8 +680,7 @@ internal fun RaceSummaryCard(
                         } else {
                             result.totalTime?.toRaceTime() ?: "00:00:00"
                         },
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.displaySmall.accentNumber(),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1
                     )
@@ -695,7 +698,7 @@ internal fun RaceSummaryCard(
                 Text(
                     text = "Штраф: +${result.penaltyTime.toRaceTime()}. С учётом штрафа: " +
                         (result.totalTime!! + result.penaltyTime).toRaceTime(),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
@@ -732,8 +735,7 @@ internal fun RaceSummaryCard(
                     )
                     Text(
                         text = if (groupTotalFinished > 0) "$groupRank из $groupTotalFinished" else "$groupRank",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.displaySmall.accentNumber(),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -1068,9 +1070,9 @@ internal fun SplitsCard(
                                         item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant.copy(
                                             alpha = 0.08f
                                         )
-                                        item.isExtra -> Color(0xFFFFEB3B).copy(alpha = 0.25f)
-                                        item.isOutOfOrder -> Color(0xFFFF9800).copy(alpha = 0.22f)
-                                        item.isStartPunch -> MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                        item.isExtra -> semanticColors().extraPunchContainer
+                                        item.isOutOfOrder -> semanticColors().warningContainer
+                                        item.isStartPunch -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                                         else -> Color.Transparent
                                     }
                                 )
@@ -1080,12 +1082,12 @@ internal fun SplitsCard(
                         ) {
                             val textColor = when {
                                 item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant
-                                item.isExtra -> Color(0xFF9E8000)
+                                item.isExtra -> semanticColors().extraPunch
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                             Text(
                                 text = (item.chipIndex + 1).toString(),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                                 modifier = Modifier.weight(0.6f),
                                 color = textColor
                             )
@@ -1099,14 +1101,14 @@ internal fun SplitsCard(
                                         else -> ""
                                     }
                                 },
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                                 fontWeight = if (item.isOutOfOrder) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.weight(0.6f),
-                                color = if (item.isOutOfOrder) Color(0xFFE65100) else textColor
+                                color = if (item.isOutOfOrder) semanticColors().warning else textColor
                             )
                             Text(
                                 text = item.split.controlPoint.toString(),
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = MaterialTheme.typography.bodyLarge.tabularNumbers(),
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(0.8f),
                                 color = textColor
@@ -1117,25 +1119,26 @@ internal fun SplitsCard(
                             ) {
                                 Text(
                                     text = splitTimeStr,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                                     textAlign = TextAlign.Center,
                                     color = when {
                                         item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        item.isExtra -> Color(0xFF9E8000)
+                                        item.isExtra -> semanticColors().extraPunch
+                                        item.isOutOfOrder -> semanticColors().warning
                                         else -> MaterialTheme.colorScheme.secondary
                                     }
                                 )
                                 pace?.let {
                                     Text(
                                         text = "${it.toPace()} /км",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
                             Text(
                                 text = totalTimeStr,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                                 modifier = Modifier.weight(1f),
                                 textAlign = TextAlign.End,
                                 color = textColor
@@ -1159,7 +1162,7 @@ internal fun SplitsCard(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+                                .background(semanticColors().missedPunchContainer)
                                 .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -1168,7 +1171,7 @@ internal fun SplitsCard(
                                 text = "—",
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(0.6f),
-                                color = MaterialTheme.colorScheme.error
+                                color = semanticColors().missedPunch
                             )
                             Text(
                                 text = if (isByChoice) {
@@ -1178,21 +1181,21 @@ internal fun SplitsCard(
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(0.6f),
-                                color = MaterialTheme.colorScheme.error
+                                color = semanticColors().missedPunch
                             )
                             Text(
                                 text = item.cpNumber.toString(),
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = MaterialTheme.typography.bodyLarge.tabularNumbers(),
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(0.8f),
-                                color = MaterialTheme.colorScheme.error
+                                color = semanticColors().missedPunch
                             )
                             Text(
                                 text = "ПРОПУЩЕН",
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(2f),
                                 textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.error,
+                                color = semanticColors().missedPunch,
                                 fontWeight = FontWeight.Bold
                             )
                             if (onCreditCp != null) {
@@ -1235,7 +1238,11 @@ internal fun SplitsCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (hasOutOfOrder) {
-                        SplitsLegendItem(Color(0xFFFF9800).copy(alpha = 0.5f), "Взят не в том порядке")
+                        SplitsLegendItem(
+                            semanticColors().warningContainer,
+                            "Взят не в том порядке",
+                            borderColor = semanticColors().warning
+                        )
                     }
                     if (hasExtra) {
                         // Чужой КП и повтор КП дистанции подсвечиваются одинаково: оба не учитываются.
@@ -1244,10 +1251,18 @@ internal fun SplitsCard(
                             hasRepeat -> "Повторная отметка (не учитывается)"
                             else -> "Лишняя отметка (нет в дистанции)"
                         }
-                        SplitsLegendItem(Color(0xFFFFEB3B).copy(alpha = 0.6f), label)
+                        SplitsLegendItem(
+                            semanticColors().extraPunchContainer,
+                            label,
+                            borderColor = semanticColors().extraPunch
+                        )
                     }
                     if (hasMissed) {
-                        SplitsLegendItem(MaterialTheme.colorScheme.errorContainer, "Пропущенный КП")
+                        SplitsLegendItem(
+                            semanticColors().missedPunchContainer,
+                            "Пропущенный КП",
+                            borderColor = semanticColors().missedPunch
+                        )
                     }
                     if (hasPreStart) {
                         SplitsLegendItem(
@@ -1262,16 +1277,17 @@ internal fun SplitsCard(
 }
 
 /**
- * Строка легенды: цветной маркер + пояснение.
+ * Строка легенды: цветной маркер + пояснение. [color] — фон строки таблицы, [borderColor] — цвет текста в ней.
  */
 @Composable
-private fun SplitsLegendItem(color: Color, label: String) {
+private fun SplitsLegendItem(color: Color, label: String, borderColor: Color = Color.Transparent) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
                 .size(12.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(color)
+                .border(1.dp, borderColor, RoundedCornerShape(3.dp))
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -1295,7 +1311,7 @@ internal fun InfoColumn(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(text = value, style = MaterialTheme.typography.titleMedium.tabularNumbers(), fontWeight = FontWeight.Bold)
     }
 }
 

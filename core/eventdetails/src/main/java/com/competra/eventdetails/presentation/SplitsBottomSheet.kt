@@ -1,6 +1,7 @@
 package com.competra.eventdetails.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.withRaceStart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -111,7 +112,7 @@ internal fun SplitsBottomSheet(
                         )
                         Text(
                             text = formatResultTime(result),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -125,7 +126,7 @@ internal fun SplitsBottomSheet(
                             )
                             Text(
                                 text = rank.toString(),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -206,19 +207,19 @@ internal fun SplitsTable(participant: OrienteeringParticipant, splits: List<Spli
             Text(
                 text = split.controlPoint.toString(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall.tabularNumbers()
             )
             Text(
                 text = splitMs.toSplitTime(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.secondary
             )
             Text(
                 text = totalMs.toSplitTime(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                 textAlign = TextAlign.End
             )
         }

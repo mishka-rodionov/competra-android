@@ -1,9 +1,11 @@
 package com.competra.diary.presentation.azimuth
 
 import android.hardware.GeomagneticField
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.viewModelScope
 import com.competra.data.navigation.DiaryNavigation
 import com.competra.data.navigation.Navigation
+import com.competra.designsystem.colors.MapColors
 import com.competra.diary.data.azimuth.AzimuthAnalysisAction
 import com.competra.diary.data.azimuth.AzimuthAnalysisState
 import com.competra.diary.data.interactors.TrainingCourseInteractor
@@ -22,11 +24,11 @@ import kotlinx.coroutines.launch
 
 /** Цвет уровня раскраски трека по отклонению (тот же, что в web `src/lib/azimuth.ts`). */
 fun deviationLevelColor(level: DeviationLevel): Int = when (level) {
-    DeviationLevel.INSIDE -> 0xFF2E7D32.toInt()
-    DeviationLevel.NEAR -> 0xFFF9A825.toInt()
-    DeviationLevel.FAR -> 0xFFC62828.toInt()
-    DeviationLevel.NONE -> 0xFF9E9E9E.toInt()
-}
+    DeviationLevel.INSIDE -> MapColors.deviationInside
+    DeviationLevel.NEAR -> MapColors.deviationNear
+    DeviationLevel.FAR -> MapColors.deviationFar
+    DeviationLevel.NONE -> MapColors.noData
+}.toArgb()
 
 /** ViewModel разбора азимутной тренировки. */
 class AzimuthAnalysisViewModel(

@@ -33,7 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.station_tools.ChipScan
 import com.competra.center.data.station_tools.StationToolsState
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.SplitTime
 import com.competra.resources.R
 import java.time.Instant
@@ -49,8 +51,6 @@ private const val FINISH_STATION = 245
 private const val CHECK_STATION = 248
 private const val CLEAR_STATION = 249
 
-private val CleanColor = Color(0xFF2E7D32)
-private val PunchesColor = Color(0xFFE65100)
 
 /**
  * Вкладка «Считать» экрана «Станции и чипы»: содержимое любого приложенного чипа — номер, время
@@ -110,7 +110,12 @@ private fun ParticipantChipView(scan: ChipScan.Participant, scanCount: Int) {
                     scan.punches.size
                 )}",
                 subtitle = if (scan.isClean) "Готов к старту" else "Перед стартом чип нужно очистить",
-                color = if (scan.isClean) CleanColor else PunchesColor,
+                color = if (scan.isClean) semanticColors().success else semanticColors().warning,
+                containerColor = if (scan.isClean) {
+                    semanticColors().successContainer
+                } else {
+                    semanticColors().warningContainer
+                },
                 icon = if (scan.isClean) R.drawable.ic_check_24px else R.drawable.ic_info_24px
             )
         }
@@ -156,6 +161,7 @@ private fun MasterCardView(scan: ChipScan.Master, scanCount: Int) {
             title = "Мастер-карта",
             subtitle = "Это служебная карта станции, а не чип участника",
             color = MaterialTheme.colorScheme.primary,
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
             icon = R.drawable.ic_build_24px
         )
         InfoCard(
@@ -168,11 +174,11 @@ private fun MasterCardView(scan: ChipScan.Master, scanCount: Int) {
 }
 
 @Composable
-private fun VerdictCard(title: String, subtitle: String, color: Color, icon: Int) {
+private fun VerdictCard(title: String, subtitle: String, color: Color, containerColor: Color, icon: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.12f)),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(1.dp, color.copy(alpha = 0.4f))
     ) {
         Row(
@@ -267,13 +273,13 @@ private fun PunchRow(index: Int, punch: SplitTime, isUnsynced: Boolean) {
     ) {
         Text(
             text = "$index.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(36.dp)
         )
         Text(
             text = controlPointLabel(punch.controlPoint),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge.tabularNumbers(),
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
@@ -284,7 +290,10 @@ private fun PunchRow(index: Int, punch: SplitTime, isUnsynced: Boolean) {
                 color = MaterialTheme.colorScheme.error
             )
         } else {
-            Text(text = formatTime(punch.timestamp), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = formatTime(punch.timestamp),
+                style = MaterialTheme.typography.bodyLarge.tabularNumbers()
+            )
         }
     }
 }

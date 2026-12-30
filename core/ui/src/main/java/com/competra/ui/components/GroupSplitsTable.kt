@@ -1,5 +1,6 @@
 package com.competra.ui.components
 
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -154,14 +155,14 @@ private fun ParticipantCell(
         if (byChoiceLabel != null) {
             Text(
                 text = byChoiceLabel,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         placeLabel(row.participant, row.result)?.let { place ->
             Text(
                 text = if (row.participant.isOutOfCompetition) "Вне конкурса" else "Место $place",
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -183,7 +184,7 @@ private fun DistanceCell(row: SplitsTableRow, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = row.totalDistanceMeters?.let { formatDistanceKm(it) } ?: "—",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
         )
     }
 }
@@ -207,12 +208,12 @@ private fun SplitCell(cell: SplitsTableCell, isByChoice: Boolean, modifier: Modi
         }
         Text(
             text = cell.cumulativeSeconds?.toRaceTime() ?: "—",
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.tabularNumbers(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = cell.deltaSeconds?.toRaceTime() ?: "",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             fontWeight = if (cell.isBestLeg) FontWeight.Bold else FontWeight.Normal,
             color = if (cell.isBestLeg) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         )
@@ -220,7 +221,7 @@ private fun SplitCell(cell: SplitsTableCell, isByChoice: Boolean, modifier: Modi
             cell.paceMinPerKm?.let { pace ->
                 Text(
                     text = "${pace.toPace()} /км",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

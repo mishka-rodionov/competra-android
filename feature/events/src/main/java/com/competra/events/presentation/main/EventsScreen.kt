@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.Competition
@@ -619,7 +620,7 @@ private fun statusColor(status: CompetitionStatus): Color = when (status) {
     CompetitionStatus.REGISTRATION_OPEN -> MaterialTheme.colorScheme.primary
     CompetitionStatus.IN_PROGRESS -> MaterialTheme.colorScheme.secondary
     CompetitionStatus.REGISTRATION_CLOSED -> MaterialTheme.colorScheme.tertiary
-    CompetitionStatus.FINISHED, CompetitionStatus.ARCHIVED -> MaterialTheme.colorScheme.outline
+    CompetitionStatus.FINISHED, CompetitionStatus.ARCHIVED -> semanticColors().finishedStatus
     else -> MaterialTheme.colorScheme.onSurfaceVariant // DRAFT, CREATED, UNKNOWN
 }
 

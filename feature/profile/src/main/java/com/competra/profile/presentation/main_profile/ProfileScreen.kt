@@ -42,7 +42,6 @@ import com.competra.designsystem.components.DSButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.competra.designsystem.components.NetworkImage
@@ -50,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.competra.designsystem.colors.LightColors
 import com.competra.designsystem.theme.Dimens
 import com.competra.profile.data.ProfileAction
 import com.competra.profile.data.ProfileState
@@ -199,7 +197,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.edit),
                             contentDescription = "Edit Profile",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -248,7 +246,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                     thickness = 0.5.dp,
-                    color = LightColors.greyB8.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 // Пункт вернётся вместе с самим экраном — п. 4.4 в docs/specs/ui-ux-improvements.md.
 //                ProfileMenuItem(
@@ -300,7 +298,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                 thickness = 0.5.dp,
-                color = LightColors.greyB8.copy(alpha = 0.3f)
+                color = MaterialTheme.colorScheme.outlineVariant
             )
             ProfileMenuItem(
                 text = "Инструкции",
@@ -311,7 +309,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                 thickness = 0.5.dp,
-                color = LightColors.greyB8.copy(alpha = 0.3f)
+                color = MaterialTheme.colorScheme.outlineVariant
             )
             ProfileMenuItem(
                 text = "О приложении",
@@ -321,7 +319,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                 thickness = 0.5.dp,
-                color = LightColors.greyB8.copy(alpha = 0.3f)
+                color = MaterialTheme.colorScheme.outlineVariant
             )
             ProfileMenuItem(
                 text = "Push-уведомления",
@@ -331,7 +329,7 @@ fun AuthorizedUser(state: ProfileState, onAction: (ProfileAction) -> Unit) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = Dimens.SIZE_BASE.dp),
                 thickness = 0.5.dp,
-                color = LightColors.greyB8.copy(alpha = 0.3f)
+                color = MaterialTheme.colorScheme.outlineVariant
             )
             ProfileMenuItem(
                 text = "Показать онбординг снова",

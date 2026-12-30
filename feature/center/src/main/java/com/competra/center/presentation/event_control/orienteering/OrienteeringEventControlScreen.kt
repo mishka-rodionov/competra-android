@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -31,12 +30,14 @@ import androidx.compose.runtime.LaunchedEffect
 import com.competra.center.presentation.common.GroupsWithoutDistanceBanner
 import com.competra.center.presentation.common.GroupsWithoutControlTimeBanner
 import com.competra.center.presentation.common.RefreshStatusBar
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.DSBottomDialog
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.event_control.OrientEventControlAction
 import com.competra.center.data.event_control.OrienteeringEventControlState
+import com.competra.designsystem.theme.accentNumber
 import com.competra.domain.models.Competition
 import com.competra.domain.models.KindOfSport
 import com.competra.domain.models.orienteering.CompetitionStatus
@@ -617,8 +618,7 @@ private fun CountdownBanner(countdownMillis: Long, onCancel: () -> Unit) {
             val seconds = totalSeconds % 60
             Text(
                 text = "%02d:%02d".format(minutes, seconds),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.displayMedium.accentNumber(),
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
@@ -797,14 +797,14 @@ private fun UnassignedReadsRow(count: Int, onClick: () -> Unit) {
 
 @Composable
 private fun ScanChipButton(onClick: () -> Unit) {
-    val color = Color(0xFF2196F3)
+    val color = semanticColors().scan
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clickRipple(onClick = onClick),
         shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
+        colors = CardDefaults.cardColors(containerColor = semanticColors().scanContainer),
         border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.3f))
     ) {
         Row(
@@ -860,8 +860,7 @@ private fun StopwatchBanner(elapsedMillis: Long) {
     ) {
         Text(
             text = "%02d:%02d:%02d.%02d".format(hours, minutes, seconds, hundredths),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.displaySmall.accentNumber(),
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .fillMaxWidth()

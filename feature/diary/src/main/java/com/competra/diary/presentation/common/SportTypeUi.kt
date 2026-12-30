@@ -2,6 +2,7 @@ package com.competra.diary.presentation.common
 
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
+import com.competra.designsystem.colors.SportColors
 import com.competra.domain.models.diary.SportType
 import com.competra.resources.R
 
@@ -26,16 +27,16 @@ fun SportType.shortLabel(): String = when (this) {
 
 /**
  * Цвет вида спорта — метки календаря, столбики и список «По видам спорта». Те же цвета в вебе
- * (`competra-web-ts/src/features/diary/labels.ts`, `SPORT_COLORS`).
+ * (`--les-chart-sport-*` в `competra-web-ts/src/index.css`).
  */
-fun SportType.color(): Color = when (this) {
-    SportType.RUNNING -> Color(0xFFF76707)
-    SportType.CYCLING -> Color(0xFF1971C2)
-    SportType.SKIING -> Color(0xFF0C8599)
-    SportType.ORIENTEERING -> Color(0xFF2F9E44)
-    SportType.STRENGTH -> Color(0xFF9C36B5)
-    SportType.WALKING_HIKING -> Color(0xFF66A80F)
-    SportType.OTHER -> Color(0xFF868E96)
+fun SportType.color(colors: SportColors): Color = when (this) {
+    SportType.RUNNING -> colors.running
+    SportType.CYCLING -> colors.cycling
+    SportType.SKIING -> colors.skiing
+    SportType.ORIENTEERING -> colors.orienteering
+    SportType.STRENGTH -> colors.strength
+    SportType.WALKING_HIKING -> colors.walking
+    SportType.OTHER -> colors.other
 }
 
 /** Значок вида спорта (плитки выбора тренировки). */

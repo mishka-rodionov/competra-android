@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.diary.SportType
 import com.competra.domain.models.diary.WorkoutLap
 import java.util.Locale
@@ -61,7 +62,11 @@ private fun LapRow(cells: List<String>, header: Boolean) {
                 text = cell,
                 modifier = Modifier.weight(if (index == 0) 0.6f else 1f),
                 textAlign = if (index == 0) TextAlign.Start else TextAlign.End,
-                style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+                style = if (header) {
+                    MaterialTheme.typography.labelMedium
+                } else {
+                    MaterialTheme.typography.bodyMedium.tabularNumbers()
+                },
                 color = if (header) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
             )
         }

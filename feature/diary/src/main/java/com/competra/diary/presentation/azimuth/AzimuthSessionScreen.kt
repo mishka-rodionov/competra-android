@@ -28,13 +28,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.MapColors
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.theme.Dimens
+import com.competra.designsystem.theme.accentNumber
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.diary.data.azimuth.AzimuthSessionAction
 import com.competra.diary.data.azimuth.AzimuthSessionState
 import com.competra.diary.presentation.common.ColoredLine
@@ -45,10 +49,6 @@ import com.competra.ui.WorkoutTrackingStatus
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-/** Цвета состояния коридора. */
-private val INSIDE_COLOR = Color(0xFF2E7D32)
-private val OUTSIDE_COLOR = Color(0xFFC62828)
 
 /**
  * Экран бега азимутной тренировки: номер перегона, «в коридоре / левее 30 м», время, GPS,
@@ -68,7 +68,7 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
     val azimuth = state.azimuth
     if (state.isMapVisible && state.course != null) {
         Box(modifier = Modifier.fillMaxSize()) {
-            val track = remember(state.points) { listOf(ColoredLine(state.points, 0xFF2962FF.toInt(), 7f)) }
+            val track = remember(state.points) { listOf(ColoredLine(state.points, MapColors.plainTrack.toArgb(), 7f)) }
             AzimuthCourseMap(
                 points = state.course.points,
                 map = state.course.map,
@@ -105,8 +105,7 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
         Spacer(Modifier.height(8.dp))
         Text(
             clockText(state.elapsedSeconds),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.displaySmall.accentNumber()
         )
         Spacer(Modifier.height(24.dp))
 
@@ -141,7 +140,11 @@ private fun SessionContent(state: AzimuthSessionState, onAction: (AzimuthSession
             Text(
                 gpsText(engine.gpsStatus),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (engine.gpsStatus == AzimuthGpsStatus.POOR) OUTSIDE_COLOR else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (engine.gpsStatus == AzimuthGpsStatus.POOR) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
             Text(
                 "Взято КП: ${engine.completedLegs} • пропущено: ${engine.skippedLegs} • перегонов: ${engine.legsCount}",
@@ -212,13 +215,20 @@ private fun CorridorBadge(deviationMeters: Double?, isOut: Boolean, corridor: In
         d > 0 -> "Левее $meters м"
         else -> "Правее $meters м"
     }
-    val color = if (isOut || abs(d) > corridor) OUTSIDE_COLOR else INSIDE_COLOR
+    val isOutside = isOut || abs(d) > corridor
+    val color = if (isOutside) MaterialTheme.colorScheme.error else semanticColors().success
+    val containerColor = if (isOutside) MaterialTheme.colorScheme.errorContainer else semanticColors().successContainer
     Box(
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+            .background(containerColor, RoundedCornerShape(16.dp))
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        Text(text, style = MaterialTheme.typography.headlineSmall, color = color, fontWeight = FontWeight.Bold)
+        Text(
+            text,
+            style = MaterialTheme.typography.headlineSmall.tabularNumbers(),
+            color = color,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

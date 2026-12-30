@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.competra.designsystem.theme.accentNumber
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.utils.isValidStartTimestamp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -271,7 +273,7 @@ private fun NextStartHint(
                     if (punchingSystem == PunchingSystem.SPORTIDUINO && !number.isChip) "№${number.value}"
                     else number.value
                 },
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.tabularNumbers(),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
@@ -320,7 +322,7 @@ private fun SlotHeader(
             Column {
                 Text(
                     text = "Старт ${formatTime(slot.startTime)}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -333,7 +335,7 @@ private fun SlotHeader(
             if (countdownText != null) {
                 Text(
                     text = countdownText,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
                     color = if (msLeft <= 0L) MaterialTheme.colorScheme.tertiary
                     else MaterialTheme.colorScheme.primary
@@ -384,7 +386,7 @@ private fun StartGridParticipantCard(participant: OrienteeringParticipant) {
             ) {
                 Text(
                     text = participant.startNumber,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNumbers(),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -416,7 +418,7 @@ private fun StartGridParticipantCard(participant: OrienteeringParticipant) {
                     )
                     Text(
                         text = participant.chipNumber,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -478,7 +480,7 @@ private fun StopwatchBanner(
             } else {
                 "Соревнование не запущено"
             },
-            style = if (isRunning) MaterialTheme.typography.displaySmall
+            style = if (isRunning) MaterialTheme.typography.displaySmall.accentNumber()
             else MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,

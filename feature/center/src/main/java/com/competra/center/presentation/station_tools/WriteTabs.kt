@@ -20,12 +20,10 @@ import com.competra.center.data.station_tools.StationToolsAction
 import com.competra.center.data.station_tools.StationToolsResult
 import com.competra.center.data.station_tools.StationToolsState
 import com.competra.center.data.station_tools.StationToolsTab
+import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
 import com.competra.resources.R
-
-private val SuccessContainer = Color(0xFF4CAF50).copy(alpha = 0.15f)
-private val SuccessContent = Color(0xFF2E7D32)
 
 /**
  * Строка статуса NFC на вкладках записи: ожидание чипа (в том числе серия пакетного режима
@@ -59,8 +57,8 @@ internal fun NfcStatusCard(
             }
         }
         result is StationToolsResult.Success -> {
-            containerColor = SuccessContainer
-            contentColor = SuccessContent
+            containerColor = semanticColors().successContainer
+            contentColor = semanticColors().success
             icon = R.drawable.ic_check_24px
             title = result.message
             if (state.batchProcessedCount > 0) details = listOf("Обработано подряд: ${state.batchProcessedCount}")

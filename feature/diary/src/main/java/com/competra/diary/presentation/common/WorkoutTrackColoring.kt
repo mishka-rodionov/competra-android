@@ -1,5 +1,6 @@
 package com.competra.diary.presentation.common
 
+import com.competra.designsystem.colors.MapColors
 import com.competra.domain.diary.HEART_RATE_COLOR_STEPS
 import com.competra.domain.diary.HeartRateTrackColoring
 import com.competra.domain.diary.TrackPoint
@@ -9,7 +10,6 @@ import com.competra.domain.models.livetrack.TrackSpeedProfile
 import com.competra.domain.models.livetrack.ViewerTrack
 import com.competra.domain.models.livetrack.ViewerTrackPoint
 import com.competra.domain.models.livetrack.speedProfile
-import com.competra.ui.components.heartRateZoneColor
 import androidx.compose.ui.graphics.toArgb
 
 /** Раскраска трека тренировки. */
@@ -19,10 +19,10 @@ enum class TrackColorMode { SPEED, HEART_RATE }
 data class ColoredLine(val points: List<TrackPoint>, val color: Int, val width: Float)
 
 /** Подложка под цветной линией: светлые ступени иначе теряются на карте (как в треках соревнований). */
-const val TRACK_CASING_COLOR: Int = 0x99000000.toInt()
+val TRACK_CASING_COLOR: Int = MapColors.trackCasing.toArgb()
 
 /** Нет пульса рядом с точкой — серый. */
-private const val NO_DATA_COLOR: Int = 0xFF9E9E9E.toInt()
+private val NO_DATA_COLOR: Int = MapColors.noData.toArgb()
 
 /** Ступень скорости: от красного (0) через жёлтый к зелёному — как в треках соревнований. */
 fun speedLevelColor(level: Int): Int =
@@ -67,7 +67,7 @@ fun heartRateLines(points: List<TrackPoint>, coloring: HeartRateTrackColoring): 
         val level = chunk.level
         val color = when {
             level == null -> NO_DATA_COLOR
-            coloring.byZones -> heartRateZoneColor(level).toArgb()
+            coloring.byZones -> MapColors.heartRateZones[level].toArgb()
             else -> heartRateLevelColor(level)
         }
         ColoredLine(chunk.points, color, 7f)

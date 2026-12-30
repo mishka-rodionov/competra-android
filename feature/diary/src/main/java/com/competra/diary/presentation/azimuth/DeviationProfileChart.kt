@@ -11,11 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.colors.semanticColors
 import com.competra.domain.diary.azimuth.LegProfile
 import kotlin.math.abs
 import kotlin.math.max
@@ -28,8 +29,8 @@ import kotlin.math.max
 fun DeviationProfileChart(profile: LegProfile, corridor: Int, modifier: Modifier = Modifier) {
     val lineColor = MaterialTheme.colorScheme.primary
     val axisColor = MaterialTheme.colorScheme.outline
-    val bandColor = Color(0xFF2E7D32).copy(alpha = 0.12f)
-    val searchColor = Color(0xFF9E9E9E)
+    val bandColor = semanticColors().success.copy(alpha = 0.12f)
+    val searchColor = chartColors().noData
     val points = profile.points
     val maxS = max(profile.lengthMeters, points.maxOfOrNull { it.progressMeters } ?: 0.0).coerceAtLeast(1.0)
     val minS = (points.minOfOrNull { it.progressMeters } ?: 0.0).coerceAtMost(0.0)

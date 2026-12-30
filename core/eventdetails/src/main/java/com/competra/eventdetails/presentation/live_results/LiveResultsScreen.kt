@@ -1,5 +1,7 @@
 package com.competra.eventdetails.presentation.live_results
 
+import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -22,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -167,14 +168,14 @@ private fun LiveResultsHeader(lastUpdated: Long?) {
             Spacer(modifier = Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .background(Color(0xFFE53935), RoundedCornerShape(4.dp))
+                    .background(semanticColors().live, RoundedCornerShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
                     text = "LIVE",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = semanticColors().onLive
                 )
             }
         }
@@ -182,7 +183,7 @@ private fun LiveResultsHeader(lastUpdated: Long?) {
             val timeStr = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastUpdated))
             Text(
                 text = timeStr,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -271,7 +272,7 @@ private fun LiveResultRow(
         Text(
             text = item.participant.startNumber,
             modifier = Modifier.weight(0.1f),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers()
         )
         Text(
             text = "${item.participant.lastName} ${item.participant.firstName}",
@@ -282,12 +283,12 @@ private fun LiveResultRow(
             Column(modifier = Modifier.weight(0.25f)) {
                 Text(
                     text = formatResultScore(item.result),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = formatResultTime(item.result),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -295,7 +296,7 @@ private fun LiveResultRow(
             Text(
                 text = formatResultTime(item.result),
                 modifier = Modifier.weight(0.25f),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
                 color = if (item.result?.status == ResultStatus.FINISHED)
                     MaterialTheme.colorScheme.onSurface
                 else
@@ -305,9 +306,13 @@ private fun LiveResultRow(
         Text(
             text = item.placeLabel ?: "—",
             modifier = Modifier.weight(0.15f),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             fontWeight = if (item.result?.displayPlace == 1) FontWeight.Bold else FontWeight.Normal,
-            color = if (item.result?.displayPlace == 1) Color(0xFFB8860B) else MaterialTheme.colorScheme.onSurface,
+            color = if (item.result?.displayPlace == 1) {
+                semanticColors().firstPlace
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
             textAlign = TextAlign.End
         )
     }
@@ -556,19 +561,19 @@ private fun SplitsTable(participant: OrienteeringParticipant, splits: List<Split
             Text(
                 text = split.controlPoint.toString(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall.tabularNumbers()
             )
             Text(
                 text = splitMs.toSplitTime(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.secondary
             )
             Text(
                 text = totalMs.toSplitTime(),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
                 textAlign = TextAlign.End
             )
         }

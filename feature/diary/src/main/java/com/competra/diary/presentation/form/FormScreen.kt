@@ -41,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.colors.chartColors
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.form.FormAction
 import com.competra.diary.data.form.FormRange
@@ -58,10 +59,6 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val CTL_COLOR = Color(0xFF1C7ED6)
-private val ATL_COLOR = Color(0xFFE8590C)
-private val TSB_PLUS = Color(0xFF2F9E44)
-private val TSB_MINUS = Color(0xFFE03131)
 private val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru"))
 
 /**
@@ -183,7 +180,7 @@ private fun TodayCard(day: FormDay) {
             day.freshnessText()?.let { "свежесть $it" },
             zone?.label()
         ).joinToString(" · "),
-        accent = zone?.color()
+        accent = zone?.color(chartColors().form)
     )
 }
 
@@ -231,8 +228,13 @@ private fun DayDetails(day: FormDay) {
 
 @Composable
 private fun Legend() {
+    val colors = chartColors().form
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SIZE_BASE.dp)) {
-        listOf(CTL_COLOR to "Фитнес", ATL_COLOR to "Усталость", TSB_PLUS to "Свежесть").forEach { (color, text) ->
+        listOf(
+            colors.fitness to "Фитнес",
+            colors.fatigue to "Усталость",
+            colors.freshnessPositive to "Свежесть"
+        ).forEach { (color, text) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier.size(10.dp).padding(end = 4.dp)
@@ -264,6 +266,8 @@ private fun FormChart(
     val first = days.first().date
     val raceDays = races.filter { !it.plannedDate.isBefore(first) && !it.plannedDate.isAfter(days.last().date) }
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val colors = chartColors()
+    val form = colors.form
     Canvas(
         modifier = modifier.pointerInput(days) {
             detectTapGestures { offset ->
@@ -282,7 +286,8 @@ private fun FormChart(
 
         days.forEachIndexed { i, day ->
             val h = (day.tsb / maxTsb * tsbHeight / 2).toFloat()
-            val color = (if (day.tsb >= 0) TSB_PLUS else TSB_MINUS).copy(alpha = if (day.isForecast) 0.35f else 0.8f)
+            val base = if (day.tsb >= 0) form.freshnessPositive else form.freshnessNegative
+            val color = base.copy(alpha = if (day.isForecast) 0.35f else 0.8f)
             val top = if (h >= 0) zeroY - h else zeroY
             drawRect(
                 color,
@@ -300,18 +305,18 @@ private fun FormChart(
         }
         val split = series.size
         val dashed = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
-        drawPath(path(days.take(split).mapIndexed { i, d -> i to d.atl }), ATL_COLOR, style = Stroke(width = 2f))
-        drawPath(path(days.take(split).mapIndexed { i, d -> i to d.ctl }), CTL_COLOR, style = Stroke(width = 5f))
+        drawPath(path(days.take(split).mapIndexed { i, d -> i to d.atl }), form.fatigue, style = Stroke(width = 2f))
+        drawPath(path(days.take(split).mapIndexed { i, d -> i to d.ctl }), form.fitness, style = Stroke(width = 5f))
         if (forecast.isNotEmpty()) {
             val tail = (split - 1 until days.size).map { it to days[it] }
             drawPath(
                 path(tail.map { it.first to it.second.ctl }),
-                CTL_COLOR,
+                form.fitness,
                 style = Stroke(width = 4f, pathEffect = dashed)
             )
             drawPath(
                 path(tail.map { it.first to it.second.atl }),
-                ATL_COLOR,
+                form.fatigue,
                 style = Stroke(width = 2f, pathEffect = dashed)
             )
         }
@@ -324,7 +329,7 @@ private fun FormChart(
                 RacePriority.C -> 7f
                 else -> 10f
             }
-            val color = if (race.racePriority == RacePriority.A) TSB_MINUS else grid
+            val color = if (race.racePriority == RacePriority.A) colors.mainRace else grid
             drawLine(color, Offset(x, 0f), Offset(x, lineHeight), strokeWidth = 2f)
             drawRect(color, topLeft = Offset(x, 0f), size = Size(flag * 1.4f, flag))
         }

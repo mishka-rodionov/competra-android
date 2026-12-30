@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.ResultStatus
 import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.ResultConflictEvent
@@ -152,13 +153,13 @@ private fun DiffRow(diff: ResultFieldDiff) {
         )
         Text(
             text = diff.oldValue,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = diff.newValue,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
