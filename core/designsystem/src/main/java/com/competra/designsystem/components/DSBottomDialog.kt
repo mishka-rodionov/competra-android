@@ -1,17 +1,12 @@
 package com.competra.designsystem.components
 
-import com.competra.designsystem.colors.LightColors
 import com.competra.designsystem.theme.Dimens
-import com.competra.designsystem.theme.shapes
 
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -19,8 +14,6 @@ import androidx.compose.material3.SheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 
 private val topCornerShape = RoundedCornerShape(topEnd = Dimens.SIZE_BASER.dp, topStart = Dimens.SIZE_BASER.dp)
@@ -42,14 +35,7 @@ fun DSBottomDialog(
 ) {
 
     ModalBottomSheet(
-        modifier = modifier,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .clip(shape = shapes.large)
-                    .size(Dimens.SIZE_TRIPLE.dp, Dimens.SIZE_QUARTER.dp)
-            )
-        },
+        modifier = modifier.belowStatusBar(),
         sheetState = sheetState,
         onDismissRequest = {
             onDismiss.invoke()

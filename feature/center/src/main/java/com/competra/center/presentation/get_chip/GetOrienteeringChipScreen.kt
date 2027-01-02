@@ -22,11 +22,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.components.DSUnsavedChangesDialog
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.clickRipple
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.get_chip.GetOrienteeringChipAction
-import com.competra.center.presentation.common.LeaveWithPendingSaveDialog
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.resources.R
@@ -55,8 +55,8 @@ fun GetOrienteeringChipScreen(
         viewModel.onAction(GetOrienteeringChipAction.BackPressedWithChanges)
     }
     if (state.isLeaveConfirmShown) {
-        LeaveWithPendingSaveDialog(
-            title = stringResource(R.string.get_chip_unsaved_title),
+        DSUnsavedChangesDialog(
+            title = stringResource(R.string.leave_unsaved_title),
             message = stringResource(R.string.get_chip_unsaved_message),
             onSaveAndLeave = { viewModel.onAction(GetOrienteeringChipAction.SaveChanges) },
             onLeave = { viewModel.onAction(GetOrienteeringChipAction.LeaveWithoutSaving) },

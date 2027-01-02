@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.components.DSTopBar
+import com.competra.domain.models.orienteering.CourseFormat
+import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.withRaceStart
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -65,7 +67,16 @@ fun ParticipantSplitsScreen(
                         // Старт и сплиты — от фактического старта из результата: при старте по станции
                         // у участника с сервера старт пустой.
                         val raceParticipant = participant.withRaceStart(result)
-                        item { RaceSummaryCard(raceParticipant, result) }
+                        val course = state.course
+                        val format = course?.format ?: CourseFormat(OrienteeringDirection.FORWARD)
+                        item {
+                            RaceSummaryCard(
+                                participant = raceParticipant,
+                                result = result,
+                                competitionDirection = format.direction,
+                                byChoiceMode = format.byChoiceMode
+                            )
+                        }
 
                         result.splits?.let { splits ->
                             item {
@@ -77,7 +88,18 @@ fun ParticipantSplitsScreen(
                                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                                 )
                             }
-                            item { SplitsCard(raceParticipant, splits) }
+                            item {
+                                SplitsCard(
+                                    participant = raceParticipant,
+                                    splits = splits,
+                                    expectedCpOrder = course?.controlNumbers.orEmpty(),
+                                    expectedControlPoints = course?.controlPoints.orEmpty(),
+                                    startControlPoint = course?.startControlPoint,
+                                    startPoint = course?.startPoint,
+                                    competitionDirection = format.direction,
+                                    byChoiceMode = format.byChoiceMode
+                                )
+                            }
                         }
 
                         if (result.splits.isNullOrEmpty()) {

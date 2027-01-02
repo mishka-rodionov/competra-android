@@ -48,6 +48,7 @@ import com.competra.designsystem.components.NetworkImage
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.domain.models.cyclic_event.CyclicEventDetails
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
 import com.competra.domain.models.cyclic_event.GroupEligibility
@@ -575,6 +576,7 @@ private fun RegistrationBottomSheet(
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -876,6 +878,7 @@ private fun mockEvent(
 @Composable
 private fun TrainDistanceSheet(state: EventDetailsState, onAction: (EventDetailsAction) -> Unit) {
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = { onAction(EventDetailsAction.HideTrainSheet) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {

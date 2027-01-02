@@ -107,7 +107,7 @@ internal fun verticalZoomRangeProvider(zoom: Float, panFraction: Float): Cartesi
 }
 
 /**
- * Плавающий контрол вертикального зума/пана, накладывается поверх графика: +/- сужают/расширяют
+ * Контрол вертикального зума/пана, стоит справа от графика: +/- сужают/расширяют
  * видимый по Y диапазон, ↑/↓ двигают суженное окно вверх/вниз в пределах исходных данных (активны
  * только пока [zoom] > 1x, то есть пока вообще есть что панить).
  */
@@ -267,7 +267,8 @@ fun RaceGraphChart(
             val horizontalZoomState = rememberVicoZoomState(initialZoom = Zoom.Content)
             val horizontalScrollState = rememberVicoScrollState()
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            // Кнопки стоят рядом с графиком, а не поверх: иначе они закрывают последние КП и финиш.
+            Row(modifier = Modifier.fillMaxWidth()) {
                 // Vico пересчитывает Y-диапазон только при регистрации графика или при поступлении
                 // новых данных, но не при простой смене rangeProvider на месте (см. CartesianChartModel.kt
                 // collectAsState: LaunchedEffect(chartID, ...) не перезапускается, если chart.id не
@@ -297,7 +298,7 @@ fun RaceGraphChart(
                         modelProducer = modelProducer,
                         scrollState = horizontalScrollState,
                         zoomState = horizontalZoomState,
-                        modifier = Modifier.fillMaxWidth().height(280.dp),
+                        modifier = Modifier.weight(1f).height(280.dp),
                     )
                 }
                 VerticalZoomControl(
@@ -307,9 +308,7 @@ fun RaceGraphChart(
                     onZoomOut = { verticalZoom = (verticalZoom - VERTICAL_ZOOM_STEP).coerceAtLeast(VERTICAL_ZOOM_MIN) },
                     onPanUp = { verticalPan = (verticalPan + VERTICAL_PAN_STEP).coerceAtMost(VERTICAL_PAN_MAX) },
                     onPanDown = { verticalPan = (verticalPan - VERTICAL_PAN_STEP).coerceAtLeast(VERTICAL_PAN_MIN) },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(Dimens.SIZE_HALF.dp),
+                    modifier = Modifier.padding(horizontal = Dimens.SIZE_QUARTER.dp),
                 )
             }
         }

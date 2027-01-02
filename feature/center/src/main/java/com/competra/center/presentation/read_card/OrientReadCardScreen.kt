@@ -29,10 +29,12 @@ import com.competra.center.data.read_card.OrientReadCardAction
 import com.competra.center.data.read_card.finishPunch
 import com.competra.center.data.read_card.isUnassignedQueueEnabled
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSUnsavedChangesDialog
 import com.competra.designsystem.components.DSAvatar
 import com.competra.designsystem.components.DSSplitsCourseColumn
 import com.competra.designsystem.components.DSSplitsTable
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.DSPreviewTheme
 import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.accentNumber
@@ -41,7 +43,6 @@ import com.competra.domain.models.orienteering.CompetitionRun
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.competra.center.presentation.common.GroupsWithoutDistanceBanner
-import com.competra.center.presentation.common.LeaveWithPendingSaveDialog
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.ResultStatus
@@ -78,7 +79,7 @@ fun OrientReadCardScreen(viewModel: OrientReadCardViewModel = koinViewModel()) {
         viewModel.onAction(OrientReadCardAction.BackPressedWithPendingSave)
     }
     if (state.isLeaveConfirmShown) {
-        LeaveWithPendingSaveDialog(
+        DSUnsavedChangesDialog(
             title = "Результат не сохранён",
             message = "Если выйти сейчас, результат и все несохранённые изменения будут потеряны.",
             onSaveAndLeave = { viewModel.onAction(OrientReadCardAction.SaveAndLeave) },
@@ -1323,6 +1324,7 @@ fun EditSplitBottomSheet(
     }
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

@@ -48,6 +48,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
@@ -333,7 +334,11 @@ private val DEFAULT_LOCATION = GeoPoint(55.75222, 37.61556)
 @Composable
 private fun StopTrackingDialog(onDismiss: () -> Unit, onSave: () -> Unit, onDiscard: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
         Column(
             modifier = Modifier
                 .padding(Dimens.SIZE_BASE.dp)

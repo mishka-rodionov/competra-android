@@ -15,6 +15,7 @@ import java.time.LocalDate
  * распределение по зонам.
  *
  * @property overlaps Блоки, с которыми пересечётся этот, — предупреждение с «Сдвинуть следующий блок» / «Укоротить».
+ * @property savedForm Загруженные значения [formFields], с ними сравниваются правки; null — ещё не загружены.
  */
 data class BlockEditorState(
     val blockId: Long? = null,
@@ -35,10 +36,21 @@ data class BlockEditorState(
     val isFillDialogVisible: Boolean = false,
     val fillMode: WeekCopyMode = WeekCopyMode.APPEND,
     val message: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    val savedForm: List<Any?>? = null
 ) : BaseState {
     /** Воскресенье последней недели. */
     val endSunday: LocalDate get() = startMonday.plusWeeks(weeksCount.toLong()).minusDays(1)
+
+    /** Поля, которые правит пользователь: по ним видно, есть ли что терять при выходе. */
+    val formFields: List<Any?>
+        get() = listOf(
+            seasonId, startMonday, weeksCount, phase, title, notes,
+            targetHoursInput, zonePreset, customZones.takeIf { zonePreset == ZoneSharePreset.CUSTOM }
+        )
+
+    /** Есть ли правки, которые пропадут при выходе. Вернули прежнее значение — правки нет. */
+    val hasUnsavedChanges: Boolean get() = savedForm != null && savedForm != formFields
 }
 
 /** Действия редактора блока. */

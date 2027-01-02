@@ -43,6 +43,7 @@ import com.competra.center.data.chip_issue.ChipIssueAction
 import com.competra.center.data.chip_issue.ChipIssueRow
 import com.competra.center.data.chip_issue.ChipIssueState
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
@@ -147,7 +148,10 @@ fun ChipIssueScreen(
 
     val selected = state.rows.firstOrNull { it.participant.id == state.selectedParticipantId }
     if (selected != null) {
-        ModalBottomSheet(onDismissRequest = { viewModel.onAction(ChipIssueAction.CancelSelection) }) {
+        ModalBottomSheet(
+            modifier = Modifier.belowStatusBar(),
+            onDismissRequest = { viewModel.onAction(ChipIssueAction.CancelSelection) }
+        ) {
             Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
                 Text("Приложите чип", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("${selected.participant.lastName} ${selected.participant.firstName} · ${selected.groupTitle}")
@@ -179,7 +183,10 @@ fun ChipIssueScreen(
 @Composable
 private fun PendingChipSheet(chip: Long, state: ChipIssueState, viewModel: ChipIssueViewModel) {
     var query by remember(chip) { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = { viewModel.onAction(ChipIssueAction.CancelSelection) }) {
+    ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
+        onDismissRequest = { viewModel.onAction(ChipIssueAction.CancelSelection) }
+    ) {
         Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
             Text("Кому выдать чип №$chip?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(

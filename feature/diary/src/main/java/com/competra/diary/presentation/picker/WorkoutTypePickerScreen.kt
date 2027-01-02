@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.picker.WorkoutTypePickerAction
 import com.competra.diary.data.picker.WorkoutTypePickerState
@@ -124,6 +125,7 @@ private fun SportTile(sportType: SportType, modifier: Modifier, onClick: () -> U
 @Composable
 private fun OrienteeringSheet(onAction: (WorkoutTypePickerAction) -> Unit) {
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = { onAction(WorkoutTypePickerAction.DismissOrienteering) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {

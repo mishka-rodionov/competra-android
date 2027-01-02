@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.DSPreviewTheme
 import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
@@ -125,6 +126,7 @@ private fun GroupRegistrationBottomSheet(
 ) {
     val onDismiss = { onAction(EventParticipantGroupAction.HideRegistrationSheet) }
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,

@@ -313,7 +313,8 @@
     <string name="leave_unsaved_save_action">Сохранить и выйти</string>
     <string name="leave_unsaved_leave_action">Выйти без сохранения</string>
     <string name="leave_unsaved_stay_action">Остаться</string>
-    <string name="get_chip_unsaved_title">Изменения не сохранены</string>
+    <string name="leave_unsaved_title">Изменения не сохранены</string>
+    <string name="leave_unsaved_message">Если выйти сейчас, всё, что вы поменяли на этом экране, будет потеряно.</string>
     <string name="get_chip_unsaved_message">Если выйти сейчас, номера чипов и отметки о выдаче, которые вы поменяли, будут потеряны.</string>
 
     <!-- Заголовки в шапке экрана (DSTopBar) -->

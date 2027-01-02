@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.competra.center.data.chip_issue.IssuedChipsAction
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
@@ -108,7 +109,10 @@ fun IssuedChipsScreen(
 
     state.reassigning?.let { assignment ->
         var query by remember(assignment.id) { mutableStateOf("") }
-        ModalBottomSheet(onDismissRequest = { viewModel.onAction(IssuedChipsAction.CancelReassign) }) {
+        ModalBottomSheet(
+            modifier = Modifier.belowStatusBar(),
+            onDismissRequest = { viewModel.onAction(IssuedChipsAction.CancelReassign) }
+        ) {
             Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
                 Text(
                     "Кому перепривязать чип №${assignment.chipNumber}?",

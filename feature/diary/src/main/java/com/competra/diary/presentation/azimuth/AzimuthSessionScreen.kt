@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.colors.MapColors
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
@@ -243,6 +244,7 @@ private fun gpsText(status: AzimuthGpsStatus): String = when (status) {
 @Composable
 private fun FinishSheet(onAction: (AzimuthSessionAction) -> Unit) {
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = { onAction(AzimuthSessionAction.CancelFinish) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {

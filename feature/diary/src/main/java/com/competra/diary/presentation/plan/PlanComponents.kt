@@ -2,6 +2,7 @@ package com.competra.diary.presentation.plan
 
 import java.time.LocalDate
 import com.competra.designsystem.colors.chartColors
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.diary.presentation.common.statusText
 import com.competra.domain.models.diary.isFromCompetition
 import com.competra.domain.models.diary.SkipReason
@@ -269,6 +270,7 @@ internal fun RpeSheet(
     }
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onLater ?: { onSkip(null) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {

@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.plan
 
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.domain.models.diary.WorkoutType
 import com.competra.domain.models.diary.RacePriority
 import com.competra.diary.presentation.common.label
@@ -67,6 +68,10 @@ fun PlannedSessionEditorScreen(
 ) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(plannedSessionId, date) { viewModel.load(plannedSessionId, date, fromCalendar) }
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        onSaveAndLeave = { if (!state.isSaving) viewModel.onAction(PlannedSessionEditorAction.Save) }
+    )
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {

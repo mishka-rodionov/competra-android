@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.designsystem.theme.DSPreviewTheme
 import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
@@ -62,6 +63,10 @@ fun ProfileEditorScreen(
     viewModel: ProfileEditorViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        onSaveAndLeave = { if (!state.isSaving) viewModel.onAction(ProfileEditorAction.SaveAndLeave) }
+    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),

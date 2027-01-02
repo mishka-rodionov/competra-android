@@ -1,6 +1,9 @@
 package com.competra.eventdetails.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.withRaceStart
 import androidx.compose.foundation.layout.Column
@@ -70,6 +73,7 @@ internal fun SplitsBottomSheet(
     val result = participantWithResult.result
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface
@@ -77,6 +81,8 @@ internal fun SplitsBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // Длинная дистанция не помещается на экран.
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.SIZE_BASE.dp)
                 .padding(bottom = 32.dp)
         ) {

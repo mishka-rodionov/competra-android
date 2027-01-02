@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.azimuth.AzimuthCourseEditorAction
 import com.competra.diary.data.azimuth.AzimuthCourseEditorState
@@ -152,6 +153,7 @@ private fun EditorContent(state: AzimuthCourseEditorState, onAction: (AzimuthCou
 @Composable
 private fun BasemapPicker(state: AzimuthCourseEditorState, onAction: (AzimuthCourseEditorAction) -> Unit) {
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = { onAction(AzimuthCourseEditorAction.HideBasemapPicker) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {

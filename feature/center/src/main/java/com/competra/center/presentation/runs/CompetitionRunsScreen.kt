@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.CompetitionRun
 import com.competra.domain.models.orienteering.Distance
@@ -68,6 +69,10 @@ fun CompetitionRunsScreen(
             viewModel.onAction(CompetitionRunsAction.MessageShown)
         }
     }
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        onSaveAndLeave = { viewModel.onAction(CompetitionRunsAction.Save) }
+    )
     val onAction = viewModel::onAction
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

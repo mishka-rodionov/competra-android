@@ -45,6 +45,9 @@ class WorkoutEditorViewModel(
     /** RPE сохранённой записи — событие `diary_workout_rpe_set` шлётся, только если оценка изменилась. */
     private var initialRpe: Int? = null
 
+    /** Форма уже загружена: поворот экрана не должен стереть правки повторной загрузкой. */
+    private var isLoadStarted = false
+
     /** Тренировка, сохранённая перед вопросом о плане. */
     private var savedWorkoutId: Long? = null
 
@@ -55,6 +58,8 @@ class WorkoutEditorViewModel(
      * ([status] `PLANNED` устарел: план — отдельная сущность).
      */
     fun load(workoutId: Long?, date: String? = null, status: String? = null, plannedSessionId: Long? = null) {
+        if (isLoadStarted) return
+        isLoadStarted = true
         if (workoutId == null) {
             viewModelScope.launch(Dispatchers.IO) {
                 val plan = plannedSessionId?.let { planInteractor.getById(it) }?.takeIf { !it.isDeleted }
@@ -70,7 +75,7 @@ class WorkoutEditorViewModel(
                         workoutType = plan?.workoutType,
                         plannedSessionId = plan?.id,
                         plannedSessionTitle = plan?.titleText()
-                    )
+                    ).let { it.copy(savedForm = it.formFields) }
                 }
             }
             return
@@ -104,7 +109,7 @@ class WorkoutEditorViewModel(
                         plannedSessionTitle = plan?.titleText(),
                         manualZoneInputs = manualZoneInputsOf(details.workout.manualZoneSeconds),
                         hasHeartRate = details.workout.hrEncoded != null
-                    )
+                    ).let { it.copy(savedForm = it.formFields) }
                 }
             }
         }

@@ -18,6 +18,7 @@ import com.competra.ui.BaseState
  * а загрузка на сервер не начата.
  * @property maxHeartRateInput Ввод «ЧСС макс» (пусто — не задана).
  * @property restingHeartRateInput Ввод «ЧСС покоя» (пусто — не задана).
+ * @property savedUser Пользователь, каким он загружен или сохранён, — с ним сравниваются правки.
  * @property heartRateError Ошибка проверки ЧСС (диапазон 30–250, покоя < макс).
  */
 data class ProfileEditorState(
@@ -28,7 +29,8 @@ data class ProfileEditorState(
     val pendingCropUri: Uri? = null,
     val maxHeartRateInput: String = "",
     val restingHeartRateInput: String = "",
-    val heartRateError: String? = null
+    val heartRateError: String? = null,
+    val savedUser: User? = null
 ) : BaseState {
 
     /** ЧСС макс из ввода; null — пусто или не число. */
@@ -36,6 +38,19 @@ data class ProfileEditorState(
 
     /** ЧСС покоя из ввода; null — пусто или не число. */
     val restingHeartRate: Int? get() = restingHeartRateInput.trim().toIntOrNull()
+
+    /** Есть ли правки, которые пропадут при выходе. Фото сохраняется сразу, email не меняется. */
+    val hasUnsavedChanges: Boolean
+        get() {
+            val current = user ?: return false
+            val saved = savedUser ?: return false
+            return current.formFields() != saved.formFields() ||
+                maxHeartRate != saved.maxHeartRate ||
+                restingHeartRate != saved.restingHeartRate
+        }
+
+    private fun User.formFields(): List<Any?> =
+        listOf(firstName, lastName, middleName.orEmpty(), phoneNumber.orEmpty(), gender)
 
     /** Предпросмотр зон по вводу и дате рождения; null — нет ни ЧСС макс, ни даты рождения. */
     fun previewZones(nowMs: Long = System.currentTimeMillis()): HeartRateZones? {

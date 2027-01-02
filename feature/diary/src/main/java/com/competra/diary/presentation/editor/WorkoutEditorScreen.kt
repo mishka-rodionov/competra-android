@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.designsystem.components.ExposedDropdownMenuOutlined
 import com.competra.designsystem.theme.Dimens
 import com.competra.diary.data.editor.WorkoutEditorAction
@@ -61,6 +62,10 @@ fun WorkoutEditorScreen(
     LaunchedEffect(workoutId, date, status, plannedSessionId) {
         viewModel.load(workoutId, date, status, plannedSessionId)
     }
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        onSaveAndLeave = { if (!state.isSaving) viewModel.onAction(WorkoutEditorAction.Save) }
+    )
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {

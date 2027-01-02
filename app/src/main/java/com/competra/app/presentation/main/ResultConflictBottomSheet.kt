@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.ResultStatus
 import com.competra.domain.models.orienteering.OrienteeringResult
@@ -47,6 +48,7 @@ fun ResultConflictBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onCancel,
         sheetState = sheetState
     ) {

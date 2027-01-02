@@ -2,6 +2,7 @@ package com.competra.center.presentation.orientiring_competition_create
 
 import androidx.compose.foundation.layout.Column
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.MispunchPolicy
 
@@ -1083,7 +1084,10 @@ private fun TimeZonePicker(
             if (idx >= 0) listState.scrollToItem(idx)
         }
 
-        ModalBottomSheet(onDismissRequest = { showSheet = false }) {
+        ModalBottomSheet(
+            modifier = Modifier.belowStatusBar(),
+            onDismissRequest = { showSheet = false }
+        ) {
             Column(
                 modifier = Modifier
                 .fillMaxWidth()

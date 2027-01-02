@@ -23,7 +23,7 @@ import java.util.UUID
  * @property runs заходы и сетка «группа × заход → дистанция» (локальные id групп и дистанций).
  * @property runIdsWithResults заходы с результатами — их нельзя удалить.
  * @property fromWizard экран открыт шагом мастера создания: кнопка «Готово» вместо «Сохранить».
- * @property isDirty есть несохранённые изменения.
+ * @property savedRuns заходы, какими они загружены или сохранены, — с ними сравниваются правки.
  */
 data class CompetitionRunsState(
     val competitionId: String = "",
@@ -34,9 +34,14 @@ data class CompetitionRunsState(
     val runIdsWithResults: Set<String> = emptySet(),
     val fromWizard: Boolean = false,
     val isLoading: Boolean = true,
-    val isDirty: Boolean = false,
+    val savedRuns: CompetitionRuns = CompetitionRuns(),
     val message: String? = null,
-) : BaseState
+) : BaseState {
+
+    /** Есть ли правки, которые пропадут при выходе. Порядок клеток сетки значения не имеет. */
+    val hasUnsavedChanges: Boolean
+        get() = runs.runs != savedRuns.runs || runs.grid.toSet() != savedRuns.grid.toSet()
+}
 
 /** Действия редактора заходов. */
 sealed class CompetitionRunsAction : BaseAction {
@@ -71,7 +76,7 @@ class CompetitionRunsViewModel(
         if (loaded) return
         loaded = true
         viewModelScope.launch(Dispatchers.IO) {
-            val runs = interactor.getRuns(competitionId)
+            val runs = interactor.getRuns(competitionId).let { it.copy(runs = it.ordered) }
             val details = interactor.getCompetitionWithDetails(competitionId).getOrNull()
             val groups = details?.groupsWithParticipants.orEmpty()
                 .map { it.group }
@@ -82,7 +87,8 @@ class CompetitionRunsViewModel(
                 copy(
                     competitionId = competitionId,
                     competitionTitle = details?.competition?.competition?.title.orEmpty(),
-                    runs = runs.copy(runs = runs.ordered),
+                    runs = runs,
+                    savedRuns = runs,
                     groups = groups,
                     distances = distances,
                     runIdsWithResults = withResults,
@@ -157,7 +163,7 @@ class CompetitionRunsViewModel(
 
     private fun edit(block: (CompetitionRuns) -> CompetitionRuns) {
         val updated = block(stateValue.runs)
-        updateState { copy(runs = updated, isDirty = true) }
+        updateState { copy(runs = updated) }
     }
 
     /**
@@ -177,7 +183,7 @@ class CompetitionRunsViewModel(
         )
         viewModelScope.launch(Dispatchers.IO) {
             interactor.saveRuns(state.competitionId, runs)
-            updateState { copy(runs = runs, isDirty = false) }
+            updateState { copy(runs = runs, savedRuns = runs) }
             launch(Dispatchers.Main) { navigation.back() }
         }
     }

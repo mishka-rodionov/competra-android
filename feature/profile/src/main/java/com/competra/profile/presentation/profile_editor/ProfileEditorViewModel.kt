@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
+import com.competra.data.navigation.Navigation
 import com.competra.domain.diary.HeartRateProfileValidation
 import com.competra.domain.models.CropRect
 import com.competra.domain.models.Gender
@@ -27,7 +28,9 @@ import kotlinx.coroutines.launch
  *
  * @param userRepository Репозиторий для работы с данными пользователя.
  * @param networkErrorRepository Репозиторий для передачи сетевых ошибок в MainActivity.
+ * @param navigation Закрывает экран после «Сохранить и выйти».
  */
+@Suppress("LongParameterList") // Зависимости собирает Koin.
 class ProfileEditorViewModel(
     private val userRepository: UserRepository,
     private val userProfileRepository: UserProfileRepository,
@@ -36,6 +39,7 @@ class ProfileEditorViewModel(
     private val context: Context,
     private val loadingRepository: LoadingRepository,
     private val analytics: AnalyticsTracker,
+    private val navigation: Navigation,
 ) : BaseViewModel<ProfileEditorState>(ProfileEditorState()) {
 
     init {
@@ -61,6 +65,7 @@ class ProfileEditorViewModel(
                     heartRateError = null
                 ) }
             is ProfileEditorAction.SaveProfile -> saveProfile()
+            is ProfileEditorAction.SaveAndLeave -> saveProfile(leaveAfterSave = true)
             is ProfileEditorAction.PhotoPicked -> updateState { copy(pendingCropUri = action.uri) }
             is ProfileEditorAction.CancelCrop -> updateState { copy(pendingCropUri = null) }
             is ProfileEditorAction.ConfirmCrop -> confirmCrop(action.cropRect)
@@ -79,6 +84,7 @@ class ProfileEditorViewModel(
                     updateState {
                         copy(
                             user = user,
+                            savedUser = user,
                             isLoading = false,
                             maxHeartRateInput = user?.maxHeartRate?.toString().orEmpty(),
                             restingHeartRateInput = user?.restingHeartRate?.toString().orEmpty()
@@ -119,8 +125,10 @@ class ProfileEditorViewModel(
 
     /**
      * Сохраняет изменения профиля на сервере, затем кладёт актуального пользователя из ответа локально.
+     *
+     * @param leaveAfterSave Закрыть экран, если сохранение удалось.
      */
-    private fun saveProfile() {
+    private fun saveProfile(leaveAfterSave: Boolean = false) {
         val userToSave = stateValue.user ?: return
         val maxHeartRate = stateValue.maxHeartRate
         val restingHeartRate = stateValue.restingHeartRate
@@ -152,7 +160,8 @@ class ProfileEditorViewModel(
                             )
                         )
                     }
-                    updateState { copy(user = updatedUser, isSaving = false) }
+                    updateState { copy(user = updatedUser, savedUser = updatedUser, isSaving = false) }
+                    if (leaveAfterSave) navigation.back()
                     // TODO: Навигация назад или показ сообщения об успехе
                 }
                 .onFailure {
@@ -188,7 +197,7 @@ class ProfileEditorViewModel(
                     userProfileRepository.updateAvatarUrl(url, cropRect)
                         .onSuccess { updatedUser ->
                             userRepository.saveUser(updatedUser)
-                            updateState { copy(user = updatedUser, isSaving = false) }
+                            updateState { copy(user = updatedUser, savedUser = updatedUser, isSaving = false) }
                         }
                         .onFailure {
                             updateState { copy(isSaving = false, error = "Ошибка сохранения фото") }
@@ -227,6 +236,9 @@ sealed interface ProfileEditorAction : BaseAction {
     /** Ввод «ЧСС покоя». */
     data class UpdateRestingHeartRate(val value: String) : ProfileEditorAction
     data object SaveProfile : ProfileEditorAction
+
+    /** «Сохранить и выйти» в предупреждении о несохранённых правках. */
+    data object SaveAndLeave : ProfileEditorAction
     data class PhotoPicked(val uri: Uri) : ProfileEditorAction
     data class ConfirmCrop(val cropRect: CropRect) : ProfileEditorAction
     data object CancelCrop : ProfileEditorAction

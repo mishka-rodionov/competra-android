@@ -1,6 +1,7 @@
 package com.competra.diary.presentation.season
 
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.domain.diary.plan.volumeSeconds
 import com.competra.diary.presentation.common.formatTotalDuration
 import com.competra.diary.presentation.list.ModeChips
@@ -64,6 +65,10 @@ fun BlockEditorScreen(
 ) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(blockId, seasonId, startDate) { viewModel.load(blockId, seasonId, startDate) }
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        onSaveAndLeave = { if (!state.isSaving) viewModel.onAction(BlockEditorAction.Save) }
+    )
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column {
             DSTopBar(title = if (state.blockId == null) "Новый блок" else "Блок плана")

@@ -6,6 +6,7 @@ import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.DSNumberBadge
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.components.belowStatusBar
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.domain.models.orienteering.OrienteeringResult
@@ -660,6 +661,7 @@ fun EditResultBottomSheet(
     }
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -747,6 +749,7 @@ fun ImportResultsPreviewBottomSheet(
     }
 
     ModalBottomSheet(
+        modifier = Modifier.belowStatusBar(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

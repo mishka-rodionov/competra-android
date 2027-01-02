@@ -168,7 +168,8 @@ fun ScoreGraphChart(
             val horizontalZoomState = rememberVicoZoomState(initialZoom = Zoom.Content)
             val horizontalScrollState = rememberVicoScrollState()
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            // Кнопки стоят рядом с графиком, а не поверх: иначе они закрывают последние КП и финиш.
+            Row(modifier = Modifier.fillMaxWidth()) {
                 // Vico пересчитывает Y-диапазон только при регистрации графика или при поступлении
                 // новых данных, но не при простой смене rangeProvider на месте (см. CartesianChartModel.kt
                 // collectAsState: LaunchedEffect(chartID, ...) не перезапускается, если chart.id не
@@ -198,7 +199,7 @@ fun ScoreGraphChart(
                         modelProducer = modelProducer,
                         scrollState = horizontalScrollState,
                         zoomState = horizontalZoomState,
-                        modifier = Modifier.fillMaxWidth().height(280.dp),
+                        modifier = Modifier.weight(1f).height(280.dp),
                     )
                 }
                 VerticalZoomControl(
@@ -208,9 +209,7 @@ fun ScoreGraphChart(
                     onZoomOut = { verticalZoom = (verticalZoom - VERTICAL_ZOOM_STEP).coerceAtLeast(VERTICAL_ZOOM_MIN) },
                     onPanUp = { verticalPan = (verticalPan + VERTICAL_PAN_STEP).coerceAtMost(VERTICAL_PAN_MAX) },
                     onPanDown = { verticalPan = (verticalPan - VERTICAL_PAN_STEP).coerceAtLeast(VERTICAL_PAN_MIN) },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(Dimens.SIZE_HALF.dp),
+                    modifier = Modifier.padding(horizontal = Dimens.SIZE_QUARTER.dp),
                 )
             }
         }

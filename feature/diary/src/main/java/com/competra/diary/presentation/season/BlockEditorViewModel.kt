@@ -46,6 +46,9 @@ class BlockEditorViewModel(
     private var existing: TrainingBlock? = null
     private var others: List<TrainingBlock> = emptyList()
 
+    /** Форма уже загружена: поворот экрана не должен стереть правки повторной загрузкой. */
+    private var isLoadStarted = false
+
     init {
         templateInteractor.observeActive()
             .onEach { templates -> updateState { copy(templates = templates) } }
@@ -54,6 +57,8 @@ class BlockEditorViewModel(
 
     /** Загружает блок [blockId] или открывает новый в сезоне [seasonId] с недели [startDate]. */
     fun load(blockId: Long?, seasonId: Long?, startDate: String?) {
+        if (isLoadStarted) return
+        isLoadStarted = true
         viewModelScope.launch(Dispatchers.IO) {
             val seasons = interactor.observeSeasons().first()
             others = interactor.getActiveBlocks().filter { it.id != blockId }
@@ -79,6 +84,7 @@ class BlockEditorViewModel(
                 val start = startDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
                 updateState { copy(seasonId = seasonId, seasons = seasons, startMonday = mondayOf(start)) }
             }
+            updateState { copy(savedForm = formFields) }
             refreshOverlaps()
         }
     }

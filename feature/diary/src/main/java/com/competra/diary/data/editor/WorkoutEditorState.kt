@@ -22,6 +22,7 @@ import com.competra.diary.presentation.common.EMPTY_MANUAL_ZONE_INPUTS
  * @property manualZoneInputs Минуты Z1..Z5 блока «Время по зонам» (этап 4е), сырой ввод; пустое поле — 0.
  * @property hasHeartRate У тренировки есть пульс — зоны считаются по нему, блок ручных зон не показывается.
  * @property manualZonesError Ошибка проверки ручных зон («Сумма по зонам больше длительности тренировки»).
+ * @property savedForm Загруженные значения [formFields], с ними сравниваются правки; null — ещё не загружены.
  */
 data class WorkoutEditorState(
     val workoutId: Long? = null,
@@ -47,8 +48,22 @@ data class WorkoutEditorState(
     val hasHeartRate: Boolean = false,
     val manualZonesError: String? = null,
     val isSaving: Boolean = false,
-    val isSaved: Boolean = false
-) : BaseState
+    val isSaved: Boolean = false,
+    val savedForm: List<Any?>? = null
+) : BaseState {
+
+    /** Поля, которые правит пользователь: по ним видно, есть ли что терять при выходе. */
+    val formFields: List<Any?>
+        get() = listOf(
+            sportType, dateMillis, workoutType, rpe, skiStyle, notes,
+            durationHoursInput, durationMinutesInput, durationSecondsInput,
+            distanceKmInput, elevationGainInput,
+            cadenceSpmInput, cadenceRpmInput, powerWattsInput, manualZoneInputs
+        )
+
+    /** Есть ли правки, которые пропадут при выходе. Вернули прежнее значение — правки нет. */
+    val hasUnsavedChanges: Boolean get() = !isSaved && savedForm != null && savedForm != formFields
+}
 
 /**
  * Суммирует часы/минуты/секунды в общее число секунд. Незаполненное поле трактуется как 0.

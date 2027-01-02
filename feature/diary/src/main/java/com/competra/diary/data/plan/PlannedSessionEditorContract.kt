@@ -26,6 +26,7 @@ enum class IntensityKind { NONE, HEART_RATE_ZONE, RPE }
  * @property fromCalendar Открыт из «Запланировать на этот день» (аналитика `source`).
  * @property isDeleteDialogVisible Показан диалог удаления.
  * @property error Ошибка проверки формы.
+ * @property savedForm Загруженные значения [formFields], с ними сравниваются правки; null — ещё не загружены.
  */
 data class PlannedSessionEditorState(
     val plannedSessionId: Long? = null,
@@ -46,8 +47,21 @@ data class PlannedSessionEditorState(
     val fromCalendar: Boolean = false,
     val isSaving: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
-    val error: String? = null
-) : BaseState
+    val error: String? = null,
+    val savedForm: List<Any?>? = null
+) : BaseState {
+
+    /** Поля, которые правит пользователь: по ним видно, есть ли что терять при выходе. */
+    val formFields: List<Any?>
+        get() = listOf(
+            date, sportType, workoutType, isAzimuth, trainingCourseId,
+            title, description, durationMinutesInput, distanceKmInput,
+            intensityKind, intensityValue, racePriority
+        )
+
+    /** Есть ли правки, которые пропадут при выходе. Вернули прежнее значение — правки нет. */
+    val hasUnsavedChanges: Boolean get() = savedForm != null && savedForm != formFields
+}
 
 /** Действия редактора плановой тренировки. */
 sealed class PlannedSessionEditorAction : BaseAction {

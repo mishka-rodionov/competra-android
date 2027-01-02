@@ -35,6 +35,9 @@ class PlannedSessionEditorViewModel(
 
     private var existing: PlannedSession? = null
 
+    /** Форма уже загружена: поворот экрана не должен стереть правки повторной загрузкой. */
+    private var isLoadStarted = false
+
     init {
         viewModelScope.launch {
             courseInteractor.observeCourses().collect { courses -> updateState { copy(courses = courses) } }
@@ -43,42 +46,17 @@ class PlannedSessionEditorViewModel(
 
     /** Загружает плановую [plannedSessionId] для правки или открывает новую на [date] (`YYYY-MM-DD`). */
     fun load(plannedSessionId: Long?, date: String?, fromCalendar: Boolean) {
+        if (isLoadStarted) return
+        isLoadStarted = true
         if (plannedSessionId == null) {
             val day = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
-            updateState { copy(date = day, fromCalendar = fromCalendar) }
+            updateState { copy(date = day, fromCalendar = fromCalendar).let { it.copy(savedForm = it.formFields) } }
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
             val session = interactor.getById(plannedSessionId) ?: return@launch
             existing = session
-            val intensity = session.targetIntensity
-            updateState {
-                copy(
-                    plannedSessionId = session.id,
-                    date = session.plannedDate,
-                    sportType = session.sportType,
-                    workoutType = session.workoutType,
-                    isAzimuth = session.trainingKind == TrainingKind.AZIMUTH,
-                    trainingCourseId = session.trainingCourseId,
-                    title = session.title.orEmpty(),
-                    description = session.description.orEmpty(),
-                    durationMinutesInput = session.targetDurationSeconds?.let { (it / 60).toString() }.orEmpty(),
-                    distanceKmInput = session.targetDistanceMeters?.let { (it / 1000.0).toString() }.orEmpty(),
-                    intensityKind = when (intensity) {
-                        is TargetIntensity.HeartRateZone -> IntensityKind.HEART_RATE_ZONE
-                        is TargetIntensity.Rpe -> IntensityKind.RPE
-                        null -> IntensityKind.NONE
-                    },
-                    intensityValue = when (intensity) {
-                        is TargetIntensity.HeartRateZone -> intensity.zone
-                        is TargetIntensity.Rpe -> intensity.value
-                        null -> null
-                    },
-                    racePriority = session.racePriority ?: RacePriority.B,
-                    isFromCompetition = session.isFromCompetition,
-                    fromCalendar = fromCalendar
-                )
-            }
+            updateState { filledFrom(session, fromCalendar).let { it.copy(savedForm = it.formFields) } }
         }
     }
 
@@ -136,6 +114,39 @@ class PlannedSessionEditorViewModel(
                 }
             }
         }
+    }
+
+    /** Форма с полями сохранённой плановой [session]. */
+    private fun PlannedSessionEditorState.filledFrom(
+        session: PlannedSession,
+        fromCalendar: Boolean
+    ): PlannedSessionEditorState {
+        val intensity = session.targetIntensity
+        return copy(
+            plannedSessionId = session.id,
+            date = session.plannedDate,
+            sportType = session.sportType,
+            workoutType = session.workoutType,
+            isAzimuth = session.trainingKind == TrainingKind.AZIMUTH,
+            trainingCourseId = session.trainingCourseId,
+            title = session.title.orEmpty(),
+            description = session.description.orEmpty(),
+            durationMinutesInput = session.targetDurationSeconds?.let { (it / 60).toString() }.orEmpty(),
+            distanceKmInput = session.targetDistanceMeters?.let { (it / 1000.0).toString() }.orEmpty(),
+            intensityKind = when (intensity) {
+                is TargetIntensity.HeartRateZone -> IntensityKind.HEART_RATE_ZONE
+                is TargetIntensity.Rpe -> IntensityKind.RPE
+                null -> IntensityKind.NONE
+            },
+            intensityValue = when (intensity) {
+                is TargetIntensity.HeartRateZone -> intensity.zone
+                is TargetIntensity.Rpe -> intensity.value
+                null -> null
+            },
+            racePriority = session.racePriority ?: RacePriority.B,
+            isFromCompetition = session.isFromCompetition,
+            fromCalendar = fromCalendar
+        )
     }
 
     private fun save() {
