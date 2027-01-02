@@ -24,11 +24,19 @@ class ParticipantSplitsViewModel(
 
     override fun onAction(action: BaseAction) {}
 
-    /** Загружает участника [participantId], его результат и дистанцию. */
-    fun load(participantId: String, competitionId: String) {
+    /**
+     * Загружает участника [participantId], его результат и дистанцию.
+     *
+     * @param runId Заход, из которого открыт экран; null — соревнование без заходов.
+     */
+    fun load(participantId: String, competitionId: String, runId: String?) {
         viewModelScope.launch(Dispatchers.IO) {
             val competition = interactor.getCompetition(competitionId)
             updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
+            if (runId != null) {
+                loadRun(participantId, runId, competitionId, competition)
+                return@launch
+            }
             val groupResults = interactor.getResultsByGroupsAuto(competitionId)
                 .firstOrNull { group -> group.participants.any { it.participant.id == participantId } }
             val match = groupResults?.participants?.firstOrNull { it.participant.id == participantId }
@@ -50,6 +58,22 @@ class ParticipantSplitsViewModel(
             val course = group?.let { courseOf(it, result?.runId, competition) }
             updateState { copy(participant = participant, result = result, course = course) }
         }
+    }
+
+    /** Участник с результатом и дистанцией захода [runId]; заходы ведутся по локальной БД. */
+    private suspend fun loadRun(
+        participantId: String,
+        runId: String,
+        competitionId: String,
+        competition: OrienteeringCompetition?
+    ) {
+        val group = interactor.getResultsByGroups(competitionId).getOrNull().orEmpty()
+            .firstOrNull { group -> group.participants.any { it.participant.id == participantId } }
+        val participant = group?.participants?.firstOrNull { it.participant.id == participantId }?.participant
+        val result = interactor.getResultByParticipantAndRun(participantId, runId)?.takeIf { !it.isDeleted }
+        val course = group?.let { courseOf(it.group, runId, competition) }
+        val runTitle = interactor.getRuns(competitionId).run(runId)?.title
+        updateState { copy(participant = participant, result = result, course = course, runTitle = runTitle) }
     }
 
     /** Дистанция группы [group]; в лабиринте — дистанция захода [runId]. null — не назначена. */

@@ -206,19 +206,19 @@ class EventResultsViewModel(
 
     private fun openGroupSplitsTable(eventId: String, groupId: Long) {
         viewModelScope.launch {
-            navigation.navigate(EventsNavigation.EventSplitsTableRoute(eventId, groupId))
+            navigation.navigate(EventsNavigation.EventSplitsTableRoute(eventId, groupId, stateValue.selectedRunId))
         }
     }
 
     private fun openRaceGraph(eventId: String, groupId: Long) {
         viewModelScope.launch {
-            navigation.navigate(EventsNavigation.EventRaceGraphRoute(eventId, groupId))
+            navigation.navigate(EventsNavigation.EventRaceGraphRoute(eventId, groupId, stateValue.selectedRunId))
         }
     }
 
     private fun openScoreGraph(eventId: String, groupId: Long) {
         viewModelScope.launch {
-            navigation.navigate(EventsNavigation.EventScoreGraphRoute(eventId, groupId))
+            navigation.navigate(EventsNavigation.EventScoreGraphRoute(eventId, groupId, stateValue.selectedRunId))
         }
     }
 

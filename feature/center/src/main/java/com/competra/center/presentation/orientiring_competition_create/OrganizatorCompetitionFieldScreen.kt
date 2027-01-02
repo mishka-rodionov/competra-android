@@ -18,12 +18,15 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.center.data.creator.CreatorFormStep
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.club.Club
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
+import com.competra.center.data.creator.hasUnsavedChanges
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.resources.R
 import org.koin.androidx.compose.koinViewModel
 
@@ -91,9 +94,14 @@ fun OrganizatorCompetitionFieldScreen(
         viewModel.loadMyClubs()
     }
 
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges(CreatorFormStep.ORGANIZER),
+        onSaveAndLeave = { viewModel.saveAndLeave(CreatorFormStep.ORGANIZER) }
+    )
+
     OrganizatorCompetitionFieldContent(
         state = state,
-        onBack = viewModel::back,
+        onBack = rememberSystemBack(),
         onNext = viewModel::saveStepThree,
         onUpdateMapUrl = viewModel::updateMapUrl,
         onUpdateContactPhone = viewModel::updateContactPhone,

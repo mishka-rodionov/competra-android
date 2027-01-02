@@ -271,28 +271,30 @@ class OrienteeringCompetitionResultsViewModel(
     private fun openSplits(participantId: String) {
         val compId = competitionId ?: return
         viewModelScope.launch {
-            navigation.navigate(CenterNavigation.ParticipantSplitsRoute(participantId, compId))
+            navigation.navigate(
+                CenterNavigation.ParticipantSplitsRoute(participantId, compId, stateValue.selectedRunId)
+            )
         }
     }
 
     private fun openGroupSplitsTable(groupId: Long) {
         val compId = competitionId ?: return
         viewModelScope.launch {
-            navigation.navigate(CenterNavigation.GroupSplitsTableRoute(groupId, compId))
+            navigation.navigate(CenterNavigation.GroupSplitsTableRoute(groupId, compId, stateValue.selectedRunId))
         }
     }
 
     private fun openRaceGraph(groupId: Long) {
         val compId = competitionId ?: return
         viewModelScope.launch {
-            navigation.navigate(CenterNavigation.GroupRaceGraphRoute(groupId, compId))
+            navigation.navigate(CenterNavigation.GroupRaceGraphRoute(groupId, compId, stateValue.selectedRunId))
         }
     }
 
     private fun openScoreGraph(groupId: Long) {
         val compId = competitionId ?: return
         viewModelScope.launch {
-            navigation.navigate(CenterNavigation.GroupScoreGraphRoute(groupId, compId))
+            navigation.navigate(CenterNavigation.GroupScoreGraphRoute(groupId, compId, stateValue.selectedRunId))
         }
     }
 

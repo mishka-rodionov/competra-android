@@ -25,9 +25,10 @@ import com.competra.resources.R
  *
  * @param hasUnsavedChanges Есть ли правки, которые пропадут при выходе. Без них «назад» работает как обычно.
  * @param onSaveAndLeave Сохранить и закрыть экран. Если сохранить не удалось, экран остаётся с ошибкой.
+ * null — сохранить пока нельзя, кнопки «Сохранить и выйти» нет.
  */
 @Composable
-fun DSUnsavedChangesGuard(hasUnsavedChanges: Boolean, onSaveAndLeave: () -> Unit) {
+fun DSUnsavedChangesGuard(hasUnsavedChanges: Boolean, onSaveAndLeave: (() -> Unit)?) {
     var isConfirmShown by rememberSaveable { mutableStateOf(false) }
     var isLeaving by remember { mutableStateOf(false) }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -42,9 +43,11 @@ fun DSUnsavedChangesGuard(hasUnsavedChanges: Boolean, onSaveAndLeave: () -> Unit
         DSUnsavedChangesDialog(
             title = stringResource(R.string.leave_unsaved_title),
             message = stringResource(R.string.leave_unsaved_message),
-            onSaveAndLeave = {
-                isConfirmShown = false
-                onSaveAndLeave()
+            onSaveAndLeave = onSaveAndLeave?.let { saveAndLeave ->
+                {
+                    isConfirmShown = false
+                    saveAndLeave()
+                }
             },
             onLeave = {
                 isConfirmShown = false
@@ -61,12 +64,13 @@ fun DSUnsavedChangesGuard(hasUnsavedChanges: Boolean, onSaveAndLeave: () -> Unit
  *
  * @param title Что не сохранено.
  * @param message Что будет потеряно при выходе.
+ * @param onSaveAndLeave Сохранить и выйти; null — сохранить нельзя, кнопки нет.
  */
 @Composable
 fun DSUnsavedChangesDialog(
     title: String,
     message: String,
-    onSaveAndLeave: () -> Unit,
+    onSaveAndLeave: (() -> Unit)?,
     onLeave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -76,8 +80,10 @@ fun DSUnsavedChangesDialog(
         text = { Text(message) },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onSaveAndLeave) {
-                    Text(stringResource(R.string.leave_unsaved_save_action), fontWeight = FontWeight.Bold)
+                if (onSaveAndLeave != null) {
+                    TextButton(onClick = onSaveAndLeave) {
+                        Text(stringResource(R.string.leave_unsaved_save_action), fontWeight = FontWeight.Bold)
+                    }
                 }
                 TextButton(onClick = onLeave) {
                     Text(

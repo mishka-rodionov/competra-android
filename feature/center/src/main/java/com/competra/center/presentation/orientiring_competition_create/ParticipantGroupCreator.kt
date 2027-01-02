@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.competra.designsystem.components.DSBottomDialog
+import com.competra.designsystem.components.DSFormBottomDialog
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
@@ -50,7 +50,6 @@ fun ParticipantGroupEditor(
     userAction: (OrienteeringCreatorAction) -> Unit,
     state: OrienteeringCreatorState,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     
     val initialGroup = state.participantGroups.getOrNull(state.editGroupIndex)
     
@@ -109,8 +108,51 @@ fun ParticipantGroupEditor(
     val maxAgeFocus = remember { FocusRequester() }
     val limitFocus = remember { FocusRequester() }
 
-    DSBottomDialog(
-        sheetState = sheetState,
+    // Штраф за опоздание подставляется сам, когда выбрана дистанция с баллами, — без неё не сравниваем.
+    val formFields = listOf(
+        groupTitle, minAge, maxAge, maxParticipants, selectedGender, selectedDistanceId, timeLimitMinutes,
+        teamCountedResults, scorePenaltyPerMinute.takeIf { isScoreO }, maxLatenessMinutes.takeIf { isScoreO }
+    )
+    val initialFields = remember { formFields }
+
+    // Кнопка сохранения и «Сохранить и выйти». false — ошибка в полях, она показана под полем.
+    fun save(): Boolean {
+        if (isControlTimeRequired && (timeLimitMinutes.toIntOrNull() ?: 0) <= 0) {
+            showControlTimeError = true
+            return false
+        }
+        userAction.invoke(
+            OrienteeringCreatorAction.CreateParticipantGroup(
+                participantGroup = ParticipantGroup(
+                    groupId = initialGroup?.groupId ?: 0L,
+                    competitionId = state.competitionId.orEmpty(),
+                    title = groupTitle,
+                    gender = selectedGender,
+                    minAge = minAge.toIntOrNull(),
+                    maxAge = maxAge.toIntOrNull(),
+                    distanceId = if (state.isLabyrinth) NO_DISTANCE_ID else selectedDistanceId,
+                    maxParticipants = maxParticipants.toIntOrNull(),
+                    timeLimitMinutes = timeLimitMinutes.toIntOrNull(),
+                    scorePenaltyPerMinute = if (isScoreO) scorePenaltyPerMinute.toIntOrNull() else null,
+                    maxLatenessMinutes = if (isScoreO) maxLatenessMinutes.toIntOrNull() else null,
+                    // Без командного зачёта поле скрыто — сохраняем прежнее значение.
+                    teamCountedResults = if (state.teamScoring != null) {
+                        teamCountedResults.toIntOrNull()?.takeIf { it > 0 }
+                    } else {
+                        initialGroup?.teamCountedResults
+                    },
+                    isSynced = false,
+                    lastModified = System.currentTimeMillis()
+                ),
+                index = state.editGroupIndex
+            )
+        )
+        return true
+    }
+
+    DSFormBottomDialog(
+        hasUnsavedChanges = formFields != initialFields,
+        onSave = ::save.takeIf { groupTitle.isNotBlank() },
         sheetContent = {
             Column(
                 modifier = Modifier
@@ -346,38 +388,7 @@ fun ParticipantGroupEditor(
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
                     enabled = groupTitle.isNotBlank(),
-                    onClick = {
-                        if (isControlTimeRequired && (timeLimitMinutes.toIntOrNull() ?: 0) <= 0) {
-                            showControlTimeError = true
-                            return@Button
-                        }
-                        userAction.invoke(
-                            OrienteeringCreatorAction.CreateParticipantGroup(
-                                participantGroup = ParticipantGroup(
-                                    groupId = initialGroup?.groupId ?: 0L,
-                                    competitionId = state.competitionId.orEmpty(),
-                                    title = groupTitle,
-                                    gender = selectedGender,
-                                    minAge = minAge.toIntOrNull(),
-                                    maxAge = maxAge.toIntOrNull(),
-                                    distanceId = if (state.isLabyrinth) NO_DISTANCE_ID else selectedDistanceId,
-                                    maxParticipants = maxParticipants.toIntOrNull(),
-                                    timeLimitMinutes = timeLimitMinutes.toIntOrNull(),
-                                    scorePenaltyPerMinute = if (isScoreO) scorePenaltyPerMinute.toIntOrNull() else null,
-                                    maxLatenessMinutes = if (isScoreO) maxLatenessMinutes.toIntOrNull() else null,
-                                    // Без командного зачёта поле скрыто — сохраняем прежнее значение.
-                                    teamCountedResults = if (state.teamScoring != null) {
-                                        teamCountedResults.toIntOrNull()?.takeIf { it > 0 }
-                                    } else {
-                                        initialGroup?.teamCountedResults
-                                    },
-                                    isSynced = false,
-                                    lastModified = System.currentTimeMillis()
-                                ),
-                                index = state.editGroupIndex
-                            )
-                        )
-                    }
+                    onClick = { save() }
                 ) {
                     Text(text = stringResource(R.string.label_save_group), fontWeight = FontWeight.Bold)
                 }

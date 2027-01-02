@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.competra.analytics.AnalyticsEvent
 import com.competra.analytics.AnalyticsTracker
+import com.competra.center.data.creator.CreatorFormStep
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
 import com.competra.center.data.creator.TestCompetitionFixtures
@@ -32,6 +33,8 @@ import com.competra.center.data.creator.hasScoreCourses
 import com.competra.center.data.creator.groupsWithoutControlTime
 import com.competra.center.data.creator.isMixedFormat
 import com.competra.center.data.creator.isLabyrinth
+import com.competra.center.data.creator.withLaterStepsOf
+import com.competra.center.data.creator.withSavedForm
 import com.competra.domain.models.orienteering.NO_DISTANCE_ID
 import com.competra.domain.models.orienteering.RegistrationEndMode
 import com.competra.domain.models.orienteering.StartTimeMode
@@ -69,7 +72,7 @@ class OrienteeringCreatorViewModel(
     private val loadingRepository: LoadingRepository,
     private val analytics: AnalyticsTracker,
     private val clubRepository: ClubRepository,
-) : BaseViewModel<OrienteeringCreatorState>(OrienteeringCreatorState()) {
+) : BaseViewModel<OrienteeringCreatorState>(OrienteeringCreatorState().withSavedForm()) {
 
     var user: User? = null
 
@@ -95,7 +98,8 @@ class OrienteeringCreatorViewModel(
                 organizerName = organizerName.ifBlank { fullName },
                 contactPhone = contactPhone.ifBlank { profile.phoneNumber.orEmpty() },
                 contactEmail = contactEmail.ifBlank { profile.email }
-            )
+                // Подставленное из профиля правкой организатора не считается.
+            ).withSavedForm(listOf(CreatorFormStep.ORGANIZER))
         }
     }
 
@@ -663,7 +667,7 @@ class OrienteeringCreatorViewModel(
             val freshGroups = orienteeringCompetitionInteractor.getCompetitionWithDetails(compId)
                 .getOrNull()?.groupsWithParticipants?.map { it.group } ?: emptyList()
 
-            updateState { filled.copy(distances = freshDistances, participantGroups = freshGroups) }
+            updateState { filled.copy(distances = freshDistances, participantGroups = freshGroups).withSavedForm() }
         }
     }
 
@@ -749,7 +753,7 @@ class OrienteeringCreatorViewModel(
                     isTest = comp.competition.isTest,
                     organizingClubId = comp.competition.organizingClubId,
                     loadedCompetition = comp,
-                )
+                ).withSavedForm()
             }
             
             // Синхронизируем дистанции и группы с сервером только при первом входе в визард.
@@ -788,7 +792,8 @@ class OrienteeringCreatorViewModel(
         if (isNew) analytics.trackEvent(AnalyticsEvent.CreateCompetitionStarted(KIND_ORIENTEERING))
         viewModelScope.launch(Dispatchers.IO) {
             loadingRepository.emit(true)
-            val competition = stateValue.toOrienteeringCompetition(user?.id)
+            val form = stateValue
+            val competition = form.toCompetition(CreatorFormStep.COMMON, storedCompetition(form))
             val result = if (isNew) {
                 // Создание нового
                 orienteeringCompetitionInteractor.saveCompetitionNew(competition, silent = true)
@@ -798,7 +803,7 @@ class OrienteeringCreatorViewModel(
             }
             result.onSuccess {
                 updateState {
-                    copy(competitionId = it.competitionId)
+                    copy(competitionId = it.competitionId, savedForm = form.withSavedForm().savedForm)
                 }
                 analytics.trackEvent(
                     AnalyticsEvent.CreateCompetitionStepCompleted(AnalyticsEvent.CreateCompetitionStep.COMMON)
@@ -824,38 +829,19 @@ class OrienteeringCreatorViewModel(
      * в зависимости от состояния свитчей.
      */
     fun saveStepTwo() {
-        val startEmpty = !stateValue.registrationStartOnCreate && stateValue.registrationStart == null
-        if (startEmpty) {
-            updateState {
-                copy(errors = errors.copy(isEmptyRegistrationStart = startEmpty))
-            }
-            return
-        }
-        val registrationStart = stateValue.registrationStart
-        if (!stateValue.registrationStartOnCreate && registrationStart != null && registrationStart > stateValue.startDate) {
-            updateState { copy(errors = errors.copy(isRegistrationStartAfterCompetition = true)) }
-            return
-        }
+        if (!validateRegistrationStep()) return
 
         viewModelScope.launch(Dispatchers.IO) {
-            val actualRegistrationStart = if (stateValue.registrationStartOnCreate) null else stateValue.registrationStart
-            val actualRegistrationEnd = when (stateValue.registrationEndMode) {
-                RegistrationEndMode.DAY_BEFORE_START -> stateValue.startDate - 24L * 60 * 60 * 1000
-                RegistrationEndMode.AT_COMPETITION_START -> stateValue.startDate
-                // Досрочно завершённая регистрация: момент закрытия не зависит от даты старта
-                RegistrationEndMode.CLOSED_BY_ORGANIZER -> stateValue.registrationEnd
-            }
-
-            val competition = stateValue.copy(
-                registrationStart = actualRegistrationStart,
-                registrationEnd = actualRegistrationEnd
-            ).toOrienteeringCompetition(user?.id)
+            val form = stateValue
+            val competition = form.toCompetition(CreatorFormStep.REGISTRATION, storedCompetition(form))
 
             orienteeringCompetitionInteractor.localUpdate(
                 competition,
-                stateValue.participantGroups,
+                // Группы сохраняет шаг «Группы»; список этого шага мог устареть и вернул бы прежние.
+                participantGroups = null,
                 silent = true
             )
+            updateState { copy(savedForm = form.withSavedForm().savedForm) }
 
             analytics.trackEvent(
                 AnalyticsEvent.CreateCompetitionStepCompleted(AnalyticsEvent.CreateCompetitionStep.REGISTRATION)
@@ -870,23 +856,62 @@ class OrienteeringCreatorViewModel(
         }
     }
 
+    /** Проверяет даты регистрации; ошибку показывает под полем. */
+    private fun validateRegistrationStep(): Boolean {
+        val start = stateValue.registrationStart
+        val isEmpty = !stateValue.registrationStartOnCreate && start == null
+        val isAfterCompetition =
+            !stateValue.registrationStartOnCreate && start != null && start > stateValue.startDate
+        if (isEmpty) updateState { copy(errors = errors.copy(isEmptyRegistrationStart = true)) }
+        if (isAfterCompetition) updateState { copy(errors = errors.copy(isRegistrationStartAfterCompetition = true)) }
+        return !isEmpty && !isAfterCompetition
+    }
+
+    /** Итоговые даты регистрации по выбранным переключателям «сразу после создания» и «окончание». */
+    private fun OrienteeringCreatorState.withActualRegistrationPeriod(): OrienteeringCreatorState = copy(
+        registrationStart = if (registrationStartOnCreate) null else registrationStart,
+        registrationEnd = when (registrationEndMode) {
+            RegistrationEndMode.DAY_BEFORE_START -> startDate - 24L * 60 * 60 * 1000
+            RegistrationEndMode.AT_COMPETITION_START -> startDate
+            // Досрочно завершённая регистрация: момент закрытия не зависит от даты старта
+            RegistrationEndMode.CLOSED_BY_ORGANIZER -> registrationEnd
+        }
+    )
+
+    /** Соревнование, уже записанное предыдущими проходами мастера; null — ещё не создано. */
+    private suspend fun storedCompetition(form: OrienteeringCreatorState): OrienteeringCompetition? =
+        form.competitionId?.let { orienteeringCompetitionInteractor.getCompetition(it) }
+
+    /**
+     * Соревнование для записи на шаге [step]. Введённое на следующих шагах берётся из уже сохранённого
+     * [stored] ([withLaterStepsOf]): на шаг могли вернуться, а его форма о них не знает.
+     */
+    private fun OrienteeringCreatorState.toCompetition(
+        step: CreatorFormStep,
+        stored: OrienteeringCompetition?
+    ): OrienteeringCompetition {
+        val form = if (step == CreatorFormStep.REGISTRATION) withActualRegistrationPeriod() else this
+        val edited = form.toOrienteeringCompetition(user?.id)
+        return stored?.let { edited.withLaterStepsOf(it, step) } ?: edited
+    }
+
     /**
      * Сохраняет данные третьего шага (Организатор) и переходит к четвертому.
      * Валидирует обязательное поле контактного телефона.
      */
     fun saveStepThree() {
-        if (stateValue.contactPhone.isBlank()) {
-            updateState { copy(errors = errors.copy(isEmptyContactPhone = true)) }
-            return
-        }
+        if (!validateOrganizerStep()) return
 
         viewModelScope.launch(Dispatchers.IO) {
-            val competition = stateValue.toOrienteeringCompetition(user?.id)
+            val form = stateValue
+            val competition = form.toCompetition(CreatorFormStep.ORGANIZER, storedCompetition(form))
             orienteeringCompetitionInteractor.localUpdate(
                 competition,
-                stateValue.participantGroups,
+                // Как и на шаге «Регистрация»: группы здесь не меняются.
+                participantGroups = null,
                 silent = true
             )
+            updateState { copy(savedForm = form.withSavedForm().savedForm) }
 
             analytics.trackEvent(
                 AnalyticsEvent.CreateCompetitionStepCompleted(AnalyticsEvent.CreateCompetitionStep.ORGANIZATOR)
@@ -898,6 +923,45 @@ class OrienteeringCreatorViewModel(
                     )
                 )
             }
+        }
+    }
+
+    /** Проверяет обязательный телефон организатора; ошибку показывает под полем. */
+    private fun validateOrganizerStep(): Boolean {
+        if (stateValue.contactPhone.isNotBlank()) return true
+        updateState { copy(errors = errors.copy(isEmptyContactPhone = true)) }
+        return false
+    }
+
+    /**
+     * «Сохранить и выйти» в предупреждении о несохранённых правках: записывает поля шага [step] и
+     * возвращает на предыдущий экран. Если поля заполнены неверно или записать не удалось, экран остаётся.
+     */
+    fun saveAndLeave(step: CreatorFormStep) {
+        val form = stateValue
+        if (form.competitionId == null) return
+        val isValid = when (step) {
+            CreatorFormStep.COMMON -> true
+            CreatorFormStep.REGISTRATION -> validateRegistrationStep()
+            CreatorFormStep.ORGANIZER -> validateOrganizerStep()
+        }
+        if (!isValid) return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            loadingRepository.emit(true)
+            val stored = storedCompetition(form)
+            orienteeringCompetitionInteractor.updateCompetitionNew(
+                form.toCompetition(step, stored),
+                // Правку соревнования, которое уже есть на сервере, отправляем сразу: до «Завершить»
+                // организатор может не дойти. Ещё не опубликованное ждёт конца мастера.
+                silent = stored?.serverUpdatedAt == null
+            )
+                .onSuccess {
+                    updateState { copy(savedForm = form.withSavedForm().savedForm) }
+                    back()
+                }
+                .onFailure { handleFailure(it) }
+            loadingRepository.emit(false)
         }
     }
 

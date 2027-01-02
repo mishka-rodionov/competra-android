@@ -22,23 +22,24 @@ class ScoreGraphViewModel(
 
     override fun onAction(action: BaseAction) {}
 
-    fun load(groupId: Long, competitionId: String) {
+    /** Загружает группу [groupId]; [runId] — заход, из которого открыт экран (null — соревнование без заходов). */
+    fun load(groupId: Long, competitionId: String, runId: String?) {
         analytics.trackEvent(AnalyticsEvent.ScoreGraphOpened(groupId, competitionId))
         viewModelScope.launch(Dispatchers.IO) {
             val competition = interactor.getCompetition(competitionId)
             updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
-            val group = interactor.getResultsByGroupsAuto(competitionId)
-                .firstOrNull { it.group.groupId == groupId }
+            val protocol = interactor.getGroupProtocol(competitionId, groupId, runId)
 
-            if (group == null) {
+            if (protocol == null) {
                 updateState { copy(isLoading = false) }
                 return@launch
             }
 
-            val distance = interactor.getDistanceById(group.group.distanceId).getOrNull()
+            val distance = protocol.distance
             // Формат группы — по её дистанции, иначе соревнования.
             val format = distance.effectiveFormat(competition)
             val direction = format.direction
+            val group = protocol.results
             val sortedGroup = group.copy(participants = group.participants.sortedForResults(direction))
             val scoreGraphData = buildScoreGraphData(sortedGroup, distance)
 
@@ -50,7 +51,7 @@ class ScoreGraphViewModel(
 
             updateState {
                 copy(
-                    groupTitle = sortedGroup.group.title,
+                    groupTitle = protocol.title,
                     data = scoreGraphData,
                     visibleParticipantIds = defaultVisible,
                     isLoading = false,

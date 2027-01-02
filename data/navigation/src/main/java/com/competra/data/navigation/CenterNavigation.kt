@@ -73,17 +73,37 @@ sealed class CenterNavigation: BaseNavigation {
     @Serializable
     data object StationToolsRoute : CenterNavigation()
 
+    /** Сплиты участника; [runId] — заход, из которого они открыты (null — соревнование без заходов). */
     @Serializable
-    data class ParticipantSplitsRoute(val participantId: String, val competitionId: String): CenterNavigation()
+    data class ParticipantSplitsRoute(
+        val participantId: String,
+        val competitionId: String,
+        val runId: String? = null
+    ) : CenterNavigation()
 
+    /** Таблица сплитов группы; [runId] — заход (null — соревнование без заходов). */
     @Serializable
-    data class GroupSplitsTableRoute(val groupId: Long, val competitionId: String): CenterNavigation()
+    data class GroupSplitsTableRoute(
+        val groupId: Long,
+        val competitionId: String,
+        val runId: String? = null
+    ) : CenterNavigation()
 
+    /** График отставания группы; [runId] — заход (null — соревнование без заходов). */
     @Serializable
-    data class GroupRaceGraphRoute(val groupId: Long, val competitionId: String): CenterNavigation()
+    data class GroupRaceGraphRoute(
+        val groupId: Long,
+        val competitionId: String,
+        val runId: String? = null
+    ) : CenterNavigation()
 
+    /** График баллов группы; [runId] — заход (null — соревнование без заходов). */
     @Serializable
-    data class GroupScoreGraphRoute(val groupId: Long, val competitionId: String): CenterNavigation()
+    data class GroupScoreGraphRoute(
+        val groupId: Long,
+        val competitionId: String,
+        val runId: String? = null
+    ) : CenterNavigation()
 
     @Serializable
     data class MapPickerRoute(val initLatE6: Long = 0L, val initLonE6: Long = 0L): CenterNavigation()

@@ -23,22 +23,23 @@ class RaceGraphViewModel(
 
     override fun onAction(action: BaseAction) {}
 
-    fun load(groupId: Long, competitionId: String) {
+    /** Загружает группу [groupId]; [runId] — заход, из которого открыт экран (null — соревнование без заходов). */
+    fun load(groupId: Long, competitionId: String, runId: String?) {
         analytics.trackEvent(AnalyticsEvent.RaceGraphOpened(groupId, competitionId))
         viewModelScope.launch(Dispatchers.IO) {
             val competition = interactor.getCompetition(competitionId)
             updateState { copy(competitionTitle = competition?.competition?.title.orEmpty()) }
-            val group = interactor.getResultsByGroupsAuto(competitionId)
-                .firstOrNull { it.group.groupId == groupId }
+            val protocol = interactor.getGroupProtocol(competitionId, groupId, runId)
 
-            if (group == null) {
+            if (protocol == null) {
                 updateState { copy(isLoading = false) }
                 return@launch
             }
 
             // Формат группы — по её дистанции, иначе соревнования.
-            val format = interactor.getDistanceById(group.group.distanceId).getOrNull().effectiveFormat(competition)
+            val format = protocol.distance.effectiveFormat(competition)
             val direction = format.direction
+            val group = protocol.results
             val sortedGroup = group.copy(participants = group.participants.sortedForResults(direction))
             val table = buildSplitsTable(sortedGroup)
             val raceGraphData = buildRaceGraphData(table)
@@ -51,7 +52,7 @@ class RaceGraphViewModel(
 
             updateState {
                 copy(
-                    groupTitle = sortedGroup.group.title,
+                    groupTitle = protocol.title,
                     data = raceGraphData,
                     visibleParticipantIds = defaultVisible,
                     isLoading = false,

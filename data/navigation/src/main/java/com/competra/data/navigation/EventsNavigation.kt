@@ -87,25 +87,40 @@ sealed class EventsNavigation: BaseNavigation {
      * Роут таблицы сплитов группы события.
      * @param eventId Идентификатор события.
      * @param groupId Идентификатор группы участников.
+     * @param runId Заход (лабиринт); null — соревнование без заходов.
      */
     @Serializable
-    data class EventSplitsTableRoute(val eventId: String, val groupId: Long) : EventsNavigation()
+    data class EventSplitsTableRoute(
+        val eventId: String,
+        val groupId: Long,
+        val runId: String? = null
+    ) : EventsNavigation()
 
     /**
      * Роут графика отставания от лидера (race graph) по группе события.
      * @param eventId Идентификатор события.
      * @param groupId Идентификатор группы участников.
+     * @param runId Заход (лабиринт); null — соревнование без заходов.
      */
     @Serializable
-    data class EventRaceGraphRoute(val eventId: String, val groupId: Long) : EventsNavigation()
+    data class EventRaceGraphRoute(
+        val eventId: String,
+        val groupId: Long,
+        val runId: String? = null
+    ) : EventsNavigation()
 
     /**
      * Роут графика набора очков во времени (score graph, BY_CHOICE) по группе события.
      * @param eventId Идентификатор события.
      * @param groupId Идентификатор группы участников.
+     * @param runId Заход (лабиринт); null — соревнование без заходов.
      */
     @Serializable
-    data class EventScoreGraphRoute(val eventId: String, val groupId: Long) : EventsNavigation()
+    data class EventScoreGraphRoute(
+        val eventId: String,
+        val groupId: Long,
+        val runId: String? = null
+    ) : EventsNavigation()
 
     /**
      * Роут «Мои результаты в протоколах»: подсказки по имени среди участников, внесённых

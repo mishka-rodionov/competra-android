@@ -20,12 +20,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.competra.center.data.creator.CreatorFormStep
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.TimePickerDialog
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
+import com.competra.center.data.creator.hasUnsavedChanges
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.domain.models.orienteering.RegistrationEndMode
 import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
@@ -51,9 +54,14 @@ fun RegistrationCompetitionFieldScreen(
         viewModel.initialize(competitionId)
     }
 
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges(CreatorFormStep.REGISTRATION),
+        onSaveAndLeave = { viewModel.saveAndLeave(CreatorFormStep.REGISTRATION) }
+    )
+
     RegistrationCompetitionFieldContent(
         state = state,
-        onBack = viewModel::back,
+        onBack = rememberSystemBack(),
         onNext = viewModel::saveStepTwo,
         onUpdateMaxParticipants = viewModel::updateMaxParticipants,
         onUpdateFeeEnabled = viewModel::updateFeeEnabled,

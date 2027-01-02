@@ -25,11 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSUnsavedChangesDialog
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.orienteering.Distance
 import com.competra.domain.models.orienteering.NO_DISTANCE_ID
 import com.competra.domain.models.orienteering.StandardGroups
+import com.competra.resources.R
 
 /**
  * Диалог «Добавить стандартные группы»: организатор отмечает группы из [StandardGroups.TITLES]
@@ -59,9 +62,25 @@ internal fun StandardGroupsDialog(
     var selected by remember { mutableStateOf(if (preselectAll) available.toSet() else setOf()) }
     var defaultDistance by remember { mutableStateOf(distances.firstOrNull()) }
     var isDistanceMenuExpanded by remember { mutableStateOf(false) }
+    var isConfirmShown by remember { mutableStateOf(false) }
+    val formFields = listOf(selected, defaultDistance)
+    val initialFields = remember { formFields }
+    val save = { onConfirm(titles.filter { it in selected }, defaultDistance?.id ?: NO_DISTANCE_ID) }
+    val leave = { if (formFields != initialFields) isConfirmShown = true else onDismiss() }
+
+    if (isConfirmShown) {
+        DSUnsavedChangesDialog(
+            title = stringResource(R.string.leave_unsaved_title),
+            message = stringResource(R.string.leave_unsaved_message),
+            onSaveAndLeave = save.takeIf { selected.isNotEmpty() },
+            onLeave = onDismiss,
+            onDismiss = { isConfirmShown = false }
+        )
+        return
+    }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         title = { Text("Стандартные группы") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -130,14 +149,14 @@ internal fun StandardGroupsDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(titles.filter { it in selected }, defaultDistance?.id ?: NO_DISTANCE_ID) },
+                onClick = save,
                 enabled = selected.isNotEmpty()
             ) {
                 Text("Добавить (${selected.size})")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = leave) { Text("Отмена") }
         }
     )
 }

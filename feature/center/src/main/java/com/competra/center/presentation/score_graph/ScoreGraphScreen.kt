@@ -24,12 +24,13 @@ import org.koin.androidx.compose.koinViewModel
 fun ScoreGraphScreen(
     groupId: Long,
     competitionId: String,
+    runId: String?,
     viewModel: ScoreGraphViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(groupId, competitionId) {
-        viewModel.load(groupId, competitionId)
+    LaunchedEffect(groupId, competitionId, runId) {
+        viewModel.load(groupId, competitionId, runId)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

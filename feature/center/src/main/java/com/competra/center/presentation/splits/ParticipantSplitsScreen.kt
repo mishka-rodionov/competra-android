@@ -31,12 +31,13 @@ import org.koin.androidx.compose.koinViewModel
 fun ParticipantSplitsScreen(
     participantId: String,
     competitionId: String,
+    runId: String?,
     viewModel: ParticipantSplitsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(participantId, competitionId) {
-        viewModel.load(participantId, competitionId)
+    LaunchedEffect(participantId, competitionId, runId) {
+        viewModel.load(participantId, competitionId, runId)
     }
 
     Surface(
@@ -45,7 +46,8 @@ fun ParticipantSplitsScreen(
     ) {
         Column {
             DSTopBar(
-                title = stringResource(R.string.screen_participant_splits),
+                title = listOfNotNull(stringResource(R.string.screen_participant_splits), state.runTitle)
+                    .joinToString(" · "),
                 subtitle = state.competitionTitle
             )
             val participant = state.participant

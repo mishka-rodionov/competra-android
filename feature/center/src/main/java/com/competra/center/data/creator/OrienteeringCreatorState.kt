@@ -157,7 +157,12 @@ data class OrienteeringCreatorState(
      * правка уже запущенного соревнования (например, новая группа) возвращала его в DRAFT
      * и сбрасывала секундомер.
      */
-    val loadedCompetition: OrienteeringCompetition? = null
+    val loadedCompetition: OrienteeringCompetition? = null,
+    /**
+     * Сохранённые значения полей по шагам (см. [withSavedForm]); с ними сравниваются текущие, чтобы
+     * предупредить о потере правок при «назад».
+     */
+    val savedForm: Map<CreatorFormStep, List<Any?>> = emptyMap()
 ) : BaseState {
 
     /** Координаты старта выбраны (на карте или пришли с сервера); 0,0 — значение «не задано». */

@@ -24,12 +24,13 @@ import org.koin.androidx.compose.koinViewModel
 fun EventRaceGraphScreen(
     eventId: String,
     groupId: Long,
+    runId: String?,
     viewModel: EventRaceGraphViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(eventId, groupId) {
-        viewModel.load(eventId, groupId)
+    LaunchedEffect(eventId, groupId, runId) {
+        viewModel.load(eventId, groupId, runId)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

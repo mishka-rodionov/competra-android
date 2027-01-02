@@ -60,15 +60,15 @@ fun NavGraphBuilder.eventDetailsGraph() {
     }
     composable<EventsNavigation.EventSplitsTableRoute> {
         val route = it.toRoute<EventsNavigation.EventSplitsTableRoute>()
-        EventGroupSplitsTableScreen(eventId = route.eventId, groupId = route.groupId)
+        EventGroupSplitsTableScreen(eventId = route.eventId, groupId = route.groupId, runId = route.runId)
     }
     composable<EventsNavigation.EventRaceGraphRoute> {
         val route = it.toRoute<EventsNavigation.EventRaceGraphRoute>()
-        EventRaceGraphScreen(eventId = route.eventId, groupId = route.groupId)
+        EventRaceGraphScreen(eventId = route.eventId, groupId = route.groupId, runId = route.runId)
     }
     composable<EventsNavigation.EventScoreGraphRoute> {
         val route = it.toRoute<EventsNavigation.EventScoreGraphRoute>()
-        EventScoreGraphScreen(eventId = route.eventId, groupId = route.groupId)
+        EventScoreGraphScreen(eventId = route.eventId, groupId = route.groupId, runId = route.runId)
     }
     composable<EventsNavigation.ResultLinksRoute> { ResultLinksScreen() }
     competitionLinkRequestsDestination()

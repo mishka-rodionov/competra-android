@@ -113,7 +113,8 @@ fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController:
         val route: CenterNavigation.ParticipantSplitsRoute = backStackEntry.toRoute()
         ParticipantSplitsScreen(
             participantId = route.participantId,
-            competitionId = route.competitionId
+            competitionId = route.competitionId,
+            runId = route.runId
         )
     }
 
@@ -121,7 +122,8 @@ fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController:
         val route: CenterNavigation.GroupSplitsTableRoute = backStackEntry.toRoute()
         GroupSplitsTableScreen(
             groupId = route.groupId,
-            competitionId = route.competitionId
+            competitionId = route.competitionId,
+            runId = route.runId
         )
     }
 
@@ -129,7 +131,8 @@ fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController:
         val route: CenterNavigation.GroupRaceGraphRoute = backStackEntry.toRoute()
         RaceGraphScreen(
             groupId = route.groupId,
-            competitionId = route.competitionId
+            competitionId = route.competitionId,
+            runId = route.runId
         )
     }
 
@@ -137,7 +140,8 @@ fun NavGraphBuilder.centerGraph(windowSizeClass: WindowSizeClass, navController:
         val route: CenterNavigation.GroupScoreGraphRoute = backStackEntry.toRoute()
         ScoreGraphScreen(
             groupId = route.groupId,
-            competitionId = route.competitionId
+            competitionId = route.competitionId,
+            runId = route.runId
         )
     }
 

@@ -30,7 +30,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.competra.designsystem.components.DSBottomDialog
+import com.competra.designsystem.components.DSFormBottomDialog
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
@@ -61,8 +61,6 @@ fun DistanceEditor(
     userAction: (OrienteeringCreatorAction) -> Unit,
     state: OrienteeringCreatorState,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
     val initialDistance = state.distances.getOrNull(state.editDistanceIndex)
 
     var title by remember { mutableStateOf(initialDistance?.name ?: "") }
@@ -147,8 +145,78 @@ fun DistanceEditor(
     val keyboardController = LocalSoftwareKeyboardController.current
     val view = LocalView.current
 
-    DSBottomDialog(
-        sheetState = sheetState,
+    val formFields = listOf(
+        title, lengthMeters, climbMeters, controlPointsList, formatOption, minControlsInput,
+        finishCpInput, startCpInput, description
+    )
+    val initialFields = remember { formFields }
+
+    // Кнопка «Готово» и «Сохранить и выйти». false — ошибка в полях, она показана под полем.
+    fun save(): Boolean {
+        val finishCp = finishCpInput.toIntOrNull()
+        val startCp = startCpInput.toIntOrNull()
+        // 0 и пусто — «все КП». Вне режима минимума значение не трогаем, чтобы смена
+        // формата соревнования туда и обратно не стирала минимум из Mapper.
+        val minControls = if (hasMinControls) {
+            minControlsInput.toIntOrNull()?.takeIf { it > 0 }
+        } else {
+            initialDistance?.minControlsCount
+        }
+
+        val hasErrors = when {
+            isFinishCpRequired && finishCp == null -> {
+                showFinishCpError = true
+                finishCpFocus.requestFocus()
+                true
+            }
+
+            isStartCpRequired && startCp == null -> {
+                showStartCpError = true
+                startCpFocus.requestFocus()
+                true
+            }
+
+            hasMinControls && minControls != null && minControls > controlPointsList.size -> {
+                showMinControlsError = true
+                true
+            }
+
+            else -> false
+        }
+        if (hasErrors) return false
+
+        // Сбрасываем фокус и скрываем клавиатуру при нажатии кнопки сохранения
+        focusManager.clearFocus()
+        keyboardController?.hide()
+
+        val points = controlPointsList
+
+        userAction.invoke(
+            OrienteeringCreatorAction.CreateDistance(
+                distance = Distance(
+                    id = if (state.editDistanceIndex == -1) 0L else state.distances[state.editDistanceIndex].id,
+                    competitionId = state.competitionId.orEmpty(),
+                    name = title,
+                    lengthMeters = lengthMeters.toIntOrNull() ?: 0,
+                    climbMeters = climbMeters.toIntOrNull() ?: 0,
+                    controlsCount = controlsCount.toIntOrNull() ?: 0,
+                    description = description,
+                    controlPoints = points,
+                    finishControlPoint = finishCp,
+                    startControlPoint = startCp,
+                    minControlsCount = minControls,
+                    direction = formatOption.toDistanceFields(competitionFormat).first,
+                    byChoiceMode = formatOption.toDistanceFields(competitionFormat).second
+                ),
+                index = state.editDistanceIndex
+            )
+        )
+        return true
+    }
+
+    DSFormBottomDialog(
+        hasUnsavedChanges = formFields != initialFields,
+        onSave = ::save,
         sheetContent = {
             Column(
                 modifier = Modifier
@@ -528,60 +596,7 @@ fun DistanceEditor(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                    onClick = {
-                        val finishCp = finishCpInput.toIntOrNull()
-                        if (isFinishCpRequired && finishCp == null) {
-                            showFinishCpError = true
-                            finishCpFocus.requestFocus()
-                            return@Button
-                        }
-
-                        val startCp = startCpInput.toIntOrNull()
-                        if (isStartCpRequired && startCp == null) {
-                            showStartCpError = true
-                            startCpFocus.requestFocus()
-                            return@Button
-                        }
-
-                        // 0 и пусто — «все КП». Вне режима минимума значение не трогаем, чтобы смена
-                        // формата соревнования туда и обратно не стирала минимум из Mapper.
-                        val minControls = if (hasMinControls) {
-                            minControlsInput.toIntOrNull()?.takeIf { it > 0 }
-                        } else {
-                            initialDistance?.minControlsCount
-                        }
-                        if (hasMinControls && minControls != null && minControls > controlPointsList.size) {
-                            showMinControlsError = true
-                            return@Button
-                        }
-
-                        // Сбрасываем фокус и скрываем клавиатуру при нажатии кнопки сохранения
-                        focusManager.clearFocus()
-                        keyboardController?.hide()
-
-                        val points = controlPointsList
-
-                        userAction.invoke(
-                            OrienteeringCreatorAction.CreateDistance(
-                                distance = Distance(
-                                    id = if (state.editDistanceIndex == -1) 0L else state.distances[state.editDistanceIndex].id,
-                                    competitionId = state.competitionId.orEmpty(),
-                                    name = title,
-                                    lengthMeters = lengthMeters.toIntOrNull() ?: 0,
-                                    climbMeters = climbMeters.toIntOrNull() ?: 0,
-                                    controlsCount = controlsCount.toIntOrNull() ?: 0,
-                                    description = description,
-                                    controlPoints = points,
-                                    finishControlPoint = finishCp,
-                                    startControlPoint = startCp,
-                                    minControlsCount = minControls,
-                                    direction = formatOption.toDistanceFields(competitionFormat).first,
-                                    byChoiceMode = formatOption.toDistanceFields(competitionFormat).second
-                                ),
-                                index = state.editDistanceIndex
-                            )
-                        )
-                    }
+                    onClick = { save() }
                 ) {
                     Text(text = "Готово", fontWeight = FontWeight.Bold)
                 }

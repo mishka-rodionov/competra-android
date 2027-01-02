@@ -7,6 +7,7 @@ import com.competra.domain.models.orienteering.CompetitionDiscipline
 import com.competra.domain.models.orienteering.MispunchPolicy
 
 import android.app.DatePickerDialog
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.dropUnlessResumed
+import com.competra.center.data.creator.CreatorFormStep
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.ExposedDropdownMenuOutlined
 import com.competra.designsystem.components.ImageCropperDialog
@@ -47,8 +50,11 @@ import com.competra.designsystem.components.TimePickerDialog
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.creator.OrienteeringCreatorAction
 import com.competra.center.data.creator.OrienteeringCreatorState
+import com.competra.center.data.creator.canSaveCommonStep
 import com.competra.center.data.creator.hasScoreCourses
 import com.competra.center.data.creator.hasTimeCourses
+import com.competra.center.data.creator.hasUnsavedChanges
+import com.competra.designsystem.components.DSUnsavedChangesGuard
 import com.competra.domain.models.orienteering.ByChoiceMode
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.ranksByScore
@@ -96,6 +102,11 @@ fun CommonCompetitionFieldScreen(
         }
     }
 
+    DSUnsavedChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges(CreatorFormStep.COMMON),
+        onSaveAndLeave = { viewModel.saveAndLeave(CreatorFormStep.COMMON) }.takeIf { state.canSaveCommonStep }
+    )
+
     CommonCompetitionFieldContent(
         state = state,
         onAction = viewModel::onAction,
@@ -103,7 +114,7 @@ fun CommonCompetitionFieldScreen(
         onAddressChanged = viewModel::updateAddress,
         onDescriptionChanged = viewModel::updateDescription,
         onOpenMap = { viewModel.openMapPicker() },
-        onBack = viewModel::back,
+        onBack = rememberSystemBack(),
         onNext = viewModel::saveStepOne
     )
 }
@@ -406,6 +417,16 @@ private fun CommonCompetitionFieldContent(
             Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
         }
     }
+}
+
+/**
+ * «Назад», равное системной кнопке: срабатывает и предупреждение о несохранённых правках.
+ * Нажатие во время перехода между экранами не учитывается.
+ */
+@Composable
+internal fun rememberSystemBack(): () -> Unit {
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    return dropUnlessResumed { dispatcher?.onBackPressed() }
 }
 
 /**

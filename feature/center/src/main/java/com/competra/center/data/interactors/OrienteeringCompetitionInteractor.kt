@@ -14,6 +14,7 @@ import com.competra.domain.models.orienteering.overtimePolicyFor
 import com.competra.domain.models.orienteering.OrienteeringCompetition
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.ResultStatus
+import com.competra.domain.models.orienteering.GroupProtocol
 import com.competra.domain.models.orienteering.GroupWithParticipantsAndResults
 import com.competra.domain.models.orienteering.OrienteeringCompetitionDetails
 import com.competra.domain.models.orienteering.OrienteeringParticipant
@@ -25,6 +26,7 @@ import com.competra.domain.models.orienteering.DrawSettings
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.StartTimeMode
 import com.competra.domain.models.orienteering.applyOvertimePolicy
+import com.competra.domain.models.orienteering.forRun
 import com.competra.domain.models.orienteering.isParticipantDeletionLocked
 import com.competra.domain.models.canBeMarkedDns
 import com.competra.domain.models.orienteering.effectiveControlTimeMinutes
@@ -984,6 +986,36 @@ class OrienteeringCompetitionInteractor(
         } else {
             getResultsByGroups(competitionId).getOrNull() ?: emptyList()
         }
+    }
+
+    /**
+     * Протокол группы для таблицы сплитов и графиков организатора.
+     *
+     * Заходы ведутся по локальной БД, как и экран результатов: сетка заходов хранит локальные id групп.
+     *
+     * @param groupId Id группы с экрана результатов.
+     * @param runId Заход; null — соревнование без заходов.
+     * @return null — группы нет или она не бежит заход [runId].
+     */
+    suspend fun getGroupProtocol(competitionId: String, groupId: Long, runId: String?): GroupProtocol? =
+        if (runId == null) {
+            getResultsByGroupsAuto(competitionId).firstOrNull { it.group.groupId == groupId }
+                ?.let { GroupProtocol(it, getDistanceById(it.group.distanceId).getOrNull()) }
+        } else {
+            getRunGroupProtocol(competitionId, groupId, runId)
+        }
+
+    private suspend fun getRunGroupProtocol(competitionId: String, groupId: Long, runId: String): GroupProtocol? {
+        val runs = getRuns(competitionId)
+        val distanceId = runs.distanceIdFor(runId, groupId) ?: return null
+        return getResultsByGroups(competitionId).getOrNull().orEmpty().firstOrNull { it.group.groupId == groupId }
+            ?.let { group ->
+                GroupProtocol(
+                    results = group.forRun(runId, runs, getCompetitionResults(competitionId)),
+                    distance = getDistanceById(distanceId).getOrNull(),
+                    run = runs.run(runId)
+                )
+            }
     }
 
     /**
