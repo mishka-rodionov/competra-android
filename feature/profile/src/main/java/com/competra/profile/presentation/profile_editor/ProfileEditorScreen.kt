@@ -13,6 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.ui.components.HeartRateZonesList
 import androidx.compose.foundation.layout.Column
@@ -23,7 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,15 +36,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.ImageCropperDialog
-import com.competra.designsystem.components.NetworkImage
+import com.competra.designsystem.components.DSAvatar
 import com.competra.profile.presentation.components.GenderSelector
 import com.competra.domain.models.Gender
 import com.competra.ui.components.toCropRect
@@ -120,12 +119,12 @@ private fun ProfileEditorContent(
     ) {
         // Аватарка пользователя
         Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            NetworkImage(
-                url = user?.avatarUrl,
-                cropRect = user?.avatarCropRect?.toFractionalRect(),
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape)
+            DSAvatar(
+                photoUrl = user?.avatarUrl,
+                firstName = user?.firstName,
+                lastName = user?.lastName,
+                size = 100.dp,
+                cropRect = user?.avatarCropRect?.toFractionalRect()
             )
             // Место под нажатие больше кружка: сдвиг оставляет сам кружок на краю фото.
             DSRoundIconButton(
@@ -270,11 +269,10 @@ private fun HeartRateSection(state: ProfileEditorState, onAction: (ProfileEditor
     }
 }
 
-@Preview(showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 private fun ProfileEditorPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         ProfileEditorContent(
             state = ProfileEditorState(
                 user = User(

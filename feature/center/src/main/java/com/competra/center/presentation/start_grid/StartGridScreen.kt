@@ -9,12 +9,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSNumberBadge
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
@@ -387,19 +387,11 @@ private fun StartGridParticipantCard(participant: OrienteeringParticipant) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = participant.startNumber,
-                    style = MaterialTheme.typography.titleMedium.tabularNumbers(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
+            DSNumberBadge(
+                text = participant.startNumber,
+                minSize = 40.dp,
+                textStyle = MaterialTheme.typography.titleMedium
+            )
 
             Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
 

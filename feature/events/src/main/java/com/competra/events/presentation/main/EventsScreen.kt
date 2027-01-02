@@ -3,6 +3,8 @@ package com.competra.events.presentation.main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,42 +17,39 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
-import com.competra.designsystem.colors.semanticColors
-import com.competra.designsystem.components.clickRipple
+import com.competra.designsystem.components.DSButton
+import com.competra.designsystem.components.DSButtonSize
+import com.competra.designsystem.components.DSButtonStyle
+import com.competra.designsystem.components.DSCard
+import com.competra.designsystem.components.DSCardStyle
+import com.competra.designsystem.components.DSEmptyState
+import com.competra.designsystem.components.DSErrorRow
+import com.competra.designsystem.components.DSErrorState
+import com.competra.designsystem.components.DSStatusChip
+import com.competra.designsystem.components.DSStatusChipStyle
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.Competition
 import com.competra.domain.models.Coordinates
@@ -66,6 +65,8 @@ import com.competra.events.presentation.filter.EventsFilterBottomSheet
 import com.competra.utils.DateTimeFormat
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.stringResource
+import com.competra.ui.labels.CompetitionStatusChip
+import com.competra.ui.labels.competitionStatusColor
 import com.competra.ui.labels.labelRes
 import com.competra.utils.foreignZoneOffset
 import com.competra.utils.toUtcLabel
@@ -114,7 +115,9 @@ fun EventsScreen(viewModel: EventsViewModel = koinViewModel()) {
             // обновлении уже загруженный список остаётся (о сбое сообщит глобальный диалог).
             if (refreshState is LoadState.Error && events.itemCount == 0) {
                 EventsStateContainer {
-                    EventsErrorState(
+                    DSErrorState(
+                        title = stringResource(R.string.events_error_title),
+                        subtitle = stringResource(R.string.events_error_subtitle),
                         onRetry = { events.retry() },
                         modifier = Modifier.fillMaxSize()
                     )
@@ -183,66 +186,64 @@ private fun TodayStartCard(
 ) {
     val start = todayStart.start
     val session = todayStart.session
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickRipple { onAction(EventsAction.EventClick(start.competitionId)) },
-        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    DSCard(
+        modifier = modifier,
+        style = DSCardStyle.ACCENT,
+        onClick = { onAction(EventsAction.EventClick(start.competitionId)) }
     ) {
-        Column(modifier = Modifier.padding(Dimens.SIZE_BASE.dp)) {
-            Text(
-                text = stringResource(R.string.today_start_title),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+        Text(
+            text = stringResource(R.string.today_start_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+        Spacer(modifier = Modifier.height(Dimens.SIZE_QUARTER.dp))
+        Text(
+            text = start.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = stringResource(
+                R.string.today_start_time,
+                DateTimeFormat.transformLongToTime(start.startDate, start.zone)
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+        Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
+        if (todayStart.isTrackInProgress) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(
+                        if (session?.isRecording == true) R.string.today_start_recording else R.string.today_start_uploading
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f)
+                )
+                DSButton(
+                    text = stringResource(R.string.today_start_open_track),
+                    style = DSButtonStyle.SECONDARY,
+                    size = DSButtonSize.COMPACT,
+                    onClick = { onAction(EventsAction.OpenLiveTrack(start.competitionId)) }
+                )
+            }
+        } else {
+            DSButton(
+                text = stringResource(R.string.today_start_track_button),
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onAction(EventsAction.StartLiveTrack(start.competitionId)) }
             )
             Spacer(modifier = Modifier.height(Dimens.SIZE_QUARTER.dp))
             Text(
-                text = start.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = stringResource(
-                    R.string.today_start_time,
-                    DateTimeFormat.transformLongToTime(start.startDate, start.zone)
-                ),
+                text = stringResource(R.string.today_start_track_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
-            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-            if (todayStart.isTrackInProgress) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(
-                            if (session?.isRecording == true) R.string.today_start_recording else R.string.today_start_uploading
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedButton(onClick = { onAction(EventsAction.OpenLiveTrack(start.competitionId)) }) {
-                        Text(text = stringResource(R.string.today_start_open_track))
-                    }
-                }
-            } else {
-                Button(
-                    onClick = { onAction(EventsAction.StartLiveTrack(start.competitionId)) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = stringResource(R.string.today_start_track_button))
-                }
-                Spacer(modifier = Modifier.height(Dimens.SIZE_QUARTER.dp))
-                Text(
-                    text = stringResource(R.string.today_start_track_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
         }
     }
 }
@@ -253,8 +254,19 @@ private fun TodayStartCard(
  */
 @Composable
 private fun EventsStateContainer(content: @Composable () -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { Box(modifier = Modifier.fillParentMaxSize()) { content() } }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val viewportHeight = maxHeight
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            item {
+                // Не ниже экрана, но может быть выше: при крупном шрифте содержимое не сжимается, а прокручивается.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = viewportHeight),
+                    contentAlignment = Alignment.Center
+                ) { content() }
+            }
+        }
     }
 }
 
@@ -272,25 +284,11 @@ private fun EventsAppendFooter(loadState: LoadState, onRetry: () -> Unit) {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp))
             }
         }
-        is LoadState.Error -> {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Dimens.SIZE_BASE.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.events_error_title),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.width(Dimens.SIZE_HALF.dp))
-                TextButton(onClick = onRetry, modifier = Modifier.wrapContentSize()) {
-                    Text(text = stringResource(R.string.events_error_retry))
-                }
-            }
-        }
+        is LoadState.Error -> DSErrorRow(
+            text = stringResource(R.string.events_error_title),
+            onRetry = onRetry,
+            modifier = Modifier.padding(vertical = Dimens.SIZE_HALF.dp)
+        )
         else -> Unit
     }
 }
@@ -312,76 +310,24 @@ private fun EventsEmptyState(
         R.string.events_empty_subtitle
     }
 
-    Column(
-        modifier = modifier.padding(Dimens.SIZE_DOUBLE.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_info_24px),
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_TWO.dp))
-        Text(
-            text = stringResource(id = titleRes),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_SINGLE.dp))
-        Text(
-            text = stringResource(id = subtitleRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        if (isFilterActive) {
-            Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-            OutlinedButton(onClick = onResetFilter) {
-                Text(text = stringResource(id = R.string.filter_reset))
+    DSEmptyState(
+        title = stringResource(titleRes),
+        icon = ImageVector.vectorResource(R.drawable.ic_info_24px),
+        modifier = modifier,
+        subtitle = stringResource(subtitleRes),
+        action = if (isFilterActive) {
+            {
+                DSButton(
+                    text = stringResource(R.string.filter_reset),
+                    style = DSButtonStyle.SECONDARY,
+                    size = DSButtonSize.COMPACT,
+                    onClick = onResetFilter
+                )
             }
+        } else {
+            null
         }
-    }
-}
-
-/** Экран-заглушка при ошибке загрузки списка соревнований. */
-@Composable
-private fun EventsErrorState(
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.padding(Dimens.SIZE_DOUBLE.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_info_24px),
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_TWO.dp))
-        Text(
-            text = stringResource(id = R.string.events_error_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_SINGLE.dp))
-        Text(
-            text = stringResource(id = R.string.events_error_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-        Button(onClick = onRetry) {
-            Text(text = stringResource(id = R.string.events_error_retry))
-        }
-    }
+    )
 }
 
 @Composable
@@ -393,7 +339,7 @@ private fun EventsFilterBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SIZE_TWO.dp),
+            .padding(horizontal = Dimens.SIZE_HALF.dp),
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -428,17 +374,13 @@ fun EventItem(
     event: Competition,
     userAction: (EventsAction) -> Unit
 ) {
-    val accent = statusColor(event.status)
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickRipple {
-                userAction.invoke(EventsAction.EventClick(event.id))
-            },
-        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp), // Скругление карточки 16 dp
-        elevation = CardDefaults.cardElevation(defaultElevation = Dimens.SIZE_TWO.dp), // 2 dp
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(Dimens.SIZE_SINGLE.dp, MaterialTheme.colorScheme.outlineVariant)
+    val accent = competitionStatusColor(event.status)
+    // У карточки события и рамка, и тень. Отступы — внутри: полоса статуса идёт до края.
+    DSCard(
+        style = DSCardStyle.OUTLINED,
+        elevation = Dimens.ELEVATION_CARD.dp,
+        onClick = { userAction.invoke(EventsAction.EventClick(event.id)) },
+        contentPadding = PaddingValues()
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             // Боковая акцент-полоса по статусу соревнования
@@ -455,9 +397,13 @@ fun EventItem(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SportBadge(stringResource(event.kindOfSport.labelRes()))
+                    DSStatusChip(
+                        text = stringResource(event.kindOfSport.labelRes()),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        style = DSStatusChipStyle.LABEL
+                    )
                     Spacer(modifier = Modifier.weight(1f))
-                    StatusChip(event.status)
+                    CompetitionStatusChip(event.status)
                 }
 
                 Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
@@ -533,112 +479,7 @@ private fun MetaRow(iconRes: Int, text: String) {
     }
 }
 
-/** Бейдж вида спорта. */
-@Composable
-private fun SportBadge(name: String) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.SIZE_BASE.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = Dimens.SIZE_HALF.dp, vertical = Dimens.SIZE_QUARTER.dp)
-    ) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    }
-}
-
-/**
- * Чип статуса соревнования.
- * Активные статусы (открытая регистрация, идущие) выделяются сплошной заливкой,
- * пассивные — мягким тинтом, чтобы важные события сразу бросались в глаза.
- */
-@Composable
-private fun StatusChip(status: CompetitionStatus) {
-    val label = statusLabel(status)
-    if (label.isEmpty()) return
-    val color = statusColor(status)
-
-    if (isEmphasizedStatus(status)) {
-        // Сплошная яркая плашка с контрастным текстом
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.SIZE_BASE.dp))
-                .background(color)
-                .padding(horizontal = Dimens.SIZE_TEN.dp, vertical = Dimens.SIZE_SIX.dp)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = statusOnColor(status)
-            )
-        }
-    } else {
-        // Приглушённый тинт + точка
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.SIZE_BASE.dp))
-                .background(color.copy(alpha = 0.14f))
-                .padding(horizontal = Dimens.SIZE_HALF.dp, vertical = Dimens.SIZE_QUARTER.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(Dimens.SIZE_HALF.dp)
-                    .clip(CircleShape)
-                    .background(color)
-            )
-            Spacer(modifier = Modifier.width(Dimens.SIZE_QUARTER.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = color
-            )
-        }
-    }
-}
-
-/** Активные статусы, которые нужно акцентировать сильнее остальных. */
-private fun isEmphasizedStatus(status: CompetitionStatus): Boolean =
-    status == CompetitionStatus.REGISTRATION_OPEN || status == CompetitionStatus.IN_PROGRESS
-
-/** Контрастный цвет текста для сплошной плашки активного статуса. */
-@Composable
-private fun statusOnColor(status: CompetitionStatus): Color = when (status) {
-    CompetitionStatus.REGISTRATION_OPEN -> MaterialTheme.colorScheme.onPrimary
-    CompetitionStatus.IN_PROGRESS -> MaterialTheme.colorScheme.onSecondary
-    else -> MaterialTheme.colorScheme.onSurface
-}
-
-/** Семантический цвет статуса (см. DESIGN.md). */
-@Composable
-private fun statusColor(status: CompetitionStatus): Color = when (status) {
-    CompetitionStatus.REGISTRATION_OPEN -> MaterialTheme.colorScheme.primary
-    CompetitionStatus.IN_PROGRESS -> MaterialTheme.colorScheme.secondary
-    CompetitionStatus.REGISTRATION_CLOSED -> MaterialTheme.colorScheme.tertiary
-    CompetitionStatus.FINISHED, CompetitionStatus.ARCHIVED -> semanticColors().finishedStatus
-    else -> MaterialTheme.colorScheme.onSurfaceVariant // DRAFT, CREATED, UNKNOWN
-}
-
-/** Подпись статуса из строковых ресурсов. */
-@Composable
-private fun statusLabel(status: CompetitionStatus): String = when (status) {
-    CompetitionStatus.DRAFT -> stringResource(R.string.status_draft)
-    CompetitionStatus.CREATED -> stringResource(R.string.status_created)
-    CompetitionStatus.REGISTRATION_OPEN -> stringResource(R.string.status_registration_open)
-    CompetitionStatus.REGISTRATION_CLOSED -> stringResource(R.string.status_registration_closed)
-    CompetitionStatus.IN_PROGRESS -> stringResource(R.string.status_in_progress)
-    CompetitionStatus.FINISHED -> stringResource(R.string.status_finished)
-    CompetitionStatus.ARCHIVED -> stringResource(R.string.status_archived)
-    CompetitionStatus.UNKNOWN -> ""
-}
-
-@Preview(showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 fun EventItemPreview() {
     val mockEvent = Competition(
@@ -655,7 +496,7 @@ fun EventItemPreview() {
         timeZoneId = "Europe/Moscow"
     )
 
-    MaterialTheme {
+    DSPreviewTheme {
         Box(modifier = Modifier.padding(16.dp)) {
             EventItem(
                 event = mockEvent,

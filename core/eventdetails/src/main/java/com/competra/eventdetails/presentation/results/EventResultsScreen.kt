@@ -2,8 +2,8 @@ package com.competra.eventdetails.presentation.results
 
 import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.components.DSTopBar
-import com.competra.designsystem.theme.tabularNumbers
-import com.competra.domain.models.orienteering.placeLabel
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,17 +11,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
@@ -34,26 +30,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.resources.R
 import com.competra.ui.components.TeamStandingsContent
 import com.competra.ui.components.RunStandingsContent
 import com.competra.ui.components.RunTabs
 import com.competra.ui.components.ResultsModeToggle
-import com.competra.designsystem.components.clickRipple
 import com.competra.domain.models.ResultStatus
-import com.competra.domain.models.orienteering.ranksByScore
 import com.competra.domain.models.orienteering.ByChoiceMode
 import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.ParticipantWithResult
 import com.competra.domain.models.orienteering.displayPlace
+import com.competra.eventdetails.presentation.ResultsTable
 import com.competra.eventdetails.presentation.SplitsBottomSheet
-import com.competra.eventdetails.presentation.formatResultScore
-import com.competra.eventdetails.presentation.formatResultTime
 import com.competra.domain.models.participant_link.LinkRequestSource
 import com.competra.eventdetails.presentation.result_links.LinkRequestConfirmDialog
 import com.competra.eventdetails.presentation.result_links.label
@@ -197,10 +188,11 @@ fun EventResultsScreen(
                                         }
                                     }
                                 }
-                                ResultsList(
+                                ResultsTable(
                                     participants = groups[page].participants,
                                     direction = state.formats.of(groupRemoteId ?: 0L).direction,
                                     byChoiceMode = state.formats.of(groupRemoteId ?: 0L).byChoiceMode,
+                                    textStyle = MaterialTheme.typography.bodyLarge,
                                     onParticipantClick = { viewModel.onAction(EventResultsAction.ShowSplits(it)) }
                                 )
                             }
@@ -355,176 +347,47 @@ private fun linkFooter(
     }
 }
 
-/**
- * Список результатов для конкретной группы.
- *
- * @param participants Список участников с их результатами.
- */
-@Composable
-private fun ResultsList(
-    participants: List<ParticipantWithResult>,
-    direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
-    byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
-    onParticipantClick: (ParticipantWithResult) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-    ) {
-        item {
-            ResultsHeader()
-        }
-        items(participants) { item ->
-            ResultItem(
-                item = item,
-                direction = direction,
-                byChoiceMode = byChoiceMode,
-                onClick = { onParticipantClick(item) }
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-    }
-}
-
-/**
- * Заголовок таблицы результатов.
- */
-@Composable
-private fun ResultsHeader() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp)
-    ) {
-        Text(text = "№", modifier = Modifier.weight(0.1f), fontWeight = FontWeight.Bold)
-        Text(text = "Участник", modifier = Modifier.weight(0.5f), fontWeight = FontWeight.Bold)
-        Text(text = "Результат", modifier = Modifier.weight(0.3f), fontWeight = FontWeight.Bold)
-        Text(text = "Место", modifier = Modifier.weight(0.1f), fontWeight = FontWeight.Bold)
-    }
-}
-
-/**
- * Строка результата участника.
- *
- * Для формата "по выбору" (BY_CHOICE) клик по строке отключён — просмотр сплитов не имеет
- * смысла (порядок посещения КП не регламентирован). В score-О вместо времени показываются баллы
- * и время вместе (приоритет в определении победителя у баллов), в «по выбору» с минимумом КП — время.
- *
- * @param item Данные участника и его результата.
- */
-@Composable
-private fun ResultItem(
-    item: ParticipantWithResult,
-    direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
-    byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
-    onClick: () -> Unit
-) {
-    val isByChoice = direction == OrienteeringDirection.BY_CHOICE
-    val showsScore = ranksByScore(direction, byChoiceMode)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .let { if (isByChoice) it else it.clickRipple(onClick = onClick) }
-            .padding(vertical = 12.dp)
-    ) {
-        Text(
-            text = item.participant.startNumber,
-            modifier = Modifier.weight(0.1f),
-            style = LocalTextStyle.current.tabularNumbers()
-        )
-        Text(
-            text = "${item.participant.lastName} ${item.participant.firstName}",
-            modifier = Modifier.weight(0.5f)
-        )
-        if (showsScore && item.result?.status == ResultStatus.FINISHED) {
-            Column(modifier = Modifier.weight(0.3f)) {
-                Text(
-                    text = formatResultScore(item.result),
-                    fontWeight = FontWeight.Bold,
-                    style = LocalTextStyle.current.tabularNumbers()
-                )
-                Text(
-                    text = formatResultTime(item.result),
-                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            Text(
-                text = formatResultTime(item.result),
-                modifier = Modifier.weight(0.3f),
-                style = LocalTextStyle.current.tabularNumbers()
-            )
-        }
-        Text(
-            text = item.placeLabel ?: "-",
-            modifier = Modifier.weight(0.1f),
-            style = LocalTextStyle.current.tabularNumbers()
-        )
-    }
-}
-
-
-@Preview(showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 private fun EventResultsPreview() {
     val mockParticipants = listOf(
-        ParticipantWithResult(
-            participant = OrienteeringParticipant(
-                id = "id1",
-                userId = "user_1",
-                firstName = "Иван",
-                lastName = "Иванов",
-                groupId = 1,
-                groupName = "М21",
-                competitionId = "1",
-                commandName = "Команда А",
-                startNumber = "101",
-                startTime = 0L,
-                chipNumber = "12345",
-                comment = "",
-                isChipGiven = true
-            ),
-            result = OrienteeringResult(
-                id = 1,
-                competitionId = "1",
-                groupId = 1,
-                participantId = "id1",
-                totalTime = 1800L,
-                rank = 1,
-                status = ResultStatus.REGISTERED
-            )
-        ),
-        ParticipantWithResult(
-            participant = OrienteeringParticipant(
-                id = "id2",
-                userId = "user_2",
-                firstName = "Петр",
-                lastName = "Петров",
-                groupId = 1,
-                groupName = "М21",
-                competitionId = "1",
-                commandName = "Команда Б",
-                startNumber = "102",
-                startTime = 0L,
-                chipNumber = "54321",
-                comment = "",
-                isChipGiven = true
-            ),
-            result = OrienteeringResult(
-                id = 2,
-                competitionId = "1",
-                groupId = 1,
-                participantId = "id2",
-                totalTime = 1950L,
-                rank = 2,
-                status = ResultStatus.FINISHED
-            )
-        )
+        previewResult("Иван", "Иванов", "101", rank = 1),
+        previewResult("Петр", "Петров", "102", rank = 2)
     )
-    MaterialTheme {
-        ResultsList(participants = mockParticipants, onParticipantClick = {})
+    DSPreviewTheme {
+        ResultsTable(
+            participants = mockParticipants,
+            direction = OrienteeringDirection.FORWARD,
+            byChoiceMode = ByChoiceMode.DEFAULT,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            onParticipantClick = {}
+        )
     }
 }
+
+private fun previewResult(firstName: String, lastName: String, startNumber: String, rank: Int) = ParticipantWithResult(
+    participant = OrienteeringParticipant(
+        id = startNumber,
+        userId = "",
+        firstName = firstName,
+        lastName = lastName,
+        groupId = 1,
+        groupName = "М21",
+        competitionId = "1",
+        commandName = "Команда А",
+        startNumber = startNumber,
+        startTime = 0L,
+        chipNumber = "12345",
+        comment = "",
+        isChipGiven = true
+    ),
+    result = OrienteeringResult(
+        id = 1,
+        competitionId = "1",
+        groupId = 1,
+        participantId = startNumber,
+        totalTime = 3600L + rank * 120L,
+        rank = rank,
+        status = ResultStatus.FINISHED
+    )
+)

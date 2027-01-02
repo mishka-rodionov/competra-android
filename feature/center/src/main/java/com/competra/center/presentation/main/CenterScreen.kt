@@ -1,6 +1,13 @@
 package com.competra.center.presentation.main
 
 import androidx.compose.foundation.background
+import com.competra.designsystem.components.DSButton
+import com.competra.designsystem.components.DSCard
+import com.competra.designsystem.components.DSCardStyle
+import com.competra.designsystem.components.DSConfirmSheet
+import com.competra.designsystem.components.DSEmptyState
+import com.competra.designsystem.components.DSErrorState
+import com.competra.designsystem.components.DSNavigationCard
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.NetworkImage
 import androidx.compose.foundation.layout.*
@@ -25,12 +32,11 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.competra.designsystem.components.clickRipple
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.CenterEffects
 import com.competra.center.data.main.CenterState
@@ -72,10 +78,13 @@ fun CenterScreen(viewModel: CenterViewModel = koinViewModel()) {
     }
 
     state.deletingCompetition?.let { competition ->
-        DeleteCompetitionDialog(
-            competition = competition,
-            onDismiss = { handleEffects(CenterEffects.HideDeleteCompetitionDialog) },
-            onConfirm = { handleEffects(CenterEffects.DeleteCompetition(competition)) }
+        DSConfirmSheet(
+            title = "Удалить соревнование?",
+            message = competition.competition.title,
+            confirmText = stringResource(R.string.action_delete),
+            isDanger = true,
+            onConfirm = { handleEffects(CenterEffects.DeleteCompetition(competition)) },
+            onDismiss = { handleEffects(CenterEffects.HideDeleteCompetitionDialog) }
         )
     }
 }
@@ -117,22 +126,12 @@ private fun AuthorizedCenterContent(state: CenterState, handleEffects: (CenterEf
         Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
 
         // Кнопка создания нового события
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            onClick = { handleEffects(CenterEffects.OpenKindOfSports) },
-            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_add_24px),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Создать новое событие", fontSize = 16.sp)
-        }
+        DSButton(
+            text = "Создать новое событие",
+            modifier = Modifier.fillMaxWidth(),
+            iconLeft = R.drawable.ic_add_24px,
+            onClick = { handleEffects(CenterEffects.OpenKindOfSports) }
+        )
 
         Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
         StationToolsEntryCard(onClick = { handleEffects(CenterEffects.OpenStationTools) })
@@ -149,7 +148,10 @@ private fun AuthorizedCenterContent(state: CenterState, handleEffects: (CenterEf
             when {
                 // Локальная БД отвечает мгновенно — до первого ответа просто пусто, без заглушки.
                 !state.isLocalLoaded -> Unit
-                state.controlledEvents.isEmpty() -> EmptyControlledEventsView(state.refresh)
+                state.controlledEvents.isEmpty() -> EmptyControlledEventsView(
+                    refresh = state.refresh,
+                    onRetry = { handleEffects(CenterEffects.Refresh) }
+                )
                 else -> Column {
                     Text(
                         text = "Мои старты (${state.controlledEvents.size})",
@@ -190,20 +192,9 @@ private fun EventControlCard(
     orienteeringCompetition: OrienteeringCompetition,
     userAction: (CenterEffects) -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickRipple {
-                userAction.invoke(CenterEffects.OpenOrienteeringEventControl(eventId))
-            },
-        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
+    DSCard(onClick = { userAction.invoke(CenterEffects.OpenOrienteeringEventControl(eventId)) }) {
         Row(
-            modifier = Modifier
-                .padding(Dimens.SIZE_BASE.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Миниатюра события
@@ -295,41 +286,23 @@ private fun UnauthorizedCenterView(handleEffects: (CenterEffects) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(Dimens.SIZE_DOUBLE.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(Dimens.SIZE_BASE.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_build_24px),
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+        DSEmptyState(
+            title = "Станьте организатором",
+            icon = ImageVector.vectorResource(R.drawable.ic_build_24px),
+            subtitle = "Войдите в аккаунт, чтобы создавать свои соревнования и управлять участниками.",
+            action = {
+                DSButton(
+                    text = stringResource(R.string.center_login_action),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { handleEffects(CenterEffects.OpenLogin) }
+                )
+            }
         )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-        Text(
-            text = "Станьте организатором",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Войдите в аккаунт, чтобы создавать свои соревнования и управлять участниками.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            onClick = { handleEffects(CenterEffects.OpenLogin) },
-            shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
-        ) {
-            Text(text = stringResource(R.string.center_login_action), fontSize = 16.sp)
-        }
-        Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
         // Инструменты оборудования не требуют аккаунта — судья может настроить станции без входа.
         StationToolsEntryCard(onClick = { handleEffects(CenterEffects.OpenStationTools) })
     }
@@ -340,42 +313,13 @@ private fun UnauthorizedCenterView(handleEffects: (CenterEffects) -> Unit) {
  */
 @Composable
 private fun StationToolsEntryCard(onClick: () -> Unit) {
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickRipple(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.SIZE_BASE.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(Dimens.SIZE_BASE.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_build_24px),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Станции и чипы",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Проверка, очистка и запись чипов, настройка станций",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_chevron_forward_24px),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+    DSNavigationCard(
+        text = stringResource(R.string.center_station_tools),
+        onClick = onClick,
+        icon = ImageVector.vectorResource(R.drawable.ic_build_24px),
+        subtitle = stringResource(R.string.center_station_tools_subtitle),
+        style = DSCardStyle.OUTLINED
+    )
 }
 
 /**
@@ -384,7 +328,7 @@ private fun StationToolsEntryCard(onClick: () -> Unit) {
  * Прокручиваемая, чтобы работал жест pull-to-refresh.
  */
 @Composable
-private fun EmptyControlledEventsView(refresh: RemoteRefreshState) {
+private fun EmptyControlledEventsView(refresh: RemoteRefreshState, onRetry: () -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val viewportHeight = maxHeight
         Box(
@@ -395,7 +339,7 @@ private fun EmptyControlledEventsView(refresh: RemoteRefreshState) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(viewportHeight),
+                    .heightIn(min = viewportHeight),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -411,19 +355,16 @@ private fun EmptyControlledEventsView(refresh: RemoteRefreshState) {
                 } else if (refresh.isFailed && refresh.lastUpdatedAt == null) {
                     // Список с сервера ещё ни разу не загрузился (новое устройство без связи) —
                     // «нет событий» было бы неправдой: они могут быть на сервере.
-                    Text(
-                        text = "Не удалось загрузить события с сервера.\n" +
-                            "Они появятся, когда будет связь, — или потяните экран вниз.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                    DSErrorState(
+                        title = stringResource(R.string.center_error_title),
+                        subtitle = stringResource(R.string.center_error_subtitle),
+                        onRetry = onRetry
                     )
                 } else {
-                    Text(
-                        text = "У вас пока нет созданных событий.\nНажмите кнопку выше, чтобы начать.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                    DSEmptyState(
+                        title = stringResource(R.string.center_empty_title),
+                        icon = ImageVector.vectorResource(R.drawable.ic_date_range_24px),
+                        subtitle = stringResource(R.string.center_empty_subtitle)
                     )
                 }
             }
@@ -431,78 +372,12 @@ private fun EmptyControlledEventsView(refresh: RemoteRefreshState) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DeleteCompetitionDialog(
-    competition: OrienteeringCompetition,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(Dimens.SIZE_BASE.dp)
-                .fillMaxWidth()
-        ) {
-            Text(
-                text = "Удалить соревнование?",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-
-            Text(
-                text = competition.competition.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_DOUBLE.dp))
-
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                onClick = onConfirm
-            ) {
-                Text(text = "Удалить", fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
-
-            OutlinedButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(Dimens.SIZE_BASE.dp),
-                onClick = onDismiss
-            ) {
-                Text(text = "Отмена", fontWeight = FontWeight.Bold)
-            }
-
-            Spacer(modifier = Modifier.height(Dimens.SIZE_BASE.dp))
-        }
-    }
-}
-
 // Поправка для ресурса иконки даты, если в предыдущих шагах использовался ic_date_range_24px
 private val R.datasource_ic_date_range_24px: Int get() = R.drawable.ic_date_range_24px
 
-@Preview(showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
-private fun CenterScreenAuthPreview() {
+private fun CenterScreenAuthPreview() = DSPreviewTheme {
     CenterScreenContent(
         state = CenterState(
             isAuthed = true,
@@ -532,4 +407,10 @@ private fun CenterScreenAuthPreview() {
         ),
         handleEffects = {}
     )
+}
+
+@DSPreviews
+@Composable
+private fun CenterScreenUnauthorizedPreview() = DSPreviewTheme {
+    CenterScreenContent(state = CenterState(isAuthed = false), handleEffects = {})
 }

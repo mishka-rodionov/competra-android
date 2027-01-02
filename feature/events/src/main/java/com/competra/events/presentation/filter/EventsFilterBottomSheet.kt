@@ -72,13 +72,13 @@ fun EventsFilterBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens.SIZE_TWO.dp)
+                    .padding(horizontal = Dimens.SIZE_HALF.dp)
             ) {
                 Text(
                     text = stringResource(R.string.filter_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = Dimens.SIZE_SINGLE.dp)
+                    modifier = Modifier.padding(vertical = Dimens.SIZE_HALF.dp)
                 )
 
                 DateSection(
@@ -88,7 +88,7 @@ fun EventsFilterBottomSheet(
                     onDateToChange = { draft = draft.copy(dateTo = it) }
                 )
 
-                Spacer(modifier = Modifier.height(Dimens.SIZE_SINGLE.dp))
+                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
 
                 SportSection(
                     selected = draft.kindOfSports,
@@ -99,7 +99,7 @@ fun EventsFilterBottomSheet(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(Dimens.SIZE_SINGLE.dp))
+                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
 
                 StatusSection(
                     selected = draft.statuses,
@@ -115,7 +115,7 @@ fun EventsFilterBottomSheet(
                     onIncludeTestChange = { draft = draft.copy(includeTest = it) }
                 )
 
-                Spacer(modifier = Modifier.height(Dimens.SIZE_TWO.dp))
+                Spacer(modifier = Modifier.height(Dimens.SIZE_BASE_HALF.dp))
 
                 DSButton(
                     text = stringResource(R.string.filter_apply),
@@ -123,7 +123,7 @@ fun EventsFilterBottomSheet(
                     onClick = { onApply(draft) }
                 )
 
-                Spacer(modifier = Modifier.height(Dimens.SIZE_SINGLE.dp))
+                Spacer(modifier = Modifier.height(Dimens.SIZE_HALF.dp))
             }
         }
     )
@@ -178,7 +178,7 @@ private fun DatePickerRow(
                     calendar.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }
-            .padding(vertical = Dimens.SIZE_SINGLE.dp),
+            .padding(vertical = Dimens.SIZE_HALF.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -266,10 +266,10 @@ private fun DebugSection(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onIncludeTestChange(!includeTest) }
-            .padding(vertical = Dimens.SIZE_SINGLE.dp),
+            .padding(vertical = Dimens.SIZE_HALF.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = Dimens.SIZE_HALF.dp)) {
             Text(
                 text = "Показывать тестовые",
                 style = MaterialTheme.typography.bodyLarge
@@ -293,7 +293,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = Dimens.SIZE_SINGLE.dp, bottom = 4.dp)
+        modifier = Modifier.padding(top = Dimens.SIZE_HALF.dp, bottom = 4.dp)
     )
 }
 

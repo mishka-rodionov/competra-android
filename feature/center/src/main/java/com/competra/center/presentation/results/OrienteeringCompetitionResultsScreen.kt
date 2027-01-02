@@ -3,6 +3,7 @@ package com.competra.center.presentation.results
 import androidx.compose.foundation.layout.Column
 import com.competra.center.presentation.results.OrienteeringCompetitionResultsViewModel.OrienteeringResultsAction
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSNumberBadge
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
@@ -17,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ShareCompat
@@ -38,6 +37,8 @@ import com.competra.center.data.results.ImportResultRow
 import com.competra.center.data.results.ImportResultsDiff
 import com.competra.designsystem.components.DSTextInput
 import com.competra.designsystem.components.clickRipple
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.ResultStatus
 import com.competra.domain.models.orienteering.ranksByScore
@@ -531,27 +532,16 @@ fun ResultParticipantCard(
                 // «На дистанции» в кружок не помещается — эта подпись стоит на месте времени.
                 else -> "—"
             }
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(
-                        if (result.result?.rank == 1) semanticColors().firstPlaceContainer
-                        else MaterialTheme.colorScheme.surfaceVariant, 
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = rankText,
-                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                    fontWeight = FontWeight.Bold,
-                    color = if (result.result?.rank == 1) {
-                        semanticColors().firstPlace
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                )
-            }
+            val isFirst = result.result?.rank == 1
+            DSNumberBadge(
+                text = rankText,
+                containerColor = if (isFirst) {
+                    semanticColors().firstPlaceContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                },
+                contentColor = if (isFirst) semanticColors().firstPlace else MaterialTheme.colorScheme.onSurface
+            )
 
             Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
 
@@ -861,11 +851,10 @@ fun ImportResultsPreviewBottomSheet(
     }
 }
 
-@Preview(name = "Карточка результата", showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 private fun ResultParticipantCardPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         ResultParticipantCard(
             result = ParticipantWithResult(
                 participant = OrienteeringParticipant(

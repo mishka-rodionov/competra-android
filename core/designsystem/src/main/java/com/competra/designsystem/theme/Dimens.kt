@@ -53,10 +53,10 @@ object Dimens {
     /**3*/
     const val SIZE_THREE = 3
 
-    /**2*/
-    const val SIZE_TWO = 2
+    /** Тень карточки: 2. Не отступ — для отступов есть SIZE_…. */
+    const val ELEVATION_CARD = 2
 
-    /**1*/
-    const val SIZE_SINGLE = 1
+    /** Толщина тонкой рамки: 1. Не отступ — для отступов есть SIZE_…. */
+    const val STROKE_THIN = 1
 
 }

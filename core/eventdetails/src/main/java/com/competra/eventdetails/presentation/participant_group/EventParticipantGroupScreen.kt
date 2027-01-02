@@ -1,6 +1,7 @@
 package com.competra.eventdetails.presentation.participant_group
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -34,9 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
+import com.competra.designsystem.theme.Dimens
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.Gender
 import com.competra.domain.models.cyclic_event.EventParticipantGroup
@@ -48,9 +53,15 @@ import com.competra.domain.models.events.EventStatus
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.eventdetails.data.participant_group.EventParticipantGroupState
 import com.competra.eventdetails.data.registration.RegistrationTeamState
+import com.competra.eventdetails.presentation.HeaderCell
+import com.competra.eventdetails.presentation.NumberCell
+import com.competra.eventdetails.presentation.TABLE_COLUMN_GAP
+import com.competra.eventdetails.presentation.TableRow
+import com.competra.eventdetails.presentation.minNameWidth
 import com.competra.eventdetails.presentation.registration.CancelRegistrationButton
 import com.competra.eventdetails.presentation.registration.CheckGenderHint
 import com.competra.eventdetails.presentation.registration.RegistrationTeamField
+import com.competra.eventdetails.presentation.tableColumnWidth
 import com.competra.resources.R
 import com.competra.ui.BaseAction
 import com.competra.utils.DateTimeFormat
@@ -224,23 +235,11 @@ private fun EventParticipantGroupContent(
             modifier = Modifier.padding(vertical = 16.dp)
         )
 
-        StartProtocolHeader()
-
-        HorizontalDivider()
-
         // Список участников (отсортирован по стартовому времени, затем по стартовому номеру)
         val sorted = state.participants.sortedWith(
             compareBy({ if (it.startTime > 0L) 0 else 1 }, { it.startTime }, { it.startNumber })
         )
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(sorted) { participant ->
-                StartProtocolRow(participant = participant)
-                HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-            }
-        }
+        StartProtocol(sorted, modifier = Modifier.weight(1f))
     }
 }
 
@@ -393,57 +392,56 @@ private fun RegistrationButton(
 }
 
 /**
- * Шапка таблицы стартового протокола.
+ * Стартовый протокол: номер, участник с командой, время старта. Ширина колонок — по самому длинному значению;
+ * если фамилии остаётся слишком мало места, время уходит под неё.
  */
 @Composable
-private fun StartProtocolHeader() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "№",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.12f)
-        )
-        Text(
-            text = "Участник",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.55f)
-        )
-        Text(
-            text = "Старт",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.33f),
-            textAlign = TextAlign.End
-        )
+private fun StartProtocol(participants: List<OrienteeringParticipant>, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
+    val numberStyle = style.copy(fontWeight = FontWeight.Bold)
+    val number = tableColumnWidth(R.string.results_number, participants.map { it.numberLabel() }, numberStyle)
+    val time = tableColumnWidth(R.string.start_protocol_time, participants.map { formatStartTime(it.startTime) }, style)
+    BoxWithConstraints(modifier = modifier.padding(horizontal = Dimens.SIZE_QUARTER.dp)) {
+        val nameWidth = maxWidth - number - time - TABLE_COLUMN_GAP * 2
+        val timeColumn = time.takeIf { nameWidth >= minNameWidth(style) }
+        Column {
+            TableRow(modifier = Modifier.padding(vertical = Dimens.SIZE_HALF.dp)) {
+                HeaderCell(R.string.results_number, Modifier.width(number))
+                HeaderCell(R.string.results_participant, Modifier.weight(1f))
+                if (timeColumn != null) {
+                    HeaderCell(R.string.start_protocol_time, Modifier.width(timeColumn), TextAlign.End)
+                }
+            }
+            HorizontalDivider()
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(participants) { participant ->
+                    StartProtocolRow(participant, number, timeColumn)
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+                }
+            }
+        }
     }
 }
 
 /**
  * Строка стартового протокола для одного участника.
  * @param participant Данные участника.
+ * @param numberColumn Ширина колонки номера.
+ * @param timeColumn Ширина колонки времени; null — время стоит под фамилией.
  */
 @Composable
-private fun StartProtocolRow(participant: OrienteeringParticipant) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun StartProtocolRow(participant: OrienteeringParticipant, numberColumn: Dp, timeColumn: Dp?) {
+    val style = MaterialTheme.typography.bodyMedium.tabularNumbers()
+    val startTime = formatStartTime(participant.startTime)
+    TableRow(
+        modifier = Modifier.padding(vertical = Dimens.SIZE_TEN.dp),
+        verticalAlignment = if (timeColumn == null) Alignment.Top else Alignment.CenterVertically
     ) {
-        Text(
-            text = participant.startNumber.ifBlank { "—" },
-            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(0.12f)
-        )
-        Column(modifier = Modifier.weight(0.55f)) {
+        NumberCell(participant.numberLabel(), style, Modifier.width(numberColumn), fontWeight = FontWeight.Bold)
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "${participant.lastName} ${participant.firstName}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -456,26 +454,25 @@ private fun StartProtocolRow(participant: OrienteeringParticipant) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            if (timeColumn == null && participant.startTime > 0L) {
+                NumberCell(stringResource(R.string.start_protocol_time_value, startTime), style)
+            }
         }
-        Text(
-            text = formatStartTime(participant.startTime),
-            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-            modifier = Modifier.weight(0.33f),
-            textAlign = TextAlign.End
-        )
+        if (timeColumn != null) NumberCell(startTime, style, Modifier.width(timeColumn), textAlign = TextAlign.End)
     }
 }
+
+private fun OrienteeringParticipant.numberLabel(): String = startNumber.ifBlank { "—" }
 
 private fun formatStartTime(timestamp: Long): String {
     if (timestamp <= 0L) return "—"
     return DateTimeFormat.transformLongToTime(timestamp)
 }
 
-@Preview(showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 private fun EventParticipantGroupScreenPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         Surface {
             EventParticipantGroupContent(
                 participantGroup = EventParticipantGroup(

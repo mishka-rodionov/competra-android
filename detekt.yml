@@ -754,7 +754,7 @@ style:
     active: true
     allowedNames: ''
     # Preview вызывает студия, в коде вызовов у него нет
-    ignoreAnnotated: ['Preview']
+    ignoreAnnotated: ['Preview', 'DSPreviews']
   UnusedPrivateProperty:
     active: true
     allowedNames: '_|ignored|expected|serialVersionUID'

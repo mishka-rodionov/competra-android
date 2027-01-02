@@ -109,7 +109,6 @@
     <!-- Events Error State -->
     <string name="events_error_title">Не удалось загрузить соревнования</string>
     <string name="events_error_subtitle">Проверьте подключение к интернету и попробуйте снова</string>
-    <string name="events_error_retry">Повторить</string>
     <string name="today_start_title">Сегодня старт</string>
     <string name="today_start_time">Начало в %1$s</string>
     <string name="today_start_track_button">Начать трек</string>
@@ -294,6 +293,12 @@
     <string name="time_zone_moscow">МСК</string>
     <string name="kind_of_sport_coming_soon">Скоро</string>
     <string name="center_login_action">Войти</string>
+    <string name="center_empty_title">У вас пока нет созданных событий</string>
+    <string name="center_empty_subtitle">Нажмите кнопку выше, чтобы начать</string>
+    <string name="center_error_title">Не удалось загрузить события с сервера</string>
+    <string name="center_error_subtitle">Они появятся, когда будет связь</string>
+    <string name="center_station_tools">Станции и чипы</string>
+    <string name="center_station_tools_subtitle">Проверка, очистка и запись чипов, настройка станций</string>
 
     <string name="cancel_registration_title">Отменить регистрацию?</string>
     <string name="cancel_registration_message">Вы пропадёте из списка участников. Зарегистрироваться снова можно, только пока регистрация открыта.</string>
@@ -393,4 +398,39 @@
     <string name="cd_pan_up">Сдвинуть вверх</string>
     <string name="cd_pan_down">Сдвинуть вниз</string>
     <string name="cd_change_member_role">Изменить роль</string>
+    <string name="cd_loading">Загрузка</string>
+    <string name="cd_profile_photo_missing">Фото профиля не добавлено</string>
+
+    <!-- Общие действия -->
+    <string name="action_retry">Повторить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+
+    <!-- Таблица сплитов -->
+    <string name="splits_punch_order">Факт</string>
+    <string name="splits_punch_order_short">№</string>
+    <string name="splits_course_order">Дист</string>
+    <string name="splits_score">Очки</string>
+    <string name="splits_control_point">КП</string>
+    <string name="splits_leg">Сплит</string>
+    <string name="splits_total">Время</string>
+    <string name="splits_pace">%1$s /км</string>
+    <string name="splits_missed">ПРОПУЩЕН</string>
+    <string name="splits_credit_action">Засчитать</string>
+    <string name="splits_detail_course_order">По дистанции: %1$s</string>
+    <string name="splits_detail_score">Очки: %1$s</string>
+    <string name="splits_detail_pace">темп %1$s /км</string>
+    <string name="splits_detail_total">время %1$s</string>
+    <string name="splits_mark_start">Старт</string>
+    <string name="splits_mark_pre_start">До ст.</string>
+    <string name="splits_mark_required">Обяз.</string>
+
+    <!-- Таблица результатов и стартовый протокол -->
+    <string name="results_number">№</string>
+    <string name="results_participant">Участник</string>
+    <string name="results_result">Результат</string>
+    <string name="results_place">Место</string>
+    <string name="results_place_value">место %1$s</string>
+    <string name="start_protocol_time">Старт</string>
+    <string name="start_protocol_time_value">старт %1$s</string>
 </resources>

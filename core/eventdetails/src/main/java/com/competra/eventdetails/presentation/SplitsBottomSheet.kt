@@ -20,11 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.competra.designsystem.components.DSSplitRow
+import com.competra.designsystem.components.DSSplitsTable
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.ResultStatus
-import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.ParticipantWithResult
 import com.competra.domain.models.orienteering.SplitTime
@@ -146,7 +146,7 @@ internal fun SplitsBottomSheet(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(bottom = Dimens.SIZE_HALF.dp)
                     )
-                    SplitsTable(participant = raceParticipant, splits = splits)
+                    DSSplitsTable(rows = shortSplitRows(splits, raceParticipant.startTime))
                 } else {
                     Text(
                         text = "Сплиты отсутствуют",
@@ -166,65 +166,13 @@ internal fun SplitsBottomSheet(
     }
 }
 
-@Composable
-internal fun SplitsTable(participant: OrienteeringParticipant, splits: List<SplitTime>) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-    ) {
-        Text(
-            text = "КП",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Сплит",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = "Время",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End
+/** Сплиты для участника: КП, время перегона и время от старта ([startTime]). */
+private fun shortSplitRows(splits: List<SplitTime>, startTime: Long): List<DSSplitRow> =
+    splits.mapIndexed { index, split ->
+        val previous = splits.getOrNull(index - 1)?.timestamp ?: startTime
+        DSSplitRow(
+            controlPoint = split.controlPoint.toString(),
+            leg = (split.timestamp - previous).toSplitTime(),
+            total = (split.timestamp - startTime).toSplitTime()
         )
     }
-    HorizontalDivider(thickness = 0.5.dp)
-    splits.forEachIndexed { index, split ->
-        val splitMs = if (index == 0) split.timestamp - participant.startTime
-                      else split.timestamp - splits[index - 1].timestamp
-        val totalMs = split.timestamp - participant.startTime
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-        ) {
-            Text(
-                text = split.controlPoint.toString(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers()
-            )
-            Text(
-                text = splitMs.toSplitTime(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            Text(
-                text = totalMs.toSplitTime(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                textAlign = TextAlign.End
-            )
-        }
-        if (index < splits.size - 1) {
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        }
-    }
-}

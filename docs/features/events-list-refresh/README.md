@@ -23,7 +23,7 @@
 ## Как устроено
 
 **Android** (`competra-android/`):
-- `feature/events/.../presentation/main/EventsScreen.kt` — `PullToRefreshBox` (Material 3) вокруг списка; `onRefresh` отправляет `EventsAction.Refresh` и вызывает `LazyPagingItems.refresh()`. Пустое состояние и ошибка обёрнуты в `EventsStateContainer` (`LazyColumn` на всю высоту) — без вложенной прокрутки жест на них не срабатывает.
+- `feature/events/.../presentation/main/EventsScreen.kt` — `PullToRefreshBox` (Material 3) вокруг списка; `onRefresh` отправляет `EventsAction.Refresh` и вызывает `LazyPagingItems.refresh()`. Пустое состояние и ошибка обёрнуты в `EventsStateContainer` (`LazyColumn` высотой не меньше экрана) — без вложенной прокрутки жест на них не срабатывает, а при крупном шрифте содержимое прокручивается, а не сжимается.
 - `feature/events/.../presentation/main/EventsViewModel.kt` — `onRefreshLoading`: при `EventsState.isRefreshing` не показывает глобальный лоадер, по окончании загрузки сбрасывает флаг и скрывает лоадер.
 - `feature/events/.../data/main/EventsPagingSource.kt` — вместо `LoadingRepository` получает коллбэк `onRefreshLoading`, вызываемый только для первой страницы.
 
@@ -34,3 +34,4 @@
 ## История
 
 - 28.10.2026 — pull-to-refresh на списке соревнований (Android); жест обновляет и кэш «моих стартов».
+- 30.12.2026 — пустое состояние и ошибка — на [общих компонентах](../common-components/README.md).

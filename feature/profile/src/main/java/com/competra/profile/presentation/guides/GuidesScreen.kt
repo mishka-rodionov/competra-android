@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.Dimens
 import com.competra.profile.data.GuideLinks
-import com.competra.profile.presentation.main_profile.ProfileMenuItem
+import com.competra.designsystem.components.DSNavigationRow
 import com.competra.resources.R
 
 /**
@@ -62,7 +62,7 @@ fun GuidesScreen() {
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                     }
-                    ProfileMenuItem(
+                    DSNavigationRow(
                         text = guide.title,
                         icon = ImageVector.vectorResource(R.drawable.ic_menu_book_24px),
                         subtitle = guide.description,

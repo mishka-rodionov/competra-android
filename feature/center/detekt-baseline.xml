@@ -389,6 +389,8 @@
     <ID>PackageNaming:OrientReadCardScreen.kt$package com.competra.center.presentation.read_card</ID>
     <ID>PackageNaming:OrientReadCardState.kt$package com.competra.center.data.read_card</ID>
     <ID>PackageNaming:OrientReadCardViewModel.kt$package com.competra.center.presentation.read_card</ID>
+    <ID>PackageNaming:SplitCourseLabels.kt$package com.competra.center.presentation.read_card</ID>
+    <ID>PackageNaming:SplitRows.kt$package com.competra.center.presentation.read_card</ID>
     <ID>PackageNaming:OrienteeringCompetitionCreator.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:OrienteeringCreatorViewModel.kt$package com.competra.center.presentation.orientiring_competition_create</ID>
     <ID>PackageNaming:OrienteeringEventControlScreen.kt$package com.competra.center.presentation.event_control.orienteering</ID>

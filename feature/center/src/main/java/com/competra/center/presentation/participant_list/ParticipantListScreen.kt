@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Switch
 import androidx.compose.ui.res.stringResource
+import com.competra.designsystem.components.DSNumberBadge
 import com.competra.designsystem.components.DSRoundIconButton
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.components.ExposedDropdownMenuOutlined
@@ -50,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.competra.designsystem.components.DSBottomDialog
 import com.competra.designsystem.components.DSTextInput
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.center.data.draw.LateEntryPlacement
 import com.competra.center.data.participant_list.LateEntryPreview
@@ -1282,21 +1285,9 @@ fun ParticipantCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Номер участника
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    // Без номера (до жеребьёвки) — прочерк, а не порядковый номер строки,
-                    // чтобы не путать его с настоящим стартовым номером / номером чипа
-                    text = participant.startNumber.ifEmpty { "—" },
-                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
+            // Без номера (до жеребьёвки) — прочерк, а не порядковый номер строки,
+            // чтобы не путать его с настоящим стартовым номером / номером чипа
+            DSNumberBadge(text = participant.startNumber.ifEmpty { "—" })
 
             Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
 
@@ -1693,11 +1684,10 @@ private fun LinkToAccountDialog(state: LinkToAccountState, userAction: (BaseActi
     )
 }
 
-@Preview(name = "Карточка участника", showBackground = true)
-@Preview(name = "Крупный шрифт", showBackground = true, fontScale = 1.5f)
+@DSPreviews
 @Composable
 private fun ParticipantCardPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         val participant = OrienteeringParticipant(
             id = "id1",
             userId = "",

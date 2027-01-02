@@ -227,9 +227,7 @@ fun RegistrationContent(state: RegistrationState, userAction: (RegistrationActio
             isEnabled = state.canSubmit || state.isLoading,
             isLoading = state.isLoading,
             onClick = { submit() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
+            modifier = Modifier.fillMaxWidth()
         )
     }
 

@@ -5,16 +5,12 @@ import androidx.compose.ui.res.stringResource
 import com.competra.designsystem.colors.semanticColors
 import com.competra.designsystem.components.DSTopBar
 import com.competra.designsystem.theme.tabularNumbers
-import com.competra.domain.models.orienteering.placeLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
@@ -28,18 +24,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.competra.resources.R
 import com.competra.ui.components.TeamStandingsContent
 import com.competra.ui.components.ResultsModeToggle
-import com.competra.designsystem.components.clickRipple
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.Dimens
 import com.competra.domain.models.Gender
 import com.competra.domain.models.ParticipantGroup
 import com.competra.domain.models.ResultStatus
-import com.competra.domain.models.orienteering.ranksByScore
 import com.competra.domain.models.orienteering.ByChoiceMode
 import com.competra.domain.models.orienteering.GroupWithParticipantsAndResults
 import com.competra.domain.models.orienteering.OrienteeringDirection
@@ -47,11 +42,8 @@ import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.ParticipantWithResult
 import com.competra.domain.models.orienteering.SplitTime
-import com.competra.domain.models.orienteering.displayPlace
+import com.competra.eventdetails.presentation.ResultsTable
 import com.competra.eventdetails.presentation.SplitsBottomSheet
-import com.competra.eventdetails.presentation.formatResultScore
-import com.competra.eventdetails.presentation.formatResultTime
-import com.competra.utils.orienteering.toSplitTime
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
@@ -133,10 +125,11 @@ fun LiveResultsScreen(
                             state = pagerState,
                             modifier = Modifier.weight(1f)
                         ) { page ->
-                            LiveResultsList(
+                            ResultsTable(
                                 participants = groups[page].participants,
                                 direction = state.formats.of(groups[page].group.remoteId ?: 0L).direction,
                                 byChoiceMode = state.formats.of(groups[page].group.remoteId ?: 0L).byChoiceMode,
+                                textStyle = MaterialTheme.typography.bodyMedium,
                                 onParticipantClick = { viewModel.onAction(LiveResultsAction.ShowSplits(it)) }
                             )
                         }
@@ -190,134 +183,6 @@ private fun LiveUpdateInfo(lastUpdated: Long?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun LiveResultsList(
-    participants: List<ParticipantWithResult>,
-    direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
-    byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
-    onParticipantClick: (ParticipantWithResult) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = Dimens.SIZE_BASE.dp)
-    ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 10.dp)
-            ) {
-                Text(
-                    text = "№",
-                    modifier = Modifier.weight(0.1f),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Text(
-                    text = "Участник",
-                    modifier = Modifier.weight(0.5f),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Text(
-                    text = "Результат",
-                    modifier = Modifier.weight(0.25f),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Text(
-                    text = "Место",
-                    modifier = Modifier.weight(0.15f),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.End
-                )
-            }
-            HorizontalDivider()
-        }
-        itemsIndexed(participants) { _, item ->
-            LiveResultRow(
-                item = item,
-                direction = direction,
-                byChoiceMode = byChoiceMode,
-                onClick = { onParticipantClick(item) }
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-    }
-}
-
-/**
- * Для формата "по выбору" (BY_CHOICE) клик по строке отключён — просмотр сплитов не имеет
- * смысла (порядок посещения КП не регламентирован). В score-О вместо времени показываются баллы
- * и время вместе (приоритет в определении победителя у баллов), в «по выбору» с минимумом КП — время.
- */
-@Composable
-private fun LiveResultRow(
-    item: ParticipantWithResult,
-    direction: OrienteeringDirection = OrienteeringDirection.FORWARD,
-    byChoiceMode: ByChoiceMode = ByChoiceMode.DEFAULT,
-    onClick: () -> Unit
-) {
-    val isByChoice = direction == OrienteeringDirection.BY_CHOICE
-    val showsScore = ranksByScore(direction, byChoiceMode)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .let { if (isByChoice) it else it.clickRipple(onClick = onClick) }
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = item.participant.startNumber,
-            modifier = Modifier.weight(0.1f),
-            style = MaterialTheme.typography.bodyMedium.tabularNumbers()
-        )
-        Text(
-            text = "${item.participant.lastName} ${item.participant.firstName}",
-            modifier = Modifier.weight(0.5f),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        if (showsScore && item.result?.status == ResultStatus.FINISHED) {
-            Column(modifier = Modifier.weight(0.25f)) {
-                Text(
-                    text = formatResultScore(item.result),
-                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = formatResultTime(item.result),
-                    style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            Text(
-                text = formatResultTime(item.result),
-                modifier = Modifier.weight(0.25f),
-                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                color = if (item.result?.status == ResultStatus.FINISHED)
-                    MaterialTheme.colorScheme.onSurface
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Text(
-            text = item.placeLabel ?: "—",
-            modifier = Modifier.weight(0.15f),
-            style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-            fontWeight = if (item.result?.displayPlace == 1) FontWeight.Bold else FontWeight.Normal,
-            color = if (item.result?.displayPlace == 1) {
-                semanticColors().firstPlace
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            textAlign = TextAlign.End
-        )
     }
 }
 
@@ -399,37 +264,22 @@ private val previewParticipantsM21 = listOf(
     )
 )
 
-@Preview(showBackground = true, name = "Список результатов")
+@DSPreviews
 @Composable
 private fun LiveResultsListPreview() {
-    MaterialTheme {
-        LiveResultsList(
-            participants = previewParticipantsM21,
-            onParticipantClick = {}
-        )
-    }
+    DSPreviewTheme { PreviewResultsTable(previewParticipantsM21) }
 }
 
-@Preview(showBackground = true, name = "Строка результата — 1 место")
 @Composable
-private fun LiveResultRowFinishedPreview() {
-    MaterialTheme {
-        LiveResultRow(
-            item = previewParticipantsM21[0],
-            onClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Строка результата — на дистанции")
-@Composable
-private fun LiveResultRowStartedPreview() {
-    MaterialTheme {
-        LiveResultRow(
-            item = previewParticipantsM21[2],
-            onClick = {}
-        )
-    }
+private fun PreviewResultsTable(participants: List<ParticipantWithResult>, modifier: Modifier = Modifier) {
+    ResultsTable(
+        participants = participants,
+        direction = OrienteeringDirection.FORWARD,
+        byChoiceMode = ByChoiceMode.DEFAULT,
+        textStyle = MaterialTheme.typography.bodyMedium,
+        onParticipantClick = {},
+        modifier = modifier
+    )
 }
 
 @Preview(showBackground = true, name = "Заголовок — с временем обновления")
@@ -517,72 +367,9 @@ private fun LiveResultsWithGroupsPreview() {
                     }
                 }
                 HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
-                    LiveResultsList(participants = groups[page].participants, onParticipantClick = {})
+                    PreviewResultsTable(groups[page].participants)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SplitsTable(participant: OrienteeringParticipant, splits: List<SplitTime>) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-    ) {
-        Text(
-            text = "КП",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Сплит",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = "Время",
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End
-        )
-    }
-    HorizontalDivider(thickness = 0.5.dp)
-    splits.forEachIndexed { index, split ->
-        val splitMs = if (index == 0) split.timestamp - participant.startTime
-                      else split.timestamp - splits[index - 1].timestamp
-        val totalMs = split.timestamp - participant.startTime
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-        ) {
-            Text(
-                text = split.controlPoint.toString(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers()
-            )
-            Text(
-                text = splitMs.toSplitTime(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            Text(
-                text = totalMs.toSplitTime(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall.tabularNumbers(),
-                textAlign = TextAlign.End
-            )
-        }
-        if (index < splits.size - 1) {
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         }
     }
 }

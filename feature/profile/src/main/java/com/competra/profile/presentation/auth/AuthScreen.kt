@@ -131,9 +131,7 @@ fun EmailInputContent(isLoading: Boolean = false, userAction: (AuthAction) -> Un
             isEnabled = isEmailValid || isLoading,
             isLoading = isLoading,
             onClick = { submit() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(24.dp))

@@ -3,14 +3,12 @@ package com.competra.center.presentation.read_card
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,9 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +29,12 @@ import com.competra.center.data.read_card.OrientReadCardAction
 import com.competra.center.data.read_card.finishPunch
 import com.competra.center.data.read_card.isUnassignedQueueEnabled
 import com.competra.designsystem.colors.semanticColors
+import com.competra.designsystem.components.DSAvatar
+import com.competra.designsystem.components.DSSplitsCourseColumn
+import com.competra.designsystem.components.DSSplitsTable
 import com.competra.designsystem.components.DSTopBar
+import com.competra.designsystem.theme.DSPreviewTheme
+import com.competra.designsystem.theme.DSPreviews
 import com.competra.designsystem.theme.accentNumber
 import com.competra.designsystem.theme.tabularNumbers
 import com.competra.domain.models.orienteering.CompetitionRun
@@ -49,14 +52,10 @@ import com.competra.domain.models.orienteering.OrienteeringDirection
 import com.competra.domain.models.orienteering.OrienteeringParticipant
 import com.competra.domain.models.orienteering.OrienteeringResult
 import com.competra.domain.models.orienteering.SplitTime
-import com.competra.domain.models.orienteering.controlPointDistanceMeters
-import com.competra.domain.models.orienteering.paceMinPerKm
 import com.competra.domain.models.orienteering.ranksByScore
 import com.competra.resources.R
 import com.competra.utils.DateTimeFormat
-import com.competra.utils.orienteering.toPace
 import com.competra.utils.orienteering.toRaceTime
-import com.competra.utils.orienteering.toSplitTime
 import com.competra.nfchelper.nfccard.Config
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -592,21 +591,14 @@ internal fun ParticipantInfoCard(participant: OrienteeringParticipant) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Аватар/Иконка профиля
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_account_circle_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
+            DSAvatar(
+                photoUrl = null,
+                firstName = participant.firstName,
+                lastName = participant.lastName,
+                size = Dimens.SIZE_DOUBLE_BASE_HALF.dp,
+                // Имя написано рядом: диктору кружок не нужен.
+                modifier = Modifier.clearAndSetSemantics {}
+            )
 
             Spacer(modifier = Modifier.width(Dimens.SIZE_BASE.dp))
 
@@ -969,10 +961,11 @@ internal fun SplitsCard(
     val scoreByNumber = remember(expectedControlPoints) {
         expectedControlPoints.associate { it.number to it.score }
     }
+    val requiredMark = stringResource(R.string.splits_mark_required)
     val byChoiceMarker: (cpNumber: Int) -> String = { cpNumber ->
         when {
             showsScore -> (scoreByNumber[cpNumber] ?: 0).toString()
-            cpNumber in requiredCpNumbers -> "Обяз."
+            cpNumber in requiredCpNumbers -> requiredMark
             else -> ""
         }
     }
@@ -988,13 +981,17 @@ internal fun SplitsCard(
         )
     }
 
-    // Кнопка правки занимает 48 dp: отступы строки меньше, чтобы таблица не стала выше.
-    val isEditable = onEditSplit != null
-    val splitRowPadding = if (isEditable) {
-        PaddingValues(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
-    } else {
-        PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-    }
+    val rows = splitRows(
+        items = displayItems,
+        startTime = participant.startTime,
+        labels = SplitCourseLabels(
+            start = stringResource(R.string.splits_mark_start),
+            preStart = stringResource(R.string.splits_mark_pre_start),
+            byChoiceMarker = byChoiceMarker.takeIf { isByChoice }
+        ),
+        coursePoints = expectedControlPoints,
+        startPoint = startPoint
+    )
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1003,236 +1000,24 @@ internal fun SplitsCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = if (isEditable) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = "Факт", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.6f))
-                Text(
-                    text = when {
-                        showsScore -> "Очки"
-                        isByChoice -> ""
-                        else -> "Дист"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(0.6f)
-                )
-                Text(text = "КП", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.8f))
-                Text(
-                    text = "Сплит",
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = "Время",
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.End,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible
-                )
-                // Место кнопки правки в строках ниже — иначе заголовки съезжают с колонок.
-                if (isEditable) Spacer(modifier = Modifier.width(Dimens.SIZE_TRIPLE.dp))
-            }
-
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-
-            displayItems.forEachIndexed { displayIndex, item ->
-                // Предыдущий timestamp для расчёта сплита (ближайший Actual до текущего, кроме отметок до старта)
-                val prevTimestamp = run {
-                    for (i in displayIndex - 1 downTo 0) {
-                        val prev = displayItems[i]
-                        if (prev is SplitDisplayItem.Actual && !prev.isPreStart) return@run prev.split.timestamp
-                    }
-                    participant.startTime
-                }
-
-                when (item) {
-                    is SplitDisplayItem.Actual -> {
-                        val splitTimeStr = if (item.isPreStart) "—" else (item.split.timestamp - prevTimestamp).toSplitTime()
-                        val totalTimeStr = if (!item.isExtra && !item.isPreStart) {
-                            (item.split.timestamp - participant.startTime).toSplitTime()
-                        } else "—"
-                        // Темп на перегоне: нужны координаты и предыдущего, и текущего КП по порядку
-                        // дистанции (distanceOrdinal — 1-based позиция, как в SplitsTableBuilder).
-                        // Для первой позиции (ordinal 1) предыдущая точка — старт (startPoint); без
-                        // его координат темп не считается.
-                        // Для BY_CHOICE порядок посещения произвольный, «перегон» между соседними по
-                        // списку дистанции КП не соответствует реальному пути участника — не считаем.
-                        val pace = item.distanceOrdinal
-                            ?.takeIf { !isByChoice }
-                            ?.let { ordinal ->
-                                val legMeters = controlPointDistanceMeters(
-                                    if (ordinal == 1) startPoint else expectedControlPoints.getOrNull(ordinal - 2),
-                                    expectedControlPoints.getOrNull(ordinal - 1),
-                                )
-                                paceMinPerKm((item.split.timestamp - prevTimestamp) / 1000, legMeters)
-                            }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    when {
-                                        item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                            alpha = 0.08f
-                                        )
-                                        item.isExtra -> semanticColors().extraPunchContainer
-                                        item.isOutOfOrder -> semanticColors().warningContainer
-                                        item.isStartPunch -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                                        else -> Color.Transparent
-                                    }
-                                )
-                                .padding(splitRowPadding),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val textColor = when {
-                                item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant
-                                item.isExtra -> semanticColors().extraPunch
-                                else -> MaterialTheme.colorScheme.onSurface
-                            }
-                            Text(
-                                text = (item.chipIndex + 1).toString(),
-                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                                modifier = Modifier.weight(0.6f),
-                                color = textColor
-                            )
-                            Text(
-                                text = if (isByChoice) {
-                                    byChoiceMarker(item.split.controlPoint)
-                                } else {
-                                    item.distanceOrdinal?.toString() ?: when {
-                                        item.isPreStart -> "До ст."
-                                        item.isStartPunch -> "Старт"
-                                        else -> ""
-                                    }
-                                },
-                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                                fontWeight = if (item.isOutOfOrder) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.weight(0.6f),
-                                color = if (item.isOutOfOrder) semanticColors().warning else textColor
-                            )
-                            Text(
-                                text = item.split.controlPoint.toString(),
-                                style = MaterialTheme.typography.bodyLarge.tabularNumbers(),
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(0.8f),
-                                color = textColor
-                            )
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = splitTimeStr,
-                                    style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                                    textAlign = TextAlign.Center,
-                                    color = when {
-                                        item.isPreStart -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        item.isExtra -> semanticColors().extraPunch
-                                        item.isOutOfOrder -> semanticColors().warning
-                                        else -> MaterialTheme.colorScheme.secondary
-                                    }
-                                )
-                                pace?.let {
-                                    Text(
-                                        text = "${it.toPace()} /км",
-                                        style = MaterialTheme.typography.labelSmall.tabularNumbers(),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            Text(
-                                text = totalTimeStr,
-                                style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-                                modifier = Modifier.weight(1f),
-                                textAlign = TextAlign.End,
-                                color = textColor
-                            )
-                            if (onEditSplit != null) {
-                                IconButton(onClick = { onEditSplit(item.chipIndex) }) {
-                                    Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.edit),
-                                        contentDescription = stringResource(
-                                            R.string.cd_edit_control_point,
-                                            item.split.controlPoint.toString()
-                                        ),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    is SplitDisplayItem.Missed -> {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(semanticColors().missedPunchContainer)
-                                .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "—",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(0.6f),
-                                color = semanticColors().missedPunch
-                            )
-                            Text(
-                                text = if (isByChoice) {
-                                    byChoiceMarker(item.cpNumber)
-                                } else {
-                                    item.distanceOrdinal.toString()
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(0.6f),
-                                color = semanticColors().missedPunch
-                            )
-                            Text(
-                                text = item.cpNumber.toString(),
-                                style = MaterialTheme.typography.bodyLarge.tabularNumbers(),
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(0.8f),
-                                color = semanticColors().missedPunch
-                            )
-                            Text(
-                                text = "ПРОПУЩЕН",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(2f),
-                                textAlign = TextAlign.Center,
-                                color = semanticColors().missedPunch,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (onCreditCp != null) {
-                                TextButton(
-                                    onClick = { onCreditCp(item.cpNumber, item.distanceOrdinal) }
-                                ) {
-                                    Text(
-                                        text = "Засчитать",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                }
-                            } else {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
+            DSSplitsTable(
+                rows = rows,
+                isFull = true,
+                courseColumn = when {
+                    showsScore -> DSSplitsCourseColumn.SCORE
+                    isByChoice -> DSSplitsCourseColumn.MARK
+                    else -> DSSplitsCourseColumn.ORDER
+                },
+                horizontalPadding = Dimens.SIZE_BASE.dp,
+                onEdit = onEditSplit?.let { edit ->
+                    { row -> (displayItems[row] as? SplitDisplayItem.Actual)?.let { edit(it.chipIndex) } }
+                },
+                onCredit = onCreditCp?.let { credit ->
+                    { row ->
+                        (displayItems[row] as? SplitDisplayItem.Missed)?.let { credit(it.cpNumber, it.distanceOrdinal) }
                     }
                 }
-
-                if (displayIndex < displayItems.size - 1) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-                }
-            }
+            )
 
             // Легенда подсветки — показываем только встретившиеся в таблице маркеры.
             val hasOutOfOrder = displayItems.any { it is SplitDisplayItem.Actual && it.isOutOfOrder }
@@ -1470,10 +1255,10 @@ private fun RaceSummaryCardPreview() {
     }
 }
 
-@Preview(name = "Сплиты", showBackground = true)
+@DSPreviews
 @Composable
 private fun SplitsCardPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         SplitsCard(
             participant = previewParticipant,
             splits = previewSplits,
@@ -1482,10 +1267,10 @@ private fun SplitsCardPreview() {
     }
 }
 
-@Preview(name = "Сплиты — лишний КП + пропуск", showBackground = true)
+@DSPreviews
 @Composable
 private fun SplitsCardDsqPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         SplitsCard(
             participant = previewParticipant,
             splits = listOf(
@@ -1500,10 +1285,10 @@ private fun SplitsCardDsqPreview() {
     }
 }
 
-@Preview(name = "Сплиты — бабочка (повторы КП)", showBackground = true)
+@DSPreviews
 @Composable
 private fun SplitsCardButterflyPreview() {
-    MaterialTheme {
+    DSPreviewTheme {
         // Дистанция-бабочка: центральный КП 50 берётся дважды — [50, 31, 50, 32].
         SplitsCard(
             participant = previewParticipant,

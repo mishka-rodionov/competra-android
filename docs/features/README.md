@@ -71,3 +71,4 @@
 - [network-errors](network-errors/README.md) — понятные русские тексты ошибок сервера и сети (Android и web), типы исключений для синхронизации.
 - [app-version](app-version/README.md) — версия Android-приложения в `User-Agent` каждого запроса к API; выпуск сборок командой `scripts/release-build.sh`, которая поднимает `versionCode`.
 - [interface-labels](interface-labels/README.md) — подписи видов спорта, статусов результата и часового пояса вместо служебных слов.
+- [common-components](common-components/README.md) — общие кнопки, карточки, подтверждения, таблицы сплитов и результатов, инициалы вместо пустого аватара; как они ведут себя при крупном шрифте.
